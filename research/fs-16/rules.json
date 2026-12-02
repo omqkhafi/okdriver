@@ -1,0 +1,103 @@
+{
+  "id": "fs16-rules-v1",
+  "firstFrozenAt": "2026-12-02T14:51:20Z",
+  "frozenAt": "2026-12-02T15:09:35Z",
+  "amendments": [
+    { "at": "2026-12-02T15:09:35Z", "beforeAnyRecordedRun": true, "why": "found while building the prototype: the inferred variant needs about 6.5 GB and 40 s at 500 tables, so a 1000-table cell may not finish or may exhaust the machine; the frozen text had no rule for that", "changes": [
+      "memory safety cap: a run whose process passes 11,000,000,000 bytes is killed; it counts as over the memory gate and as timed out for the time gates",
+      "a cell whose first cold-default run times out or is killed is recorded as did-not-finish: all four configs count as timed out, no repeats, no trace runs (warm needs the state of a finished cold run); its collapse check is run with a 600 s limit and recorded, and need not finish, because a run that does not finish cannot be fast and wrong; its expression gate counts as not passed (not measured)",
+      "test and planted-fault programs run with a 600 s limit",
+      "a cell that finished still needs its collapse check to pass with the minimum counts"
+    ] }
+  ],
+  "note": "The first version (firstFrozenAt) was written before the prototype, the generator or any recorded run existed; the amendment below was made after development compiles and before any recorded run, and frozenAt is its time. Only probes of the compiler's flags on a 5-line file came before it. scripts/apply-rules.ts applies it to the committed result files; every cell file records the sha256 of this file and its own start time, and apply-rules refuses a cell that started before frozenAt or carries another hash.",
+  "question": "Do the public API types scale to a generated schema of 500 tables?",
+  "roadmap": {
+    "prototype": "Public API types over a generated schema of 500 tables",
+    "measurement": "Type-check time and memory with the current TypeScript compiler",
+    "decisionRule": "If over budget, generated types replace inference for large schemas"
+  },
+  "budget": {
+    "owner": "the planner, not the roadmap: the roadmap gives no number for over budget; changeable only by an ADR",
+    "at500": { "tables": 500, "callSites": 40, "typeCheckSecondsMax": 10, "peakMemoryBytesMax": 2000000000, "memoryNote": "2 GB read as 2,000,000,000 bytes, the stricter reading" },
+    "at1000": { "tables": 1000, "timeVersus500Max": 3 },
+    "perExpression": { "milliseconds": 100, "source": "the compiler's own trace (--generateTrace), event checkExpression, field dur", "scope": "both sizes" }
+  },
+  "compiler": {
+    "gating": "the TypeScript in package.json (devDependency ^7.0.2, installed 7.0.2), the native binary node_modules/@typescript/typescript-linux-x64/lib/tsc run directly",
+    "newestRelease": "looked up on the npm registry at the start; if it differs from the installed version the cells are repeated with it and reported next to the gating ones. Pre-releases (beta, next, dev) are not releases: they may be run as supplementary rows and never gate.",
+    "flagsAlways": ["--noEmit", "--extendedDiagnostics"],
+    "configs": {
+      "cold-default": "no incremental state, default checkers",
+      "cold-single": "no incremental state, --singleThreaded",
+      "warm-default": "--incremental with tsbuildinfo present and one call-site file changed, default checkers",
+      "warm-single": "--incremental with tsbuildinfo present and one call-site file changed, --singleThreaded"
+    },
+    "cacheNote": "the operating system's file cache cannot be dropped in this container; cold means no incremental state and a fresh process"
+  },
+  "prototype": {
+    "variants": ["inferred", "generated"],
+    "sizes": [500, 1000],
+    "callSites": 40,
+    "callSiteMarker": "// @call",
+    "callSitesIdenticalAcrossVariantsAndSizes": true,
+    "shapes": ["select all columns", "select column subset", "select with 1 to 4 joins", "inbound and outbound joins", "left join nullability", "where with each operator", "where on joined columns", "insert required only", "insert with optional columns and returning", "update set and where", "update returning", "wide table (36 columns)", "tables from the end of the schema", "generic helper over any table name"],
+    "schemaSeed": 16,
+    "columnsPerTable": "4 to 40, most tables 6 to 18",
+    "foreignKeys": "every table after the first has 1 to 4 foreign keys to earlier tables; foreign key columns carry the branded id type of the target",
+    "mixedTypes": ["int", "bigint", "text", "boolean", "timestamp", "numeric as string", "uuid", "json (recursive JsonValue)", "enum (string literal union)", "array", "nullable", "default", "generated"]
+  },
+  "measurement": {
+    "wallTime": "external clock around the native process, spawn to exit",
+    "reportedAlso": ["tsc Total time", "tsc Check time", "tsc Memory used", "tsc Types", "tsc Instantiations"],
+    "peakMemory": "ru_maxrss of the native process (wait4), read through Bun.spawn resourceUsage",
+    "repeats": 7,
+    "repeatsIfFirstRunOver60s": 3,
+    "runTimeoutSeconds": 180,
+    "timeoutCounts": "as over budget",
+    "aggregate": { "time": "median of repeats", "peakMemory": "highest of repeats" },
+    "traceRuns": { "perCell": 3, "config": "cold-default", "aggregate": "median over the runs of the largest checkExpression dur; the largest overall is reported", "timingFromTraceRunsIsNotUsed": true },
+    "calibration": "before the cells: a child that sleeps 1.000 s must read 1.00 s within 0.05 s; a child that touches 300 MiB must read at least 300 MiB of peak memory and under 400 MiB"
+  },
+  "collapseCheck": {
+    "why": "a type that silently becomes any is fast and wrong",
+    "test": "tests.ts type-checked in the same program as schema, api and the 40 call sites; zero diagnostics required",
+    "minimum": { "equalAssertions": 40, "negatives": 20 },
+    "assertionsAreStrict": "identity (Equal), not assignability; an any, unknown or never result fails",
+    "negatives": "@ts-expect-error lines; an unused directive is itself a diagnostic",
+    "cellValidity": "the numbers of a cell count only if its collapse check passed with at least the minimum counts; otherwise the cell is invalid and no verdict follows from it",
+    "plantedFaults": { "minimum": 8, "rule": "each planted fault must make the test program fail on the 500-table cell of every variant it applies to, with a diagnostic that names the first failing assertion; the unplanted control must pass; a fault that is not caught makes the whole study invalid" }
+  },
+  "gates": {
+    "time500": "median wall time of every config at 500 tables <= typeCheckSecondsMax",
+    "memory500": "highest peak memory of every config at 500 tables <= peakMemoryBytesMax",
+    "ratio1000": "median wall time at 1000 tables / at 500 tables <= 3, per config",
+    "expression": "median over trace runs of the largest checkExpression dur <= 100 ms, at 500 and at 1000 tables"
+  },
+  "verdict": {
+    "variantWithinBudget": "all gates pass on valid cells",
+    "outcomes": [
+      "invalid: a cell, a calibration or a planted fault failed its own check; no decision input",
+      "inference stays: the inferred variant is within budget; the roadmap rule is not triggered",
+      "generated types replace inference: inferred over budget, generated within budget",
+      "rule triggered, remedy does not fit: both over budget; the roadmap rule has no further step"
+    ],
+    "tableCountThreshold": "the roadmap says for large schemas and names no table count; only the sizes run (and a supplementary sweep that does not gate) are evidence for one"
+  },
+  "supplementary": {
+    "gates": false,
+    "sweep": { "sizes": [100, 250, 750, 2000], "config": "cold-default", "repeats": 3 },
+    "preRelease": "newest pre-release of the compiler, both variants at 500 tables, cold-default, 3 repeats"
+  },
+  "whereTimeGoes": {
+    "from": "trace.json and types_N.json of the trace runs, plus the tsc diagnostics",
+    "reports": [
+      "check time per source file (schema, api, calls, tests)",
+      "sum and count of checkExpression, structuredTypeRelatedTo, getVariancesWorker, checkDeferredNode events and the largest of each",
+      "the ten largest expressions with the call site they belong to",
+      "types per alias family from types_N.json (the aliasSymbol or display of each type), ten largest",
+      "Types and Instantiations from the diagnostics at 100, 250, 500, 750, 1000 and 2000 tables"
+    ]
+  },
+  "zeroIsABound": "a passing collapse check says the 40 call sites and the negatives give the expected types; it does not say that every use of the API does"
+}

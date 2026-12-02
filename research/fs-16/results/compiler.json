@@ -1,0 +1,23 @@
+{
+ "queriedAt": "2026-12-02T15:14:48.071Z",
+ "repoPin": "^7.0.2",
+ "installed": "Version 7.0.2",
+ "binarySha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+ "distTags": {
+  "dev": "3.9.4",
+  "tag-for-publishing-older-releases": "4.1.6",
+  "insiders": "4.6.2-insiders.20220225",
+  "rc": "7.0.1-rc",
+  "latest": "7.0.2",
+  "beta": "7.1.0-beta",
+  "next": "7.1.0-dev.20261202.1"
+ },
+ "newestStable": "7.0.2",
+ "newestStablePublished": "2026-07-08T15:55:18.431Z",
+ "sameAsInstalled": true,
+ "preReleases": {
+  "beta": "7.1.0-beta",
+  "next": "7.1.0-dev.20261202.1",
+  "rc": "7.0.1-rc"
+ }
+}

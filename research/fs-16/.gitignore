@@ -1,0 +1,3 @@
+# FS-16 scratch: generated schemas, per-cell programs, raw traces, extra compiler installs, logs
+work/
+*.log

@@ -1,0 +1,173 @@
+{
+ "rulesSha256": "3eb0662930f34f46aff53e49d0ecf00187b9d8f4439c43a4bae7475ec583ff04",
+ "scenarios": [
+  {
+   "scenario": "both within budget",
+   "expected": "inference stays",
+   "got": "inference stays",
+   "ok": true
+  },
+  {
+   "scenario": "inferred exactly at 10.000 s, 2,000,000,000 bytes, ratio 3.0, expression 100 ms",
+   "expected": "inference stays",
+   "got": "inference stays",
+   "ok": true
+  },
+  {
+   "scenario": "inferred 10.001 s, generated within",
+   "expected": "generated types replace inference",
+   "got": "generated types replace inference",
+   "ok": true
+  },
+  {
+   "scenario": "inferred 2,000,000,001 bytes, generated within",
+   "expected": "generated types replace inference",
+   "got": "generated types replace inference",
+   "ok": true
+  },
+  {
+   "scenario": "inferred ratio 3.01 (time within), generated within",
+   "expected": "generated types replace inference",
+   "got": "generated types replace inference",
+   "ok": true
+  },
+  {
+   "scenario": "inferred one expression 100.001 ms, generated within",
+   "expected": "generated types replace inference",
+   "got": "generated types replace inference",
+   "ok": true
+  },
+  {
+   "scenario": "inferred over in warm-single only, generated within",
+   "expected": "generated types replace inference",
+   "got": "generated types replace inference",
+   "ok": true
+  },
+  {
+   "scenario": "inferred timeout in cold-single, generated within",
+   "expected": "generated types replace inference",
+   "got": "generated types replace inference",
+   "ok": true
+  },
+  {
+   "scenario": "one outlier run of 30 s among 7 runs of 4 s (median holds)",
+   "expected": "inference stays",
+   "got": "inference stays",
+   "ok": true
+  },
+  {
+   "scenario": "both over budget",
+   "expected": "rule triggered, remedy does not fit",
+   "got": "rule triggered, remedy does not fit",
+   "ok": true
+  },
+  {
+   "scenario": "inferred 1000-table cell did not finish, 500 cell over budget, generated within",
+   "expected": "generated types replace inference",
+   "got": "generated types replace inference",
+   "ok": true
+  },
+  {
+   "scenario": "inferred 1000-table cell did not finish, 500 cell within budget (ratio fails)",
+   "expected": "generated types replace inference",
+   "got": "generated types replace inference",
+   "ok": true
+  },
+  {
+   "scenario": "cell did not finish and both its 500 and 1000 cells say so, generated also over",
+   "expected": "rule triggered, remedy does not fit",
+   "got": "rule triggered, remedy does not fit",
+   "ok": true
+  },
+  {
+   "scenario": "cell did not finish but one config is not marked timed out",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "scenario": "fast and collapsed: inferred tests fail, time 0.5 s",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "scenario": "collapse check passes but only 39 assertions",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "scenario": "collapse check passes but only 19 negatives",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "scenario": "39 call sites",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "scenario": "1000-table cell missing",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "scenario": "cell started before the rules were frozen",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "scenario": "cell carries another rules hash",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "scenario": "6 repeats instead of 7",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "scenario": "planted fault not caught",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "scenario": "planted fault caught but not by name",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "scenario": "only 7 planted faults",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "scenario": "planted fault control fails",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "scenario": "calibration reads 2 s for a 1 s sleep",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "scenario": "calibration missing",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  }
+ ]
+}
