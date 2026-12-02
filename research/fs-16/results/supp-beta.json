@@ -1,0 +1,86 @@
+{
+ "rulesSha256": "3eb0662930f34f46aff53e49d0ecf00187b9d8f4439c43a4bae7475ec583ff04",
+ "startedAt": "2026-12-02T17:12:54.348Z",
+ "mode": "beta",
+ "compiler": "Version 7.1.0-beta",
+ "rows": [
+  {
+   "label": "beta",
+   "variant": "generated",
+   "size": 500,
+   "sites": 40,
+   "repeats": 3,
+   "runs": [
+    {
+     "wallMs": 3376,
+     "checkMs": 3141,
+     "rssMB": 270,
+     "types": 223402,
+     "instantiations": 74489,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 3350,
+     "checkMs": 3125,
+     "rssMB": 262,
+     "types": 223402,
+     "instantiations": 74489,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 2896,
+     "checkMs": 2680,
+     "rssMB": 265,
+     "types": 223402,
+     "instantiations": 74489,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    }
+   ]
+  },
+  {
+   "label": "beta",
+   "variant": "inferred",
+   "size": 500,
+   "sites": 40,
+   "repeats": 3,
+   "runs": [
+    {
+     "wallMs": 29277,
+     "checkMs": 28052,
+     "rssMB": 2853,
+     "types": 761095,
+     "instantiations": 939402,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 30127,
+     "checkMs": 28741,
+     "rssMB": 2594,
+     "types": 761095,
+     "instantiations": 939402,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 27991,
+     "checkMs": 26819,
+     "rssMB": 2854,
+     "types": 761095,
+     "instantiations": 939402,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    }
+   ]
+  }
+ ]
+}

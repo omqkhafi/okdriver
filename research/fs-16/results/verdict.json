@@ -1,0 +1,211 @@
+{
+ "outcome": "invalid",
+ "variants": [
+  {
+   "variant": "inferred",
+   "valid": false,
+   "invalidReasons": [
+    "inferred/1000: the measured program has 11 diagnostics (the compiler did not accept it)",
+    "inferred/1000: collapse check failed (-1 diagnostics)",
+    "inferred/1000: trace runs did not finish (expression gate not measured)"
+   ],
+   "gates": [],
+   "withinBudget": null
+  },
+  {
+   "variant": "generated",
+   "valid": true,
+   "invalidReasons": [],
+   "gates": [
+    {
+     "name": "time500 cold-default",
+     "pass": true,
+     "detail": "2.556 s median (max 10)"
+    },
+    {
+     "name": "memory500 cold-default",
+     "pass": true,
+     "detail": "379 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 cold-default",
+     "pass": true,
+     "detail": "1.902x (max 3)"
+    },
+    {
+     "name": "time500 cold-single",
+     "pass": true,
+     "detail": "3.046 s median (max 10)"
+    },
+    {
+     "name": "memory500 cold-single",
+     "pass": true,
+     "detail": "366 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 cold-single",
+     "pass": true,
+     "detail": "2.097x (max 3)"
+    },
+    {
+     "name": "time500 warm-default",
+     "pass": true,
+     "detail": "2.105 s median (max 10)"
+    },
+    {
+     "name": "memory500 warm-default",
+     "pass": true,
+     "detail": "205 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 warm-default",
+     "pass": true,
+     "detail": "2.054x (max 3)"
+    },
+    {
+     "name": "time500 warm-single",
+     "pass": true,
+     "detail": "2.249 s median (max 10)"
+    },
+    {
+     "name": "memory500 warm-single",
+     "pass": true,
+     "detail": "207 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 warm-single",
+     "pass": true,
+     "detail": "1.941x (max 3)"
+    },
+    {
+     "name": "expression500",
+     "pass": false,
+     "detail": "374.1 ms median of largest (max 100); largest overall 379.3 ms"
+    },
+    {
+     "name": "expression1000",
+     "pass": false,
+     "detail": "800.3 ms median of largest (max 100); largest overall 828.8 ms"
+    }
+   ],
+   "withinBudget": false
+  }
+ ],
+ "invalidReasons": [
+  "inferred/1000: the measured program has 11 diagnostics (the compiler did not accept it)",
+  "inferred/1000: collapse check failed (-1 diagnostics)",
+  "inferred/1000: trace runs did not finish (expression gate not measured)"
+ ],
+ "reading500": {
+  "note": "not the frozen rule: the 1000-table gates (ratio, expression1000) are left out",
+  "outcome": "rule triggered, remedy does not fit",
+  "variants": [
+   {
+    "variant": "inferred",
+    "valid": true,
+    "invalidReasons": [],
+    "gates": [
+     {
+      "name": "time500 cold-default",
+      "pass": false,
+      "detail": "30.002 s"
+     },
+     {
+      "name": "memory500 cold-default",
+      "pass": false,
+      "detail": "3634 MB"
+     },
+     {
+      "name": "time500 cold-single",
+      "pass": false,
+      "detail": "31.210 s"
+     },
+     {
+      "name": "memory500 cold-single",
+      "pass": false,
+      "detail": "3340 MB"
+     },
+     {
+      "name": "time500 warm-default",
+      "pass": false,
+      "detail": "30.190 s"
+     },
+     {
+      "name": "memory500 warm-default",
+      "pass": false,
+      "detail": "3568 MB"
+     },
+     {
+      "name": "time500 warm-single",
+      "pass": false,
+      "detail": "29.563 s"
+     },
+     {
+      "name": "memory500 warm-single",
+      "pass": false,
+      "detail": "3532 MB"
+     },
+     {
+      "name": "expression500",
+      "pass": false,
+      "detail": "8435.4 ms"
+     }
+    ],
+    "withinBudget": false
+   },
+   {
+    "variant": "generated",
+    "valid": true,
+    "invalidReasons": [],
+    "gates": [
+     {
+      "name": "time500 cold-default",
+      "pass": true,
+      "detail": "2.556 s"
+     },
+     {
+      "name": "memory500 cold-default",
+      "pass": true,
+      "detail": "379 MB"
+     },
+     {
+      "name": "time500 cold-single",
+      "pass": true,
+      "detail": "3.046 s"
+     },
+     {
+      "name": "memory500 cold-single",
+      "pass": true,
+      "detail": "366 MB"
+     },
+     {
+      "name": "time500 warm-default",
+      "pass": true,
+      "detail": "2.105 s"
+     },
+     {
+      "name": "memory500 warm-default",
+      "pass": true,
+      "detail": "205 MB"
+     },
+     {
+      "name": "time500 warm-single",
+      "pass": true,
+      "detail": "2.249 s"
+     },
+     {
+      "name": "memory500 warm-single",
+      "pass": true,
+      "detail": "207 MB"
+     },
+     {
+      "name": "expression500",
+      "pass": false,
+      "detail": "374.1 ms"
+     }
+    ],
+    "withinBudget": false
+   }
+  ]
+ }
+}

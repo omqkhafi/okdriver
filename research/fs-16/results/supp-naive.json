@@ -1,0 +1,126 @@
+{
+ "rulesSha256": "3eb0662930f34f46aff53e49d0ecf00187b9d8f4439c43a4bae7475ec583ff04",
+ "startedAt": "2026-12-02T17:21:41.837Z",
+ "mode": "naive",
+ "compiler": "Version 7.0.2",
+ "rows": [
+  {
+   "label": "naive",
+   "variant": "inferred-naive",
+   "size": 100,
+   "sites": 35,
+   "repeats": 1,
+   "runs": [
+    {
+     "wallMs": 65861,
+     "checkMs": null,
+     "rssMB": 11015,
+     "types": null,
+     "instantiations": null,
+     "errors": 0,
+     "timedOut": true,
+     "killedForMemory": true
+    }
+   ]
+  },
+  {
+   "label": "naive",
+   "variant": "inferred-naive",
+   "size": 200,
+   "sites": 36,
+   "repeats": 1,
+   "runs": [
+    {
+     "wallMs": 57510,
+     "checkMs": null,
+     "rssMB": 11004,
+     "types": null,
+     "instantiations": null,
+     "errors": 0,
+     "timedOut": true,
+     "killedForMemory": true
+    }
+   ]
+  },
+  {
+   "label": "naive",
+   "variant": "inferred-naive",
+   "size": 300,
+   "sites": 38,
+   "repeats": 1,
+   "runs": [
+    {
+     "wallMs": 61436,
+     "checkMs": null,
+     "rssMB": 11006,
+     "types": null,
+     "instantiations": null,
+     "errors": 0,
+     "timedOut": true,
+     "killedForMemory": true
+    }
+   ]
+  },
+  {
+   "label": "naive",
+   "variant": "inferred-naive",
+   "size": 400,
+   "sites": 38,
+   "repeats": 3,
+   "runs": [
+    {
+     "wallMs": 135114,
+     "checkMs": 133884,
+     "rssMB": 2216,
+     "types": 5537473,
+     "instantiations": 84492951,
+     "errors": 21,
+     "timedOut": false,
+     "killedForMemory": false,
+     "first": "calls.ts(33,26): error TS2589: Type instantiation is excessively deep and possibly infinite."
+    },
+    {
+     "wallMs": 136961,
+     "checkMs": 135837,
+     "rssMB": 2017,
+     "types": 5537473,
+     "instantiations": 84492951,
+     "errors": 21,
+     "timedOut": false,
+     "killedForMemory": false,
+     "first": "calls.ts(33,26): error TS2589: Type instantiation is excessively deep and possibly infinite."
+    },
+    {
+     "wallMs": 131535,
+     "checkMs": 130351,
+     "rssMB": 2177,
+     "types": 5537473,
+     "instantiations": 84492951,
+     "errors": 21,
+     "timedOut": false,
+     "killedForMemory": false,
+     "first": "calls.ts(33,26): error TS2589: Type instantiation is excessively deep and possibly infinite."
+    }
+   ]
+  },
+  {
+   "label": "naive",
+   "variant": "inferred-naive",
+   "size": 500,
+   "sites": 40,
+   "repeats": 1,
+   "runs": [
+    {
+     "wallMs": 180117,
+     "checkMs": null,
+     "rssMB": 1484,
+     "types": null,
+     "instantiations": null,
+     "errors": 0,
+     "timedOut": true,
+     "killedForMemory": false
+    }
+   ]
+  }
+ ]
+}

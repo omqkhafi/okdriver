@@ -1,0 +1,13 @@
+{
+ "sleepSeconds": 1.002,
+ "sleepsSeconds": [
+  1.002,
+  1.002,
+  1.002,
+  1.002,
+  1.002
+ ],
+ "touchedMiB": 300,
+ "readMiB": 310,
+ "note": "maxRSS read through Bun.spawn resourceUsage(), bytes; python3 -I touching a 300 MiB bytearray"
+}

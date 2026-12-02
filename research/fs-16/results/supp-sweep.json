@@ -1,0 +1,303 @@
+{
+ "rulesSha256": "3eb0662930f34f46aff53e49d0ecf00187b9d8f4439c43a4bae7475ec583ff04",
+ "startedAt": "2026-12-02T17:14:37.843Z",
+ "mode": "sweep",
+ "compiler": "Version 7.0.2",
+ "rows": [
+  {
+   "label": "sweep",
+   "variant": "generated",
+   "size": 100,
+   "sites": 35,
+   "repeats": 3,
+   "runs": [
+    {
+     "wallMs": 449,
+     "checkMs": 362,
+     "rssMB": 95,
+     "types": 47410,
+     "instantiations": 31690,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 449,
+     "checkMs": 369,
+     "rssMB": 100,
+     "types": 47410,
+     "instantiations": 31690,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 508,
+     "checkMs": 417,
+     "rssMB": 97,
+     "types": 47410,
+     "instantiations": 31690,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    }
+   ]
+  },
+  {
+   "label": "sweep",
+   "variant": "inferred",
+   "size": 100,
+   "sites": 35,
+   "repeats": 3,
+   "runs": [
+    {
+     "wallMs": 2202,
+     "checkMs": 1968,
+     "rssMB": 334,
+     "types": 106699,
+     "instantiations": 228193,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 2102,
+     "checkMs": 1867,
+     "rssMB": 351,
+     "types": 106699,
+     "instantiations": 228193,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 2164,
+     "checkMs": 1952,
+     "rssMB": 336,
+     "types": 106699,
+     "instantiations": 228193,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    }
+   ]
+  },
+  {
+   "label": "sweep",
+   "variant": "generated",
+   "size": 250,
+   "sites": 36,
+   "repeats": 3,
+   "runs": [
+    {
+     "wallMs": 1110,
+     "checkMs": 974,
+     "rssMB": 192,
+     "types": 105579,
+     "instantiations": 49666,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 986,
+     "checkMs": 848,
+     "rssMB": 192,
+     "types": 105579,
+     "instantiations": 49666,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 1054,
+     "checkMs": 913,
+     "rssMB": 183,
+     "types": 105579,
+     "instantiations": 49666,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    }
+   ]
+  },
+  {
+   "label": "sweep",
+   "variant": "inferred",
+   "size": 250,
+   "sites": 36,
+   "repeats": 3,
+   "runs": [
+    {
+     "wallMs": 8621,
+     "checkMs": 7957,
+     "rssMB": 1072,
+     "types": 296647,
+     "instantiations": 468769,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 8585,
+     "checkMs": 7861,
+     "rssMB": 1118,
+     "types": 296647,
+     "instantiations": 468769,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 8849,
+     "checkMs": 8159,
+     "rssMB": 1182,
+     "types": 296647,
+     "instantiations": 468769,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    }
+   ]
+  },
+  {
+   "label": "sweep",
+   "variant": "generated",
+   "size": 750,
+   "sites": 40,
+   "repeats": 3,
+   "runs": [
+    {
+     "wallMs": 3497,
+     "checkMs": 3145,
+     "rssMB": 500,
+     "types": 330366,
+     "instantiations": 90331,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 3375,
+     "checkMs": 3019,
+     "rssMB": 528,
+     "types": 330366,
+     "instantiations": 90331,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 3423,
+     "checkMs": 3082,
+     "rssMB": 512,
+     "types": 330366,
+     "instantiations": 90331,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    }
+   ]
+  },
+  {
+   "label": "sweep",
+   "variant": "inferred",
+   "size": 750,
+   "sites": 40,
+   "repeats": 3,
+   "runs": [
+    {
+     "wallMs": 63043,
+     "checkMs": 59804,
+     "rssMB": 5707,
+     "types": 1232429,
+     "instantiations": 1300682,
+     "errors": 1,
+     "timedOut": false,
+     "killedForMemory": false,
+     "first": "calls.ts(61,26): error TS2859: Excessive complexity comparing types 'J' and 'TableName'."
+    },
+    {
+     "wallMs": 66288,
+     "checkMs": 62866,
+     "rssMB": 5732,
+     "types": 1232429,
+     "instantiations": 1300682,
+     "errors": 1,
+     "timedOut": false,
+     "killedForMemory": false,
+     "first": "calls.ts(61,26): error TS2859: Excessive complexity comparing types 'J' and 'TableName'."
+    },
+    {
+     "wallMs": 65438,
+     "checkMs": 61788,
+     "rssMB": 5676,
+     "types": 1232429,
+     "instantiations": 1300682,
+     "errors": 1,
+     "timedOut": false,
+     "killedForMemory": false,
+     "first": "calls.ts(61,26): error TS2859: Excessive complexity comparing types 'J' and 'TableName'."
+    }
+   ]
+  },
+  {
+   "label": "sweep",
+   "variant": "generated",
+   "size": 2000,
+   "sites": 40,
+   "repeats": 3,
+   "runs": [
+    {
+     "wallMs": 10931,
+     "checkMs": 10066,
+     "rssMB": 1258,
+     "types": 874614,
+     "instantiations": 138986,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 10592,
+     "checkMs": 9604,
+     "rssMB": 1367,
+     "types": 874614,
+     "instantiations": 138986,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 11242,
+     "checkMs": 10180,
+     "rssMB": 1268,
+     "types": 874614,
+     "instantiations": 138986,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    }
+   ]
+  },
+  {
+   "label": "sweep",
+   "variant": "inferred",
+   "size": 2000,
+   "sites": 40,
+   "repeats": 1,
+   "runs": [
+    {
+     "wallMs": 148631,
+     "checkMs": null,
+     "rssMB": 11007,
+     "types": null,
+     "instantiations": null,
+     "errors": 0,
+     "timedOut": true,
+     "killedForMemory": true
+    }
+   ]
+  }
+ ]
+}
