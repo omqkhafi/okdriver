@@ -1,0 +1,90 @@
+{
+  "id": "FS-09-rules-v1",
+  "written": "before any measured run; applied by scripts/rule.ts; exercised on invented numbers by scripts/rule-toy.ts; cell and candidate names are checked against the running suite by scripts/drive.ts, which refuses to run a measured pass without results/rules.sha256",
+  "roadmap_row": {
+    "question": "JIT, AOT or interpreter?",
+    "prototype": "three decoder back ends for the same plans; binary versus text per type",
+    "measurement": "ns per row and allocations on V8, JavaScriptCore and workerd",
+    "decision_rule": "JIT where `Function` is allowed, AOT elsewhere; binary only for types where it wins with significance"
+  },
+  "runtimes": {
+    "node24": "Node 24.23.0 (V8), fetched into work/rt",
+    "bun": "Bun 1.4.5 (JavaScriptCore), `bun --revision` recorded",
+    "workerd": "workerd as pinned in package.json (1.20261118.1, V8), compatibilityDate 2026-11-01, no flags in the timed passes"
+  },
+  "ship_runtimes": ["node24", "bun", "workerd"],
+  "ship_runtimes_note": "Fixed before measuring. A decision that is meant for the package has to hold on all three. The rule also prints per-runtime answers; they gate nothing.",
+  "backends": {
+    "interp": "one generic loop over the plan: per column a function from a table, row object built with dynamic keys",
+    "jit": "source generated per plan (scripts/lib/backends.ts genSource) and built with Function. Built while the module starts, for every plan known then; on workerd that is the only time it is allowed",
+    "aot": "the same source emitted at build time into one ES module per plan (scripts/emit-aot.ts) and loaded as a module; the runtime checks that the module holds the text genSource produces"
+  },
+  "types": ["int2", "int4", "int8b", "int8n", "float8", "numeric", "bool", "text", "timestamptz", "date", "uuid", "bytea", "jsonb"],
+  "types_note": "int8b decodes int8 to bigint, int8n to a number and refuses values outside +-(2^53-1); both are measured and reported, no integer rule is picked. text covers text and varchar (OIDs 25 and 1043); its binary form is the same bytes, so T-text is a control cell",
+  "cells": [
+    { "id": "T-int2", "kind": "type", "types": ["int2", "int2", "int2", "int2"] },
+    { "id": "T-int4", "kind": "type", "types": ["int4", "int4", "int4", "int4"] },
+    { "id": "T-int8b", "kind": "type", "types": ["int8b", "int8b", "int8b", "int8b"] },
+    { "id": "T-int8n", "kind": "type", "types": ["int8n", "int8n", "int8n", "int8n"] },
+    { "id": "T-float8", "kind": "type", "types": ["float8", "float8", "float8", "float8"] },
+    { "id": "T-numeric", "kind": "type", "types": ["numeric", "numeric", "numeric", "numeric"] },
+    { "id": "T-bool", "kind": "type", "types": ["bool", "bool", "bool", "bool"] },
+    { "id": "T-text", "kind": "type", "types": ["text", "text", "text", "text"], "control": true },
+    { "id": "T-timestamptz", "kind": "type", "types": ["timestamptz", "timestamptz", "timestamptz", "timestamptz"] },
+    { "id": "T-date", "kind": "type", "types": ["date", "date", "date", "date"] },
+    { "id": "T-uuid", "kind": "type", "types": ["uuid", "uuid", "uuid", "uuid"] },
+    { "id": "T-bytea", "kind": "type", "types": ["bytea", "bytea", "bytea", "bytea"] },
+    { "id": "T-jsonb", "kind": "type", "types": ["jsonb", "jsonb", "jsonb", "jsonb"] },
+    { "id": "M-4", "kind": "mixed", "types": ["int4", "int8b", "text", "timestamptz"] },
+    { "id": "M-12", "kind": "mixed", "types": ["int2", "int4", "int8b", "float8", "numeric", "bool", "text", "timestamptz", "date", "uuid", "bytea", "jsonb"] }
+  ],
+  "candidates": ["interp-text", "interp-binary", "jit-text", "jit-binary", "aot-text", "aot-binary"],
+  "candidates_note": "backend-variant, six per cell; a variant is the wire format of every column of the plan",
+  "measurement": {
+    "input": "the 128 benchmark rows of each cell, as the DataRow messages PostgreSQL 19.0 sent for them in the requested format (fixtures/pg19.json.gz); one call decodes all 128; ns per row = time per call / 128",
+    "calibration": "the call count doubles from 1 until a run takes 20 ms, then scales to 50 ms; after 3 warm runs it is calibrated again and fixed",
+    "series": "2 warm-up rounds dropped, then 15 rounds; each round runs the candidates in order (series A) and then in reverse order (series B, the null twin: the same code); the reported number is the median of the 15 series-A values; null gap = |medA - medB| / mean(medA, medB)",
+    "repeat_pass": "the whole matrix again in a fresh process, later in the run order, on the same code and inputs",
+    "cores": "service on cores 2 and 3, driver on core 0",
+    "allocations": "report only. Node: heapUsed delta of a run in a heap whose semi-space is large enough that no scavenge happens (exact), cross-checked with its own --trace-gc log. workerd: V8 --trace-gc log lines (set through the config's v8Flags in a separate pass), bytes = sum over collections of heap before - heap after the previous one. Bun: JavaScriptCore eden collections counted from BUN_JSC_logGC and multiplied by the eden size measured on objects of known size. Each instrument is checked on objects of known size before it is believed"
+  },
+  "significance": {
+    "name": "X beats Y",
+    "gain": "1 - medianA(X) / medianA(Y), same cell, same runtime, same pass",
+    "min_effect": 0.10,
+    "noise_floor": "max(0.05, 2 * max(null gap of X, null gap of Y))",
+    "significant_in_a_pass": "gain >= min_effect and gain > noise_floor",
+    "stands": "significant in the main pass and in the repeat pass, in the same direction, and both candidates equal to the server's values in both passes",
+    "unconfirmed": "significant in exactly one pass: reported, never counted for or against anything",
+    "contradicted": "significant in both passes in opposite directions: reported, counts as no win",
+    "otherwise": "no significant difference: says nothing about equality"
+  },
+  "rules": {
+    "R1_format": {
+      "question": "binary only for types where it wins with significance",
+      "pairs": "per cell T-*, per runtime, per back end available on that runtime: binary variant against text variant of the same back end",
+      "class_per_runtime": "binary if binary beats text (stands) on every available back end; text-wins if text beats binary (stands) on every available back end; otherwise none",
+      "offer_binary": "a type's binary form is offered iff its class is binary on all ship runtimes; every other type stays text",
+      "control": "T-text decodes both formats with the same function: no pair may stand; each pair that does counts as a false positive of the significance definition and is reported",
+      "int8": "T-int8b and T-int8n are answered separately; the rule does not choose between bigint and number"
+    },
+    "R2_backend": {
+      "question": "JIT where Function is allowed, AOT elsewhere",
+      "strategy_roadmap": "per runtime: jit if code generation is allowed inside a request there (measured: results of the probes), else aot",
+      "strategy_aot": "aot everywhere",
+      "strategy_interp": "interp everywhere",
+      "unit": "(cell, variant) on a runtime: 15 cells x 2 variants = 30 units per runtime",
+      "loss": "a strategy loses a unit if another available back end beats its back end (stands)",
+      "classes": "supported: 0 losses; supported with named exceptions: 1 to 3; not supported: 4 or more",
+      "codegen_justified": "on a runtime, if the strategy's generated back end beats interp (stands) in at least 80 percent of the units",
+      "jit_vs_aot": "reported as counts per runtime: units where jit beats aot, aot beats jit, unconfirmed, no significant difference"
+    },
+    "report_only": ["allocations per row", "one-time costs (generation, compile, first call)", "wire bytes per row of each format", "mixed-row cells M-4 and M-12", "timer ratio", "AOT module sizes"]
+  },
+  "planted_faults": [
+    { "id": "P1", "what": "a generated back end that drops column c1 from every row object (the rest decoded)", "must": "the gate rejects it on every runtime; timed with the gate switched off it would claim a gain" },
+    { "id": "P2", "what": "int8 binary decoded through a 32-bit read (a type decoded at the wrong width), in the interpreter and in generated source", "must": "the gate rejects it on every runtime" },
+    { "id": "P3", "what": "a plan that says int4 for a column the server sends as int8", "must": "the plan check against the RowDescription OIDs refuses it, and the decoders refuse its data with the length check" },
+    { "id": "P4", "what": "an AOT module whose text differs from the source genSource produces", "must": "the build of the back end refuses it" }
+  ]
+}

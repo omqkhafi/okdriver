@@ -1,0 +1,13 @@
+mutation: minimum effect 5 percent instead of 10
+FAIL 9.9% in both passes is below the 10% minimum -> none  got "X" want "none"
+FAIL floor never below 5%: 6% gain with 0 gap is still under the 10% minimum -> none  got true want false
+27/29 cases held
+mutation: noise floor ignores the null gap
+FAIL 12% but null gaps of 7.5% (floor 15%) -> none  got "X" want "none"
+FAIL floor is 2x the larger null gap of the two, not the smaller  got "X" want "none"
+FAIL large gain with a large gap (40% gain, floor 50%) -> none  got "X" want "none"
+26/29 cases held
+mutation: repeat pass not required (a main-pass win stands)
+FAIL wins in the main pass only -> unconfirmed  got "X" want "unconfirmed"
+FAIL R1 binary wins only in the main pass -> not offered  got true want false
+27/29 cases held
