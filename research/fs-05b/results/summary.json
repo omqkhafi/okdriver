@@ -1,0 +1,68 @@
+{
+ "byLabel": {
+  "correct": {
+   "runs": 32,
+   "finished": 32,
+   "defects": 0,
+   "retried": 0,
+   "dnf": 0,
+   "overloaded": 2
+  },
+  "null-a": {
+   "runs": 150,
+   "finished": 150,
+   "defects": 0,
+   "retried": 0,
+   "dnf": 0,
+   "overloaded": 0
+  },
+  "null-b": {
+   "runs": 150,
+   "finished": 150,
+   "defects": 0,
+   "retried": 0,
+   "dnf": 0,
+   "overloaded": 0
+  },
+  "s2": {
+   "runs": 600,
+   "finished": 600,
+   "defects": 0,
+   "retried": 0,
+   "dnf": 0,
+   "overloaded": 95
+  },
+  "s3": {
+   "runs": 60,
+   "finished": 60,
+   "defects": 0,
+   "retried": 0,
+   "dnf": 0,
+   "overloaded": 0
+  },
+  "s3q": {
+   "runs": 12,
+   "finished": 12,
+   "defects": 0,
+   "retried": 0,
+   "dnf": 0,
+   "overloaded": 0
+  },
+  "s3x": {
+   "runs": 30,
+   "finished": 30,
+   "defects": 0,
+   "retried": 0,
+   "dnf": 0,
+   "overloaded": 10
+  }
+ },
+ "total": {
+  "runs": 1034,
+  "finished": 1034,
+  "defects": 0,
+  "retried": 0,
+  "dnf": 0,
+  "overloaded": 107
+ }
+}
