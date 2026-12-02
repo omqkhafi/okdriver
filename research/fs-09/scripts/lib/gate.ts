@@ -101,7 +101,7 @@ export type Impl = { name: string; decode: Decode };
 export function crafted(): { name: string; type: TypeName; fmt: Fmt; payload: number[]; expect: string }[] {
   const be8 = (hi: number, lo: number) => [hi >>> 24 & 255, hi >>> 16 & 255, hi >>> 8 & 255, hi & 255, lo >>> 24 & 255, lo >>> 16 & 255, lo >>> 8 & 255, lo & 255];
   const txt = (s: string) => [...enc.encode(s)];
-  return [
+  const list: { name: string; type: TypeName; fmt: Fmt; payload: number[]; expect: string }[] = [
     { name: 'int8n binary 2^53-1', type: 'int8n', fmt: 'binary', payload: be8(0x1fffff, 0xffffffff), expect: 'n9007199254740991' },
     { name: 'int8n binary 2^53', type: 'int8n', fmt: 'binary', payload: be8(0x200000, 0), expect: 'throws range' },
     { name: 'int8n binary -2^53', type: 'int8n', fmt: 'binary', payload: be8(0xffe00000 | 0, 0), expect: 'throws range' },
@@ -122,7 +122,8 @@ export function crafted(): { name: string; type: TypeName; fmt: Fmt; payload: nu
     { name: 'bytea text bad digit', type: 'bytea', fmt: 'text', payload: txt('\\xzz'), expect: 'throws digit' },
     { name: 'numeric binary short', type: 'numeric', fmt: 'binary', payload: [0, 1, 0, 0], expect: 'throws len' },
     { name: 'uuid binary 15 bytes', type: 'uuid', fmt: 'binary', payload: new Array(15).fill(0), expect: 'throws len' },
-  ].map((c) => ({ ...c, expect: c.expect.startsWith('throws') ? c.expect : 'c0=' + c.expect }));
+  ];
+  return list.map((c) => ({ ...c, expect: c.expect.startsWith('throws') ? c.expect : 'c0=' + c.expect }));
 }
 export function craftedMessage(payload: number[]): Uint8Array {
   const n = payload.length;

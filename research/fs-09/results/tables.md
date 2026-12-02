@@ -272,6 +272,29 @@
 | M-12 | 1 | 0 | 1 | 1.23 |
 <!-- /table:codegen-by-cell -->
 
+<!-- table:third-pass -->
+| type | runtime | interp | jit | aot | class on the third pass alone |
+| --- | --- | --- | --- | --- | --- |
+| int2 | Node 24 | B +29 | B +57 | B +57 | binary |
+|  | Bun 1.4.5 | B +34 | B +56 | B +58 | binary |
+|  | workerd | B +28 | B +58 | B +58 | binary |
+| int8n | Node 24 | B +28 | B +69 | B +68 | binary |
+|  | Bun 1.4.5 | B +31 | B +56 | B +52 | binary |
+|  | workerd | B +33 | B +68 | B +71 | binary |
+| timestamptz | Node 24 | B +26 | B +28 | B +27 | binary |
+|  | Bun 1.4.5 | B +41 | B +37 | B +37 | binary |
+|  | workerd | ~ +7 | B +11 | ~ +9 | no stand |
+| date | Node 24 | B +13 | ~ +10 | B +11 | no stand |
+|  | Bun 1.4.5 | B +25 | B +32 | B +28 | binary |
+|  | workerd | ~ +7 | ~ +7 | ~ +4 | no stand |
+| uuid | Node 24 | B +22 | B +17 | B +21 | binary |
+|  | Bun 1.4.5 | B +39 | B +36 | B +41 | binary |
+|  | workerd | B +40 | B +35 | B +38 | binary |
+| bytea | Node 24 | B +32 | B +35 | B +35 | binary |
+|  | Bun 1.4.5 | B +19 | B +24 | B +20 | binary |
+|  | workerd | B +40 | B +51 | B +39 | binary |
+<!-- /table:third-pass -->
+
 <!-- table:backend-ratio -->
 | runtime | interp / jit | interp / aot | jit / aot |
 | --- | --- | --- | --- |
@@ -300,50 +323,50 @@
 | cell | runtime | interp text | jit text | aot text | interp binary | jit binary | aot binary |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-int2 | Node 24 | 74.5 | 74.5 | 74.5 | 74.5 | 74.5 | 74.5 |
-| T-int2 | Bun 1.4.5 | 92.5 | 75.7 | 57.0 | 84.1 | 79.9 | 71.5 |
-| T-int2 | workerd | 37.2 | 37.2 | 37.2 | 37.2 | 37.2 | 37.4 |
+| T-int2 | Bun 1.4.5 | 116 | 93.7 | 93.3 | 117 | 99.5 | 77.8 |
+| T-int2 | workerd | 37.3 | 37.2 | 37.2 | 37.3 | 37.2 | 37.4 |
 | T-int4 | Node 24 | 74.5 | 74.5 | 74.5 | 74.5 | 74.5 | 74.5 |
-| T-int4 | Bun 1.4.5 | 92.5 | 79.9 | 71.5 | 79.9 | 57.0 | 67.3 |
-| T-int4 | workerd | 37.2 | 37.3 | 37.2 | 37.2 | 45.2 | 45.1 |
+| T-int4 | Bun 1.4.5 | 114 | 99.5 | 90.2 | 120 | 52.9 | 80.9 |
+| T-int4 | workerd | 37.3 | 37.6 | 37.2 | 37.3 | 37.2 | 37.4 |
 | T-int8b | Node 24 | 185 | 185 | 185 | 218 | 213 | 209 |
-| T-int8b | Bun 1.4.5 | 194 | 198 | 219 | 219 | 206 | 215 |
-| T-int8b | workerd | 122 | 115 | 113 | 96.4 | 122 | 123 |
+| T-int8b | Bun 1.4.5 | 261 | 241 | 241 | 268 | 154 | 178 |
+| T-int8b | workerd | 114 | 114 | 113 | 125 | 120 | 119 |
 | T-int8n | Node 24 | 96.2 | 96.2 | 96.2 | 96.2 | 101 | 103 |
-| T-int8n | Bun 1.4.5 | 101 | 88.3 | 79.9 | 85.5 | 84.1 | 92.5 |
-| T-int8n | workerd | 53.8 | 53.8 | 53.9 | 54.0 | 53.8 | 54.0 |
+| T-int8n | Bun 1.4.5 | 116 | 104 | 112 | 127 | 113 | 80.5 |
+| T-int8n | workerd | 53.9 | 53.8 | 54.1 | 54.4 | 55.6 | 55.1 |
 | T-float8 | Node 24 | 992 | 992 | 992 | 127 | 127 | 127 |
-| T-float8 | Bun 1.4.5 | 437 | 459 | 370 | 96.7 | 50.5 | 57.0 |
-| T-float8 | workerd | 629 | 627 | 627 | 76.6 | 76.8 | 76.8 |
+| T-float8 | Bun 1.4.5 | 644 | 584 | 585 | 104 | 113 | 108 |
+| T-float8 | workerd | 627 | 626 | 628 | 76.6 | 76.8 | 77.1 |
 | T-numeric | Node 24 | 901 | 901 | 901 | 535 | 535 | 535 |
-| T-numeric | Bun 1.4.5 | 437 | 425 | 412 | 736 | 774 | 766 |
-| T-numeric | workerd | 570 | 570 | 569 | 393 | 395 | 394 |
+| T-numeric | Bun 1.4.5 | 614 | 596 | 501 | 870 | 851 | 922 |
+| T-numeric | workerd | 570 | 570 | 571 | 392 | 393 | 395 |
 | T-bool | Node 24 | 74.5 | 74.5 | 74.5 | 74.5 | 74.5 | 74.5 |
-| T-bool | Bun 1.4.5 | 96.7 | 75.7 | 57.0 | 92.5 | 67.3 | 79.9 |
-| T-bool | workerd | 37.3 | 37.3 | 45.4 | 37.3 | 37.3 | 37.2 |
+| T-bool | Bun 1.4.5 | 104 | 87.1 | 93.3 | 132 | 90.2 | 87.1 |
+| T-bool | workerd | 37.3 | 37.4 | 37.4 | 37.3 | 37.2 | 37.2 |
 | T-text | Node 24 | 1177 | 1177 | 1168 | 1154 | 1154 | 1154 |
-| T-text | Bun 1.4.5 | 459 | 421 | 433 | 437 | 450 | 446 |
-| T-text | workerd | 716 | 712 | 716 | 716 | 716 | 716 |
+| T-text | Bun 1.4.5 | 564 | 447 | 529 | 551 | 518 | 558 |
+| T-text | workerd | 716 | 715 | 715 | 716 | 715 | 717 |
 | T-timestamptz | Node 24 | 490 | 490 | 490 | 496 | 505 | 505 |
-| T-timestamptz | Bun 1.4.5 | 265 | 278 | 282 | 320 | 278 | 278 |
-| T-timestamptz | workerd | 275 | 274 | 274 | 275 | 276 | 275 |
+| T-timestamptz | Bun 1.4.5 | 396 | 311 | 381 | 316 | 350 | 347 |
+| T-timestamptz | workerd | 277 | 275 | 276 | 276 | 281 | 280 |
 | T-date | Node 24 | 491 | 491 | 491 | 491 | 491 | 491 |
-| T-date | Bun 1.4.5 | 273 | 257 | 286 | 299 | 244 | 257 |
-| T-date | workerd | 276 | 275 | 275 | 275 | 275 | 275 |
+| T-date | Bun 1.4.5 | 286 | 294 | 399 | 385 | 347 | 398 |
+| T-date | workerd | 275 | 276 | 275 | 276 | 276 | 276 |
 | T-uuid | Node 24 | 1800 | 1801 | 1801 | 2246 | 2246 | 2246 |
-| T-uuid | Bun 1.4.5 | 412 | 421 | 421 | 912 | 883 | 912 |
-| T-uuid | workerd | 1063 | 1066 | 1066 | 1465 | 1467 | 1464 |
+| T-uuid | Bun 1.4.5 | 616 | 497 | 557 | 1074 | 1008 | 1157 |
+| T-uuid | workerd | 1063 | 1066 | 1068 | 1465 | 1463 | 1464 |
 | T-bytea | Node 24 | 981 | 981 | 982 | 981 | 981 | 981 |
-| T-bytea | Bun 1.4.5 | 353 | 374 | 349 | 374 | 383 | 358 |
-| T-bytea | workerd | 712 | 712 | 713 | 715 | 715 | 715 |
+| T-bytea | Bun 1.4.5 | 570 | 546 | 546 | 402 | 442 | 512 |
+| T-bytea | workerd | 713 | 713 | 711 | 713 | 713 | 717 |
 | T-jsonb | Node 24 | 2808 | 2809 | 2809 | 2808 | 2809 | 2809 |
-| T-jsonb | Bun 1.4.5 | 837 | 778 | 770 | 774 | 812 | 820 |
-| T-jsonb | workerd | 1605 | 1605 | 1608 | 1605 | 1615 | 1605 |
+| T-jsonb | Bun 1.4.5 | 1054 | 1150 | 1150 | 1150 | 1054 | 1150 |
+| T-jsonb | workerd | 1603 | 1603 | 1603 | 1603 | 1609 | 1609 |
 | M-4 | Node 24 | 490 | 490 | 490 | 498 | 497 | 496 |
-| M-4 | Bun 1.4.5 | 231 | 244 | 236 | 252 | 240 | 236 |
-| M-4 | workerd | 293 | 293 | 294 | 296 | 296 | 294 |
+| M-4 | Bun 1.4.5 | 301 | 329 | 312 | 340 | 320 | 284 |
+| M-4 | workerd | 294 | 294 | 295 | 297 | 296 | 295 |
 | M-12 | Node 24 | 2551 | 2425 | 2425 | 2365 | 2233 | 2229 |
-| M-12 | Bun 1.4.5 | 803 | 766 | 707 | 909 | 855 | 855 |
-| M-12 | workerd | 1544 | 1486 | 1479 | 1464 | 1403 | 1396 |
+| M-12 | Bun 1.4.5 | 1046 | 1000 | 1084 | 1293 | 1234 | 1234 |
+| M-12 | workerd | 1548 | 1486 | 1481 | 1471 | 1398 | 1408 |
 <!-- /table:alloc -->
 
 <!-- table:alloc-instruments -->
@@ -355,11 +378,11 @@
 | Node 24 | V8 --trace-gc arithmetic | obj2 | 40.0 | 40.0 | 6 gc lines |
 | Node 24 | V8 --trace-gc arithmetic | obj4 | 56.4 | 56.0 | 7 gc lines |
 | Node 24 | V8 --trace-gc arithmetic | u8-100 | 200 | 200 | 6 gc lines |
-| Bun 1.4.5 | JSC eden collections x calibrated bytes | obj2 | 29.8 | 32.0 | 11 eden, 1 full |
-| Bun 1.4.5 | JSC eden collections x calibrated bytes | obj4 | 47.0 | 48.0 | 13 eden, 2 full |
-| Bun 1.4.5 | JSC eden collections x calibrated bytes | u8-100 | 163 | 160 | 12 eden, 2 full |
+| Bun 1.4.5 | JSC eden collections x calibrated bytes | obj2 | 24.1 | 32.0 | 7 eden, 2 full |
+| Bun 1.4.5 | JSC eden collections x calibrated bytes | obj4 | 55.0 | 48.0 | 12 eden, 2 full |
+| Bun 1.4.5 | JSC eden collections x calibrated bytes | u8-100 | 206 | 160 | 12 eden, 2 full |
 | workerd | V8 --trace-gc arithmetic | obj2 | 20.1 | - | 4 gc lines |
-| workerd | V8 --trace-gc arithmetic | obj4 | 28.2 | - | 4 gc lines |
+| workerd | V8 --trace-gc arithmetic | obj4 | 28.1 | - | 4 gc lines |
 | workerd | V8 --trace-gc arithmetic | u8-100 | 148 | - | 5 gc lines |
 <!-- /table:alloc-instruments -->
 
@@ -378,9 +401,9 @@
 | Bun 1.4.5 | M-4 binary | 1492 | 11.4 | 2.37 / 180 / 39.4 | 45.1 / 182 / 75.6 | 32.1 |
 | Bun 1.4.5 | M-12 binary | 3234 | 13.9 | 1.65 / 350 / 168 | 106 / 397 / 254 | 159 |
 | Bun 1.4.5 | M-12 text | 3037 | 13.2 | 1.50 / 447 / 379 | 82.8 / 492 / 297 | 255 |
-| workerd | M-4 binary | 1492 | 0.00 | 0.00 / 300 / 106 | refused here (code generation not allowed now) | 100 |
-| workerd | M-12 binary | 3234 | 0.00 | 0.00 / 300 / 256 | refused here (code generation not allowed now) | 300 |
-| workerd | M-12 text | 3037 | 0.00 | 0.00 / 600 / 367 | refused here (code generation not allowed now) | 300 |
+| workerd | M-4 binary | 1492 | n/m | n/m / 300 / 106 | refused here (code generation not allowed now) | 100 |
+| workerd | M-12 binary | 3234 | n/m | n/m / 300 / 256 | refused here (code generation not allowed now) | 300 |
+| workerd | M-12 text | 3037 | n/m | n/m / 600 / 367 | refused here (code generation not allowed now) | 300 |
 <!-- /table:one-time -->
 
 <!-- table:aot-size -->
