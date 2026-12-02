@@ -69,3 +69,28 @@ thr = statements per second at 2048 callers (median [min, max] of 5); p99.9 and 
 | latency-aware | 14.5k [14.1k, 15.4k] | 14.9 | 101.7 [102.6] | 133.0 [151.0] | 147.1 [150.6] | 150.7 [161.9] | 34.6 | 0.31 | 0 |
 | rtt-aware | 14.8k [14.1k, 15.3k] | 11.8 | 56.1 [58.5] | 102.6 [123.5] | 100.9 [101.2] | 126.4 [143.8] | 35.3 | 0.32 | 0 |
 
+## s3
+
+### d20|m0-fast|standalone|on   (open rates 24.8k / 39.7k statements/s)
+
+| config | thr median [min, max] | cpu closed | p99.9 @0.5 | p99.9 @0.8 | slow p99 @0.5 | slow p99 @0.8 | cpu @0.5 | util | retries |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| fixed:128 | 49.6k [48.2k, 49.7k] | 8.1 | 29.0 [44.3] | 31.8 [35.1] | - | - | 14.5 | 0.40 | 0 |
+| rtt-aware | 48.4k [47.8k, 49.3k] | 7.2 | 34.1 [37.3] | 31.9 [60.7] | - | - | 13.1 | 0.35 | 0 |
+
+### loop|m0-fast|standalone|on   (open rates 37.6k / 60.1k statements/s)
+
+| config | thr median [min, max] | cpu closed | p99.9 @0.5 | p99.9 @0.8 | slow p99 @0.5 | slow p99 @0.8 | cpu @0.5 | util | retries |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| fixed:128 | 75.1k [72.1k, 79.8k] | 10.5 | 96.3 [362.3] | 549.9 [1248.0] | - | - | 21.4 | 0.78 | 0 |
+| rtt-aware | 72.7k [62.6k, 74.0k] | 11.1 | 1961.0 [2970.0] | 434.6 [2048.0] | - | - | 49.7 | 0.76 | 0 |
+
+## s3x
+
+### loop|m0-fast|standalone|on   (open rates 37.6k / 60.1k statements/s)
+
+| config | thr median [min, max] | cpu closed | p99.9 @0.5 | p99.9 @0.8 | slow p99 @0.5 | slow p99 @0.8 | cpu @0.5 | util | retries |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| control | 16.2k [14.9k, 17.0k] | 20.0 | 4290.0 [4433.0]* | 4449.0 [4629.0]* | - | - | 83.8 | 0.53 | 0 |
+| fixed:16 | 73.2k [65.0k, 76.3k] | 10.0 | 28.1 [128.2] | 107.6 [199.2] | - | - | 20.4 | 0.75 | 0 |
+

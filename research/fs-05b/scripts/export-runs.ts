@@ -38,12 +38,10 @@ if (import.meta.main) {
   const plans = process.argv.slice(2);
   const have: Record<string, string> = {};
   if (existsSync(out)) for (const l of readFileSync(out, 'utf8').split('\n').slice(1)) if (l) { const a = JSON.parse(l); (have[a[0]] ??= '') ; have[a[0]] += l + '\n'; }
-  const fresh = new Set<string>();
-  for (const plan of plans.length ? plans : ['null', 's2', 's3', 's4', 'correct']) {
+  for (const plan of plans.length ? plans : ['null', 's2', 's3', 's3x', 's3q', 's4', 'correct']) {
     if (!existsSync(RAW + `${plan}.jsonl`)) continue;
     const rows = terse(plan);
-    for (const r of rows) fresh.add(r.l);
-    for (const l of fresh) delete have[l];
+    for (const r of rows) delete have[r.l];
     const byLabel = new Map<string, TRun[]>(); for (const r of rows) (byLabel.get(r.l) ?? byLabel.set(r.l, []).get(r.l)!).push(r);
     for (const [l, rs] of byLabel) have[l] = rs.map((r) => JSON.stringify(toArray(r))).join('\n') + '\n';
     console.log(plan, rows.length, 'runs');

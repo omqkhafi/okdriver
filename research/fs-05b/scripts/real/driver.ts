@@ -11,7 +11,7 @@ const c = (rtt: Cell['rtt'], mix: string, shape: Cell['shape'], sharing: boolean
 export const DIRECT_CELLS: Cell[] = [c('loop', 'm0-fast', 'standalone', true), c('d4', 'm0-fast', 'standalone', true), c('d20', 'm0-fast', 'standalone', true), c('loop', 'm2-sleep50-1', 'standalone', true), c('d20', 'm2-sleep50-1', 'standalone', true)];
 export const S2_CONFIGS = ['control', 'fixed:16', 'fixed:64', 'fixed:128', 'fixed:256', 'rtt-aware', 'aimd', 'latency-aware'];
 interface Arm { label: string; config: string }
-interface PlanCell { cell: Cell; arms: Arm[]; fracs: number[]; fastTarget?: number }
+interface PlanCell { cell: Cell; arms: Arm[]; fracs: number[]; fastTarget?: number; runs?: number; pauseMs?: number; tstarFrom?: string }
 const arms = (label: string, configs: string[]): Arm[] => configs.map((config) => ({ label, config }));
 export const PLANS: Record<string, PlanCell[]> = {
   // step 1: the same policy twice (arms a and b), two policies, on the cells of step 2
@@ -19,6 +19,11 @@ export const PLANS: Record<string, PlanCell[]> = {
   s2: DIRECT_CELLS.map((cell) => ({ cell, arms: arms('s2', S2_CONFIGS), fracs: [0.5, 0.8] })),
   // step 3: PgBouncer 1.26.1 listens on 55432 (FS05B_PG_PORT unchanged), Postgres on another port; reduced cells, two policies
   s3: [c('loop', 'm0-fast', 'standalone', true), c('d20', 'm0-fast', 'standalone', true)].map((cell) => ({ cell, arms: arms('s3', ['fixed:128', 'rtt-aware']), fracs: [0.5, 0.8] })),
+  // step 3, attribution (outside the rule): loopback behind PgBouncer with control and fixed:16, at the open rates of plan s3 (T* taken from s3), to see whether the waits seen at depth 128 follow the depth
+  s3x: [{ cell: c('loop', 'm0-fast', 'standalone', true), arms: arms('s3x', ['control', 'fixed:16']), fracs: [0.5, 0.8], tstarFrom: 's3' }],
+  // step 3, query-count check: PgBouncer's own statement count against the proxy's count of statements sent and results delivered, per run (PgBouncer started with stats_period = 1,
+  // pauses between runs so that the 250 ms samples of the admin console bracket each run). Closed loop only, through the proxy (loopback through the zero-delay proxy).
+  s3q: (['loopT', 'd20'] as const).map((rtt) => ({ cell: c(rtt, 'm0-fast', 'standalone', true), arms: arms('s3q', ['fixed:128', 'rtt-aware']), fracs: [], runs: 3, pauseMs: 2500 })),
   // step 4: sharing off, delayed, 100,000 fast statements per open-loop run (no fastTarget override)
   s4: [c('d4', 'm0-fast', 'standalone', false), c('d20', 'm0-fast', 'standalone', false)].map((cell) => ({ cell, arms: arms('s4', ['control', 'latency-aware']), fracs: [0.5, 0.8] })),
 };
@@ -51,6 +56,7 @@ export async function runPlan(plan: string, filter?: string): Promise<void> {
   startProxies([...need]);
   process.on('exit', stopProxies);
   await sleep(1500);
+  let pause = 0;
   const exec = async (spec: RunSpec): Promise<RunResult | undefined> => {
     const k = runKey(spec);
     while (!finished(lines.get(k))) {
@@ -68,6 +74,7 @@ export async function runPlan(plan: string, filter?: string): Promise<void> {
       console.log(`${spec.label} ${cellId(spec.cell)} ${spec.config} ${loadId(spec.load)} run${spec.run} try${attempt}: ${r.ok ? `thr=${r.thr.toFixed(0)} p999=${r.fastP999.toFixed(2)} slowP99=${r.slowP99.toFixed(1)} cpu=${r.cpuUsPerStmt.toFixed(1)}us util=${r.util.toFixed(2)}${r.overloaded ? ' OVERLOADED' : ''} defects=${JSON.stringify(r.defects)}` : 'FAILED ' + r.error}`);
       if (timedOut) { console.log('watchdog fired: leaving the process so that the supervisor restarts it with clean connections'); process.exit(3); }
       if (!r.ok) await sleep(1000);
+      else if (pause) await sleep(pause);
     }
     return lines.get(k)!.find((x) => x.ok);
   };
@@ -76,11 +83,15 @@ export async function runPlan(plan: string, filter?: string): Promise<void> {
   for (const pc of cells) {
     if (filter && !cellId(pc.cell).includes(filter)) continue;
     const med: number[] = [];
-    for (let run = 0; run < 5; run++) for (const a of pc.arms) await exec({ cell: pc.cell, config: a.config, label: a.label, load: { kind: 'closed', n: 2048 }, run });
-    for (const a of pc.arms) { const t = agg(Array.from({ length: 5 }, (_, i) => lines.get(runKey({ cell: pc.cell, config: a.config, label: a.label, load: { kind: 'closed', n: 2048 }, run: i }))?.find((x) => x.ok)?.thr ?? NaN)).med; if (Number.isFinite(t)) med.push(t); }
-    const tstar = Math.max(...med);
+    pause = pc.pauseMs ?? 0;
+    const N = pc.runs ?? 5;
+    for (let run = 0; run < N; run++) for (const a of pc.arms) await exec({ cell: pc.cell, config: a.config, label: a.label, load: { kind: 'closed', n: 2048 }, run });
+    for (const a of pc.arms) { const t = agg(Array.from({ length: N }, (_, i) => lines.get(runKey({ cell: pc.cell, config: a.config, label: a.label, load: { kind: 'closed', n: 2048 }, run: i }))?.find((x) => x.ok)?.thr ?? NaN)).med; if (Number.isFinite(t)) med.push(t); }
+    let tstar = Math.max(...med);
+    if (pc.tstarFrom) { const ls = loadLines(RAW + `${pc.tstarFrom}.jsonl`); const m = new Map<string, number[]>(); for (const [, att] of ls) { const r = att.find((x) => x.ok); if (r && cellId(r.spec.cell) === cellId(pc.cell) && r.spec.load.kind === 'closed') (m.get(r.spec.config) ?? m.set(r.spec.config, []).get(r.spec.config)!).push(r.thr); } tstar = Math.max(...[...m.values()].map((v) => agg(v).med)); }
+    if (!pc.fracs.length) continue;
     console.log(`${cellId(pc.cell)} T*=${tstar.toFixed(0)} (stmts per unit ${stmtsPerUnit(pc.cell.shape)})`);
-    for (const frac of pc.fracs) for (let run = 0; run < 5; run++) for (const a of pc.arms)
+    for (const frac of pc.fracs) for (let run = 0; run < N; run++) for (const a of pc.arms)
       await exec({ cell: pc.cell, config: a.config, label: a.label, load: { kind: 'open', rate: Math.round(frac * tstar), frac, fastTarget: pc.fastTarget }, run });
   }
   stopProxies(); process.exit(0);

@@ -35,3 +35,25 @@ units each candidate is outside noise, by metric: {"control":{"thr":5,"cpu":13,"
 
 oracle bound (best fixed D per unit, throughput): D* reaches median 1.000 of it, worst 0.941 over 5 units
 
+## real, behind PgBouncer 1.26.1, sharing on
+
+units 6, valid 6; excluded: {}
+
+fixed D*: **fixed:128** (within noise of the best in 6 of 6 units); candidates fixed:128, rtt-aware
+
+default: **fixed:128**; units each candidate is outside noise: {"fixed:128":0,"rtt-aware":1}
+
+
+wins somewhere against the baseline **fixed:128** (worst run beats the baseline's best run by a factor of at least 1 + max(margin, floor)):
+
+- fixed:128: 0 unit-metrics in 0 units
+- rtt-aware: 0 unit-metrics in 0 units
+
+each fixed depth against rtt-aware (rtt-aware as the reference, same within-noise test):
+
+- fixed:128: within noise of rtt-aware in 6 of 6 units; worse than rtt-aware: none; rtt-aware worse than it: loop|m0-fast|standalone|on#open0.5 p999:-1935.9% cpu:-132.1%
+
+units each candidate is outside noise, by metric: {"fixed:128":{},"rtt-aware":{"p999":1,"cpu":1}}; units with aliased rows: 0
+
+oracle bound (best fixed D per unit, throughput): D* reaches median 1.000 of it, worst 1.000 over 2 units
+

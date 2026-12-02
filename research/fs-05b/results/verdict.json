@@ -574,6 +574,90 @@
     "medianRatioOfDstarToBestFixedThroughput": 1,
     "worstRatio": 0.9411190631099544
    }
+  },
+  {
+   "set": "s3",
+   "title": "real, behind PgBouncer 1.26.1, sharing on",
+   "units": 6,
+   "validUnits": 6,
+   "excluded": {},
+   "unitList": [
+    "d20|m0-fast|standalone|on#closed2048",
+    "d20|m0-fast|standalone|on#open0.5",
+    "d20|m0-fast|standalone|on#open0.8",
+    "loop|m0-fast|standalone|on#closed2048",
+    "loop|m0-fast|standalone|on#open0.5",
+    "loop|m0-fast|standalone|on#open0.8"
+   ],
+   "fixedD": {
+    "grid": [
+     16,
+     64,
+     128,
+     256
+    ],
+    "score": [
+     {
+      "k": "fixed:128",
+      "d": 128,
+      "within": 6,
+      "regret": 1.05081204994984
+     }
+    ],
+    "dstar": "fixed:128"
+   },
+   "candidates": [
+    "fixed:128",
+    "rtt-aware"
+   ],
+   "failsPerCandidate": {
+    "fixed:128": 0,
+    "rtt-aware": 1
+   },
+   "failsByMetric": {
+    "fixed:128": {},
+    "rtt-aware": {
+     "p999": 1,
+     "cpu": 1
+    }
+   },
+   "failingUnitsList": {
+    "fixed:128": [],
+    "rtt-aware": [
+     "loop|m0-fast|standalone|on#open0.5 p999+cpu p999:1935.9% cpu:132.1%"
+    ]
+   },
+   "aliasedUnits": 0,
+   "default": "fixed:128",
+   "baseline": "fixed:128",
+   "baselineSkippedUnits": [],
+   "wins": {
+    "fixed:128": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    },
+    "rtt-aware": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    }
+   },
+   "fixedVsRttAware": {
+    "fixed:128": {
+     "units": 6,
+     "withinNoiseOfRttAware": 6,
+     "fixedWorseThanRttAware": [],
+     "rttAwareWorseThanFixed": [
+      "loop|m0-fast|standalone|on#open0.5 p999:-1935.9% cpu:-132.1%"
+     ]
+    }
+   },
+   "oracleBound": {
+    "unitsCompared": 2,
+    "medianRatioOfDstarToBestFixedThroughput": 1,
+    "worstRatio": 1
+   }
   }
  ]
 }
