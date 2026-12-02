@@ -69,11 +69,15 @@ if (plants) {
 // toy
 if (toy) blocks.toy = table(["scenario", "expected", "got"], toy.scenarios.map((s: any) => [s.scenario, s.expected, s.ok ? s.got : `**${s.got}**`]));
 // supplementary
-for (const m of ["sweep", "naive", "beta"]) {
+for (const m of ["sweep", "naive", "remap", "beta"]) {
   const d = rd<any>(`results/supp-${m}.json`); if (!d) continue;
   const rows = d.rows.map((r: any) => { const ok = r.runs.filter((x: any) => !x.timedOut); return [r.variant, r.size, r.sites, r.runs.length, ok.length ? s1(median(ok.map((x: any) => x.wallMs))) : r.runs.at(-1).killedForMemory ? "killed at the memory cap" : "timed out", ok.length ? mb(Math.max(...ok.map((x: any) => x.rssMB * 1e6))) : "-", ok.length ? N(ok[0].types) : "-", ok.length ? N(ok[0].instantiations) : "-", ok.length ? ok[0].errors : "-", ok[0]?.first ?? ""] });
   blocks[`supp-${m}`] = (m === "beta" ? `Compiler: ${d.compiler}.\n\n` : "") + table(["variant", "tables", "call sites", "runs", "wall s (median)", "peak MB", "Types", "Instantiations", "diagnostics", "first diagnostic"], rows);
 }
+// ablation
+{ const d = rd<any>("results/ablation.json"); if (d) blocks.ablation = table(["variant", "ablation", "largest checkExpression, ms (one traced run)", "largest call sites", "tests diagnostics", "unused negatives"], d.rows.map((r: any) => [r.variant, r.ablation, r.maxExprMs, r.topSites.map((x: any) => `${x.site} ${x.ms}`).join(", "), r.testsDiagnostics, r.unusedNegatives])) }
+// dominators
+for (const k of ["generated-500", "inferred-500"]) { const d = rd<any>(`results/dominators-${k}.json`); if (!d) continue; const agg = new Map<string, { n: number; ms: number }>(); for (const e of d.relatedTo) { const key = `${e.source} to ${e.target}`; const x = agg.get(key) ?? { n: 0, ms: 0 }; x.n++; x.ms += e.ms; agg.set(key, x) } blocks[`dom-${k}`] = table(["source type", "target type", "of the 12 largest events", "ms together"], [...agg].map(([key, v]) => { const [a, b] = key.split(" to "); return [`\`${a}\``, `\`${b}\``, v.n, v.ms.toFixed(0)] })) }
 // per-cell facts
 { const rows = cells.sort((a, b) => a.variant.localeCompare(b.variant) || a.size - b.size).map((c) => [c.variant, c.size, N(c.schema.columns), N(c.schema.foreignKeys), N(c.schema.bytes["schema.ts"]), c.finished ? "yes" : "no", c.tests.finished ? (c.tests.ok ? "pass" : "FAIL") : "did not finish", c.tests.finished ? s1(c.tests.checkMs) : "-"]); blocks.facts = table(["variant", "tables", "columns", "foreign keys", "schema.ts bytes", "cell finished", "collapse check", "tests program check s"], rows) }
 

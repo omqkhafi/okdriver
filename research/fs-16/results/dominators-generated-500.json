@@ -1,0 +1,101 @@
+{
+ "variant": "generated",
+ "size": 500,
+ "note": "dev trace run, tracing overhead included; durations in ms",
+ "relatedTo": [
+  {
+   "ms": 195.7,
+   "source": "NonNullable<ColValue<C>>",
+   "target": "Ordered"
+  },
+  {
+   "ms": 155.8,
+   "source": "QCols[C] & ColValue<C> & {}",
+   "target": "Ordered"
+  },
+  {
+   "ms": 152.2,
+   "source": "NonNullable<ColValue<C>>",
+   "target": "Ordered"
+  },
+  {
+   "ms": 119.8,
+   "source": "NonNullable<ColValue<C>>",
+   "target": "Ordered"
+  },
+  {
+   "ms": 108.1,
+   "source": "NonNullable<ColValue<C>>",
+   "target": "Ordered"
+  },
+  {
+   "ms": 108.1,
+   "source": "QCols[C] & ColValue<C> & {}",
+   "target": "Ordered"
+  },
+  {
+   "ms": 96.7,
+   "source": "NonNullable<ColValue<C>>",
+   "target": "Ordered"
+  },
+  {
+   "ms": 89.6,
+   "source": "NonNullable<ColValue<C>>",
+   "target": "Ordered"
+  },
+  {
+   "ms": 83.4,
+   "source": "QCols[C] & ColValue<C> & {}",
+   "target": "Ordered"
+  },
+  {
+   "ms": 83,
+   "source": "NonNullable<ColValue<C>>",
+   "target": "Ordered"
+  },
+  {
+   "ms": 81.4,
+   "source": "NonNullable<ColValue<C>>",
+   "target": "Ordered"
+  },
+  {
+   "ms": 80.4,
+   "source": "NonNullable<ColValue<C>>",
+   "target": "Ordered"
+  }
+ ],
+ "expressions": [
+  {
+   "ms": 384.8,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 384.8,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 349.4,
+   "text": " db.select(\"users\").columns(\"users.id\", \"users.name\").where(\"users.email\", \"=\", \"a@b.c\").first"
+  },
+  {
+   "ms": 349.3,
+   "text": " db.select(\"users\").columns(\"users.id\", \"users.name\").where(\"users.email\", \"=\", \"a@b.c\")"
+  },
+  {
+   "ms": 277.4,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 277.4,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 277.1,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 276.9,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  }
+ ]
+}
