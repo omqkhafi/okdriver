@@ -1,0 +1,2 @@
+2026-12-02T14:05:14Z
+rules.json was amended twice after its first freeze (13:51:56Z, sha d427bb0f...) and before the first measurement run: (1) the candidate td-latin1-checked was added to W2; (2) B-call was reworded to the smallest non-inlinable call. Smoke runs (2 to 3 runs per series, results discarded) happened before this final freeze; they were used to debug the harness, not to choose candidates or thresholds. The rule section, thresholds and ship set were not touched.

@@ -1,0 +1,5 @@
+{
+ "functionAtStartup": true,
+ "functionInRequest": false,
+ "ua": "Cloudflare-Workers"
+}

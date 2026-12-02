@@ -1,0 +1,186 @@
+{
+  "id": "FS-12-rules-v1",
+  "written": "before any measurement; applied by scripts/rule.ts; exercised on invented numbers by scripts/rule-toy.ts; cell and candidate names are checked against the running suite by scripts/drive.ts",
+  "roadmap_row": {
+    "question": "Where does CPU go across runtimes, and does native help?",
+    "prototype": "Micro-benchmarks for string decoding, BigInt, object creation, buffer handling; a WASM kernel for bulk decode.",
+    "measurement": "Cost per operation per runtime; boundary-crossing cost.",
+    "decision_rule": "Optional accelerator only at 30% or more gain on a named workload."
+  },
+  "runtimes": {
+    "node22": "Node 22 (V8), the machine's Node, version recorded",
+    "node24": "Node 24 (V8), 24.23.0 fetched into work/",
+    "node26": "Node 26 (V8), 26.14.0 fetched into work/",
+    "bun": "Bun 1.4.5 release (JavaScriptCore), `bun --revision` recorded",
+    "workerd": "workerd as pinned in package.json (1.20261118.1; V8 with Workers limits), compatibilityDate 2026-11-01; what it refuses is probed and recorded"
+  },
+  "ship_runtimes": [
+    "node22",
+    "node24",
+    "node26",
+    "bun",
+    "workerd"
+  ],
+  "ship_runtimes_note": "Fixed before measuring: the package targets Node and Bun transports and Workers, so an accelerator ships only if it qualifies on all five. The verdict script also prints which runtimes qualify on their own; that is an observation and gates nothing.",
+  "workloads": {
+    "W1": {
+      "what": "Decode a buffer of N DataRow messages of M columns (text int4, text int8 to bigint, text, text timestamp to Date at millisecond precision, treated as UTC) into plain objects with NULLs as null. Input is a Uint8Array; the reference is a hand-written JS decoder.",
+      "cells": [
+        "W1-n10-m4",
+        "W1-n10-m8",
+        "W1-n1000-m4",
+        "W1-n1000-m8",
+        "W1-n20000-m4",
+        "W1-n20000-m8"
+      ],
+      "js_candidates": [
+        "js-ref",
+        "js-lit",
+        "js-gen"
+      ],
+      "accelerator_candidates": [
+        "wasm",
+        "wasm-lit"
+      ],
+      "reported_only_candidates": [
+        "wasm-nocopy"
+      ],
+      "accelerator": "WASM bulk decoder (kernel/decode.c): copy-in, call, column-oriented layout in linear memory, read back into JS objects",
+      "named_for_rule": true
+    },
+    "W2": {
+      "what": "UTF-8 bytes to string, K strings per call from one buffer.",
+      "cells": [
+        "W2-s4",
+        "W2-s8",
+        "W2-s16",
+        "W2-s32",
+        "W2-s16-na",
+        "W2-l1k",
+        "W2-l4k",
+        "W2-l16k",
+        "W2-l64k",
+        "W2-l16k-na"
+      ],
+      "js_candidates": [
+        "textdecoder-shared",
+        "textdecoder-new",
+        "ascii-concat",
+        "ascii-apply",
+        "ascii-array",
+        "td-latin1-checked",
+        "buffer-utf8",
+        "buffer-latin1-checked"
+      ],
+      "accelerator": "none built: a WASM kernel cannot create a JS string, so it can only classify bytes; no accelerator candidate exists for W2",
+      "named_for_rule": false
+    },
+    "W3": {
+      "what": "BigInt: int8 text parse, bigint from 8 bytes, bigint versus number, consumption.",
+      "cells": [
+        "W3-parse-s",
+        "W3-parse-m",
+        "W3-parse-l",
+        "W3-bytes-s",
+        "W3-bytes-l",
+        "W3-sum"
+      ],
+      "js_candidates": [
+        "str-BigInt",
+        "num-BigInt",
+        "halves",
+        "acc-bigint",
+        "dv-getBigInt64",
+        "shift-halves",
+        "buf-readBigInt64BE",
+        "number-only",
+        "sum-bigint",
+        "sum-number"
+      ],
+      "accelerator": "none built: BigInt values are created in JS whatever produced the bits; the W1 kernel's int8 column is measured inside W1",
+      "named_for_rule": false
+    },
+    "W4": {
+      "what": "Object creation per row from already-decoded values.",
+      "cells": [
+        "W4-m4",
+        "W4-m8"
+      ],
+      "js_candidates": [
+        "literal",
+        "class",
+        "fromEntries",
+        "assign-loop",
+        "generated"
+      ],
+      "generated_note": "Function() source generation; reported as refused where it throws",
+      "accelerator": "none",
+      "named_for_rule": false
+    },
+    "W5": {
+      "what": "Buffer handling: views versus copies, DataView versus manual shifts, concatenation.",
+      "cells": [
+        "W5-slice-16",
+        "W5-slice-256",
+        "W5-slice-4k",
+        "W5-slice-64k",
+        "W5-int32",
+        "W5-int16",
+        "W5-concat-64",
+        "W5-concat-8k"
+      ],
+      "js_candidates": [
+        "subarray",
+        "slice",
+        "alloc-set",
+        "buffer-view",
+        "buffer-copy",
+        "dv-shared",
+        "dv-new",
+        "shifts",
+        "buffer-readInt",
+        "concat-set",
+        "buffer-concat"
+      ],
+      "accelerator": "none",
+      "named_for_rule": false
+    },
+    "B": {
+      "what": "Boundary cost of the WASM kernel module on its own: the smallest call that cannot be inlined (one i32 in, one i32 out, rotating over eight distinct targets on each side; a void call to one target is inlined away and measures the loop), and a copy of N bytes in and out.",
+      "cells": [
+        "B-call",
+        "B-copy-16",
+        "B-copy-256",
+        "B-copy-4k",
+        "B-copy-64k",
+        "B-copy-1m"
+      ],
+      "named_for_rule": false
+    }
+  },
+  "protocol": {
+    "interleave": "per cell, round r runs candidates in order (series A), then in reverse order (series B); both series are the same code, so B is the null twin of A",
+    "warmup_rounds_dropped": 2,
+    "runs_per_series": 15,
+    "reported_median": "median of the 15 series-A values (ns per operation, one operation = one decoded row, string, value, object, slice, read or copy; ops per call stated per cell)",
+    "batch": "per candidate and cell: double the call count from 1 until one timed run takes at least 20 ms, then scale to a target of 50 ms; the count then stays fixed for that candidate, cell and runtime",
+    "timer": "performance.now() inside the runtime around the loop; CPU time from process.cpuUsage() where it exists, else from /proc ticks read by the driver",
+    "null_gap": "|medianA - medianB| / mean(medianA, medianB) for the same candidate and cell",
+    "equality_gate": "every non-reference implementation is compared with the reference on every edge case and on the cell's own input before it is timed; an implementation that differs on any is excluded and reported as unequal; a thrown error counts as equal only if the reference throws the same message"
+  },
+  "rule": {
+    "applies_to": "workloads with named_for_rule true; each of their cells is judged on its own",
+    "gain": "1 - median_ns(best accelerator candidate) / median_ns(best JS candidate), medians of series A in the same cell and runtime; boundary costs are inside both numbers because the accelerator candidates include copy-in and read-back",
+    "gain_sensitivity": "also printed: throughput reading, median_ns(best JS) / median_ns(accel) - 1; it is a report, it gates nothing",
+    "best_js": "the lowest median among js_candidates that were available and equal on that runtime (js-gen is unavailable where Function is refused)",
+    "best_accelerator": "the lowest median among accelerator_candidates that were available and equal on that runtime; reported_only_candidates never count",
+    "threshold": 0.3,
+    "noise_floor": "max(0.05, 2 * max(null gap of the best JS candidate, null gap of the best accelerator candidate)) in the same cell and runtime",
+    "cell_qualifies_on_runtime": "gain >= threshold AND gain > noise floor AND the accelerator was equal on every case",
+    "cell_qualifies": "cell_qualifies_on_runtime on every runtime in ship_runtimes; a runtime with no usable data counts as not qualified",
+    "workload_verdict": "list of qualifying cells; an accelerator is proposed for a named workload only if at least one of its cells qualifies, and only for the qualifying cells",
+    "excluded_from_gain": "one-time costs: module compile, instantiate, memory growth to steady state, and js-gen source generation are reported separately and are not in the per-call numbers"
+  },
+  "planted_fault": "kernel/decode.c built with -DPLANTED_SKIP stops after half the rows and leaves timestamps at zero; it must fail the equality gate on every runtime; its timing, if the gate were ignored, must show a qualifying gain (so the fault is real and the gate is what catches it)",
+  "toy_test": "scripts/rule-toy.ts applies scripts/rule.ts to invented numbers; every clause must flip an outcome"
+}

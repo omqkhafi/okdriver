@@ -1,0 +1,30 @@
+FS-12 rule on invented numbers (scripts/rule-toy.ts). The baseline qualifies; each other line flips one clause.
+
+PASS  [(control)] baseline: 40% on all five
+      qualifies=true (expected true); throughput reading passes=true; node22: gain 40.0%, floor 5.0%; no objection
+PASS  [threshold] gain 29% on all five
+      qualifies=false (expected false); throughput reading passes=true; node22: gain 29.0%, floor 5.0%; gain 29.0% is below 30%
+PASS  [threshold is >=] gain exactly 30% on all five
+      qualifies=true (expected true); throughput reading passes=true; node22: gain 30.0%, floor 5.0%; no objection
+PASS  [every runtime in ship_runtimes] 40% on four runtimes, 20% on workerd
+      qualifies=false (expected false); throughput reading passes=false; workerd: gain 20.0%, floor 5.0%; gain 20.0% is below 30%
+PASS  [noise floor] 40% but null gap 25% (floor 50%)
+      qualifies=false (expected false); throughput reading passes=true; node22: gain 40.0%, floor 44.4%; gain 40.0% is not outside the noise floor 44.4%
+PASS  [floor does not block a clear win] 40%, null gap 4% (floor 8%): inside the floor of 5% would not matter, 8% is below 40%
+      qualifies=true (expected true); throughput reading passes=true; node22: gain 40.0%, floor 7.8%; no objection
+PASS  [equality gate] accelerator fails equality, would win by 40%
+      qualifies=false (expected false); throughput reading passes=false; node22: gain n/a, floor n/a; wasm failed the equality gate and was excluded; wasm-lit failed the equality gate and was excluded; no usable accelerator candidate
+PASS  [missing data is not a pass] one runtime has no run file
+      qualifies=false (expected false); throughput reading passes=false; bun: gain n/a, floor n/a; no run file for this runtime: not qualified
+PASS  [best JS is among the available ones] js-gen unavailable everywhere; 25% against js-gen would fail, 45% against js-lit passes
+      qualifies=true (expected true); throughput reading passes=true; node22: gain 45.5%, floor 5.0%; no objection
+PASS  [best JS is among the available ones (counterpart)] same numbers with js-gen at 80 ns: 25% only
+      qualifies=false (expected false); throughput reading passes=true; node22: gain 25.0%, floor 5.0%; gain 25.0% is below 30%
+PASS  [reported_only candidates never count] only wasm-nocopy (report only) wins big
+      qualifies=false (expected false); throughput reading passes=false; node22: gain 8.0%, floor 5.0%; gain 8.0% is below 30%
+PASS  [sensitivity reading gates nothing] gain 25%: fails as time reduction, passes as throughput +33%
+      qualifies=false (expected false); throughput reading passes=true; node22: gain 25.0%, floor 5.0%; gain 25.0% is below 30%
+PASS  [best of the accelerator candidates] best accelerator is the generic one
+      qualifies=true (expected true); throughput reading passes=true; node22: gain 45.0%, floor 5.0%; no objection
+
+all 13 toy expectations held
