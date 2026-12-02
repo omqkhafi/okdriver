@@ -1,0 +1,14 @@
+0/1978958|744|BEGIN 744
+0/1978958|744|table public.item: INSERT: id[integer]:1 name[text]:'o''brien' qty[integer]:882 price[numeric]:null seen[timestamp without time zone]:null doc[bytea]:null
+0/1978A40|744|table public.item: INSERT: id[integer]:2 name[text]:'ünïcode' qty[integer]:669 price[numeric]:21590.48 seen[timestamp without time zone]:null doc[bytea]:null
+0/1978AD8|744|table public.item: INSERT: id[integer]:3 name[text]:'plain text' qty[integer]:960 price[numeric]:79340.67 seen[timestamp without time zone]:'2024-05-13 04:59:55' doc[bytea]:null
+0/1978B78|744|table public.item: INSERT: id[integer]:4 name[text]:'ünïcode' qty[integer]:199 price[numeric]:71407.03 seen[timestamp without time zone]:'2026-11-26 22:42:25' doc[bytea]:null
+0/1978C18|744|table public.item: INSERT: id[integer]:5 name[text]:'gamma delta' qty[integer]:114 price[numeric]:22215.01 seen[timestamp without time zone]:'2022-06-05 02:57:23' doc[bytea]:'\x317a4c554
+0/1978D18|744|COMMIT 744 (at 2026-12-02 14:37:53.379543+00)
+0/197E190|745|BEGIN 745
+0/197E190|745|table public.item: INSERT: id[integer]:6 name[text]:'o''brien' qty[integer]:59 price[numeric]:25209.67 seen[timestamp without time zone]:'2020-11-19 20:12:40' doc[bytea]:'\x36643847326e5
+0/19836A8|745|table public.item_full: INSERT: id[integer]:6 name[text]:'gamma delta' qty[integer]:360 price[numeric]:37929.23 seen[timestamp without time zone]:'2023-04-07 02:27:53' doc[bytea]:'\x6461
+0/19837F0|745|COMMIT 745 (at 2026-12-02 14:37:53.382008+00)
+0/1983828|746|BEGIN 746
+0/1983828|746|table public.item: UPDATE: id[integer]:6 name[text]:'o''brien' qty[integer]:4242 price[numeric]:25209.67 seen[timestamp without time zone]:'2020-11-19 20:12:40' doc[bytea]:unchanged-toas
+0/19838E0|746|table public.item_full: UPDATE: old-key: id[integer]:6 name[text]:'gamma delta' qty[integer]:360 price[numeric]:37929.23 seen[timestamp without time zone]:'2023-04-07 02:27:53' doc[bytea

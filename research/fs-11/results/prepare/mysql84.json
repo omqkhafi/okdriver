@@ -1,0 +1,78 @@
+{
+ "unit": "mysql84",
+ "engine": "mysql",
+ "image": "mysql:8.4",
+ "digest": "sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00",
+ "version": "8.4.13",
+ "settings": {
+  "gtid_mode": "ON",
+  "enforce_gtid_consistency": "ON",
+  "log_bin": "1",
+  "binlog_format": "ROW",
+  "binlog_row_image": "FULL",
+  "binlog_row_metadata": "FULL",
+  "binlog_checksum": "CRC32",
+  "server_id": "1"
+ },
+ "oracleTool": "mysqlbinlog  Ver 8.4.9 for Linux on x86_64 (MySQL Community Server - GPL)",
+ "initial": {
+  "gtidSet": "f2d61e50-ee5d-11f1-8975-de485c72865c:1-8",
+  "file": "binlog.000003",
+  "offset": 805
+ },
+ "catalogA": "id,name,qty,price,seen,doc",
+ "catalogB": "id,name,qty,price,seen,doc,note",
+ "evidence": {
+  "largestDocBytes": 200000,
+  "binlogFiles": [
+   "binlog.000001",
+   "binlog.000002",
+   "binlog.000003",
+   "binlog.000004"
+  ]
+ },
+ "expectedTxns": 48,
+ "oracleTxns": 48,
+ "oracleOps": 101,
+ "workloadSha256": "f5a69be7c8ce408745fb3d157296061a311caddcb5e94c53c7a9685ceb7c1fc9",
+ "rulesSha256": "62dfe9a6d5c6042fbfc9ff1fab2bdb092b099b634c0b707eca302717c8f98e84",
+ "inventory": {
+  "unit": "mysql84",
+  "oracleTool": "mysqlbinlog  Ver 8.4.9 for Linux on x86_64 (MySQL Community Server - GPL)",
+  "hits": {
+   "event header timestamp": true,
+   "server id": true,
+   "end_log_pos": true,
+   "CRC32": true,
+   "GTID_NEXT": true,
+   "last_committed": true,
+   "sequence_number": true,
+   "rbr_only": true,
+   "original_committed_timestamp": true,
+   "immediate_commit_timestamp": true,
+   "original_commit_timestamp comment line (readable rendering of the value above)": true,
+   "transaction_length": true,
+   "original_server_version and immediate_server_version": true,
+   "Query thread_id": true,
+   "Query exec_time and error_code": true,
+   "Xid number": true,
+   "DDL statement text": true,
+   "session context of a DDL (SET TIMESTAMP, sql_mode, charset, collation, time zone)": true,
+   "default database of a DDL (use)": true,
+   "table name and database (Table_map)": true,
+   "table id (mapped to number)": true,
+   "Table_map optional metadata flags": true,
+   "row event flags (STMT_END_F)": true,
+   "row images by ordinal": true,
+   "column type name, meta, nullable": true,
+   "column names (optional metadata, not printed by mysqlbinlog)": null,
+   "Rotate: next file name": true,
+   "Previous-GTIDs and Format_description": true,
+   "heartbeat event (log file name, position)": null
+  },
+  "matched": 27,
+  "notShown": [],
+  "protocolNative": 2,
+  "unnamedHeaderKeys": []
+ }
+}

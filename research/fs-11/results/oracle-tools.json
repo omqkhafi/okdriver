@@ -1,0 +1,18 @@
+[
+ {
+  "line": "84",
+  "repo": "https://repo.mysql.com/yum/mysql-8.4-community/el/9/x86_64/",
+  "rpm": "mysql-community-client-8.4.9-1.el9.x86_64.rpm",
+  "rpmSha256": "0ac7c9e3a0193b65286dad7a97ecdec663dbe52b697c3bf131bbf80dd09fa51f",
+  "binarySha256": "0f23d4cced412c09373164a952f0787cb2c563425fe835af48580a7e8fe52370",
+  "signature": "V4 RSA/SHA256 OK against the key in the server image"
+ },
+ {
+  "line": "97",
+  "repo": "https://repo.mysql.com/yum/mysql-9.7-community/el/9/x86_64/",
+  "rpm": "mysql-community-client-9.7.1-1.el9.x86_64.rpm",
+  "rpmSha256": "6ca7ad601b9d32e9c8bfba5b107f14029e5293c3e3e32bc159979063e2867a8f",
+  "binarySha256": "1070b9c3c3af89d422e555632ffe34e52ac8bfc45c6a35128f4ff1fbe2eb2f63",
+  "signature": "V4 RSA/SHA256 OK against the key in the server image"
+ }
+]

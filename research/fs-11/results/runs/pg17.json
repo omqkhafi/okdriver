@@ -1,0 +1,230 @@
+{
+ "unit": "pg17",
+ "engine": "postgres",
+ "rulesSha256": "62dfe9a6d5c6042fbfc9ff1fab2bdb092b099b634c0b707eca302717c8f98e84",
+ "modes": {
+  "immediate": {
+   "policy": "immediate",
+   "fault": null,
+   "runs": 13,
+   "cuts": 321,
+   "byObserved": {
+    "mid-txn": 117,
+    "after-commit": 95,
+    "before-commit": 106,
+    "between": 3
+   },
+   "byPlanned": {
+    "mid-txn": 83,
+    "after-commit": 81,
+    "random": 77,
+    "before-commit": 80
+   },
+   "conns": 332,
+   "errors": {},
+   "slotRetries": 0,
+   "lost": 0,
+   "duplicate": 0,
+   "partial": 0,
+   "corrupt": 0,
+   "order": 0,
+   "rolledBackLeak": 0,
+   "unfinishedRuns": 0,
+   "perRun": [
+    [
+     29,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     19,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     23,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     23,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     26,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     25,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     17,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     18,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     27,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     29,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     25,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "ms": 14735
+  },
+  "batched3": {
+   "policy": "batched3",
+   "fault": null,
+   "runs": 5,
+   "cuts": 140,
+   "byObserved": {
+    "mid-txn": 45,
+    "before-commit": 51,
+    "after-commit": 44
+   },
+   "byPlanned": {
+    "random": 37,
+    "before-commit": 36,
+    "mid-txn": 33,
+    "after-commit": 34
+   },
+   "conns": 145,
+   "errors": {},
+   "slotRetries": 0,
+   "lost": 0,
+   "duplicate": 102,
+   "partial": 0,
+   "corrupt": 0,
+   "order": 0,
+   "rolledBackLeak": 0,
+   "unfinishedRuns": 0,
+   "perRun": [
+    [
+     30,
+     0,
+     25,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     20,
+     0,
+     11,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     21,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     22,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     23,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "ms": 6264
+  }
+ }
+}

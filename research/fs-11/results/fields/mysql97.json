@@ -1,0 +1,142 @@
+{
+ "unit": "mysql97",
+ "engine": "mysql",
+ "rulesSha256": "62dfe9a6d5c6042fbfc9ff1fab2bdb092b099b634c0b707eca302717c8f98e84",
+ "alignment": "aligned",
+ "completeGroups": 48,
+ "oracleTxns": 48,
+ "heartbeatEvents": 7,
+ "wireHeartbeatFrames": 7,
+ "relationEvents": 1,
+ "readerCounts": {
+  "2": 48,
+  "4": 3,
+  "15": 2,
+  "16": 47,
+  "19": 91,
+  "27": 7,
+  "30": 40,
+  "31": 35,
+  "32": 18,
+  "33": 48,
+  "35": 2
+ },
+ "intent": {
+  "binaryRowDoc": "bytes:00ff41",
+  "expected": "bytes:00ff41",
+  "ok": true
+ },
+ "extKeys": {
+  "heartbeat": [
+   "logFile"
+  ],
+  "begin": [
+   "flags",
+   "gno",
+   "headerTime",
+   "immediateCommitTsUs",
+   "lastCommitted",
+   "originalCommitTsUs",
+   "sequenceNumber",
+   "serverId",
+   "serverUuid",
+   "transactionLength"
+  ],
+  "insert": [
+   "tableId",
+   "typeCodes",
+   "typeMeta"
+  ],
+  "commit": [
+   "xid"
+  ],
+  "update": [
+   "tableId",
+   "typeCodes",
+   "typeMeta"
+  ],
+  "delete": [
+   "tableId",
+   "typeCodes",
+   "typeMeta"
+  ],
+  "relation": [
+   "ddl",
+   "ddlDb",
+   "threadId"
+  ]
+ },
+ "fields": {
+  "kind.sequence": {
+   "checked": 48,
+   "mismatch": 0,
+   "shown": true
+  },
+  "txn.id": {
+   "checked": 48,
+   "mismatch": 0,
+   "shown": true
+  },
+  "commit.time": {
+   "checked": 48,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.table": {
+   "checked": 100,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.after.values": {
+   "checked": 521,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.after.complete": {
+   "checked": 82,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.before.key": {
+   "checked": 28,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.before.full": {
+   "checked": 56,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.columns.names": {
+   "checked": 100,
+   "mismatch": 0,
+   "shown": true
+  },
+  "relation.marker": {
+   "checked": 1,
+   "mismatch": 0,
+   "shown": true
+  },
+  "relation.table": {
+   "checked": 1,
+   "mismatch": 1,
+   "shown": true
+  },
+  "relation.columns": {
+   "checked": 1,
+   "mismatch": 1,
+   "shown": true
+  },
+  "heartbeat.event": {
+   "checked": 7,
+   "mismatch": 0,
+   "shown": true,
+   "note": "events 7, frames on the wire 7"
+  },
+  "event.position": {
+   "checked": 148,
+   "mismatch": 0,
+   "shown": true
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "rows": [
+  {
+   "file": "readers/binlog-rows.ts",
+   "who": "shared by MySQL and MariaDB",
+   "lines": 126
+  },
+  {
+   "file": "readers/binlog-core.ts",
+   "who": "shared by MySQL and MariaDB",
+   "lines": 113
+  },
+  {
+   "file": "readers/mysql.ts",
+   "who": "MySQL only",
+   "lines": 80
+  },
+  {
+   "file": "readers/mariadb.ts",
+   "who": "MariaDB only",
+   "lines": 39
+  },
+  {
+   "file": "readers/pgoutput.ts",
+   "who": "PostgreSQL only",
+   "lines": 157
+  },
+  {
+   "file": "readers/common.ts",
+   "who": "all three (delivery and the planted faults)",
+   "lines": 16
+  }
+ ],
+ "binlogShared": 239,
+ "mysqlOnly": 80,
+ "mariadbOnly": 39,
+ "sharedPercentOfBinlogReaderCode": 66.8
+}

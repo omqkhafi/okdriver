@@ -1,0 +1,144 @@
+{
+ "unit": "mariadb1011",
+ "engine": "mariadb",
+ "rulesSha256": "62dfe9a6d5c6042fbfc9ff1fab2bdb092b099b634c0b707eca302717c8f98e84",
+ "alignment": "aligned",
+ "completeGroups": 48,
+ "oracleTxns": 48,
+ "heartbeatEvents": 6,
+ "wireHeartbeatFrames": 6,
+ "relationEvents": 1,
+ "readerCounts": {
+  "2": 1,
+  "4": 3,
+  "15": 2,
+  "16": 47,
+  "19": 91,
+  "23": 40,
+  "24": 35,
+  "25": 18,
+  "27": 6,
+  "161": 3,
+  "162": 48,
+  "163": 3
+ },
+ "intent": {
+  "binaryRowDoc": "bytes:00ff41",
+  "expected": "bytes:00ff41",
+  "ok": true
+ },
+ "extKeys": {
+  "begin": [
+   "ddl",
+   "domain",
+   "gtidFlags",
+   "seq",
+   "serverId",
+   "standalone"
+  ],
+  "insert": [
+   "tableId",
+   "typeCodes",
+   "typeMeta"
+  ],
+  "commit": [
+   "xid"
+  ],
+  "update": [
+   "tableId",
+   "typeCodes",
+   "typeMeta"
+  ],
+  "delete": [
+   "tableId",
+   "typeCodes",
+   "typeMeta"
+  ],
+  "relation": [
+   "ddl",
+   "ddlDb",
+   "threadId"
+  ],
+  "heartbeat": [
+   "logFile"
+  ]
+ },
+ "fields": {
+  "kind.sequence": {
+   "checked": 48,
+   "mismatch": 0,
+   "shown": true
+  },
+  "txn.id": {
+   "checked": 48,
+   "mismatch": 0,
+   "shown": true
+  },
+  "commit.time": {
+   "checked": 48,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.table": {
+   "checked": 100,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.after.values": {
+   "checked": 521,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.after.complete": {
+   "checked": 82,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.before.key": {
+   "checked": 28,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.before.full": {
+   "checked": 56,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.columns.names": {
+   "checked": 100,
+   "mismatch": 100,
+   "shown": true,
+   "examples": [
+    "insert fs11.item in 0-1-4: reader  oracle - catalogue id,name,qty,price,seen,doc",
+    "insert fs11.item in 0-1-4: reader  oracle - catalogue id,name,qty,price,seen,doc",
+    "insert fs11.item in 0-1-4: reader  oracle - catalogue id,name,qty,price,seen,doc"
+   ]
+  },
+  "relation.marker": {
+   "checked": 1,
+   "mismatch": 0,
+   "shown": true
+  },
+  "relation.table": {
+   "checked": 1,
+   "mismatch": 1,
+   "shown": true
+  },
+  "relation.columns": {
+   "checked": 1,
+   "mismatch": 1,
+   "shown": true
+  },
+  "heartbeat.event": {
+   "checked": 6,
+   "mismatch": 0,
+   "shown": true,
+   "note": "events 6, frames on the wire 6"
+  },
+  "event.position": {
+   "checked": 148,
+   "mismatch": 0,
+   "shown": true
+  }
+ }
+}
