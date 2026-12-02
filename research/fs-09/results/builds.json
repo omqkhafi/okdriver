@@ -1,0 +1,45 @@
+{
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logicalCpus": 4,
+  "kernel": "6.18.44-fc-v1098",
+  "arch": "x64",
+  "memGiB": 16
+ },
+ "node22": {
+  "role": "driver only",
+  "path": "/opt/node22/bin/node",
+  "version": "v22.23.5",
+  "v8": "12.4.254.21-node.57"
+ },
+ "node24": {
+  "version": "v24.23.0 v8 13.6.233.17-node.66"
+ },
+ "bun": {
+  "version": "1.4.5",
+  "revision": "1.4.5+a7733435c",
+  "onPath": "1.4.4"
+ },
+ "workerd": {
+  "pinnedInPackageJson": "1.20261118.1",
+  "version": "workerd 2026-11-18",
+  "compatibilityDate": "2026-11-01",
+  "compatibilityFlags": []
+ },
+ "docker": "Docker version 29.9.3, build 5457199",
+ "postgres": {
+  "server": "PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "image": "mirror.gcr.io/library/postgres:19.0",
+  "digest": "mirror.gcr.io/library/postgres@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e",
+  "settings": [
+   "Etc/UTC",
+   "ISO, MDY",
+   "1",
+   "hex",
+   "UTF8",
+   "UTF8"
+  ],
+  "capturedBy": "scripts/capture.ts",
+  "benchRows": 128
+ }
+}

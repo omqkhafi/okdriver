@@ -1,0 +1,30 @@
+ok   50% faster in both passes -> X
+ok   9.9% in both passes is below the 10% minimum -> none
+ok   exactly 10% in both passes clears the minimum -> X
+ok   12% but null gaps of 7.5% (floor 15%) -> none
+ok   floor is 2x the larger null gap of the two, not the smaller
+ok   floor never below 5%: 6% gain with 0 gap is still under the 10% minimum -> none
+ok   wins in the main pass only -> unconfirmed
+ok   wins in the repeat pass only -> unconfirmed
+ok   X wins in main, Y wins in repeat -> contradicted
+ok   Y clearly faster in both passes -> Y
+ok   a candidate unequal to the server in the repeat pass -> n/a
+ok   no repeat pass -> n/a
+ok   large gain with a large gap (40% gain, floor 50%) -> none
+ok   R1 binary wins on all three back ends on all runtimes -> offered
+ok   R1 binary wins on two back ends, ties on the third -> class none on that runtime, not offered
+ok   R1 binary wins on two of three runtimes -> not offered
+ok   R1 text clearly faster on all back ends -> text-wins
+ok   R1 a runtime with no data -> not offered
+ok   R1 binary wins only in the main pass -> not offered
+ok   R1 a back end that is unequal on one runtime is left out of the pairs; the others decide
+ok   R1 control cell: the same function in both formats (equal numbers) -> no pair stands
+ok   R2 jit and aot tie, both 3x faster than interp -> roadmap strategy supported, codegen justified, jit-vs-aot all none
+ok   R2 workerd-like runtime (code generation refused in a request): roadmap strategy picks aot
+ok   R2 aot 30% faster than jit in 3 cells, text variant only (3 of 30 units) -> roadmap (jit) has 3 losses: supported with named exceptions
+ok   R2 aot 30% faster than jit in 3 cells, both variants (6 of 30 units) -> not supported
+ok   classification thresholds: 0 supported, 3 exceptions, 4 not supported
+ok   R2 codegen justified needs 24 of 30 units: 24 -> true, 23 -> false
+ok   R2 strategy interp: loses whenever a generated back end beats it
+ok   R2 a unit whose repeat pass contradicts is not a loss
+29/29 cases held
