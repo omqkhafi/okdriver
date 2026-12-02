@@ -190,6 +190,14 @@ Instrument demonstration, not a fault of the API: with the assertions weakened t
 | inferred-naive | 500 | 40 | 1 | timed out | - | - | - | - |  |
 <!-- END supp-naive -->
 
+<!-- BEGIN supp-remap -->
+| variant | tables | call sites | runs | wall s (median) | peak MB | Types | Instantiations | diagnostics | first diagnostic |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| inferred-remap | 100 | 35 | 3 | 71.71 | 336 | 100,139 | 7,562,057 | 0 |  |
+| inferred-remap | 200 | 36 | 1 | timed out | - | - | - | - |  |
+| inferred-remap | 300 | 38 | 1 | timed out | - | - | - | - |  |
+<!-- END supp-remap -->
+
 <!-- BEGIN supp-beta -->
 Compiler: Version 7.1.0-beta.
 
@@ -198,6 +206,31 @@ Compiler: Version 7.1.0-beta.
 | generated | 500 | 40 | 3 | 3.35 | 270 | 223,402 | 74,489 | 0 |  |
 | inferred | 500 | 40 | 3 | 29.28 | 2,854 | 761,095 | 939,402 | 0 |  |
 <!-- END supp-beta -->
+
+<!-- BEGIN ablation -->
+| variant | ablation | largest checkExpression, ms (one traced run) | largest call sites | tests diagnostics | unused negatives |
+| --- | --- | --- | --- | --- | --- |
+| generated | control | 340.2 | 15 340.2, 04 256, 05 199.4 | 0 | 0 |
+| generated | no-ordered-check | 314.2 | 15 314.2, 14 152.4, 13 108.8 | 1 | 1 |
+| generated | no-ordered-no-like-check | 332.9 | 15 332.9, 14 119.7, 12 84.2 | 2 | 2 |
+| inferred | control | 9429.2 | 15 9429.2, 20 4076.2, 13 4006.5 | 0 | 0 |
+| inferred | no-ordered-check | 8224.7 | 15 8224.7, 25 3811.6, 20 3722.1 | 1 | 1 |
+| inferred | no-ordered-no-like-check | 7966.3 | 15 7966.3, 20 3902.6, 25 3667.8 | 2 | 2 |
+<!-- END ablation -->
+
+<!-- BEGIN dom-generated-500 -->
+| source type | target type | of the 12 largest events | ms together |
+| --- | --- | --- | --- |
+| `NonNullable<ColValue<C>>` | `Ordered` | 9 | 1007 |
+| `QCols[C] & ColValue<C> & {}` | `Ordered` | 3 | 347 |
+<!-- END dom-generated-500 -->
+
+<!-- BEGIN dom-inferred-500 -->
+| source type | target type | of the 12 largest events | ms together |
+| --- | --- | --- | --- |
+| `JoinTargets<TableOf<L>> & J` | `TableName` | 7 | 7050 |
+| `(Inbound<TableName & TableOf<L>> \| FkTargets<TableName & TableOf<L>>) & JoinTargets<TableOf<L>>` | `TableName` | 5 | 5121 |
+<!-- END dom-inferred-500 -->
 
 <!-- BEGIN facts -->
 | variant | tables | columns | foreign keys | schema.ts bytes | cell finished | collapse check | tests program check s |

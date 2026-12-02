@@ -1,0 +1,157 @@
+{
+ "rulesSha256": "3eb0662930f34f46aff53e49d0ecf00187b9d8f4439c43a4bae7475ec583ff04",
+ "startedAt": "2026-12-02T17:45:57.836Z",
+ "note": "one run each, tracing on for the measured program; not a gated run",
+ "rows": [
+  {
+   "variant": "generated",
+   "ablation": "control",
+   "note": "unchanged",
+   "measuredErrors": 0,
+   "testsDiagnostics": 0,
+   "unusedNegatives": 0,
+   "testsCheckMs": 2665,
+   "traceRunCheckMs": 2552,
+   "maxExprMs": 340.2,
+   "topSites": [
+    {
+     "site": "15",
+     "ms": 340.2
+    },
+    {
+     "site": "04",
+     "ms": 256
+    },
+    {
+     "site": "05",
+     "ms": 199.4
+    }
+   ]
+  },
+  {
+   "variant": "generated",
+   "ablation": "no-ordered-check",
+   "note": "ordering operators take NonNullable<V> without the extends [Ordered] test",
+   "measuredErrors": 0,
+   "testsDiagnostics": 1,
+   "unusedNegatives": 1,
+   "testsCheckMs": 1158,
+   "traceRunCheckMs": 1429,
+   "maxExprMs": 314.2,
+   "topSites": [
+    {
+     "site": "15",
+     "ms": 314.2
+    },
+    {
+     "site": "14",
+     "ms": 152.4
+    },
+    {
+     "site": "13",
+     "ms": 108.8
+    }
+   ]
+  },
+  {
+   "variant": "generated",
+   "ablation": "no-ordered-no-like-check",
+   "note": "as above, and like takes string without the extends [string] test",
+   "measuredErrors": 0,
+   "testsDiagnostics": 2,
+   "unusedNegatives": 2,
+   "testsCheckMs": 1157,
+   "traceRunCheckMs": 1378,
+   "maxExprMs": 332.9,
+   "topSites": [
+    {
+     "site": "15",
+     "ms": 332.9
+    },
+    {
+     "site": "14",
+     "ms": 119.7
+    },
+    {
+     "site": "12",
+     "ms": 84.2
+    }
+   ]
+  },
+  {
+   "variant": "inferred",
+   "ablation": "control",
+   "note": "unchanged",
+   "measuredErrors": 0,
+   "testsDiagnostics": 0,
+   "unusedNegatives": 0,
+   "testsCheckMs": 36355,
+   "traceRunCheckMs": 39663,
+   "maxExprMs": 9429.2,
+   "topSites": [
+    {
+     "site": "15",
+     "ms": 9429.2
+    },
+    {
+     "site": "20",
+     "ms": 4076.2
+    },
+    {
+     "site": "13",
+     "ms": 4006.5
+    }
+   ]
+  },
+  {
+   "variant": "inferred",
+   "ablation": "no-ordered-check",
+   "note": "ordering operators take NonNullable<V> without the extends [Ordered] test",
+   "measuredErrors": 0,
+   "testsDiagnostics": 1,
+   "unusedNegatives": 1,
+   "testsCheckMs": 36173,
+   "traceRunCheckMs": 36636,
+   "maxExprMs": 8224.7,
+   "topSites": [
+    {
+     "site": "15",
+     "ms": 8224.7
+    },
+    {
+     "site": "25",
+     "ms": 3811.6
+    },
+    {
+     "site": "20",
+     "ms": 3722.1
+    }
+   ]
+  },
+  {
+   "variant": "inferred",
+   "ablation": "no-ordered-no-like-check",
+   "note": "as above, and like takes string without the extends [string] test",
+   "measuredErrors": 0,
+   "testsDiagnostics": 2,
+   "unusedNegatives": 2,
+   "testsCheckMs": 34172,
+   "traceRunCheckMs": 35325,
+   "maxExprMs": 7966.3,
+   "topSites": [
+    {
+     "site": "15",
+     "ms": 7966.3
+    },
+    {
+     "site": "20",
+     "ms": 3902.6
+    },
+    {
+     "site": "25",
+     "ms": 3667.8
+    }
+   ]
+  }
+ ]
+}
