@@ -1,0 +1,84 @@
+{
+ "cells": [
+  {
+   "id": "data-16k",
+   "stream": "data",
+   "chunking": "16k",
+   "chunks": 54,
+   "messages": 5025,
+   "bytes": 884402,
+   "counts": {
+    "ParseComplete": 5,
+    "BindComplete": 5,
+    "RowDescription": 5,
+    "DataRow": 5000,
+    "CommandComplete": 5,
+    "ReadyForQuery": 5
+   }
+  },
+  {
+   "id": "data-fragmented",
+   "stream": "data",
+   "chunking": "fragmented",
+   "chunks": 13912,
+   "messages": 5025,
+   "bytes": 884402,
+   "counts": {
+    "ParseComplete": 5,
+    "BindComplete": 5,
+    "RowDescription": 5,
+    "DataRow": 5000,
+    "CommandComplete": 5,
+    "ReadyForQuery": 5
+   }
+  },
+  {
+   "id": "mixed-16k",
+   "stream": "mixed",
+   "chunking": "16k",
+   "chunks": 18,
+   "messages": 4246,
+   "bytes": 293591,
+   "counts": {
+    "AuthSASL": 1,
+    "AuthSASLContinue": 1,
+    "AuthSASLFinal": 1,
+    "AuthOk": 1,
+    "ParameterStatus": 12,
+    "BackendKeyData": 1,
+    "ReadyForQuery": 401,
+    "ParseComplete": 400,
+    "BindComplete": 368,
+    "RowDescription": 368,
+    "DataRow": 2231,
+    "CommandComplete": 368,
+    "NoticeResponse": 61,
+    "ErrorResponse": 32
+   }
+  },
+  {
+   "id": "mixed-fragmented",
+   "stream": "mixed",
+   "chunking": "fragmented",
+   "chunks": 4598,
+   "messages": 4246,
+   "bytes": 293591,
+   "counts": {
+    "AuthSASL": 1,
+    "AuthSASLContinue": 1,
+    "AuthSASLFinal": 1,
+    "AuthOk": 1,
+    "ParameterStatus": 12,
+    "BackendKeyData": 1,
+    "ReadyForQuery": 401,
+    "ParseComplete": 400,
+    "BindComplete": 368,
+    "RowDescription": 368,
+    "DataRow": 2231,
+    "CommandComplete": 368,
+    "NoticeResponse": 61,
+    "ErrorResponse": 32
+   }
+  }
+ ]
+}

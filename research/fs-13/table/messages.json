@@ -1,0 +1,60 @@
+{
+  "id": "pg-backend-query-subset-v1",
+  "note": "Data file read by gen/generate.ts. Not the roadmap's DSL (which does not exist yet). Arrays and lists must be the last field of their message or variant.",
+  "framing": { "tag": "u8", "length": "i32be, counts itself and not the tag", "maxPayload": 1073741824, "unknownTagEvent": "unknownMessage" },
+  "types": {
+    "u8": "one unsigned byte, delivered as a number",
+    "i16": "big-endian signed, delivered as a number",
+    "i32": "big-endian signed, delivered as a number",
+    "cstring": "UTF-8 bytes up to a zero byte, delivered as a string",
+    "bytes": "fixed `size` bytes, or the rest of the body; delivered as (buf, off, len)",
+    "nbytes": "i32 length then that many bytes, -1 means NULL; delivered as (buf, off, len) with len -1 for NULL",
+    "array": "`count` names an earlier i16 or i32 field; each element runs the `of` fields and fires `event`",
+    "list": "elements run the `of` fields and fire `event` until the next byte is zero"
+  },
+  "messages": [
+    {
+      "name": "Authentication", "tag": "R",
+      "discriminator": { "name": "code", "type": "i32" },
+      "variants": [
+        { "name": "AuthenticationOk", "value": 0, "event": "authenticationOk", "fields": [] },
+        { "name": "AuthenticationCleartextPassword", "value": 3, "event": "authenticationCleartextPassword", "fields": [] },
+        { "name": "AuthenticationMD5Password", "value": 5, "event": "authenticationMD5Password", "fields": [{ "name": "salt", "type": "bytes", "size": 4 }] },
+        { "name": "AuthenticationSASL", "value": 10, "event": "authenticationSASL", "fields": [
+          { "name": "mechanisms", "type": "list", "event": "authenticationSASLMechanism", "of": [{ "name": "mechanism", "type": "cstring" }] }
+        ] },
+        { "name": "AuthenticationSASLContinue", "value": 11, "event": "authenticationSASLContinue", "fields": [{ "name": "data", "type": "bytes" }] },
+        { "name": "AuthenticationSASLFinal", "value": 12, "event": "authenticationSASLFinal", "fields": [{ "name": "data", "type": "bytes" }] }
+      ],
+      "unknownVariant": { "event": "authenticationUnknown", "carries": "code and the rest of the body as bytes" }
+    },
+    { "name": "ParameterStatus", "tag": "S", "event": "parameterStatus", "fields": [{ "name": "name", "type": "cstring" }, { "name": "value", "type": "cstring" }] },
+    { "name": "BackendKeyData", "tag": "K", "event": "backendKeyData", "fields": [{ "name": "pid", "type": "i32" }, { "name": "secret", "type": "i32" }] },
+    { "name": "ReadyForQuery", "tag": "Z", "event": "readyForQuery", "fields": [{ "name": "status", "type": "u8" }] },
+    { "name": "RowDescription", "tag": "T", "event": "rowDescription", "fields": [
+      { "name": "count", "type": "i16" },
+      { "name": "fields", "type": "array", "count": "count", "event": "rowDescriptionField", "of": [
+        { "name": "name", "type": "cstring" },
+        { "name": "tableOid", "type": "i32" },
+        { "name": "column", "type": "i16" },
+        { "name": "typeOid", "type": "i32" },
+        { "name": "typeSize", "type": "i16" },
+        { "name": "typeMod", "type": "i32" },
+        { "name": "format", "type": "i16" }
+      ] }
+    ] },
+    { "name": "DataRow", "tag": "D", "event": "dataRow", "fields": [
+      { "name": "count", "type": "i16" },
+      { "name": "columns", "type": "array", "count": "count", "event": "dataRowColumn", "of": [{ "name": "value", "type": "nbytes" }] }
+    ] },
+    { "name": "CommandComplete", "tag": "C", "event": "commandComplete", "fields": [{ "name": "commandTag", "type": "cstring" }] },
+    { "name": "ErrorResponse", "tag": "E", "event": "errorResponse", "fields": [
+      { "name": "fields", "type": "list", "event": "errorResponseField", "of": [{ "name": "code", "type": "u8" }, { "name": "value", "type": "cstring" }] }
+    ] },
+    { "name": "NoticeResponse", "tag": "N", "event": "noticeResponse", "fields": [
+      { "name": "fields", "type": "list", "event": "noticeResponseField", "of": [{ "name": "code", "type": "u8" }, { "name": "value", "type": "cstring" }] }
+    ] },
+    { "name": "ParseComplete", "tag": "1", "event": "parseComplete", "fields": [] },
+    { "name": "BindComplete", "tag": "2", "event": "bindComplete", "fields": [] }
+  ]
+}

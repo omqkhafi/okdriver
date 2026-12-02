@@ -1,0 +1,280 @@
+{
+ "runtimeOfDriver": "v24.22.3",
+ "configs": [
+  "node24 cwd=study TZ=UTC LANG=C",
+  "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8",
+  "node22 (repo default) cwd=study",
+  "bun 1.4.5 cwd=study TZ=UTC",
+  "bun 1.4.5 cwd=/ TZ=Asia/Kolkata"
+ ],
+ "outputs": 20,
+ "allEqual": true,
+ "rows": [
+  {
+   "path": "cores/generated/s0-generic.ts",
+   "committed": "1fac136178ee191a09ea9983572ae8dac193bd42b28d2f0aef0f965a5ce753c0",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/generated/s1-switch.ts",
+   "committed": "0be347346abf87810c2e6dd7569a89e606d9bdebc51333c3b4a8be2fb0f535a2",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/generated/s2-no-alloc.ts",
+   "committed": "e8dc01fc9ef7954947db193185e7a0bef74b52fd5b764c03d8fb65fb95019df1",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/generated/s3-fixed-width.ts",
+   "committed": "d80d75fd5ae4db70643264467b77b08cea8c53605454522be1c0a37645c7408a",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/drop-field-s0.ts",
+   "committed": "4c9f94bed00a967c49fdf4a289bd2cafd2f4a76a682f0208fb8b5c63c32431e3",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/mis-dispatch-s0.ts",
+   "committed": "a38d9d3e0875a00b6d04f66c09b75b02b11d7534fa2410ef8e23b0d757451223",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/drop-field-s1.ts",
+   "committed": "1e63e91d22d0fca996bea7de7797fe7283eaa14d7a7adbc3511ad28761785a11",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/mis-dispatch-s1.ts",
+   "committed": "8a7784b664f82e17cdf5a9397ab7efd4602a822db2887726f0f97650d17b1c4d",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/drop-field-s2.ts",
+   "committed": "a2a26496a0fd3f61b166cb020f14b14b70bd084e86a8ffe09a507d22569bd11c",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/mis-dispatch-s2.ts",
+   "committed": "cf061a2a108596e521471c403709db5108411297915d77870bfa59094c1a5b72",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/drop-field-s3.ts",
+   "committed": "1d8dba8572e245a12beda3e4733366180c205659dd9db860335e184761222a50",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/mis-dispatch-s3.ts",
+   "committed": "224544b7ca673c44943b360e7ac2b6bd98e09fc515ad9357267a4518c11839f6",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/header-split-s1.ts",
+   "committed": "04da257205d928b418c98d6fa1bd68e8c53c824c15ae0ff4871d6440a2351686",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/body-tail-s1.ts",
+   "committed": "3805d2210d9ca5c575322a13021850120fdbbcf368807b26a3111cfcf2ad7a8c",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/header-split-s3.ts",
+   "committed": "69de9ed6d3801fe728bbb7667e08d1d630f27abb1fb011e56e54d1af8e91cd33",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/body-tail-s3.ts",
+   "committed": "a441f0879e0e7d922ad2b39750b04cb884c2787ed6e7e596a0d40d472391fd15",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/alloc-s1.ts",
+   "committed": "ad6baa317f67da2cf81eefe3fb1dcd88fed0d6d82baa976d66c1124b6ebaed81",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/shadow-s1.ts",
+   "committed": "e82bf1c29079f20ae337133e8877efe4b31fd94ec9b94c262b1e7b4403b74ea8",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/redo-all-s1.ts",
+   "committed": "3c7379c527b671f13866b9cffe590345463e109e7af9aa5ceeea5b4067e16fc3",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  },
+  {
+   "path": "cores/plants/redo-quarter-s1.ts",
+   "committed": "4e45f2fdd03ededcad399545f1d1a1cc30cdcbc58a2ec293f5e37b847b3dfed7",
+   "inProcessTwice": true,
+   "matchCommitted": true,
+   "configs": {
+    "node24 cwd=study TZ=UTC LANG=C": "equal",
+    "node24 cwd=/ TZ=Pacific/Auckland LC_ALL=tr_TR.UTF-8": "equal",
+    "node22 (repo default) cwd=study": "equal",
+    "bun 1.4.5 cwd=study TZ=UTC": "equal",
+    "bun 1.4.5 cwd=/ TZ=Asia/Kolkata": "equal"
+   }
+  }
+ ],
+ "planted": {
+  "distinctHashesInThreeRuns": 3,
+  "caught": true,
+  "acrossProcesses": true
+ },
+ "ok": true
+}

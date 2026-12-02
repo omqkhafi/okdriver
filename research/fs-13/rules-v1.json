@@ -1,0 +1,58 @@
+{
+  "id": "fs13-rules-v1",
+  "frozenAt": "2026-12-02T15:18:29Z",
+  "note": "Written before any recorded benchmark run. scripts/apply-rules.ts applies it to the committed result files; every benchmark result file records the sha256 of this file and its own start time, and apply-rules refuses a result that started before frozenAt or carries another hash. Pilot runs (4 epochs, 6 rounds, in the ignored work/) came before this file and are listed under 'Defects the instruments had'.",
+  "question": "Is a generated FSM fast enough?",
+  "decisionRule": "A generated core is adopted if it is within noise of the hand-written core; otherwise the generator emits specialised code until it is. Levels are tried in order; the first level that passes everywhere is the one adopted.",
+  "reference": "hand",
+  "levels": ["s0-generic", "s1-switch", "s2-no-alloc", "s3-fixed-width"],
+  "runtimes": ["node", "bun", "workerd"],
+  "subset": ["Authentication (Ok, CleartextPassword, MD5Password, SASL, SASLContinue, SASLFinal, other codes as authenticationUnknown)", "ParameterStatus", "BackendKeyData", "ReadyForQuery", "RowDescription", "DataRow", "CommandComplete", "ErrorResponse", "NoticeResponse", "ParseComplete", "BindComplete", "any other tag as unknownMessage"],
+  "measurement": {
+    "cells": ["data-16k", "data-fragmented", "mixed-16k", "mixed-fragmented"],
+    "cellMeaning": "data: 5 result sets of 1,000 DataRows of 6 columns (99.5% DataRow); mixed: SASL login, then 400 small statements with notices and errors; 16k: chunks of 16,384 bytes; fragmented: chunks of 1 to 127 bytes drawn from a seeded generator, so every boundary class occurs often",
+    "timedCores": ["hand", "hand-null", "s0-generic", "s1-switch", "s2-no-alloc", "s3-fixed-width", "plant:redo-quarter-s1", "plant:redo-all-s1", "plant:shadow-s1"],
+    "allocCores": ["hand", "hand-null", "s0-generic", "s1-switch", "s2-no-alloc", "s3-fixed-width", "plant:alloc-s3", "plant:shadow-s1"],
+    "epochs": 9,
+    "roundsPerEpoch": 7,
+    "sampleMs": 120,
+    "warmMs": 600,
+    "allocRepeats": 7,
+    "unit": "ns per message = elapsed / (passes x messages per pass); a pass feeds the whole cell through one core",
+    "epochValue": "the minimum over the rounds of an epoch (a shared VM only adds time)",
+    "layout": "one host per core (a process for node and bun, a workerd server for workerd), all pinned to the same two CPUs, started in a seeded shuffled order each epoch; samples interleave over the cores with the order rotated per round and cell; the hosts of an epoch are fresh, so per-process JIT state is sampled again each epoch",
+    "hand-null": "the hand-written core in a second, separate host: the null comparison",
+    "allocation": "bytes allocated per message, from the heap growth of one pass with no collection inside the window (node only; Bun and workerd give no counter that sees allocation, see the README). API-call counts of the allocating calls are reported on every runtime and gate nothing"
+  },
+  "noise": {
+    "ratio": "per epoch: epochValue(core) / epochValue(hand), same cell, same epoch",
+    "nullCore": "hand-null",
+    "band": "max(bandFloor, the largest |null ratio - 1| over the epochs), per runtime and cell",
+    "bandFloor": 0.05,
+    "bandMax": 0.25,
+    "withinNoise": "median over the epochs of the core's ratio <= 1 + band (one-sided: a core that is faster than the hand-written one passes; it is reported as faster when the median is below 1 - band)",
+    "sensitivityPlant": "plant:shadow-s1",
+    "sensitivity": "the plant (everything done twice) must have a median ratio above 1 + band in the cell, else the cell is unresolved: the instrument could not see a slower core there",
+    "unresolved": "a cell with a null band above bandMax, or an insensitive cell, gives no verdict; a level with an unresolved cell on a runtime has no verdict there and cannot be adopted"
+  },
+  "allocation": {
+    "runtimes": ["node"],
+    "nullCore": "hand-null",
+    "plant": "plant:alloc-s3",
+    "bandFloor": 0.05,
+    "bandMax": 0.25,
+    "rule": "bytes per message of the level / bytes per message of hand <= 1 + band, band = max(bandFloor, |hand-null / hand - 1|); the allocation plant must be above 1 + band in the cell or the cell is unresolved"
+  },
+  "correctness": {
+    "runtimes": ["node", "bun", "workerd"],
+    "mustMatch": ["hand", "s0-generic", "s1-switch", "s2-no-alloc", "s3-fixed-width"],
+    "mustMatchMeans": "zero mismatches against the independent oracle on every run, and the event digest equal to the oracle's",
+    "mustBeCaught": ["plant:drop-field-s0", "plant:drop-field-s1", "plant:drop-field-s2", "plant:drop-field-s3", "plant:mis-dispatch-s0", "plant:mis-dispatch-s1", "plant:mis-dispatch-s2", "plant:mis-dispatch-s3", "plant:header-split-s1", "plant:header-split-s3", "plant:body-tail-s1", "plant:body-tail-s3", "plant:redo-all-s1", "plant:redo-quarter-s1"],
+    "plantsWithCorrectEvents": ["plant:alloc-s3", "plant:shadow-s1"],
+    "minimumRuns": { "whole": 15, "single-split": 24000, "bytewise": 14, "pairs": 12000, "random": 4000 },
+    "requiredClasses": ["frame-start", "after-tag", "in-length-1", "in-length-2", "in-length-3", "body-start", "body-interior", "last-body-byte", "in-column-count", "in-column-length", "column-start", "in-column-data", "column-end", "in-cstring", "cstring-end", "in-fixed-field", "after-field-code"],
+    "determinism": "every generator output byte-identical to its committed file in every environment of scripts/determinism.ts; the planted nondeterministic generator is caught"
+  },
+  "adoption": "A level is adopted only if the correctness block holds, its timing verdict is 'pass' on node, bun and workerd, and its allocation verdict on node is 'pass'. The adopted level is the first of 'levels' that is adopted. If none is, the verdict is that no level was within noise.",
+  "toy": "scripts/toy-rule.ts applies this file to synthetic result files before any recorded run: the right level is adopted in each scenario, a noisy or insensitive instrument gives no verdict, a wrong or short or stale result is refused"
+}

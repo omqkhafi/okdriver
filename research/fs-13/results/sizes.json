@@ -1,0 +1,65 @@
+{
+ "bundler": "bun build --target=browser --format=esm (1.4.5), types erased by the bundler",
+ "rows": [
+  {
+   "core": "hand",
+   "path": "cores/hand.ts",
+   "sourceBytes": 6145,
+   "sourceLines": 139,
+   "sourceGzip": 2181,
+   "jsBytes": 5020,
+   "minBytes": 2982,
+   "minGzip": 1207
+  },
+  {
+   "core": "s0-generic",
+   "path": "cores/generated/s0-generic.ts",
+   "sourceBytes": 7763,
+   "sourceLines": 101,
+   "sourceGzip": 2468,
+   "jsBytes": 7089,
+   "minBytes": 4820,
+   "minGzip": 1633
+  },
+  {
+   "core": "s1-switch",
+   "path": "cores/generated/s1-switch.ts",
+   "sourceBytes": 7976,
+   "sourceLines": 207,
+   "sourceGzip": 1934,
+   "jsBytes": 7806,
+   "minBytes": 4032,
+   "minGzip": 1206
+  },
+  {
+   "core": "s2-no-alloc",
+   "path": "cores/generated/s2-no-alloc.ts",
+   "sourceBytes": 7716,
+   "sourceLines": 191,
+   "sourceGzip": 1947,
+   "jsBytes": 7233,
+   "minBytes": 3661,
+   "minGzip": 1192
+  },
+  {
+   "core": "s3-fixed-width",
+   "path": "cores/generated/s3-fixed-width.ts",
+   "sourceBytes": 8000,
+   "sourceLines": 190,
+   "sourceGzip": 1955,
+   "jsBytes": 7493,
+   "minBytes": 3775,
+   "minGzip": 1183
+  }
+ ],
+ "generator": {
+  "path": "gen/generate.ts",
+  "bytes": 20086,
+  "lines": 316
+ },
+ "table": {
+  "path": "table/messages.json",
+  "bytes": 4271,
+  "lines": 60
+ }
+}
