@@ -1,0 +1,101 @@
+{
+ "outcome": "invalid",
+ "variants": [
+  {
+   "variant": "inferred",
+   "valid": false,
+   "invalidReasons": [
+    "inferred/1000/cold-default: cell did not finish but the config is not marked timed out",
+    "inferred/1000/cold-single: cell did not finish but the config is not marked timed out",
+    "inferred/1000/warm-default: cell did not finish but the config is not marked timed out",
+    "inferred/1000/warm-single: cell did not finish but the config is not marked timed out"
+   ],
+   "gates": [],
+   "withinBudget": null
+  },
+  {
+   "variant": "generated",
+   "valid": true,
+   "invalidReasons": [],
+   "gates": [
+    {
+     "name": "time500 cold-default",
+     "pass": true,
+     "detail": "2.556 s median (max 10)"
+    },
+    {
+     "name": "memory500 cold-default",
+     "pass": true,
+     "detail": "379 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 cold-default",
+     "pass": true,
+     "detail": "1.902x (max 3)"
+    },
+    {
+     "name": "time500 cold-single",
+     "pass": true,
+     "detail": "3.046 s median (max 10)"
+    },
+    {
+     "name": "memory500 cold-single",
+     "pass": true,
+     "detail": "366 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 cold-single",
+     "pass": true,
+     "detail": "2.097x (max 3)"
+    },
+    {
+     "name": "time500 warm-default",
+     "pass": true,
+     "detail": "2.105 s median (max 10)"
+    },
+    {
+     "name": "memory500 warm-default",
+     "pass": true,
+     "detail": "205 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 warm-default",
+     "pass": true,
+     "detail": "2.054x (max 3)"
+    },
+    {
+     "name": "time500 warm-single",
+     "pass": true,
+     "detail": "2.249 s median (max 10)"
+    },
+    {
+     "name": "memory500 warm-single",
+     "pass": true,
+     "detail": "207 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 warm-single",
+     "pass": true,
+     "detail": "1.941x (max 3)"
+    },
+    {
+     "name": "expression500",
+     "pass": false,
+     "detail": "374.1 ms median of largest (max 100); largest overall 379.3 ms"
+    },
+    {
+     "name": "expression1000",
+     "pass": false,
+     "detail": "800.3 ms median of largest (max 100); largest overall 828.8 ms"
+    }
+   ],
+   "withinBudget": false
+  }
+ ],
+ "invalidReasons": [
+  "inferred/1000/cold-default: cell did not finish but the config is not marked timed out",
+  "inferred/1000/cold-single: cell did not finish but the config is not marked timed out",
+  "inferred/1000/warm-default: cell did not finish but the config is not marked timed out",
+  "inferred/1000/warm-single: cell did not finish but the config is not marked timed out"
+ ]
+}
