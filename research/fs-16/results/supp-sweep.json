@@ -1,6 +1,6 @@
 {
  "rulesSha256": "3eb0662930f34f46aff53e49d0ecf00187b9d8f4439c43a4bae7475ec583ff04",
- "startedAt": "2026-12-02T16:14:24.635Z",
+ "startedAt": "2026-12-02T17:14:37.843Z",
  "mode": "sweep",
  "compiler": "Version 7.0.2",
  "rows": [
@@ -12,8 +12,18 @@
    "repeats": 3,
    "runs": [
     {
-     "wallMs": 428,
-     "checkMs": 350,
+     "wallMs": 449,
+     "checkMs": 362,
+     "rssMB": 95,
+     "types": 47410,
+     "instantiations": 31690,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 449,
+     "checkMs": 369,
      "rssMB": 100,
      "types": 47410,
      "instantiations": 31690,
@@ -22,18 +32,8 @@
      "killedForMemory": false
     },
     {
-     "wallMs": 404,
-     "checkMs": 329,
-     "rssMB": 96,
-     "types": 47410,
-     "instantiations": 31690,
-     "errors": 0,
-     "timedOut": false,
-     "killedForMemory": false
-    },
-    {
-     "wallMs": 400,
-     "checkMs": 321,
+     "wallMs": 508,
+     "checkMs": 417,
      "rssMB": 97,
      "types": 47410,
      "instantiations": 31690,
@@ -51,9 +51,9 @@
    "repeats": 3,
    "runs": [
     {
-     "wallMs": 1924,
-     "checkMs": 1727,
-     "rssMB": 320,
+     "wallMs": 2202,
+     "checkMs": 1968,
+     "rssMB": 334,
      "types": 106699,
      "instantiations": 228193,
      "errors": 0,
@@ -61,19 +61,19 @@
      "killedForMemory": false
     },
     {
-     "wallMs": 1887,
-     "checkMs": 1703,
+     "wallMs": 2102,
+     "checkMs": 1867,
+     "rssMB": 351,
+     "types": 106699,
+     "instantiations": 228193,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 2164,
+     "checkMs": 1952,
      "rssMB": 336,
-     "types": 106699,
-     "instantiations": 228193,
-     "errors": 0,
-     "timedOut": false,
-     "killedForMemory": false
-    },
-    {
-     "wallMs": 2140,
-     "checkMs": 1939,
-     "rssMB": 356,
      "types": 106699,
      "instantiations": 228193,
      "errors": 0,
@@ -90,8 +90,8 @@
    "repeats": 3,
    "runs": [
     {
-     "wallMs": 1067,
-     "checkMs": 926,
+     "wallMs": 1110,
+     "checkMs": 974,
      "rssMB": 192,
      "types": 105579,
      "instantiations": 49666,
@@ -100,9 +100,9 @@
      "killedForMemory": false
     },
     {
-     "wallMs": 1208,
-     "checkMs": 1035,
-     "rssMB": 184,
+     "wallMs": 986,
+     "checkMs": 848,
+     "rssMB": 192,
      "types": 105579,
      "instantiations": 49666,
      "errors": 0,
@@ -110,9 +110,9 @@
      "killedForMemory": false
     },
     {
-     "wallMs": 967,
-     "checkMs": 837,
-     "rssMB": 190,
+     "wallMs": 1054,
+     "checkMs": 913,
+     "rssMB": 183,
      "types": 105579,
      "instantiations": 49666,
      "errors": 0,
@@ -129,9 +129,9 @@
    "repeats": 3,
    "runs": [
     {
-     "wallMs": 8869,
-     "checkMs": 8206,
-     "rssMB": 1094,
+     "wallMs": 8621,
+     "checkMs": 7957,
+     "rssMB": 1072,
      "types": 296647,
      "instantiations": 468769,
      "errors": 0,
@@ -139,9 +139,9 @@
      "killedForMemory": false
     },
     {
-     "wallMs": 8334,
-     "checkMs": 7655,
-     "rssMB": 1085,
+     "wallMs": 8585,
+     "checkMs": 7861,
+     "rssMB": 1118,
      "types": 296647,
      "instantiations": 468769,
      "errors": 0,
@@ -149,9 +149,9 @@
      "killedForMemory": false
     },
     {
-     "wallMs": 8272,
-     "checkMs": 7603,
-     "rssMB": 1142,
+     "wallMs": 8849,
+     "checkMs": 8159,
+     "rssMB": 1182,
      "types": 296647,
      "instantiations": 468769,
      "errors": 0,
@@ -168,37 +168,34 @@
    "repeats": 3,
    "runs": [
     {
-     "wallMs": 3455,
-     "checkMs": 3123,
-     "rssMB": 532,
-     "types": 330377,
-     "instantiations": 90357,
-     "errors": 4,
+     "wallMs": 3497,
+     "checkMs": 3145,
+     "rssMB": 500,
+     "types": 330366,
+     "instantiations": 90331,
+     "errors": 0,
      "timedOut": false,
-     "killedForMemory": false,
-     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+     "killedForMemory": false
     },
     {
-     "wallMs": 3393,
-     "checkMs": 3058,
-     "rssMB": 522,
-     "types": 330377,
-     "instantiations": 90357,
-     "errors": 4,
+     "wallMs": 3375,
+     "checkMs": 3019,
+     "rssMB": 528,
+     "types": 330366,
+     "instantiations": 90331,
+     "errors": 0,
      "timedOut": false,
-     "killedForMemory": false,
-     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+     "killedForMemory": false
     },
     {
-     "wallMs": 3354,
-     "checkMs": 3031,
-     "rssMB": 524,
-     "types": 330377,
-     "instantiations": 90357,
-     "errors": 4,
+     "wallMs": 3423,
+     "checkMs": 3082,
+     "rssMB": 512,
+     "types": 330366,
+     "instantiations": 90331,
+     "errors": 0,
      "timedOut": false,
-     "killedForMemory": false,
-     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+     "killedForMemory": false
     }
    ]
   },
@@ -210,37 +207,37 @@
    "repeats": 3,
    "runs": [
     {
-     "wallMs": 62005,
-     "checkMs": 58738,
-     "rssMB": 5899,
-     "types": 1232440,
-     "instantiations": 1300708,
-     "errors": 5,
+     "wallMs": 63043,
+     "checkMs": 59804,
+     "rssMB": 5707,
+     "types": 1232429,
+     "instantiations": 1300682,
+     "errors": 1,
      "timedOut": false,
      "killedForMemory": false,
-     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+     "first": "calls.ts(61,26): error TS2859: Excessive complexity comparing types 'J' and 'TableName'."
     },
     {
-     "wallMs": 57981,
-     "checkMs": 54791,
-     "rssMB": 5626,
-     "types": 1232440,
-     "instantiations": 1300708,
-     "errors": 5,
+     "wallMs": 66288,
+     "checkMs": 62866,
+     "rssMB": 5732,
+     "types": 1232429,
+     "instantiations": 1300682,
+     "errors": 1,
      "timedOut": false,
      "killedForMemory": false,
-     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+     "first": "calls.ts(61,26): error TS2859: Excessive complexity comparing types 'J' and 'TableName'."
     },
     {
-     "wallMs": 59300,
-     "checkMs": 56404,
-     "rssMB": 5680,
-     "types": 1232440,
-     "instantiations": 1300708,
-     "errors": 5,
+     "wallMs": 65438,
+     "checkMs": 61788,
+     "rssMB": 5676,
+     "types": 1232429,
+     "instantiations": 1300682,
+     "errors": 1,
      "timedOut": false,
      "killedForMemory": false,
-     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+     "first": "calls.ts(61,26): error TS2859: Excessive complexity comparing types 'J' and 'TableName'."
     }
    ]
   },
@@ -252,37 +249,34 @@
    "repeats": 3,
    "runs": [
     {
-     "wallMs": 9642,
-     "checkMs": 8796,
-     "rssMB": 1256,
-     "types": 874625,
-     "instantiations": 139012,
-     "errors": 4,
+     "wallMs": 10931,
+     "checkMs": 10066,
+     "rssMB": 1258,
+     "types": 874614,
+     "instantiations": 138986,
+     "errors": 0,
      "timedOut": false,
-     "killedForMemory": false,
-     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+     "killedForMemory": false
     },
     {
-     "wallMs": 9388,
-     "checkMs": 8496,
-     "rssMB": 1296,
-     "types": 874625,
-     "instantiations": 139012,
-     "errors": 4,
+     "wallMs": 10592,
+     "checkMs": 9604,
+     "rssMB": 1367,
+     "types": 874614,
+     "instantiations": 138986,
+     "errors": 0,
      "timedOut": false,
-     "killedForMemory": false,
-     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+     "killedForMemory": false
     },
     {
-     "wallMs": 9298,
-     "checkMs": 8456,
-     "rssMB": 1241,
-     "types": 874625,
-     "instantiations": 139012,
-     "errors": 4,
+     "wallMs": 11242,
+     "checkMs": 10180,
+     "rssMB": 1268,
+     "types": 874614,
+     "instantiations": 138986,
+     "errors": 0,
      "timedOut": false,
-     "killedForMemory": false,
-     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+     "killedForMemory": false
     }
    ]
   },
@@ -294,9 +288,9 @@
    "repeats": 1,
    "runs": [
     {
-     "wallMs": 133284,
+     "wallMs": 148631,
      "checkMs": null,
-     "rssMB": 11002,
+     "rssMB": 11007,
      "types": null,
      "instantiations": null,
      "errors": 0,

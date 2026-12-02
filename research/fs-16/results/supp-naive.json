@@ -1,6 +1,6 @@
 {
  "rulesSha256": "3eb0662930f34f46aff53e49d0ecf00187b9d8f4439c43a4bae7475ec583ff04",
- "startedAt": "2026-12-02T16:20:52.090Z",
+ "startedAt": "2026-12-02T17:21:41.837Z",
  "mode": "naive",
  "compiler": "Version 7.0.2",
  "rows": [
@@ -12,9 +12,9 @@
    "repeats": 1,
    "runs": [
     {
-     "wallMs": 75490,
+     "wallMs": 65861,
      "checkMs": null,
-     "rssMB": 11011,
+     "rssMB": 11015,
      "types": null,
      "instantiations": null,
      "errors": 0,
@@ -31,9 +31,9 @@
    "repeats": 1,
    "runs": [
     {
-     "wallMs": 72055,
+     "wallMs": 57510,
      "checkMs": null,
-     "rssMB": 11003,
+     "rssMB": 11004,
      "types": null,
      "instantiations": null,
      "errors": 0,
@@ -50,7 +50,7 @@
    "repeats": 1,
    "runs": [
     {
-     "wallMs": 77996,
+     "wallMs": 61436,
      "checkMs": null,
      "rssMB": 11006,
      "types": null,
@@ -69,37 +69,37 @@
    "repeats": 3,
    "runs": [
     {
-     "wallMs": 122548,
-     "checkMs": 121484,
-     "rssMB": 2209,
-     "types": 5537484,
-     "instantiations": 84492977,
-     "errors": 25,
+     "wallMs": 135114,
+     "checkMs": 133884,
+     "rssMB": 2216,
+     "types": 5537473,
+     "instantiations": 84492951,
+     "errors": 21,
      "timedOut": false,
      "killedForMemory": false,
-     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+     "first": "calls.ts(33,26): error TS2589: Type instantiation is excessively deep and possibly infinite."
     },
     {
-     "wallMs": 123238,
-     "checkMs": 122240,
-     "rssMB": 2238,
-     "types": 5537484,
-     "instantiations": 84492977,
-     "errors": 25,
+     "wallMs": 136961,
+     "checkMs": 135837,
+     "rssMB": 2017,
+     "types": 5537473,
+     "instantiations": 84492951,
+     "errors": 21,
      "timedOut": false,
      "killedForMemory": false,
-     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+     "first": "calls.ts(33,26): error TS2589: Type instantiation is excessively deep and possibly infinite."
     },
     {
-     "wallMs": 126613,
-     "checkMs": 125585,
-     "rssMB": 2170,
-     "types": 5537484,
-     "instantiations": 84492977,
-     "errors": 25,
+     "wallMs": 131535,
+     "checkMs": 130351,
+     "rssMB": 2177,
+     "types": 5537473,
+     "instantiations": 84492951,
+     "errors": 21,
      "timedOut": false,
      "killedForMemory": false,
-     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+     "first": "calls.ts(33,26): error TS2589: Type instantiation is excessively deep and possibly infinite."
     }
    ]
   },
@@ -111,9 +111,9 @@
    "repeats": 1,
    "runs": [
     {
-     "wallMs": 180074,
+     "wallMs": 180117,
      "checkMs": null,
-     "rssMB": 1741,
+     "rssMB": 1484,
      "types": null,
      "instantiations": null,
      "errors": 0,
