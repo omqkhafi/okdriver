@@ -19,7 +19,8 @@ One published package, `okdriver` (ADR 042). Source is plain folders under `src/
 `adapters`. Each folder is a composite TypeScript project; references follow the roadmap
 section 4 boundary rules. No internal workspace packages. `bun run typecheck` runs `tsc -b`,
 which writes to the gitignored `.build/`; `bun run typecheck:tests` typechecks `tests/architecture`
-separately.
+separately. `spec/` holds the specification; `tools/` holds repository tooling (the schema checker),
+typechecked by `bun run typecheck:tools`.
 
 ## Spec first
 
@@ -27,8 +28,10 @@ separately.
 - Change the spec before the core. Never edit generated files by hand.
 - Never mark a gate as passed without the linked artifact.
 - Never weaken, skip or delete a test to make it pass.
-- Spec and feature-record locations are defined by later tasks. Do not invent paths. Until they
-  exist, the PR names the spec area it belongs to, or says "none yet".
+- The Driver Contract format is `spec/contract.schema.json`, and the specification lives under
+  `spec/` (see `spec/README.md`). Feature-record locations are defined by a later task. Do not
+  invent paths for them. Until they exist, the PR names the spec area it belongs to, or says
+  "none yet".
 
 ## Human review
 

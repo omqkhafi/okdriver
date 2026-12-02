@@ -1,0 +1,78 @@
+{
+  "$schema": "../contract.schema.json",
+  "format": "okdriver-contract/1",
+  "contractVersion": "0.0.0",
+  "status": "sample",
+  "title": "SAMPLE: error fields",
+  "description": "Taken from the FS-01 provisional taxonomy (ADR 031, ADR 044). This is a sample that shows the contract format. It is not the Driver Contract.",
+  "engines": [
+    "postgres",
+    "mysql",
+    "mariadb",
+    "sqlite"
+  ],
+  "behaviours": [
+    {
+      "id": "errors.shared-fields",
+      "area": "errors",
+      "title": "Every error carries the shared fields",
+      "since": "0.0.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "A mapped error carries the fields class, phase, statementOutcome, transactionState, retry, vendor and redacted. The field set is the provisional taxonomy of FS-01; ADR 044 decision 10 lists gaps it still has."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "Provoke one error on each engine and assert that it carries all seven fields."
+        }
+      ],
+      "evidence": [
+        "research/fs-01/README.md"
+      ],
+      "adrs": [
+        "031",
+        "044"
+      ]
+    },
+    {
+      "id": "errors.vendor-code-untouched",
+      "area": "errors",
+      "title": "The vendor field holds the engine's own code",
+      "since": "0.0.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "The vendor field holds the engine's own error code unchanged: the SQLSTATE, the MySQL error number or the SQLite result code."
+      },
+      "checks": [
+        {
+          "method": "oracle",
+          "description": "Provoke an error and compare the vendor field with the code that the engine's own command line client reports for the same statement."
+        }
+      ],
+      "evidence": [
+        "research/fs-01/README.md"
+      ],
+      "adrs": [
+        "031",
+        "044"
+      ]
+    }
+  ]
+}
