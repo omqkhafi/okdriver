@@ -1,0 +1,49 @@
+{
+ "rulesSha256": "9a47fc53a6bd0c35cc5263046d8b95fc5d744efe7da91addbbbb434d7c768989",
+ "servers": {
+  "pg17": {
+   "xid": "741",
+   "statusFresh": "committed",
+   "pgXactBefore": "0000",
+   "pgbench": {
+    "seconds": 17,
+    "tail": "number of transactions per client: 330000 | number of transactions actually processed: 1320000/1320000 | tps = 77207.529980 (without initial connection time)"
+   },
+   "nextXidAfterBurn": "1320742",
+   "statusAfterBurnBeforeVacuum": "committed",
+   "vacuum": 0,
+   "statusAfterVacuumFreeze": "NULL",
+   "pgXactAfter": "0001",
+   "datfrozenxid": [
+    "fs17:1320744",
+    "postgres:1320744",
+    "template0:1320744",
+    "template1:1320744"
+   ],
+   "freshIdAfterVacuum": "1320745",
+   "statusOfFreshIdAfterVacuum": "committed"
+  },
+  "pg19": {
+   "xid": "665",
+   "statusFresh": "committed",
+   "pgXactBefore": "0000",
+   "pgbench": {
+    "seconds": 13,
+    "tail": "number of transactions per client: 330000 | number of transactions actually processed: 1320000/1320000 | tps = 105322.756801 (without initial connection time)"
+   },
+   "nextXidAfterBurn": "1320666",
+   "statusAfterBurnBeforeVacuum": "committed",
+   "vacuum": 0,
+   "statusAfterVacuumFreeze": "NULL",
+   "pgXactAfter": "0001",
+   "datfrozenxid": [
+    "fs17:1320668",
+    "postgres:1320668",
+    "template0:1320668",
+    "template1:1320668"
+   ],
+   "freshIdAfterVacuum": "1320669",
+   "statusOfFreshIdAfterVacuum": "committed"
+  }
+ }
+}

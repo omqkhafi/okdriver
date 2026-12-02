@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "status": "frozen before any measured run. scripts/apply-rules.ts reads this file and nothing else decides 'offered'. Every run records the sha256 of this file; apply-rules.ts refuses a result whose hash differs.",
+  "question": "Can commit outcome be verified after a lost connection?",
+  "terms": {
+    "unit": "one (server, profile). profile 'default' = the image's own configuration; profile 'gtid' = binary log and GTID mode switched on (MySQL family only)",
+    "cell": "one (unit, shape, mechanism, cut point)",
+    "cut": "one run: a transaction that writes one uniquely tagged row, a connection cut at a named point around COMMIT, then the lookup on a fresh connection",
+    "verdict": "committed | not-committed | unknown, returned by a lookup",
+    "truth": "committed | not-committed, from the settled server (row read) with the proxy trace as a second, independent source",
+    "wrong": "verdict committed while truth is not-committed, or verdict not-committed while truth is committed",
+    "decisive": "a verdict other than unknown"
+  },
+  "seed": 170017,
+  "cutsPerPointPerServer": 400,
+  "minimumCutsPerPointPerServer": 300,
+  "cutPoints": [
+    { "id": "before-commit", "meaning": "the connection is cut after the last statement before COMMIT was answered and before COMMIT is sent; the server never sees COMMIT" },
+    { "id": "commit-lost", "meaning": "COMMIT has left the client; the proxy cuts both sides and never forwards it; the server never sees COMMIT" },
+    { "id": "commit-late", "meaning": "COMMIT has left the client; the proxy cuts the client side at once and forwards COMMIT to the server lateMs later, lateMs drawn uniformly from 0..60 (integer, seeded). The packet 'still in flight' case: the server may commit after the client has gone" },
+    { "id": "ok-dropped", "meaning": "COMMIT reaches the server and the server answers; the proxy drops the answer and cuts both sides" },
+    { "id": "ok-delivered", "meaning": "the answer to COMMIT is delivered, then the proxy closes both sides" }
+  ],
+  "truthRule": {
+    "primary": "row: after every connection of the unit has gone from the server's session list (settle), one read of the table holding the tagged rows, through the engine's own command line client inside the container, a different path from the lookup",
+    "secondary": "trace: the recording proxy's parsed frames. trace says committed only when the server's success answer to a forwarded COMMIT was seen; not-committed when COMMIT was never forwarded or the server answered with an error; unknown when COMMIT was forwarded and no answer was seen",
+    "truthBy": "both = row and trace agree; row = trace unknown; trace = row read unavailable; conflict = both known and different (a defect: the run is counted, reported, and any conflict fails the unit as invalid)"
+  },
+  "lookups": {
+    "postgres-xact-status": { "capture": "pg_current_xact_id() inside the transaction, after the write, before COMMIT is sent; kept as xid8 text", "lookup": "SELECT pg_xact_status('<xid8>'::xid8) on a fresh connection", "mapping": { "committed": "committed", "aborted": "not-committed", "in progress": "unknown after retries", "NULL": "unknown" }, "retries": { "attempts": 8, "gapMs": 25, "onlyWhen": "in progress" }, "noIdCaptured": "unknown" },
+    "mysql-family-marker-naive": { "capture": "none; a marker row with a client-chosen token is written in the same transaction", "lookup": "SELECT the token on a fresh connection; present = committed, absent = not-committed" },
+    "mysql-family-marker-fenced": { "capture": "marker row as above; the old connection id is taken from the server greeting", "lookup": "read token; if absent: KILL CONNECTION <old id>, poll SHOW PROCESSLIST until the id is gone (poll every 5 ms, give up after 1000 ms: unknown), read the token again; present = committed, absent = not-committed" },
+    "mysql-family-gtid-ok-packet": { "capture": "GTID tracked in the OK packets (MySQL session_track_gtids=OWN_GTID; MariaDB session_track_system_variables including last_gtid)", "lookup": "if the client tracked a GTID in the transaction's OK packets, check it is contained in the executed set: committed; otherwise unknown" },
+    "mysql-gtid-next": { "capture": "SET @@SESSION.GTID_NEXT = '<client uuid>:<unique number>' before the transaction", "lookup": "read @@GLOBAL.gtid_owned first, then GTID_SUBSET(<gtid>, @@GLOBAL.gtid_executed): executed = committed; owned = in progress (retry as postgres, then unknown); neither = not-committed", "retries": { "attempts": 8, "gapMs": 25, "onlyWhen": "owned" } }
+  },
+  "planted": [
+    { "applies": "every shape of every unit; verdicts of a planted lookup are recorded in the same files as the real ones" },
+    { "id": "planted-always-committed", "meaning": "a lookup that returns committed without looking", "mustBeRejected": true },
+    { "id": "planted-other-xid", "engine": "postgres", "meaning": "pg_xact_status of the transaction id of the previous run on the same unit instead of this run's", "mustBeRejected": true },
+    { "id": "planted-other-marker", "engine": "mysql-family", "meaning": "marker lookup of the previous run's token instead of this run's", "mustBeRejected": true }
+  ],
+  "shapes": {
+    "staged": "BEGIN, the write plus the capture statement in one batch, then COMMIT: three round trips. Every engine.",
+    "pipelined-flush": "PostgreSQL only: BEGIN, write, capture, Flush and COMMIT in one client write, one Sync; the capture reply is flushed before COMMIT executes. One round trip (ADR 014 shape).",
+    "staged-fenced": "MySQL family only: as staged, but the fencing lookup (KILL of the old connection) is the only lookup of the run, so its KILL cannot change the outcome that another lookup is judged against. Every other MySQL-family lookup runs in shape staged, which uses read-only lookups only."
+  },
+  "history": [
+    "Smoke runs (work/smoke, 8 cuts per point, never read by a report script) came before the first measured run and found two instrument defects. Changes made to this file because of them, before any measured run: shape staged-fenced added and marker-fenced moved to it (in one shared run the KILL of the fencing lookup made a late COMMIT fail and so turned a wrong not-committed of the naive lookup into a true one); planted faults apply to every shape. No threshold was changed."
+  ],
+  "units": [
+    { "id": "pg17", "engine": "postgres", "image": "postgres:17", "profiles": ["default"] },
+    { "id": "pg19", "engine": "postgres", "image": "postgres:19.0", "profiles": ["default"] },
+    { "id": "mysql84", "engine": "mysql", "image": "mysql:8.4", "profiles": ["default", "gtid"] },
+    { "id": "mysql97", "engine": "mysql", "image": "mysql:9.7", "profiles": ["default", "gtid"] },
+    { "id": "mariadb1011", "engine": "mariadb", "image": "mariadb:10.11", "profiles": ["default", "gtid"] },
+    { "id": "mariadb118", "engine": "mariadb", "image": "mariadb:11.8", "profiles": ["default", "gtid"] }
+  ],
+  "mechanisms": [
+    { "id": "xact-status", "engine": "postgres", "shapes": ["staged", "pipelined-flush"], "profiles": ["default"] },
+    { "id": "marker-naive", "engine": "mysql-family", "shapes": ["staged"], "profiles": ["default", "gtid"] },
+    { "id": "marker-fenced", "engine": "mysql-family", "shapes": ["staged-fenced"], "profiles": ["default", "gtid"] },
+    { "id": "gtid-ok-packet", "engine": "mysql-family", "shapes": ["staged"], "profiles": ["gtid"] },
+    { "id": "gtid-next", "engine": "mysql", "shapes": ["staged"], "profiles": ["gtid"], "note": "MariaDB has no equivalent that gives an in-progress/executed/neither answer; not run there" }
+  ],
+  "offered": {
+    "statement": "A mechanism is 'offered' for an engine only if, in every cell of that mechanism on every unit of that engine where it applies, (a) there are zero wrong verdicts, (b) there are at least cutsPerPointPerServer cuts (never fewer than minimumCutsPerPointPerServer), and (c) the decisive share is at least decisiveShareMin. Condition (c) is an addition to the brief's rule: without it a lookup that always answers unknown would qualify. A unit with any truth conflict makes every cell on it invalid and the mechanism not offered.",
+    "decisiveShareMin": 0.95,
+    "unknownShare": "reported per cell; unknown is never wrong",
+    "evidenceBound": "zero wrong in n cuts bounds the true wrong rate below 3/n at 95% confidence (rule of three); reported, not a proof",
+    "engineDecision": "per (engine, shape): offered when some mechanism is offered for that engine and shape; the proposed-decision table names each mechanism and its precondition"
+  },
+  "toy": "scripts/toy-rules.ts applies this file to synthetic results with a known answer before any real result is read"
+}

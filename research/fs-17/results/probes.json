@@ -1,0 +1,933 @@
+{
+ "rulesSha256": "9a47fc53a6bd0c35cc5263046d8b95fc5d744efe7da91addbbbb434d7c768989",
+ "probes": [
+  {
+   "id": "pg-status-lifecycle",
+   "unit": "pg17",
+   "profile": "default",
+   "what": "pg_xact_status of one transaction seen from another connection: while open, after COMMIT, after ROLLBACK",
+   "observed": {
+    "xidCaptured": "741",
+    "during": "in progress",
+    "afterCommit": "committed",
+    "afterRollback": "aborted"
+   }
+  },
+  {
+   "id": "pg-status-future-id",
+   "unit": "pg17",
+   "profile": "default",
+   "what": "pg_xact_status of an id that was never assigned (in the future)",
+   "observed": {
+    "rows": [],
+    "error": "22023 transaction ID 1000741 is in the future"
+   }
+  },
+  {
+   "id": "pg-xid-lazy",
+   "unit": "pg17",
+   "profile": "default",
+   "what": "a read-only transaction has no id until something asks: pg_current_xact_id_if_assigned()",
+   "observed": [
+    [
+     null
+    ]
+   ]
+  },
+  {
+   "id": "pg-status-unprivileged",
+   "unit": "pg17",
+   "profile": "default",
+   "what": "pg_xact_status as a role with CONNECT only",
+   "observed": {
+    "rows": [
+     [
+      "committed"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "pg-status-after-crash",
+   "unit": "pg17",
+   "profile": "default",
+   "what": "docker kill (SIGKILL) then restart: status of a transaction committed before the kill and of one still open at the kill",
+   "observed": {
+    "committedBefore": "committed",
+    "openAtKill": "aborted",
+    "earlierCommitted": "committed",
+    "earlierRolledBack": "aborted"
+   }
+  },
+  {
+   "id": "pg-xid-epoch",
+   "unit": "pg17",
+   "profile": "default",
+   "what": "xid8 carries the epoch: 64 bit, textual form is a plain integer",
+   "observed": {
+    "example": "741",
+    "xidCastDropsEpoch": "747|747"
+   }
+  },
+  {
+   "id": "pg-settings",
+   "unit": "pg17",
+   "profile": "default",
+   "what": "settings that bear on the lookup",
+   "observed": {
+    "max_prepared_transactions": "0",
+    "synchronous_commit": "on",
+    "track_commit_timestamp": "off",
+    "autovacuum_freeze_max_age": "200000000",
+    "vacuum_freeze_min_age": "50000000"
+   }
+  },
+  {
+   "id": "pg-status-lifecycle",
+   "unit": "pg19",
+   "profile": "default",
+   "what": "pg_xact_status of one transaction seen from another connection: while open, after COMMIT, after ROLLBACK",
+   "observed": {
+    "xidCaptured": "665",
+    "during": "in progress",
+    "afterCommit": "committed",
+    "afterRollback": "aborted"
+   }
+  },
+  {
+   "id": "pg-status-future-id",
+   "unit": "pg19",
+   "profile": "default",
+   "what": "pg_xact_status of an id that was never assigned (in the future)",
+   "observed": {
+    "rows": [],
+    "error": "22023 transaction ID 1000665 is in the future"
+   }
+  },
+  {
+   "id": "pg-xid-lazy",
+   "unit": "pg19",
+   "profile": "default",
+   "what": "a read-only transaction has no id until something asks: pg_current_xact_id_if_assigned()",
+   "observed": [
+    [
+     null
+    ]
+   ]
+  },
+  {
+   "id": "pg-status-unprivileged",
+   "unit": "pg19",
+   "profile": "default",
+   "what": "pg_xact_status as a role with CONNECT only",
+   "observed": {
+    "rows": [
+     [
+      "committed"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "pg-status-after-crash",
+   "unit": "pg19",
+   "profile": "default",
+   "what": "docker kill (SIGKILL) then restart: status of a transaction committed before the kill and of one still open at the kill",
+   "observed": {
+    "committedBefore": "committed",
+    "openAtKill": "aborted",
+    "earlierCommitted": "committed",
+    "earlierRolledBack": "aborted"
+   }
+  },
+  {
+   "id": "pg-xid-epoch",
+   "unit": "pg19",
+   "profile": "default",
+   "what": "xid8 carries the epoch: 64 bit, textual form is a plain integer",
+   "observed": {
+    "example": "665",
+    "xidCastDropsEpoch": "671|671"
+   }
+  },
+  {
+   "id": "pg-settings",
+   "unit": "pg19",
+   "profile": "default",
+   "what": "settings that bear on the lookup",
+   "observed": {
+    "max_prepared_transactions": "0",
+    "synchronous_commit": "on",
+    "track_commit_timestamp": "off",
+    "autovacuum_freeze_max_age": "200000000",
+    "vacuum_freeze_min_age": "50000000"
+   }
+  },
+  {
+   "id": "ok-packet-gtid",
+   "unit": "mysql84",
+   "profile": "default",
+   "what": "which statement's OK packet carries a GTID (tracker switched on first)",
+   "observed": [
+    {
+     "sql": "SET SESSION session_track_gtids = OWN_GTID",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "START TRANSACTION",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q1','x',1)",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.marker VALUES ('q1')",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "COMMIT",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q2','x',2)",
+     "gtids": [],
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "connection-id-in-greeting",
+   "unit": "mysql84",
+   "profile": "default",
+   "what": "connection id from the server greeting equals CONNECTION_ID()",
+   "observed": {
+    "greeting": 22,
+    "statement": "22"
+   }
+  },
+  {
+   "id": "kill-other-account",
+   "unit": "mysql84",
+   "profile": "default",
+   "what": "KILL CONNECTION of another account's thread by an account with only schema grants",
+   "observed": "1095 1095 HY000 You are not owner of thread 24"
+  },
+  {
+   "id": "kill-same-account",
+   "unit": "mysql84",
+   "profile": "default",
+   "what": "KILL CONNECTION of the same account's thread",
+   "observed": "killed"
+  },
+  {
+   "id": "gtid-next-privilege",
+   "unit": "mysql84",
+   "profile": "default",
+   "what": "SET GTID_NEXT by an account with schema grants only",
+   "observed": "1227 1227 42000 Access denied; you need (at least one of) the SUPER, SYSTEM_VARIABLES_ADMIN, SESSION_VARIABLES_ADMIN or REPLICATION_APPLIER privilege(s) for this ope"
+  },
+  {
+   "id": "settings",
+   "unit": "mysql84",
+   "profile": "default",
+   "what": "server settings of the unit",
+   "observed": {
+    "gtid_mode": "OFF",
+    "enforce_gtid_consistency": "OFF",
+    "log_bin": "1",
+    "binlog_format": "ROW",
+    "transaction_isolation": "REPEATABLE-READ",
+    "innodb_flush_log_at_trx_commit": "1",
+    "sync_binlog": "1",
+    "executed_gtid_set_at_start": ""
+   }
+  },
+  {
+   "id": "ok-packet-gtid",
+   "unit": "mysql84",
+   "profile": "gtid",
+   "what": "which statement's OK packet carries a GTID (tracker switched on first)",
+   "observed": [
+    {
+     "sql": "SET SESSION session_track_gtids = OWN_GTID",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "START TRANSACTION",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q1','x',1)",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.marker VALUES ('q1')",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "COMMIT",
+     "gtids": [
+      "d4c3a51d-ee4d-11f1-a60e-a20877700b88:12"
+     ],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q2','x',2)",
+     "gtids": [
+      "d4c3a51d-ee4d-11f1-a60e-a20877700b88:13"
+     ],
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "connection-id-in-greeting",
+   "unit": "mysql84",
+   "profile": "gtid",
+   "what": "connection id from the server greeting equals CONNECTION_ID()",
+   "observed": {
+    "greeting": 23,
+    "statement": "23"
+   }
+  },
+  {
+   "id": "kill-other-account",
+   "unit": "mysql84",
+   "profile": "gtid",
+   "what": "KILL CONNECTION of another account's thread by an account with only schema grants",
+   "observed": "1095 1095 HY000 You are not owner of thread 25"
+  },
+  {
+   "id": "kill-same-account",
+   "unit": "mysql84",
+   "profile": "gtid",
+   "what": "KILL CONNECTION of the same account's thread",
+   "observed": "killed"
+  },
+  {
+   "id": "gtid-next-privilege",
+   "unit": "mysql84",
+   "profile": "gtid",
+   "what": "SET GTID_NEXT by an account with schema grants only",
+   "observed": "1227 1227 42000 Access denied; you need (at least one of) the SUPER, SYSTEM_VARIABLES_ADMIN, SESSION_VARIABLES_ADMIN or REPLICATION_APPLIER privilege(s) for this ope"
+  },
+  {
+   "id": "gtid-next-lifecycle",
+   "unit": "mysql84",
+   "profile": "gtid",
+   "what": "client-assigned GTID seen from another connection: owned while the transaction is open, executed after COMMIT",
+   "observed": {
+    "ownedWhileOpen": "aaaaaaaa-0000-0000-0000-0000000000f1:1#30",
+    "afterCommit": [
+     "",
+     "1"
+    ]
+   }
+  },
+  {
+   "id": "gtid-next-duplicate",
+   "unit": "mysql84",
+   "profile": "gtid",
+   "what": "a second transaction with an already executed GTID: does it error, and is its row written",
+   "observed": {
+    "commitOk": true,
+    "rowWritten": "0"
+   }
+  },
+  {
+   "id": "gtid-next-after-disconnect",
+   "unit": "mysql84",
+   "profile": "gtid",
+   "what": "GTID owned by a connection that died before COMMIT",
+   "observed": [
+    "",
+    "0"
+   ]
+  },
+  {
+   "id": "settings",
+   "unit": "mysql84",
+   "profile": "gtid",
+   "what": "server settings of the unit",
+   "observed": {
+    "gtid_mode": "ON",
+    "enforce_gtid_consistency": "ON",
+    "log_bin": "1",
+    "binlog_format": "ROW",
+    "transaction_isolation": "REPEATABLE-READ",
+    "innodb_flush_log_at_trx_commit": "1",
+    "sync_binlog": "1",
+    "executed_gtid_set_at_start": "d4c3a51d-ee4d-11f1-a60e-a20877700b88:1-11"
+   }
+  },
+  {
+   "id": "ok-packet-gtid",
+   "unit": "mysql97",
+   "profile": "default",
+   "what": "which statement's OK packet carries a GTID (tracker switched on first)",
+   "observed": [
+    {
+     "sql": "SET SESSION session_track_gtids = OWN_GTID",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "START TRANSACTION",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q1','x',1)",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.marker VALUES ('q1')",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "COMMIT",
+     "gtids": [
+      "db6a59d9-ee4d-11f1-b07e-6202bdbe55d9:11"
+     ],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q2','x',2)",
+     "gtids": [
+      "db6a59d9-ee4d-11f1-b07e-6202bdbe55d9:12"
+     ],
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "connection-id-in-greeting",
+   "unit": "mysql97",
+   "profile": "default",
+   "what": "connection id from the server greeting equals CONNECTION_ID()",
+   "observed": {
+    "greeting": 23,
+    "statement": "23"
+   }
+  },
+  {
+   "id": "kill-other-account",
+   "unit": "mysql97",
+   "profile": "default",
+   "what": "KILL CONNECTION of another account's thread by an account with only schema grants",
+   "observed": "1095 1095 HY000 You are not owner of thread 25"
+  },
+  {
+   "id": "kill-same-account",
+   "unit": "mysql97",
+   "profile": "default",
+   "what": "KILL CONNECTION of the same account's thread",
+   "observed": "killed"
+  },
+  {
+   "id": "gtid-next-privilege",
+   "unit": "mysql97",
+   "profile": "default",
+   "what": "SET GTID_NEXT by an account with schema grants only",
+   "observed": "1227 1227 42000 Access denied; you need (at least one of) the SUPER, SYSTEM_VARIABLES_ADMIN, SESSION_VARIABLES_ADMIN or REPLICATION_APPLIER privilege(s) for this ope"
+  },
+  {
+   "id": "settings",
+   "unit": "mysql97",
+   "profile": "default",
+   "what": "server settings of the unit",
+   "observed": {
+    "gtid_mode": "ON",
+    "enforce_gtid_consistency": "ON",
+    "log_bin": "1",
+    "binlog_format": "ROW",
+    "transaction_isolation": "REPEATABLE-READ",
+    "innodb_flush_log_at_trx_commit": "1",
+    "sync_binlog": "1",
+    "executed_gtid_set_at_start": ""
+   }
+  },
+  {
+   "id": "ok-packet-gtid",
+   "unit": "mysql97",
+   "profile": "gtid",
+   "what": "which statement's OK packet carries a GTID (tracker switched on first)",
+   "observed": [
+    {
+     "sql": "SET SESSION session_track_gtids = OWN_GTID",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "START TRANSACTION",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q1','x',1)",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.marker VALUES ('q1')",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "COMMIT",
+     "gtids": [
+      "e26f8fe7-ee4d-11f1-a221-7a2630a4a0cb:12"
+     ],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q2','x',2)",
+     "gtids": [
+      "e26f8fe7-ee4d-11f1-a221-7a2630a4a0cb:13"
+     ],
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "connection-id-in-greeting",
+   "unit": "mysql97",
+   "profile": "gtid",
+   "what": "connection id from the server greeting equals CONNECTION_ID()",
+   "observed": {
+    "greeting": 24,
+    "statement": "24"
+   }
+  },
+  {
+   "id": "kill-other-account",
+   "unit": "mysql97",
+   "profile": "gtid",
+   "what": "KILL CONNECTION of another account's thread by an account with only schema grants",
+   "observed": "1095 1095 HY000 You are not owner of thread 26"
+  },
+  {
+   "id": "kill-same-account",
+   "unit": "mysql97",
+   "profile": "gtid",
+   "what": "KILL CONNECTION of the same account's thread",
+   "observed": "killed"
+  },
+  {
+   "id": "gtid-next-privilege",
+   "unit": "mysql97",
+   "profile": "gtid",
+   "what": "SET GTID_NEXT by an account with schema grants only",
+   "observed": "1227 1227 42000 Access denied; you need (at least one of) the SUPER, SYSTEM_VARIABLES_ADMIN, SESSION_VARIABLES_ADMIN or REPLICATION_APPLIER privilege(s) for this ope"
+  },
+  {
+   "id": "gtid-next-lifecycle",
+   "unit": "mysql97",
+   "profile": "gtid",
+   "what": "client-assigned GTID seen from another connection: owned while the transaction is open, executed after COMMIT",
+   "observed": {
+    "ownedWhileOpen": "aaaaaaaa-0000-0000-0000-0000000000f1:1#31",
+    "afterCommit": [
+     "",
+     "1"
+    ]
+   }
+  },
+  {
+   "id": "gtid-next-duplicate",
+   "unit": "mysql97",
+   "profile": "gtid",
+   "what": "a second transaction with an already executed GTID: does it error, and is its row written",
+   "observed": {
+    "commitOk": true,
+    "rowWritten": "0"
+   }
+  },
+  {
+   "id": "gtid-next-after-disconnect",
+   "unit": "mysql97",
+   "profile": "gtid",
+   "what": "GTID owned by a connection that died before COMMIT",
+   "observed": [
+    "",
+    "0"
+   ]
+  },
+  {
+   "id": "settings",
+   "unit": "mysql97",
+   "profile": "gtid",
+   "what": "server settings of the unit",
+   "observed": {
+    "gtid_mode": "ON",
+    "enforce_gtid_consistency": "ON",
+    "log_bin": "1",
+    "binlog_format": "ROW",
+    "transaction_isolation": "REPEATABLE-READ",
+    "innodb_flush_log_at_trx_commit": "1",
+    "sync_binlog": "1",
+    "executed_gtid_set_at_start": "e26f8fe7-ee4d-11f1-a221-7a2630a4a0cb:1-11"
+   }
+  },
+  {
+   "id": "ok-packet-gtid",
+   "unit": "mariadb1011",
+   "profile": "default",
+   "what": "which statement's OK packet carries a GTID (tracker switched on first)",
+   "observed": [
+    {
+     "sql": "SET SESSION session_track_system_variables = 'last",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "START TRANSACTION",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q1','x',1)",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.marker VALUES ('q1')",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "COMMIT",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q2','x',2)",
+     "gtids": [],
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "connection-id-in-greeting",
+   "unit": "mariadb1011",
+   "profile": "default",
+   "what": "connection id from the server greeting equals CONNECTION_ID()",
+   "observed": {
+    "greeting": 15,
+    "statement": "15"
+   }
+  },
+  {
+   "id": "kill-other-account",
+   "unit": "mariadb1011",
+   "profile": "default",
+   "what": "KILL CONNECTION of another account's thread by an account with only schema grants",
+   "observed": "1095 1095 HY000 You are not owner of thread 17"
+  },
+  {
+   "id": "kill-same-account",
+   "unit": "mariadb1011",
+   "profile": "default",
+   "what": "KILL CONNECTION of the same account's thread",
+   "observed": "killed"
+  },
+  {
+   "id": "settings",
+   "unit": "mariadb1011",
+   "profile": "default",
+   "what": "server settings of the unit",
+   "observed": {
+    "log_bin": "0",
+    "binlog_format": "MIXED",
+    "tx_isolation": "REPEATABLE-READ",
+    "innodb_flush_log_at_trx_commit": "1",
+    "sync_binlog": "0",
+    "gtid_strict_mode": "0",
+    "executed_gtid_set_at_start": ""
+   }
+  },
+  {
+   "id": "ok-packet-gtid",
+   "unit": "mariadb1011",
+   "profile": "gtid",
+   "what": "which statement's OK packet carries a GTID (tracker switched on first)",
+   "observed": [
+    {
+     "sql": "SET SESSION session_track_system_variables = 'last",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "START TRANSACTION",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q1','x',1)",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.marker VALUES ('q1')",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "COMMIT",
+     "gtids": [],
+     "vars": [
+      "last_gtid=0-1-6"
+     ]
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q2','x',2)",
+     "gtids": [],
+     "vars": [
+      "last_gtid=0-1-7"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "connection-id-in-greeting",
+   "unit": "mariadb1011",
+   "profile": "gtid",
+   "what": "connection id from the server greeting equals CONNECTION_ID()",
+   "observed": {
+    "greeting": 16,
+    "statement": "16"
+   }
+  },
+  {
+   "id": "kill-other-account",
+   "unit": "mariadb1011",
+   "profile": "gtid",
+   "what": "KILL CONNECTION of another account's thread by an account with only schema grants",
+   "observed": "1095 1095 HY000 You are not owner of thread 18"
+  },
+  {
+   "id": "kill-same-account",
+   "unit": "mariadb1011",
+   "profile": "gtid",
+   "what": "KILL CONNECTION of the same account's thread",
+   "observed": "killed"
+  },
+  {
+   "id": "mariadb-gtid-position",
+   "unit": "mariadb1011",
+   "profile": "gtid",
+   "what": "MariaDB: client-set domain id and sequence number (privilege), and what @@gtid_binlog_pos can answer: it holds the last position per domain, not a set of executed GTIDs",
+   "observed": {
+    "SET @@SESSION.gtid_domain_id = 9001": "1227 1227 42000 Access denied; you need (at least one of) the SUPER, BINLOG REPLAY privilege(s) for this operation",
+    "SET @@SESSION.gtid_seq_no = 7": "1227 1227 42000 Access denied; you need (at least one of) the SUPER, BINLOG REPLAY privilege(s) for this operation",
+    "gtid_strict_mode": "0",
+    "posBefore": "0-1-9",
+    "posAfterSeq7": "0-1-9,9001-1-7",
+    "lowerSeq5Commit": "allowed",
+    "posAfterSeq5": "0-1-9,9001-1-5",
+    "posAfterThreeMoreDomains": "0-1-9,9001-1-5,9101-1-1,9102-1-1,9103-1-1"
+   }
+  },
+  {
+   "id": "settings",
+   "unit": "mariadb1011",
+   "profile": "gtid",
+   "what": "server settings of the unit",
+   "observed": {
+    "log_bin": "1",
+    "binlog_format": "MIXED",
+    "tx_isolation": "REPEATABLE-READ",
+    "innodb_flush_log_at_trx_commit": "1",
+    "sync_binlog": "0",
+    "gtid_strict_mode": "0",
+    "executed_gtid_set_at_start": ""
+   }
+  },
+  {
+   "id": "ok-packet-gtid",
+   "unit": "mariadb118",
+   "profile": "default",
+   "what": "which statement's OK packet carries a GTID (tracker switched on first)",
+   "observed": [
+    {
+     "sql": "SET SESSION session_track_system_variables = 'last",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "START TRANSACTION",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q1','x',1)",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.marker VALUES ('q1')",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "COMMIT",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q2','x',2)",
+     "gtids": [],
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "connection-id-in-greeting",
+   "unit": "mariadb118",
+   "profile": "default",
+   "what": "connection id from the server greeting equals CONNECTION_ID()",
+   "observed": {
+    "greeting": 15,
+    "statement": "15"
+   }
+  },
+  {
+   "id": "kill-other-account",
+   "unit": "mariadb118",
+   "profile": "default",
+   "what": "KILL CONNECTION of another account's thread by an account with only schema grants",
+   "observed": "1095 1095 HY000 You are not owner of thread 17"
+  },
+  {
+   "id": "kill-same-account",
+   "unit": "mariadb118",
+   "profile": "default",
+   "what": "KILL CONNECTION of the same account's thread",
+   "observed": "killed"
+  },
+  {
+   "id": "settings",
+   "unit": "mariadb118",
+   "profile": "default",
+   "what": "server settings of the unit",
+   "observed": {
+    "log_bin": "0",
+    "binlog_format": "MIXED",
+    "tx_isolation": "REPEATABLE-READ",
+    "innodb_flush_log_at_trx_commit": "1",
+    "sync_binlog": "0",
+    "gtid_strict_mode": "0",
+    "executed_gtid_set_at_start": ""
+   }
+  },
+  {
+   "id": "ok-packet-gtid",
+   "unit": "mariadb118",
+   "profile": "gtid",
+   "what": "which statement's OK packet carries a GTID (tracker switched on first)",
+   "observed": [
+    {
+     "sql": "SET SESSION session_track_system_variables = 'last",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "START TRANSACTION",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q1','x',1)",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "INSERT INTO fs17.marker VALUES ('q1')",
+     "gtids": [],
+     "vars": []
+    },
+    {
+     "sql": "COMMIT",
+     "gtids": [],
+     "vars": [
+      "last_gtid=0-1-6"
+     ]
+    },
+    {
+     "sql": "INSERT INTO fs17.data VALUES ('q2','x',2)",
+     "gtids": [],
+     "vars": [
+      "last_gtid=0-1-7"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "connection-id-in-greeting",
+   "unit": "mariadb118",
+   "profile": "gtid",
+   "what": "connection id from the server greeting equals CONNECTION_ID()",
+   "observed": {
+    "greeting": 16,
+    "statement": "16"
+   }
+  },
+  {
+   "id": "kill-other-account",
+   "unit": "mariadb118",
+   "profile": "gtid",
+   "what": "KILL CONNECTION of another account's thread by an account with only schema grants",
+   "observed": "1095 1095 HY000 You are not owner of thread 18"
+  },
+  {
+   "id": "kill-same-account",
+   "unit": "mariadb118",
+   "profile": "gtid",
+   "what": "KILL CONNECTION of the same account's thread",
+   "observed": "killed"
+  },
+  {
+   "id": "mariadb-gtid-position",
+   "unit": "mariadb118",
+   "profile": "gtid",
+   "what": "MariaDB: client-set domain id and sequence number (privilege), and what @@gtid_binlog_pos can answer: it holds the last position per domain, not a set of executed GTIDs",
+   "observed": {
+    "SET @@SESSION.gtid_domain_id = 9001": "1227 1227 42000 Access denied; you need (at least one of) the BINLOG REPLAY privilege(s) for this operation",
+    "SET @@SESSION.gtid_seq_no = 7": "1227 1227 42000 Access denied; you need (at least one of) the BINLOG REPLAY privilege(s) for this operation",
+    "gtid_strict_mode": "0",
+    "posBefore": "0-1-9",
+    "posAfterSeq7": "0-1-9,9001-1-7",
+    "lowerSeq5Commit": "allowed",
+    "posAfterSeq5": "0-1-9,9001-1-5",
+    "posAfterThreeMoreDomains": "0-1-9,9001-1-5,9101-1-1,9102-1-1,9103-1-1"
+   }
+  },
+  {
+   "id": "settings",
+   "unit": "mariadb118",
+   "profile": "gtid",
+   "what": "server settings of the unit",
+   "observed": {
+    "log_bin": "1",
+    "binlog_format": "MIXED",
+    "tx_isolation": "REPEATABLE-READ",
+    "innodb_flush_log_at_trx_commit": "1",
+    "sync_binlog": "0",
+    "gtid_strict_mode": "0",
+    "executed_gtid_set_at_start": ""
+   }
+  }
+ ]
+}

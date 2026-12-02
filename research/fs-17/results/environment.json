@@ -1,0 +1,10 @@
+{
+ "date": "2026-12-02",
+ "rulesSha256": "9a47fc53a6bd0c35cc5263046d8b95fc5d744efe7da91addbbbb434d7c768989",
+ "bun": "1.4.4",
+ "docker": "29.9.3",
+ "kernel": "6.18.44-fc-v1098",
+ "cpus": 4,
+ "memoryGiB": 16,
+ "note": "one Linux machine; servers in containers on loopback; images from mirror.gcr.io/library pinned by digest (results/units/*.json)"
+}

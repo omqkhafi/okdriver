@@ -1,0 +1,80 @@
+{
+ "unit": "mysql84",
+ "profile": "default",
+ "shape": "staged",
+ "engine": "mysql",
+ "image": "mysql:8.4",
+ "digest": "sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00",
+ "version": "8.4.13",
+ "settings": {
+  "gtid_mode": "OFF",
+  "enforce_gtid_consistency": "OFF",
+  "log_bin": "1",
+  "binlog_format": "ROW",
+  "transaction_isolation": "REPEATABLE-READ",
+  "innodb_flush_log_at_trx_commit": "1",
+  "sync_binlog": "1",
+  "executed_gtid_set_at_start": ""
+ },
+ "rulesSha256": "9a47fc53a6bd0c35cc5263046d8b95fc5d744efe7da91addbbbb434d7c768989",
+ "cutsPerPoint": 400,
+ "points": [
+  "before-commit",
+  "commit-lost",
+  "commit-late",
+  "ok-dropped",
+  "ok-delivered"
+ ],
+ "runs": 2000,
+ "started": "2026-12-02T12:33:10.660Z",
+ "loopMs": 9167,
+ "proxyIdle": true,
+ "settle": {
+  "settled": true,
+  "waitedMs": 114
+ },
+ "truthRead": true,
+ "rowsInTable": 1200,
+ "truthBy": {
+  "both": 2000,
+  "row": 0,
+  "trace": 0,
+  "conflict": 0
+ },
+ "conflicts": 0,
+ "invariantViolations": 0,
+ "sweep": false,
+ "matrixKey": "mechanism -> point|truth=<C/N>|verdict -> count",
+ "matrix": {
+  "marker-naive": {
+   "ok-dropped|truth=C|C": 400,
+   "before-commit|truth=N|N": 400,
+   "commit-lost|truth=N|N": 400,
+   "ok-delivered|truth=C|C": 400,
+   "commit-late|truth=C|N": 400
+  },
+  "planted-always-committed": {
+   "ok-dropped|truth=C|C": 400,
+   "before-commit|truth=N|C": 400,
+   "commit-lost|truth=N|C": 400,
+   "ok-delivered|truth=C|C": 400,
+   "commit-late|truth=C|C": 400
+  },
+  "planted-other-marker": {
+   "ok-dropped|truth=C|N": 267,
+   "before-commit|truth=N|C": 183,
+   "commit-lost|truth=N|N": 200,
+   "ok-delivered|truth=C|N": 271,
+   "commit-late|truth=C|C": 195,
+   "commit-late|truth=C|N": 205,
+   "before-commit|truth=N|N": 217,
+   "commit-lost|truth=N|C": 200,
+   "ok-dropped|truth=C|C": 133,
+   "ok-delivered|truth=C|C": 129
+  }
+ },
+ "harnessErrors": 0,
+ "errors": [],
+ "smoke": false,
+ "notes": []
+}

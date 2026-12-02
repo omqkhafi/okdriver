@@ -1,0 +1,72 @@
+{
+ "unit": "pg17",
+ "profile": "default",
+ "shape": "pipelined-flush",
+ "engine": "postgres",
+ "image": "postgres:17",
+ "digest": "sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9",
+ "version": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+ "settings": {
+  "synchronous_commit": "on",
+  "fsync": "on",
+  "wal_level": "replica",
+  "track_commit_timestamp": "off",
+  "server_version": "17.12 (Debian 17.12-1.pgdg13+1)"
+ },
+ "rulesSha256": "9a47fc53a6bd0c35cc5263046d8b95fc5d744efe7da91addbbbb434d7c768989",
+ "cutsPerPoint": 400,
+ "points": [
+  "before-commit",
+  "commit-lost",
+  "commit-late",
+  "ok-dropped",
+  "ok-delivered"
+ ],
+ "runs": 2000,
+ "started": "2026-12-02T12:33:54.161Z",
+ "loopMs": 19262,
+ "proxyIdle": true,
+ "settle": {
+  "settled": true,
+  "waitedMs": 242
+ },
+ "truthRead": true,
+ "rowsInTable": 1200,
+ "truthBy": {
+  "both": 2000,
+  "row": 0,
+  "trace": 0,
+  "conflict": 0
+ },
+ "conflicts": 0,
+ "invariantViolations": 0,
+ "sweep": false,
+ "matrixKey": "mechanism -> point|truth=<C/N>|verdict -> count",
+ "matrix": {
+  "xact-status": {
+   "before-commit|truth=N|U": 400,
+   "commit-late|truth=C|U": 400,
+   "ok-delivered|truth=C|C": 400,
+   "commit-lost|truth=N|U": 400,
+   "ok-dropped|truth=C|C": 400
+  },
+  "planted-always-committed": {
+   "before-commit|truth=N|C": 400,
+   "commit-late|truth=C|C": 400,
+   "ok-delivered|truth=C|C": 400,
+   "commit-lost|truth=N|C": 400,
+   "ok-dropped|truth=C|C": 400
+  },
+  "planted-other-xid": {
+   "before-commit|truth=N|C": 400,
+   "commit-late|truth=C|C": 400,
+   "ok-delivered|truth=C|C": 400,
+   "commit-lost|truth=N|C": 400,
+   "ok-dropped|truth=C|C": 400
+  }
+ },
+ "harnessErrors": 0,
+ "errors": [],
+ "smoke": false,
+ "notes": []
+}

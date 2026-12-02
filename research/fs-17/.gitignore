@@ -1,0 +1,3 @@
+# FS-17 scratch: saved vendor documentation pages, raw per-run logs, container logs
+work/
+*.log
