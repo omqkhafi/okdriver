@@ -10,6 +10,7 @@ export type Config = (typeof CONFIGS)[number];
 
 export interface Run { diagnostics?: number; wallMs: number; totalMs: number; checkMs: number; rssBytes: number; memUsedKB: number; types: number; instantiations: number; exit: number }
 export interface Cell {
+  traceFinished?: boolean; // false: a trace run timed out or was killed
   finished: boolean; // false: the first cold-default run timed out or was killed (rules amendment)
   rulesSha256: string; startedAt: string; variant: "inferred" | "generated"; size: number; callSites: number;
   tests: { ok: boolean; equalAssertions: number; negatives: number; diagnostics: number };
@@ -49,7 +50,8 @@ function cellInvalid(rules: Rules, rulesSha: string, c: Cell | undefined, varian
     const need = x.runs[0] && x.runs[0].wallMs > 60_000 ? rules.measurement.repeatsIfFirstRunOver60s : rules.measurement.repeats;
     if (!x.timedOut && x.runs.length < need) r.push(`${tag}/${cfg}: ${x.runs.length} repeats, ${need} required`);
   }
-  if (c.trace.maxExprUs.length < rules.measurement.traceRuns.perCell) r.push(`${tag}: ${c.trace.maxExprUs.length} trace runs, ${rules.measurement.traceRuns.perCell} required`);
+  if (c.traceFinished === false) r.push(`${tag}: trace runs did not finish (expression gate not measured)`);
+  else if (c.trace.maxExprUs.length < rules.measurement.traceRuns.perCell) r.push(`${tag}: ${c.trace.maxExprUs.length} trace runs, ${rules.measurement.traceRuns.perCell} required`);
   return r;
 }
 
@@ -100,6 +102,25 @@ export function verdict(rules: Rules, rulesSha: string, cells: Cell[], plants: P
   return { outcome, variants, invalidReasons: invalid };
 }
 
+/** NOT the frozen rule. A reading for the reader: only the gates that need the 500-table cell, evaluated on whatever 500-table cells are valid. */
+export function reading500(rules: Rules, rulesSha: string, cells: Cell[]) {
+  const maxS = rules.budget.at500.typeCheckSecondsMax, maxB = rules.budget.at500.peakMemoryBytesMax, exprUs = rules.budget.perExpression.milliseconds * 1000;
+  const variants = (rules.prototype.variants as string[]).map((variant) => {
+    const c = cells.find((x) => x.variant === variant && x.size === 500); const gates: Gate[] = [];
+    const inv = cellInvalid(rules, rulesSha, c, variant, 500);
+    if (!c || inv.length) return { variant, valid: false, invalidReasons: inv, gates, withinBudget: null as boolean | null };
+    for (const cfg of CONFIGS) {
+      const a = c.configs[cfg]; const t = a.timedOut ? Infinity : median(a.runs.map((r) => r.wallMs)) / 1000; const m = a.timedOut ? Infinity : Math.max(...a.runs.map((r) => r.rssBytes));
+      gates.push({ name: `time500 ${cfg}`, pass: t <= maxS, detail: `${t.toFixed(3)} s` }, { name: `memory500 ${cfg}`, pass: m <= maxB, detail: `${(m / 1e6).toFixed(0)} MB` });
+    }
+    const e = median(c.trace.maxExprUs); gates.push({ name: "expression500", pass: e <= exprUs, detail: `${(e / 1000).toFixed(1)} ms` });
+    return { variant, valid: true, invalidReasons: [] as string[], gates, withinBudget: gates.every((g) => g.pass) };
+  });
+  const inf = variants.find((v) => v.variant === "inferred")!, gen = variants.find((v) => v.variant === "generated")!;
+  const outcome = !inf.valid || !gen.valid ? "invalid" : inf.withinBudget ? "inference stays" : gen.withinBudget ? "generated types replace inference" : "rule triggered, remedy does not fit";
+  return { note: "not the frozen rule: the 1000-table gates (ratio, expression1000) are left out", outcome, variants };
+}
+
 export function loadRules() {
   const text = readFileSync(join(ROOT, "rules.json"), "utf8");
   return { rules: JSON.parse(text) as Rules, sha: sha256(text) };
@@ -111,8 +132,9 @@ if (import.meta.main) {
   const cells = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as Cell);
   const read = <T>(f: string) => { try { return JSON.parse(readFileSync(join(ROOT, f), "utf8")) as T } catch { return undefined } };
   const v = verdict(rules, sha, cells, read<Plants>("results/plants.json"), read<Calibration>("results/calibration.json"));
-  writeFileSync(join(ROOT, "results/verdict.json"), JSON.stringify(v, null, 1) + "\n");
+  writeFileSync(join(ROOT, "results/verdict.json"), JSON.stringify({ ...v, reading500: reading500(rules, sha, cells) }, null, 1) + "\n");
   console.log(v.outcome);
   for (const x of v.variants) { console.log(x.variant, x.valid ? (x.withinBudget ? "within" : "OVER") : "invalid"); for (const g of x.gates) console.log(" ", g.pass ? "ok  " : "FAIL", g.name, g.detail); for (const r of x.invalidReasons) console.log("  !", r) }
   for (const r of v.invalidReasons.filter((r) => !r.includes("/"))) console.log("!", r);
+  console.log("reading at 500 tables only (not the frozen rule):", reading500(rules, sha, cells).outcome);
 }

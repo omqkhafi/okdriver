@@ -92,6 +92,12 @@
    "ok": true
   },
   {
+   "scenario": "trace runs of the generated 1000 cell did not finish",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
    "scenario": "fast and collapsed: inferred tests fail, time 0.5 s",
    "expected": "invalid",
    "got": "invalid",

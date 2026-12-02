@@ -13,4 +13,4 @@ bun scripts/apply-rules.ts
 bun scripts/run-supp.ts sweep
 bun scripts/run-supp.ts naive
 bun scripts/run-supp.ts remap
-bun scripts/run-supp.ts beta work/ts-beta/node_modules/@typescript/typescript-linux-x64/lib/tsc
+bun scripts/run-supp.ts beta "$PWD/work/ts-beta/node_modules/@typescript/typescript-linux-x64/lib/tsc"

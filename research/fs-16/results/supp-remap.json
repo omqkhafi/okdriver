@@ -1,0 +1,85 @@
+{
+ "rulesSha256": "3eb0662930f34f46aff53e49d0ecf00187b9d8f4439c43a4bae7475ec583ff04",
+ "startedAt": "2026-12-02T16:33:50.207Z",
+ "mode": "remap",
+ "compiler": "Version 7.0.2",
+ "rows": [
+  {
+   "label": "remap",
+   "variant": "inferred-remap",
+   "size": 100,
+   "sites": 35,
+   "repeats": 3,
+   "runs": [
+    {
+     "wallMs": 68049,
+     "checkMs": 67908,
+     "rssMB": 337,
+     "types": 100139,
+     "instantiations": 7562057,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 67876,
+     "checkMs": 67720,
+     "rssMB": 337,
+     "types": 100139,
+     "instantiations": 7562057,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    },
+    {
+     "wallMs": 67177,
+     "checkMs": 67030,
+     "rssMB": 336,
+     "types": 100139,
+     "instantiations": 7562057,
+     "errors": 0,
+     "timedOut": false,
+     "killedForMemory": false
+    }
+   ]
+  },
+  {
+   "label": "remap",
+   "variant": "inferred-remap",
+   "size": 200,
+   "sites": 36,
+   "repeats": 1,
+   "runs": [
+    {
+     "wallMs": 180020,
+     "checkMs": null,
+     "rssMB": 292,
+     "types": null,
+     "instantiations": null,
+     "errors": 0,
+     "timedOut": true,
+     "killedForMemory": false
+    }
+   ]
+  },
+  {
+   "label": "remap",
+   "variant": "inferred-remap",
+   "size": 300,
+   "sites": 38,
+   "repeats": 1,
+   "runs": [
+    {
+     "wallMs": 180016,
+     "checkMs": null,
+     "rssMB": 221,
+     "types": null,
+     "instantiations": null,
+     "errors": 0,
+     "timedOut": true,
+     "killedForMemory": false
+    }
+   ]
+  }
+ ]
+}

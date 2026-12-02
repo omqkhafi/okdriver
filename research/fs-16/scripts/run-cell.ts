@@ -44,16 +44,16 @@ const tt = await runTsc(b.dir, ["-p", "tsconfig.tests.json", "--extendedDiagnost
 const tests = { finished: !tt.timedOut, ok: !tt.timedOut && tt.exit === 0 && tt.diag.errors === 0, equalAssertions: b.assertions, negatives: b.negatives, diagnostics: tt.timedOut ? -1 : tt.diag.errors, checkMs: Math.round(tt.diag.checkMs), firstDiagnostic: tt.out.split("\n").find((l) => /error TS/.test(l))?.slice(0, 300) };
 log(`tests ${JSON.stringify(tests)}`);
 // trace runs
-const traceRuns: number[] = []; let detail: TraceSummary | undefined;
+const traceRuns: number[] = []; let detail: TraceSummary | undefined; let traceFinished = true;
 if (finished) for (let i = 0; i < rules.measurement.traceRuns.perCell; i++) {
   const dir = join(b.dir, `trace-${i}`); rmSync(dir, { recursive: true, force: true });
   const r = await runTsc(b.dir, [...base, "--generateTrace", dir], 300);
-  if (r.timedOut) { log(`trace run ${i} did not finish`); finished = false; break }
+  if (r.timedOut) { log(`trace run ${i} did not finish (${r.killedForMemory ? "memory cap" : "timeout"}, peak ${Math.round(r.rssBytes / 1e6)} MB)`); traceFinished = false; break }
   const s = await analyzeTrace(dir, readFileSync(join(b.dir, "calls.ts"), "utf8")); traceRuns.push(s.maxExprUs); if (i === 0) detail = s;
   log(`trace run ${i}: largest checkExpression ${(s.maxExprUs / 1000).toFixed(1)} ms`); rmSync(dir, { recursive: true, force: true });
 }
 const cell = {
-  finished, rulesSha256: rulesSha(), startedAt, finishedAt: new Date().toISOString(), variant, size, callSites: b.callSites,
+  finished, traceFinished, rulesSha256: rulesSha(), startedAt, finishedAt: new Date().toISOString(), variant, size, callSites: b.callSites,
   compiler: { version: await tscVersion(), binarySha256: tscSha(), binary: "node_modules/@typescript/typescript-linux-x64/lib/tsc" },
   host: { cpus: os.cpus().length, cpuModel: os.cpus()[0]?.model, memBytes: os.totalmem(), kernel: os.release(), bun: Bun.version, node: process.version },
   schema: { ...b.stats, bytes: b.bytes },

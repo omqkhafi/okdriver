@@ -1,0 +1,126 @@
+{
+ "rulesSha256": "3eb0662930f34f46aff53e49d0ecf00187b9d8f4439c43a4bae7475ec583ff04",
+ "startedAt": "2026-12-02T16:20:52.090Z",
+ "mode": "naive",
+ "compiler": "Version 7.0.2",
+ "rows": [
+  {
+   "label": "naive",
+   "variant": "inferred-naive",
+   "size": 100,
+   "sites": 35,
+   "repeats": 1,
+   "runs": [
+    {
+     "wallMs": 75490,
+     "checkMs": null,
+     "rssMB": 11011,
+     "types": null,
+     "instantiations": null,
+     "errors": 0,
+     "timedOut": true,
+     "killedForMemory": true
+    }
+   ]
+  },
+  {
+   "label": "naive",
+   "variant": "inferred-naive",
+   "size": 200,
+   "sites": 36,
+   "repeats": 1,
+   "runs": [
+    {
+     "wallMs": 72055,
+     "checkMs": null,
+     "rssMB": 11003,
+     "types": null,
+     "instantiations": null,
+     "errors": 0,
+     "timedOut": true,
+     "killedForMemory": true
+    }
+   ]
+  },
+  {
+   "label": "naive",
+   "variant": "inferred-naive",
+   "size": 300,
+   "sites": 38,
+   "repeats": 1,
+   "runs": [
+    {
+     "wallMs": 77996,
+     "checkMs": null,
+     "rssMB": 11006,
+     "types": null,
+     "instantiations": null,
+     "errors": 0,
+     "timedOut": true,
+     "killedForMemory": true
+    }
+   ]
+  },
+  {
+   "label": "naive",
+   "variant": "inferred-naive",
+   "size": 400,
+   "sites": 38,
+   "repeats": 3,
+   "runs": [
+    {
+     "wallMs": 122548,
+     "checkMs": 121484,
+     "rssMB": 2209,
+     "types": 5537484,
+     "instantiations": 84492977,
+     "errors": 25,
+     "timedOut": false,
+     "killedForMemory": false,
+     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+    },
+    {
+     "wallMs": 123238,
+     "checkMs": 122240,
+     "rssMB": 2238,
+     "types": 5537484,
+     "instantiations": 84492977,
+     "errors": 25,
+     "timedOut": false,
+     "killedForMemory": false,
+     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+    },
+    {
+     "wallMs": 126613,
+     "checkMs": 125585,
+     "rssMB": 2170,
+     "types": 5537484,
+     "instantiations": 84492977,
+     "errors": 25,
+     "timedOut": false,
+     "killedForMemory": false,
+     "first": "calls.ts(10,10): error TS2393: Duplicate function implementation."
+    }
+   ]
+  },
+  {
+   "label": "naive",
+   "variant": "inferred-naive",
+   "size": 500,
+   "sites": 40,
+   "repeats": 1,
+   "runs": [
+    {
+     "wallMs": 180074,
+     "checkMs": null,
+     "rssMB": 1741,
+     "types": null,
+     "instantiations": null,
+     "errors": 0,
+     "timedOut": true,
+     "killedForMemory": false
+    }
+   ]
+  }
+ ]
+}

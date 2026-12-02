@@ -9,9 +9,10 @@ const mode = process.argv[2]!; const rules = JSON.parse(readFileSync(join(ROOT, 
 const names = new Set(buildModel(500).map((t) => t.name)); const index = new Map(buildModel(500).map((t, i) => [t.name, i]));
 /** The call sites whose tables all exist in a schema of this size. */
 function subset(dir: string, size: number) {
-  const src = readFileSync(join(dir, "calls.ts"), "utf8"); const parts = src.split(/^(?=\/\/ @call )/m); const head = parts.shift()!;
+  const full = readFileSync(join(dir, "calls.ts"), "utf8");
+  const helpers = full.match(/function selectAll[^\n]*\nasync function someRows[^\n]*\n/)![0]; const src = full.replace(helpers, "");
+  const parts = src.split(/^(?=\/\/ @call )/m); const head = parts.shift()!;
   const keep = parts.filter((p) => [...p.matchAll(/"([a-z_0-9]+)(?:\.[a-z_0-9]+)?"/g)].every((m) => !names.has(m[1]!) || index.get(m[1]!)! < size));
-  const helpers = src.match(/function selectAll[^\n]*\nasync function someRows[^\n]*\n/)![0];
   writeFileSync(join(dir, "calls.ts"), head + (keep.some((p) => /@call (39|40)/.test(p)) ? helpers : "") + keep.join("")); return keep.length;
 }
 const out: any[] = []; const startedAt = new Date().toISOString();
