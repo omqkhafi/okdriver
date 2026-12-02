@@ -1,0 +1,214 @@
+// Applies rules.json to the aggregated rows. No threshold lives here: every number comes from the rules object it is given.
+// bun scripts/verdict.ts  ->  results/verdict.json and results/verdict.md   (reads results/runs.jsonl, committed)
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { aggregateRuns, fromArray, type A3, type Row } from './results.ts';
+
+export type Metric = 'thr' | 'p999' | 'sp99' | 'cpu';
+export const BETTER: Record<Metric, 'higher' | 'lower'> = { thr: 'higher', p999: 'lower', sp99: 'lower', cpu: 'lower' };
+export interface Rules {
+  fixedGrid: number[];
+  loadPoints: { closedForRule: number };
+  toleranceFloor: Record<Metric, number>;
+  wins: { margin: number; baseline: { whenNoDefault: 'fixedDStar' } };
+  validity: { minFastCompleted: number; clientBoundUtilisation: number; proxyBoundUtilisation: number };
+  simplicityOrder: string[]; // policy files, simplest first (results/simplest.json)
+}
+const policyOf = (k: string) => (k.startsWith('fixed:') ? 'fixed' : k);
+/** A value of `null`/NaN is "no valid value": the worst possible. */
+const val = (a: A3 | undefined, i: 0 | 1 | 2): number => { const v = a?.[i]; return v === null || v === undefined || Number.isNaN(v) ? NaN : v; };
+const worseThan = (m: Metric, x: number, y: number) => (Number.isNaN(x) ? true : Number.isNaN(y) ? false : BETTER[m] === 'higher' ? x < y : x > y);
+export const worst = (m: Metric, a: A3 | undefined) => (BETTER[m] === 'higher' ? val(a, 0) : val(a, 2));
+export const best = (m: Metric, a: A3 | undefined) => (BETTER[m] === 'higher' ? val(a, 2) : val(a, 0));
+export const med = (r: Row, m: Metric) => val(r[m], 1);
+/** A row can take part in a unit: it finished every run, delivered every result to the right caller. */
+export const usable = (r: Row | undefined): r is Row => !!r && r.def === 0 && r.dnf === 0 && r.n > 0;
+
+/** Is `cand` within noise of `ref` on metric m? Yes if its median is no worse than the reference's worst finished run (range of the 5 runs),
+ *  or no worse than the reference median by the tolerance floor of the metric. */
+export function within(rules: Rules, m: Metric, ref: Row, cand: Row): { ok: boolean; via: 'range' | 'floor' | null; gap: number } {
+  const c = med(cand, m), rm = med(ref, m);
+  const gap = Number.isNaN(c) || Number.isNaN(rm) || rm === 0 || c === 0 ? NaN : BETTER[m] === 'higher' ? rm / c - 1 : c / rm - 1; // ratio gap; positive = candidate worse than the reference median
+  if (Number.isNaN(c)) return { ok: false, via: null, gap };
+  if (!worseThan(m, c, worst(m, ref[m]))) return { ok: true, via: 'range', gap };
+  const f = rules.toleranceFloor[m];
+  const lim = BETTER[m] === 'higher' ? rm / (1 + f) : rm * (1 + f); // up to (1 + f) times worse
+  if (!worseThan(m, c, lim)) return { ok: true, via: 'floor', gap };
+  return { ok: false, via: null, gap };
+}
+
+export interface Unit { c: string; p: string; rows: Map<string, Row>; metrics: Metric[]; valid: boolean; why: string[] }
+export function buildUnits(rows: Row[], rules: Rules): Unit[] {
+  const g = new Map<string, Row[]>();
+  for (const r of rows) (g.get(`${r.c}#${r.p}`) ?? g.set(`${r.c}#${r.p}`, []).get(`${r.c}#${r.p}`)!).push(r);
+  const cellInd = new Map<string, boolean>();
+  for (const r of rows) if (r.p.startsWith('open') && r.n > 0) {
+    const short = r.fo < rules.validity.minFastCompleted || (r.ov === 0 && r.fd < rules.validity.minFastCompleted);
+    if (short) cellInd.set(r.c, true);
+  }
+  const units: Unit[] = [];
+  for (const [k, rs] of g) {
+    const [c, p] = k.split('#') as [string, string];
+    const closed = p.startsWith('closed');
+    const metrics: Metric[] = closed ? ['thr', 'cpu'] : ['p999', ...(rs.some((r) => r.sp99) ? ['sp99' as Metric] : []), 'cpu'];
+    const why: string[] = [];
+    if (cellInd.get(c)) why.push('indicative: fewer than minFastCompleted fast statements in a run of this cell');
+    if (closed && p !== `closed${rules.loadPoints.closedForRule}`) why.push('not the rule load point');
+    if (rs.some((r) => r.util >= rules.validity.clientBoundUtilisation)) why.push('client-bound');
+    if (rs.some((r) => (r.pu ?? 0) >= rules.validity.proxyBoundUtilisation)) why.push('proxy-bound');
+    units.push({ c, p, rows: new Map(rs.map((r) => [r.k, r])), metrics, valid: why.length === 0, why });
+  }
+  return units.sort((a, b) => (a.c + a.p).localeCompare(b.c + b.p));
+}
+
+/** Sharing off, standalone statements: one statement per exclusive checkout, so the depth cap never binds and every policy that places by
+ *  least-in-flight behaves as `control`. Only `control` and `latency-aware` (a different placement) are run there; the others get control's row, marked alias. */
+export function withAliases(rows: Row[], grid: number[]): Row[] {
+  const out = [...rows];
+  const have = new Set(rows.map((r) => `${r.c}#${r.p}#${r.k}`));
+  for (const r of rows) if (r.k === 'control' && r.c.endsWith('|standalone|off')) for (const k of [...grid.map((d) => `fixed:${d}`), 'rtt-aware', 'aimd']) if (!have.has(`${r.c}#${r.p}#${k}`)) out.push({ ...r, k, alias: true });
+  return out;
+}
+
+export function evaluate(rowsIn: Row[], rules: Rules, title: string) {
+  const rows = withAliases(rowsIn, rules.fixedGrid);
+  const units = buildUnits(rows, rules);
+  const required = units.filter((u) => u.valid);
+  const MARGIN = rules.wins.margin;
+  const out: any = { title, units: units.length, validUnits: required.length, excluded: {} as Record<string, number>, unitList: units.map((u) => `${u.c}#${u.p}${u.valid ? '' : ' (' + u.why.join('; ') + ')'}`) };
+  for (const u of units) for (const w of u.why) out.excluded[w] = (out.excluded[w] ?? 0) + 1;
+  const present = new Set(required.flatMap((u) => [...u.rows.keys()]));
+  const fixedKeys = rules.fixedGrid.map((d) => `fixed:${d}`).filter((k) => present.has(k));
+  const rank = (k: string) => rules.simplicityOrder.indexOf(policyOf(k));
+  const poolOf = (u: Unit, keys: string[]) => keys.filter((k) => usable(u.rows.get(k)));
+  const bestRow = (u: Unit, pool: string[], m: Metric): Row | null => { let b: Row | null = null; for (const k of pool) { const x = u.rows.get(k)!; if (!b || worseThan(m, med(b, m), med(x, m))) b = x; } return b; };
+  /** within noise of the best row of `pool` on every metric of the unit; DNF or defective rows are never within noise */
+  const vsBest = (u: Unit, key: string, pool: string[]) => {
+    const r = u.rows.get(key)!; const gaps: Record<string, number> = {}; const bad: string[] = [];
+    if (!usable(r)) return { ok: false, gaps, bad: [u.rows.get(key)!.dnf > 0 ? 'did-not-finish' : 'correctness'] };
+    for (const m of u.metrics) { const b = bestRow(u, pool, m); if (!b) continue; const w = within(rules, m, b, r); gaps[m] = w.gap; if (!w.ok) bad.push(m); }
+    return { ok: bad.length === 0, gaps, bad };
+  };
+  // 1. D*: most required units within noise of the reference over every config; ties: regret, then smaller D
+  const score = fixedKeys.map((k) => {
+    let cnt = 0, lr = 0, n = 0;
+    for (const u of required) {
+      const r = u.rows.get(k); if (!usable(r)) continue;
+      const all = poolOf(u, [...u.rows.keys()]);
+      if (vsBest(u, k, all).ok) cnt++;
+      for (const m of u.metrics) { const b = bestRow(u, all, m); const v = med(r, m); if (b && med(b, m) > 0 && v > 0) { lr += Math.abs(Math.log(v / med(b, m))); n++; } }
+    }
+    return { k, d: Number(k.slice(6)), within: cnt, regret: n ? Math.exp(lr / n) : Infinity };
+  }).sort((a, b) => b.within - a.within || a.regret - b.regret || a.d - b.d);
+  const dstar = score[0]?.k;
+  out.fixedD = { grid: rules.fixedGrid, score, dstar };
+  if (!dstar) return out;
+  const cands = ['control', dstar, 'rtt-aware', 'latency-aware', 'aimd'].filter((k) => present.has(k)).sort((a, b) => rank(a) - rank(b));
+  // 2. within noise per unit among the candidates
+  const W = new Map<Unit, Set<string>>();
+  const fails: Record<string, { unit: string; gaps: Record<string, number>; bad: string[] }[]> = Object.fromEntries(cands.map((c) => [c, []]));
+  for (const u of required) {
+    const pool = poolOf(u, cands);
+    const s = new Set<string>();
+    for (const k of cands) {
+      if (!u.rows.has(k)) continue;
+      const r = vsBest(u, k, pool);
+      if (r.ok) s.add(k); else fails[k]!.push({ unit: `${u.c}#${u.p}`, gaps: r.gaps, bad: r.bad });
+    }
+    W.set(u, s);
+  }
+  // 3. default: the simplest candidate within noise of the best in every required unit
+  const passAll = cands.filter((k) => required.every((u) => W.get(u)!.has(k)));
+  out.candidates = cands;
+  out.failsPerCandidate = Object.fromEntries(cands.map((k) => [k, fails[k]!.length]));
+  out.failsByMetric = Object.fromEntries(cands.map((k) => [k, fails[k]!.reduce<Record<string, number>>((a, f) => { for (const m of f.bad) a[m] = (a[m] ?? 0) + 1; return a; }, {})]));
+  out.failingUnitsList = Object.fromEntries(cands.map((k) => [k, fails[k]!.map((f) => `${f.unit} ${f.bad.join('+')} ${Object.entries(f.gaps).map(([m, g]) => `${m}:${Number.isFinite(g) ? (g * 100).toFixed(1) + '%' : 'n/a'}`).join(' ')}`)]));
+  out.aliasedUnits = required.filter((u) => [...u.rows.values()].some((r) => r.alias)).length;
+  out.default = passAll[0] ?? null;
+  if (!out.default) out.noDefault = cands.map((k) => ({ candidate: k, failingUnits: fails[k]!.length, worst: fails[k]!.map((f) => ({ unit: f.unit, bad: f.bad, gaps: f.gaps })).sort((a, b) => Math.max(...Object.values(b.gaps).filter(Number.isFinite)) - Math.max(...Object.values(a.gaps).filter(Number.isFinite))).slice(0, 5) }));
+  // 4. wins somewhere, against ONE baseline for the whole evaluation: the default when there is one, else fixed:D*.
+  //    X wins on (unit, metric) when its worst run beats the baseline's best run by a factor of at least 1 + max(margin, tolerance floor of the metric).
+  const baseline: string = out.default ?? dstar;
+  const wins: Record<string, { unit: string; metric: string; ratio: number }[]> = Object.fromEntries(cands.map((c) => [c, []]));
+  const skipped: string[] = [];
+  for (const u of required) {
+    const br = u.rows.get(baseline);
+    if (!usable(br)) { skipped.push(`${u.c}#${u.p}`); continue; }
+    for (const x of cands) {
+      if (x === baseline || !usable(u.rows.get(x))) continue;
+      for (const m of u.metrics) {
+        const xw = worst(m, u.rows.get(x)![m]), bb = best(m, br[m]);
+        if (Number.isNaN(xw) || Number.isNaN(bb) || bb === 0) continue;
+        const need = Math.max(MARGIN, rules.toleranceFloor[m]);
+        const beats = BETTER[m] === 'higher' ? xw >= bb * (1 + need) : xw <= bb / (1 + need); // better by a factor of at least 1 + need
+        if (beats) wins[x]!.push({ unit: `${u.c}#${u.p}`, metric: m, ratio: BETTER[m] === 'higher' ? xw / bb : bb / xw });
+      }
+    }
+  }
+  out.baseline = baseline;
+  out.baselineSkippedUnits = skipped;
+  out.wins = Object.fromEntries(Object.entries(wins).map(([k, v]) => [k, { count: v.length, units: new Set(v.map((e) => e.unit)).size, examples: v.sort((a, b) => b.ratio - a.ratio).slice(0, 6) }]));
+  // 5. key question: is each fixed D within noise of rtt-aware (the reference here is rtt-aware, not the best of the unit)?
+  if (present.has('rtt-aware')) {
+    out.fixedVsRttAware = Object.fromEntries(fixedKeys.map((k) => {
+      const fixedWorse: string[] = [], fixedBetter: string[] = []; let eq = 0, n = 0;
+      for (const u of required) {
+        const f = u.rows.get(k), r = u.rows.get('rtt-aware');
+        if (!usable(f) || !usable(r)) continue; n++;
+        const fr = u.metrics.map((m) => ({ m, w: within(rules, m, r, f) })), rf = u.metrics.map((m) => ({ m, w: within(rules, m, f, r) }));
+        const bad = fr.filter((x) => !x.w.ok);
+        if (bad.length === 0) eq++;
+        if (bad.length) fixedWorse.push(`${u.c}#${u.p} ${bad.map((x) => `${x.m}:${(x.w.gap * 100).toFixed(1)}%`).join(' ')}`);
+        const good = rf.filter((x) => !x.w.ok);
+        if (good.length) fixedBetter.push(`${u.c}#${u.p} ${good.map((x) => `${x.m}:${(-x.w.gap * 100).toFixed(1)}%`).join(' ')}`);
+      }
+      return [k, { units: n, withinNoiseOfRttAware: eq, fixedWorseThanRttAware: fixedWorse, rttAwareWorseThanFixed: fixedBetter }];
+    }));
+  }
+  // 6. oracle bound: best fixed D median per unit against fixed(D*) (reported, never a candidate)
+  const gaps: number[] = [];
+  for (const u of required) if (u.p.startsWith('closed')) {
+    let b = 0; for (const k of fixedKeys) { const r = u.rows.get(k); if (usable(r)) b = Math.max(b, med(r, 'thr')); }
+    const r = u.rows.get(dstar); if (usable(r) && b > 0) gaps.push(med(r, 'thr') / b);
+  }
+  out.oracleBound = { unitsCompared: gaps.length, medianRatioOfDstarToBestFixedThroughput: gaps.length ? gaps.sort((a, b) => a - b)[gaps.length >> 1] : null, worstRatio: gaps.length ? Math.min(...gaps) : null };
+  return out;
+}
+
+export function render(results: any[], rulesSha: string): string {
+  const md: string[] = ['# Verdict (generated by scripts/verdict.ts from rules.json and results/runs.jsonl)', '', `rules.json sha256 ${rulesSha}`, ''];
+  for (const r of results) {
+    md.push(`## ${r.title}`, '', `units ${r.units}, valid ${r.validUnits}; excluded: ${JSON.stringify(r.excluded)}`, '');
+    if (!r.fixedD?.dstar) { md.push('no valid unit with a fixed-D row', ''); continue; }
+    md.push(`fixed D*: **${r.fixedD.dstar}** (within noise of the best in ${r.fixedD.score[0].within} of ${r.validUnits} units); candidates ${r.candidates.join(', ')}`, '');
+    md.push(`default: **${r.default ?? 'none'}**; units each candidate is outside noise: ${JSON.stringify(r.failsPerCandidate)}`, '');
+    if (!r.default) for (const k of r.candidates) { const l = r.failingUnitsList[k] as string[]; if (l.length) md.push(`- ${k} outside noise in: ${l.join('; ')}`); }
+    md.push('', `wins somewhere against the baseline **${r.baseline}** (worst run beats the baseline's best run by a factor of at least 1 + max(margin, floor)):`, '');
+    for (const [k, v] of Object.entries(r.wins) as [string, any][]) md.push(`- ${k}: ${v.count} unit-metrics in ${v.units} units${v.count ? '; e.g. ' + v.examples.slice(0, 4).map((e: any) => `${e.unit} ${e.metric} x${e.ratio.toFixed(2)}`).join('; ') : ''}`);
+    if (r.fixedVsRttAware) {
+      md.push('', 'each fixed depth against rtt-aware (rtt-aware as the reference, same within-noise test):', '');
+      for (const [k, v] of Object.entries(r.fixedVsRttAware) as [string, any][]) md.push(`- ${k}: within noise of rtt-aware in ${v.withinNoiseOfRttAware} of ${v.units} units; worse than rtt-aware: ${v.fixedWorseThanRttAware.length ? v.fixedWorseThanRttAware.join('; ') : 'none'}; rtt-aware worse than it: ${v.rttAwareWorseThanFixed.length ? v.rttAwareWorseThanFixed.join('; ') : 'none'}`);
+    }
+    md.push('', `units each candidate is outside noise, by metric: ${JSON.stringify(r.failsByMetric)}; units with aliased rows: ${r.aliasedUnits}`);
+    md.push('', `oracle bound (best fixed D per unit, throughput): D* reaches median ${r.oracleBound.medianRatioOfDstarToBestFixedThroughput?.toFixed(3)} of it, worst ${r.oracleBound.worstRatio?.toFixed(3)} over ${r.oracleBound.unitsCompared} units`, '');
+  }
+  return md.join('\n') + '\n';
+}
+
+if (import.meta.main) {
+  const ROOT = new URL('../', import.meta.url).pathname;
+  const raw = readFileSync(ROOT + 'rules.json', 'utf8');
+  const rules = JSON.parse(raw) as Rules;
+  const order: string[] = JSON.parse(readFileSync(ROOT + 'results/simplest.json', 'utf8')).order.map((r: { policy: string }) => r.policy);
+  (rules as any).simplicityOrder = order;
+  const lines = readFileSync(ROOT + 'results/runs.jsonl', 'utf8').split('\n').slice(1).filter(Boolean).map((l) => fromArray(JSON.parse(l)));
+  const rows = aggregateRuns(lines);
+  const sets: [string, string][] = [['s2', 'real, direct to PostgreSQL 19.0, sharing on'], ['s3', 'real, behind PgBouncer 1.26.1, sharing on'], ['s4', 'real, direct, sharing off']];
+  const results = sets.map(([l, t]) => ({ set: l, ...evaluate(rows.filter((r) => r.l === l), rules, t) })).filter((r) => r.units > 0);
+  const sha = createHash('sha256').update(raw).digest('hex');
+  writeFileSync(ROOT + 'results/verdict.json', JSON.stringify({ rulesSha256: sha, results }, null, 1) + '\n');
+  writeFileSync(ROOT + 'results/rows.json', JSON.stringify({ note: 'aggregated rows made from results/runs.jsonl by scripts/results.ts: [min, median, max] of the finished runs', rows }) + '\n');
+  const md = render(results, sha);
+  writeFileSync(ROOT + 'results/verdict.md', md);
+  console.log(md);
+}

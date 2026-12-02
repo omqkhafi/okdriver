@@ -1,0 +1,112 @@
+{
+  "version": 2,
+  "study": "FS-05b",
+  "status": "frozen before any measured run of steps 2 to 4. The only data that preceded it are the null runs of step 1, which set the tolerance floor. scripts/verdict.ts reads this file and records its sha256; no threshold moves after the data.",
+  "basedOn": {
+    "file": "research/fs-05/rules.json",
+    "commit": "19a0d5fad8bd6e92ba1f33e0a0793684fcc3babf",
+    "keeps": "units, the 8-connection pool, the closed-loop point at 2048 callers, open loop at 0.5 and 0.8 of the cell's saturation throughput, 5 runs per point, the four metrics, the 5-run range as noise, the margin 0.10, the default as the simplest candidate within noise everywhere, the fixed depth judged at one D*, the validity rules (100,000 fast statements, client-bound, proxy-bound, correctness gate) and the simplicity order",
+    "amends": "1. a tolerance floor measured by a null comparison (toleranceFloor, noise.withinNoise); 2. client CPU per statement is reported everywhere and gates only above the floor (the same test, one floor per metric); 3. 'wins somewhere' is judged against one stated baseline (wins); 4. a run that did not finish is defined (didNotFinish); 5. the fixed grid is 16, 64, 128, 256 and the open fractions are 0.5 and 0.8 only; 6. runs of a cell are interleaved across configs"
+  },
+  "terms": {
+    "unit": "one (cell, load point). cell = (rtt, mix, shape, sharing); load point = closed loop at 2048 callers, or open loop at a fraction of the cell's saturation throughput",
+    "config": "control | fixed:D for each D in fixedGrid | rtt-aware | latency-aware | aimd",
+    "candidates": "control, fixed:<D*>, rtt-aware, latency-aware, aimd. The per-unit best fixed D is an oracle bound and never a candidate."
+  },
+  "pool": {
+    "connections": 8
+  },
+  "fixedGrid": [
+    16,
+    64,
+    128,
+    256
+  ],
+  "loadPoints": {
+    "closedForRule": 2048,
+    "openFractions": [
+      0.5,
+      0.8
+    ],
+    "saturation": "T* = largest median closed-loop throughput at 2048 callers over every config of the same cell; open-loop arrival rate = fraction x T* statements per second, Poisson arrivals, latency from the scheduled send time",
+    "openOverload": "an open-loop run is overloaded when fast statements are still incomplete 3000 ms after the last scheduled arrival; the incomplete ones count with their age at that moment (right-censored). An overloaded run has finished and stays in the rule."
+  },
+  "runsPerPoint": 5,
+  "runOrder": "inside a cell the runs are interleaved: run 0 of every config, then run 1 of every config, and so on, so that drift of the machine reaches every config alike",
+  "metrics": {
+    "thr": {
+      "better": "higher",
+      "loadPoint": "closed",
+      "unit": "statements per second, all kinds"
+    },
+    "p999": {
+      "better": "lower",
+      "loadPoint": "open",
+      "unit": "ms, fast statements, from scheduled send time"
+    },
+    "sp99": {
+      "better": "lower",
+      "loadPoint": "open",
+      "unit": "ms, slow statements, defined when the mix has slow statements"
+    },
+    "cpu": {
+      "better": "lower",
+      "loadPoint": "closed and open",
+      "unit": "microseconds of client CPU per completed statement (user plus system of the load generator process)",
+      "note": "reported for every config; it gates only above the tolerance floor, by the same test as the others"
+    }
+  },
+  "nullComparison": {
+    "what": "step 1: the same config twice (arms null-a and null-b), five runs each, interleaved, on the real harness, on the five cells of step 2, for rtt-aware and fixed:128; load points as step 2",
+    "unitOfNoise": "per null unit and metric, the gap of the two medians relative to their mean",
+    "floorFormula": "floor = max(0.02, 2 x the largest gap seen in any null unit for that metric), rounded up to a whole percent",
+    "source": "results/null-floors.json, made by scripts/floors.ts from results/runs.jsonl"
+  },
+  "toleranceFloor": {
+    "thr": 0.1,
+    "p999": 4.38,
+    "sp99": 0.08,
+    "cpu": 0.16,
+    "reading": "a floor f means: a median up to (1 + f) times worse than the reference is within noise"
+  },
+  "noise": {
+    "runs": "range of the finished runs of a row",
+    "withinNoise": "on a metric, a row is within noise of a reference row when its median is no worse than the reference's worst run, or no worse than the reference's median by the metric's tolerance floor (relative). A row is within noise of the best of a set when this holds on every metric of the unit, with the best median of the set on that metric as the reference. A row with a delivery defect or a did-not-finish run is never within noise and is never the reference."
+  },
+  "didNotFinish": {
+    "definition": "a run did not finish when the harness throws, a connection is lost without the run having asked for it, or the watchdog fires (planned length of the run plus 90 s; closed loop 60 s). Each run spec gets 2 attempts with the same seed; a spec with no finished attempt is a did-not-finish run. A finished run that needed a second attempt is reported (retries) and counts normally.",
+    "attempts": 2,
+    "consequence": "a config with any did-not-finish run in a unit is outside noise in that unit on every metric and is not the best of the unit; it is listed by name in the verdict",
+    "notDnf": "an overloaded open-loop run (see loadPoints.openOverload)"
+  },
+  "wins": {
+    "margin": 0.1,
+    "baseline": {
+      "whenDefault": "the default",
+      "whenNoDefault": "fixedDStar",
+      "stated": "one baseline for the whole evaluation: the default when there is one, otherwise fixed:D*"
+    },
+    "definition": "candidate X wins on a metric of a valid unit when X's worst run beats the baseline's best run by max(margin, the metric's tolerance floor). X ships behind an option only if it wins somewhere."
+  },
+  "keyQuestion": "for each fixed D of the grid: in how many valid units is fixed:D within noise of rtt-aware (rtt-aware as the reference, the within-noise test above), and in which units and by how much is it worse",
+  "default": "the simplest candidate that is within noise of the best in every valid unit; if none exists the verdict names the units and the gaps",
+  "fixedDSelection": {
+    "reference": "best median per metric over every usable config of the unit, the whole fixed grid included",
+    "d_star": "the fixed D that is within noise of that reference in the most valid units; ties: lower geometric-mean regret, then smaller D"
+  },
+  "validity": {
+    "minFastCompleted": 100000,
+    "indicative": "fewer completed (completed plus right-censored) fast statements in any open-loop run of the cell: the cell stays out of the rule and is reported as indicative",
+    "clientBoundUtilisation": 0.92,
+    "clientBound": "median client CPU utilisation of the load generator at or above this value for any config of the unit: the unit stays out of the rule",
+    "proxyBoundUtilisation": 0.92,
+    "correctness": "a result delivered to the wrong caller (unique id mismatch), a reordered result inside a pipeline, an unexpected error, or one statement's error failing another puts that config out of that unit, whatever its speed; the check runs in every run"
+  },
+  "sets": {
+    "s2": "step 2, direct to PostgreSQL 19.0, sharing on: one set, rule applied once",
+    "s3": "step 3, behind PgBouncer 1.26.1, fixed:128 and rtt-aware only: reported on its own; the rule is applied to the two, and the pooler checks below are reported",
+    "s4": "step 4, direct, sharing off, standalone statements: control and latency-aware are run, the other policies place by least in flight and are control by construction (rows marked alias)"
+  },
+  "poolerMisbehaviour": "a config makes the pooler misbehave when, in a run behind it, any of: a delivery defect; a did-not-finish run; a client error or an unexpected disconnect in the pooler log; more server connections than the configured pool size; the pooler's own query count differing from the statements the harness completed by more than the statements in flight at the end of the run. Reported per config and cell.",
+  "simplicity": "results/simplest.json, produced by scripts/simplest.ts before any measurement: fewer tunable constants, then fewer policy code lines, then the order of the brief"
+}
