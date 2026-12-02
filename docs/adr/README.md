@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not part of this repository. The files in this folder are the record of decisions from PR #6 on, and roadmap section 19 is a snapshot as of Revision 2. The next ADR is 050. Name files `NNN-short-title.md`.
+ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not part of this repository. The files in this folder are the record of decisions from PR #6 on, and roadmap section 19 is a snapshot as of Revision 2. The next ADR is 053. Name files `NNN-short-title.md`.
 
 ## Index
 
@@ -55,6 +55,9 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [047](047-composition-lives-in-per-engine-entry-projects.md) | Composition lives in one `src/entry/<name>` project per public entry | Accepted |
 | [048](048-postgresql-protocol-3-2-negotiation.md) | PostgreSQL protocol 3.2 negotiation: 3.2 stays opt-in, a failed startup is named and never retried at 3.0 | Accepted |
 | [049](049-commit-outcome-verification.md) | Commit-outcome verification: a staged PostgreSQL status lookup, a fenced marker lookup on MySQL and MariaDB, a client-assigned GTID on MySQL | Accepted |
+| [050](050-bun-socket-api-net-with-onread.md) | Socket API on Bun: `net` with `onread`, one shared implementation for Node and Bun | Accepted |
+| [051](051-pooler-sequence-unnamed-one-flush-default.md) | Pooler sequence: the unnamed one-flush form is the default behind any pooler, login evidence may only restrict | Accepted |
+| [052](052-no-client-side-interpolation-opt-in-in-0-x.md) | No client-side parameter interpolation opt-in in 0.x | Accepted |
 
 ## Template
 
