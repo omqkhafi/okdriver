@@ -1,0 +1,147 @@
+{
+ "maxExprUs": 828759.572,
+ "maxExprSelfUs": 828460.083,
+ "maxVarDeclUs": 828907.828,
+ "checkSourceFileMs": {
+  "common.ts": 1,
+  "builders.ts": 540,
+  "schema.ts": 967,
+  "layer.ts": 1652,
+  "calls.ts": 5739
+ },
+ "events": {
+  "checkExpression": {
+   "n": 163,
+   "totalMs": 22432,
+   "maxMs": 828.8
+  },
+  "checkVariableDeclaration": {
+   "n": 26,
+   "totalMs": 5731,
+   "maxMs": 828.9
+  },
+  "structuredTypeRelatedTo": {
+   "n": 581,
+   "totalMs": 13060,
+   "maxMs": 557.5
+  }
+ },
+ "sites": {
+  "10": 272.7,
+  "11": 138.9,
+  "12": 48.2,
+  "13": 105.5,
+  "14": 146.3,
+  "15": 752.5,
+  "16": 28.8,
+  "17": 95.4,
+  "18": 319,
+  "19": 38.7,
+  "20": 87.3,
+  "21": 239.2,
+  "23": 25.6,
+  "24": 43.8,
+  "25": 529.8,
+  "27": 39,
+  "34": 136.3,
+  "35": 127.2,
+  "37": 165.6,
+  "38": 193.5,
+  "01": 2.8,
+  "04": 828.8,
+  "05": 357.8,
+  "06": 392.7,
+  "07": 249.2,
+  "09": 218.5
+ },
+ "topSites": [
+  {
+   "site": "04",
+   "ms": 828.8
+  },
+  {
+   "site": "15",
+   "ms": 752.5
+  },
+  {
+   "site": "25",
+   "ms": 529.8
+  },
+  {
+   "site": "06",
+   "ms": 392.7
+  },
+  {
+   "site": "05",
+   "ms": 357.8
+  },
+  {
+   "site": "18",
+   "ms": 319
+  },
+  {
+   "site": "10",
+   "ms": 272.7
+  },
+  {
+   "site": "07",
+   "ms": 249.2
+  },
+  {
+   "site": "21",
+   "ms": 239.2
+  },
+  {
+   "site": "09",
+   "ms": 218.5
+  }
+ ],
+ "families": [
+  {
+   "family": "(Intersection)",
+   "n": 252622
+  },
+  {
+   "family": "(StringLiteral)",
+   "n": 100288
+  },
+  {
+   "family": "(IndexedAccess)",
+   "n": 51259
+  },
+  {
+   "family": "(Union)",
+   "n": 15293
+  },
+  {
+   "family": "Extract (lib.es5.d.ts:1623)",
+   "n": 7276
+  },
+  {
+   "family": "Exclude (lib.es5.d.ts:1618)",
+   "n": 2004
+  },
+  {
+   "family": "__type (common.ts:3)",
+   "n": 1884
+  },
+  {
+   "family": "Id (common.ts:3)",
+   "n": 1884
+  },
+  {
+   "family": "(Conditional)",
+   "n": 188
+  },
+  {
+   "family": "Array (lib.es5.d.ts:1323)",
+   "n": 140
+  }
+ ],
+ "typesPerChecker": [
+  41830,
+  43895,
+  39062,
+  314235
+ ]
+}
