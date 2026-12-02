@@ -1,0 +1,87 @@
+{
+ "unit": "mariadb1011",
+ "profile": "gtid",
+ "shape": "staged",
+ "engine": "mariadb",
+ "image": "mariadb:10.11",
+ "digest": "sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738",
+ "version": "10.11.20-MariaDB-ubu2204-log",
+ "settings": {
+  "log_bin": "1",
+  "binlog_format": "MIXED",
+  "tx_isolation": "REPEATABLE-READ",
+  "innodb_flush_log_at_trx_commit": "1",
+  "sync_binlog": "0",
+  "gtid_strict_mode": "0",
+  "executed_gtid_set_at_start": ""
+ },
+ "rulesSha256": "9a47fc53a6bd0c35cc5263046d8b95fc5d744efe7da91addbbbb434d7c768989",
+ "cutsPerPoint": 400,
+ "points": [
+  "before-commit",
+  "commit-lost",
+  "commit-late",
+  "ok-dropped",
+  "ok-delivered"
+ ],
+ "runs": 2000,
+ "started": "2026-12-02T12:34:50.320Z",
+ "loopMs": 7579,
+ "proxyIdle": true,
+ "settle": {
+  "settled": true,
+  "waitedMs": 100
+ },
+ "truthRead": true,
+ "rowsInTable": 1200,
+ "truthBy": {
+  "both": 2000,
+  "row": 0,
+  "trace": 0,
+  "conflict": 0
+ },
+ "conflicts": 0,
+ "invariantViolations": 0,
+ "sweep": false,
+ "matrixKey": "mechanism -> point|truth=<C/N>|verdict -> count",
+ "matrix": {
+  "marker-naive": {
+   "commit-lost|truth=N|N": 400,
+   "before-commit|truth=N|N": 400,
+   "commit-late|truth=C|N": 398,
+   "ok-delivered|truth=C|C": 400,
+   "ok-dropped|truth=C|C": 400,
+   "commit-late|truth=C|C": 2
+  },
+  "gtid-ok-packet": {
+   "commit-lost|truth=N|U": 400,
+   "before-commit|truth=N|U": 400,
+   "commit-late|truth=C|U": 400,
+   "ok-delivered|truth=C|C": 400,
+   "ok-dropped|truth=C|U": 400
+  },
+  "planted-always-committed": {
+   "commit-lost|truth=N|C": 400,
+   "before-commit|truth=N|C": 400,
+   "commit-late|truth=C|C": 400,
+   "ok-delivered|truth=C|C": 400,
+   "ok-dropped|truth=C|C": 400
+  },
+  "planted-other-marker": {
+   "commit-lost|truth=N|N": 204,
+   "before-commit|truth=N|N": 181,
+   "commit-late|truth=C|N": 205,
+   "ok-delivered|truth=C|N": 292,
+   "ok-dropped|truth=C|C": 121,
+   "before-commit|truth=N|C": 219,
+   "ok-dropped|truth=C|N": 279,
+   "ok-delivered|truth=C|C": 108,
+   "commit-late|truth=C|C": 195,
+   "commit-lost|truth=N|C": 196
+  }
+ },
+ "harnessErrors": 0,
+ "errors": [],
+ "smoke": false,
+ "notes": []
+}

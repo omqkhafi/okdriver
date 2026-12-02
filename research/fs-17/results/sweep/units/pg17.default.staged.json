@@ -1,0 +1,56 @@
+{
+ "unit": "pg17",
+ "profile": "default",
+ "shape": "staged",
+ "engine": "postgres",
+ "image": "postgres:17",
+ "digest": "sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9",
+ "version": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+ "settings": {
+  "synchronous_commit": "on",
+  "fsync": "on",
+  "wal_level": "replica",
+  "track_commit_timestamp": "off",
+  "server_version": "17.12 (Debian 17.12-1.pgdg13+1)"
+ },
+ "rulesSha256": "9a47fc53a6bd0c35cc5263046d8b95fc5d744efe7da91addbbbb434d7c768989",
+ "cutsPerPoint": 2000,
+ "points": [
+  "commit-late"
+ ],
+ "runs": 2000,
+ "started": "2026-12-02T12:36:51.460Z",
+ "loopMs": 58198,
+ "proxyIdle": true,
+ "settle": {
+  "settled": true,
+  "waitedMs": 257
+ },
+ "truthRead": true,
+ "rowsInTable": 2000,
+ "truthBy": {
+  "both": 2000,
+  "row": 0,
+  "trace": 0,
+  "conflict": 0
+ },
+ "conflicts": 0,
+ "invariantViolations": 0,
+ "sweep": true,
+ "matrixKey": "mechanism -> point|truth=<C/N>|verdict -> count",
+ "matrix": {
+  "xact-status": {
+   "commit-late|truth=C|C": 2000
+  },
+  "planted-always-committed": {
+   "commit-late|truth=C|C": 2000
+  },
+  "planted-other-xid": {
+   "commit-late|truth=C|C": 2000
+  }
+ },
+ "harnessErrors": 0,
+ "errors": [],
+ "smoke": false,
+ "notes": []
+}

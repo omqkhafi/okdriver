@@ -1,0 +1,57 @@
+{
+ "unit": "mariadb1011",
+ "profile": "default",
+ "shape": "staged-fenced",
+ "engine": "mariadb",
+ "image": "mariadb:10.11",
+ "digest": "sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738",
+ "version": "10.11.20-MariaDB-ubu2204",
+ "settings": {
+  "log_bin": "0",
+  "binlog_format": "MIXED",
+  "tx_isolation": "REPEATABLE-READ",
+  "innodb_flush_log_at_trx_commit": "1",
+  "sync_binlog": "0",
+  "gtid_strict_mode": "0",
+  "executed_gtid_set_at_start": ""
+ },
+ "rulesSha256": "9a47fc53a6bd0c35cc5263046d8b95fc5d744efe7da91addbbbb434d7c768989",
+ "cutsPerPoint": 2000,
+ "points": [
+  "commit-late"
+ ],
+ "runs": 2000,
+ "started": "2026-12-02T12:38:08.653Z",
+ "loopMs": 8771,
+ "proxyIdle": true,
+ "settle": {
+  "settled": true,
+  "waitedMs": 91
+ },
+ "truthRead": true,
+ "rowsInTable": 207,
+ "truthBy": {
+  "both": 1850,
+  "row": 150,
+  "trace": 0,
+  "conflict": 0
+ },
+ "conflicts": 0,
+ "invariantViolations": 0,
+ "sweep": true,
+ "matrixKey": "mechanism -> point|truth=<C/N>|verdict -> count",
+ "matrix": {
+  "marker-fenced": {
+   "commit-late|truth=N|N": 1793,
+   "commit-late|truth=C|C": 207
+  },
+  "planted-always-committed": {
+   "commit-late|truth=N|C": 1793,
+   "commit-late|truth=C|C": 207
+  }
+ },
+ "harnessErrors": 0,
+ "errors": [],
+ "smoke": false,
+ "notes": []
+}

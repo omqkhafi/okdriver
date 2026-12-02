@@ -1,0 +1,58 @@
+{
+ "unit": "mysql97",
+ "profile": "gtid",
+ "shape": "staged-fenced",
+ "engine": "mysql",
+ "image": "mysql:9.7",
+ "digest": "sha256:1f2ca53a9e94ff9f1f313099fa7dc7fb2f72e180ca5b2ef83574031e451bbbf1",
+ "version": "9.7.4",
+ "settings": {
+  "gtid_mode": "ON",
+  "enforce_gtid_consistency": "ON",
+  "log_bin": "1",
+  "binlog_format": "ROW",
+  "transaction_isolation": "REPEATABLE-READ",
+  "innodb_flush_log_at_trx_commit": "1",
+  "sync_binlog": "1",
+  "executed_gtid_set_at_start": "78e5184f-ee4d-11f1-a4f3-2a69b37ff08f:1-11"
+ },
+ "rulesSha256": "9a47fc53a6bd0c35cc5263046d8b95fc5d744efe7da91addbbbb434d7c768989",
+ "cutsPerPoint": 2000,
+ "points": [
+  "commit-late"
+ ],
+ "runs": 2000,
+ "started": "2026-12-02T12:39:52.238Z",
+ "loopMs": 9564,
+ "proxyIdle": true,
+ "settle": {
+  "settled": true,
+  "waitedMs": 100
+ },
+ "truthRead": true,
+ "rowsInTable": 225,
+ "truthBy": {
+  "both": 1757,
+  "row": 243,
+  "trace": 0,
+  "conflict": 0
+ },
+ "conflicts": 0,
+ "invariantViolations": 0,
+ "sweep": true,
+ "matrixKey": "mechanism -> point|truth=<C/N>|verdict -> count",
+ "matrix": {
+  "marker-fenced": {
+   "commit-late|truth=N|N": 1775,
+   "commit-late|truth=C|C": 225
+  },
+  "planted-always-committed": {
+   "commit-late|truth=N|C": 1775,
+   "commit-late|truth=C|C": 225
+  }
+ },
+ "harnessErrors": 0,
+ "errors": [],
+ "smoke": false,
+ "notes": []
+}

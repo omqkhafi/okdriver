@@ -1,0 +1,245 @@
+{
+ "rulesSha256": "9a47fc53a6bd0c35cc5263046d8b95fc5d744efe7da91addbbbb434d7c768989",
+ "n": 300,
+ "warmup": 30,
+ "delaysOneWayMs": [
+  0,
+  2
+ ],
+ "shapes": [
+  "baseline-staged",
+  "capture-own-statement",
+  "capture-same-batch",
+  "capture-with-begin",
+  "baseline-pipelined",
+  "capture-pipelined-flush"
+ ],
+ "servers": {
+  "pg17": {
+   "version": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+   "digest": "sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9",
+   "byDelay": {
+    "0": {
+     "baseline-staged": {
+      "roundTripsMedian": 3,
+      "roundTripsMin": 3,
+      "roundTripsMax": 3,
+      "wallMsMedian": 1.249,
+      "wallMsP99": 3.56,
+      "n": 300
+     },
+     "capture-own-statement": {
+      "roundTripsMedian": 4,
+      "roundTripsMin": 4,
+      "roundTripsMax": 4,
+      "wallMsMedian": 1.45,
+      "wallMsP99": 4.418,
+      "n": 300
+     },
+     "capture-same-batch": {
+      "roundTripsMedian": 3,
+      "roundTripsMin": 3,
+      "roundTripsMax": 3,
+      "wallMsMedian": 1.33,
+      "wallMsP99": 4.722,
+      "n": 300
+     },
+     "capture-with-begin": {
+      "roundTripsMedian": 3,
+      "roundTripsMin": 3,
+      "roundTripsMax": 3,
+      "wallMsMedian": 1.434,
+      "wallMsP99": 3.749,
+      "n": 300
+     },
+     "baseline-pipelined": {
+      "roundTripsMedian": 1,
+      "roundTripsMin": 1,
+      "roundTripsMax": 1,
+      "wallMsMedian": 0.927,
+      "wallMsP99": 2.148,
+      "n": 300
+     },
+     "capture-pipelined-flush": {
+      "roundTripsMedian": 1,
+      "roundTripsMin": 1,
+      "roundTripsMax": 1,
+      "wallMsMedian": 0.986,
+      "wallMsP99": 3.436,
+      "n": 300
+     },
+     "idsCaptured": 1200
+    },
+    "2": {
+     "baseline-staged": {
+      "roundTripsMedian": 3,
+      "roundTripsMin": 3,
+      "roundTripsMax": 3,
+      "wallMsMedian": 15.976,
+      "wallMsP99": 20.77,
+      "n": 300
+     },
+     "capture-own-statement": {
+      "roundTripsMedian": 4,
+      "roundTripsMin": 4,
+      "roundTripsMax": 4,
+      "wallMsMedian": 20.986,
+      "wallMsP99": 26.863,
+      "n": 300
+     },
+     "capture-same-batch": {
+      "roundTripsMedian": 3,
+      "roundTripsMin": 3,
+      "roundTripsMax": 3,
+      "wallMsMedian": 15.968,
+      "wallMsP99": 29.178,
+      "n": 300
+     },
+     "capture-with-begin": {
+      "roundTripsMedian": 3,
+      "roundTripsMin": 3,
+      "roundTripsMax": 3,
+      "wallMsMedian": 15.992,
+      "wallMsP99": 27.927,
+      "n": 300
+     },
+     "baseline-pipelined": {
+      "roundTripsMedian": 1,
+      "roundTripsMin": 1,
+      "roundTripsMax": 1,
+      "wallMsMedian": 6.001,
+      "wallMsP99": 10.142,
+      "n": 300
+     },
+     "capture-pipelined-flush": {
+      "roundTripsMedian": 1,
+      "roundTripsMin": 1,
+      "roundTripsMax": 1,
+      "wallMsMedian": 6.056,
+      "wallMsP99": 11.495,
+      "n": 300
+     },
+     "idsCaptured": 1200
+    }
+   },
+   "xidsConsumedBy300ReadOnlyTransactions": {
+    "plain": 0,
+    "withPgCurrentXactId": 300,
+    "withPgCurrentXactIdIfAssigned": 0
+   }
+  },
+  "pg19": {
+   "version": "PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+   "digest": "sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e",
+   "byDelay": {
+    "0": {
+     "baseline-staged": {
+      "roundTripsMedian": 3,
+      "roundTripsMin": 3,
+      "roundTripsMax": 3,
+      "wallMsMedian": 1.295,
+      "wallMsP99": 2.737,
+      "n": 300
+     },
+     "capture-own-statement": {
+      "roundTripsMedian": 4,
+      "roundTripsMin": 4,
+      "roundTripsMax": 4,
+      "wallMsMedian": 1.546,
+      "wallMsP99": 3.483,
+      "n": 300
+     },
+     "capture-same-batch": {
+      "roundTripsMedian": 3,
+      "roundTripsMin": 3,
+      "roundTripsMax": 3,
+      "wallMsMedian": 1.43,
+      "wallMsP99": 4.647,
+      "n": 300
+     },
+     "capture-with-begin": {
+      "roundTripsMedian": 3,
+      "roundTripsMin": 3,
+      "roundTripsMax": 3,
+      "wallMsMedian": 1.413,
+      "wallMsP99": 4.008,
+      "n": 300
+     },
+     "baseline-pipelined": {
+      "roundTripsMedian": 1,
+      "roundTripsMin": 1,
+      "roundTripsMax": 1,
+      "wallMsMedian": 0.98,
+      "wallMsP99": 2.407,
+      "n": 300
+     },
+     "capture-pipelined-flush": {
+      "roundTripsMedian": 1,
+      "roundTripsMin": 1,
+      "roundTripsMax": 1,
+      "wallMsMedian": 1.037,
+      "wallMsP99": 4.593,
+      "n": 300
+     },
+     "idsCaptured": 1200
+    },
+    "2": {
+     "baseline-staged": {
+      "roundTripsMedian": 3,
+      "roundTripsMin": 3,
+      "roundTripsMax": 3,
+      "wallMsMedian": 15.794,
+      "wallMsP99": 21.556,
+      "n": 300
+     },
+     "capture-own-statement": {
+      "roundTripsMedian": 4,
+      "roundTripsMin": 4,
+      "roundTripsMax": 4,
+      "wallMsMedian": 20.871,
+      "wallMsP99": 27.193,
+      "n": 300
+     },
+     "capture-same-batch": {
+      "roundTripsMedian": 3,
+      "roundTripsMin": 3,
+      "roundTripsMax": 3,
+      "wallMsMedian": 15.949,
+      "wallMsP99": 24.282,
+      "n": 300
+     },
+     "capture-with-begin": {
+      "roundTripsMedian": 3,
+      "roundTripsMin": 3,
+      "roundTripsMax": 3,
+      "wallMsMedian": 15.951,
+      "wallMsP99": 20.206,
+      "n": 300
+     },
+     "baseline-pipelined": {
+      "roundTripsMedian": 1,
+      "roundTripsMin": 1,
+      "roundTripsMax": 1,
+      "wallMsMedian": 5.979,
+      "wallMsP99": 10.08,
+      "n": 300
+     },
+     "capture-pipelined-flush": {
+      "roundTripsMedian": 1,
+      "roundTripsMin": 1,
+      "roundTripsMax": 1,
+      "wallMsMedian": 6.039,
+      "wallMsP99": 9.63,
+      "n": 300
+     },
+     "idsCaptured": 1200
+    }
+   },
+   "xidsConsumedBy300ReadOnlyTransactions": {
+    "plain": 0,
+    "withPgCurrentXactId": 300,
+    "withPgCurrentXactIdIfAssigned": 0
+   }
+  }
+ }
+}
