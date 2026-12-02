@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not part of this repository. The next ADR is 049. Name files `NNN-short-title.md`.
+ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not part of this repository. The files in this folder are the record of decisions from PR #6 on, and roadmap section 19 is a snapshot as of Revision 2. The next ADR is 050. Name files `NNN-short-title.md`.
 
 ## Index
 
@@ -54,6 +54,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [046](046-sqlite-engine-bindings-integers-no-worker.md) | SQLite engine: three bindings behind one embedded contract, a fixed integer rule, no worker, Durable Objects in the service class | Accepted |
 | [047](047-composition-lives-in-per-engine-entry-projects.md) | Composition lives in one `src/entry/<name>` project per public entry | Accepted |
 | [048](048-postgresql-protocol-3-2-negotiation.md) | PostgreSQL protocol 3.2 negotiation: 3.2 stays opt-in, a failed startup is named and never retried at 3.0 | Accepted |
+| [049](049-commit-outcome-verification.md) | Commit-outcome verification: a staged PostgreSQL status lookup, a fenced marker lookup on MySQL and MariaDB, a client-assigned GTID on MySQL | Accepted |
 
 ## Template
 
@@ -87,7 +88,7 @@ Status values:
 - Proposed: waits for the owner's confirmation.
 - Accepted: settled; reopened only by a new ADR.
 - Open: not decided yet; where the file names a study or task, that one decides it.
-- Rejected: the idea is excluded and kept on record (constitution principle 14).
+- Rejected: the idea is excluded and kept on record (constitution principle 14). The Decision line of a Rejected ADR names the excluded idea as a negative ("No X"), so Rejected means X is excluded.
 - Superseded by NNN: replaced by the ADR with that number.
 
 ADRs 001–041 were copied from the roadmap. They carry only Status, Decision, Basis and, where it applies, Open question. Their Status section also keeps the roadmap's own status text on a `Roadmap status:` line. An Accepted ADR with an Open question means the decision is settled and the named question is not.
