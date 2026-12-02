@@ -1,0 +1,3 @@
+# FS-13 scratch: extra runtimes, bundles, raw per-run logs, throwaway probes
+work/
+*.log

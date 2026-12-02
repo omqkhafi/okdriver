@@ -1,0 +1,654 @@
+{
+ "rulesSha256": "c0496cda395f56d3e3ea1ad3efdc0d94fdaf8aee890855413ed93accf9935aa0",
+ "ranAt": "2026-12-02T15:46:44.340Z",
+ "rows": [
+  {
+   "scenario": "generic is 1.6x slower, switch is equal, the rest faster",
+   "expected": "s1-switch",
+   "got": "s1-switch",
+   "maxBandNode": 0.14782916478253072,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "fail",
+     "bun": "fail",
+     "workerd": "fail"
+    },
+    "s1-switch": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s2-no-alloc": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s3-fixed-width": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    }
+   },
+   "allocation": {
+    "s0-generic": "fail",
+    "s1-switch": "pass",
+    "s2-no-alloc": "pass",
+    "s3-fixed-width": "pass"
+   }
+  },
+  {
+   "scenario": "switch is 2% slower on a quiet instrument: inside the floor band, adopted",
+   "expected": "s1-switch",
+   "got": "s1-switch",
+   "maxBandNode": 0.05,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "fail",
+     "bun": "fail",
+     "workerd": "fail"
+    },
+    "s1-switch": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s2-no-alloc": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s3-fixed-width": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    }
+   },
+   "allocation": {
+    "s0-generic": "fail",
+    "s1-switch": "pass",
+    "s2-no-alloc": "pass",
+    "s3-fixed-width": "pass"
+   }
+  },
+  {
+   "scenario": "the generic core is already equal",
+   "expected": "s0-generic",
+   "got": "s0-generic",
+   "maxBandNode": 0.14782916478253072,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s1-switch": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s2-no-alloc": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s3-fixed-width": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    }
+   },
+   "allocation": {
+    "s0-generic": "pass",
+    "s1-switch": "pass",
+    "s2-no-alloc": "pass",
+    "s3-fixed-width": "pass"
+   }
+  },
+  {
+   "scenario": "switch is 15% slower than the band: first adoption at the third level",
+   "expected": "s2-no-alloc",
+   "got": "s2-no-alloc",
+   "maxBandNode": 0.05,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "fail",
+     "bun": "fail",
+     "workerd": "fail"
+    },
+    "s1-switch": {
+     "node": "fail",
+     "bun": "fail",
+     "workerd": "fail"
+    },
+    "s2-no-alloc": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s3-fixed-width": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    }
+   },
+   "allocation": {
+    "s0-generic": "fail",
+    "s1-switch": "pass",
+    "s2-no-alloc": "pass",
+    "s3-fixed-width": "pass"
+   }
+  },
+  {
+   "scenario": "switch is 4% slower: the verdict must follow the band the null measured",
+   "expected": "by-band",
+   "got": null,
+   "maxBandNode": 0.05,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "fail",
+     "bun": "fail",
+     "workerd": "fail"
+    },
+    "s1-switch": {
+     "node": "fail",
+     "bun": "fail",
+     "workerd": "fail"
+    },
+    "s2-no-alloc": {
+     "node": "fail",
+     "bun": "fail",
+     "workerd": "fail"
+    },
+    "s3-fixed-width": {
+     "node": "fail",
+     "bun": "fail",
+     "workerd": "fail"
+    }
+   },
+   "allocation": {
+    "s0-generic": "fail",
+    "s1-switch": "pass",
+    "s2-no-alloc": "pass",
+    "s3-fixed-width": "pass"
+   }
+  },
+  {
+   "scenario": "every level 1.1x slower with a quiet instrument: nothing is adopted",
+   "expected": null,
+   "got": null,
+   "maxBandNode": 0.05,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "fail",
+     "bun": "fail",
+     "workerd": "fail"
+    },
+    "s1-switch": {
+     "node": "fail",
+     "bun": "fail",
+     "workerd": "fail"
+    },
+    "s2-no-alloc": {
+     "node": "fail",
+     "bun": "fail",
+     "workerd": "fail"
+    },
+    "s3-fixed-width": {
+     "node": "fail",
+     "bun": "fail",
+     "workerd": "fail"
+    }
+   },
+   "allocation": {
+    "s0-generic": "fail",
+    "s1-switch": "pass",
+    "s2-no-alloc": "pass",
+    "s3-fixed-width": "pass"
+   }
+  },
+  {
+   "scenario": "too noisy: process noise 30%, band above bandMax, no verdict anywhere",
+   "expected": null,
+   "got": null,
+   "maxBandNode": 3.7243257142284625,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "no verdict",
+     "bun": "no verdict",
+     "workerd": "no verdict"
+    },
+    "s1-switch": {
+     "node": "no verdict",
+     "bun": "no verdict",
+     "workerd": "no verdict"
+    },
+    "s2-no-alloc": {
+     "node": "no verdict",
+     "bun": "no verdict",
+     "workerd": "no verdict"
+    },
+    "s3-fixed-width": {
+     "node": "no verdict",
+     "bun": "no verdict",
+     "workerd": "no verdict"
+    }
+   },
+   "allocation": {
+    "s0-generic": "fail",
+    "s1-switch": "pass",
+    "s2-no-alloc": "pass",
+    "s3-fixed-width": "pass"
+   }
+  },
+  {
+   "scenario": "insensitive: the shadow plant (2x) shows as 1.02x",
+   "expected": null,
+   "got": null,
+   "maxBandNode": 0.14782916478253072,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "no verdict",
+     "bun": "no verdict",
+     "workerd": "no verdict"
+    },
+    "s1-switch": {
+     "node": "no verdict",
+     "bun": "no verdict",
+     "workerd": "no verdict"
+    },
+    "s2-no-alloc": {
+     "node": "no verdict",
+     "bun": "no verdict",
+     "workerd": "no verdict"
+    },
+    "s3-fixed-width": {
+     "node": "no verdict",
+     "bun": "no verdict",
+     "workerd": "no verdict"
+    }
+   },
+   "allocation": {
+    "s0-generic": "fail",
+    "s1-switch": "pass",
+    "s2-no-alloc": "pass",
+    "s3-fixed-width": "pass"
+   }
+  },
+  {
+   "scenario": "allocation: switch allocates 2x the hand-written core, others do not",
+   "expected": "s2-no-alloc",
+   "got": "s2-no-alloc",
+   "maxBandNode": 0.05,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "fail",
+     "bun": "fail",
+     "workerd": "fail"
+    },
+    "s1-switch": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s2-no-alloc": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s3-fixed-width": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    }
+   },
+   "allocation": {
+    "s0-generic": "fail",
+    "s1-switch": "fail",
+    "s2-no-alloc": "pass",
+    "s3-fixed-width": "pass"
+   }
+  },
+  {
+   "scenario": "allocation plant not detected (the plant allocates as much as the hand-written core)",
+   "expected": null,
+   "got": null,
+   "maxBandNode": 0.14782916478253072,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s1-switch": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s2-no-alloc": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s3-fixed-width": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    }
+   },
+   "allocation": {
+    "s0-generic": "no verdict",
+    "s1-switch": "no verdict",
+    "s2-no-alloc": "no verdict",
+    "s3-fixed-width": "no verdict"
+   }
+  },
+  {
+   "scenario": "one runtime fails: workerd 1.3x slower on the switch level",
+   "expected": "s2-no-alloc",
+   "got": "s2-no-alloc",
+   "maxBandNode": 0.05,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "fail",
+     "bun": "fail",
+     "workerd": "fail"
+    },
+    "s1-switch": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "fail"
+    },
+    "s2-no-alloc": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s3-fixed-width": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    }
+   },
+   "allocation": {
+    "s0-generic": "fail",
+    "s1-switch": "pass",
+    "s2-no-alloc": "pass",
+    "s3-fixed-width": "pass"
+   }
+  },
+  {
+   "scenario": "fast but wrong: one mismatch in the correctness run",
+   "expected": null,
+   "got": null,
+   "maxBandNode": 0.14782916478253072,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s1-switch": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s2-no-alloc": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s3-fixed-width": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    }
+   },
+   "allocation": {
+    "s0-generic": "pass",
+    "s1-switch": "pass",
+    "s2-no-alloc": "pass",
+    "s3-fixed-width": "pass"
+   }
+  },
+  {
+   "scenario": "budget not reached: 8 epochs instead of the frozen number",
+   "expected": null,
+   "got": null,
+   "maxBandNode": null,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    },
+    "s1-switch": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    },
+    "s2-no-alloc": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    },
+    "s3-fixed-width": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    }
+   },
+   "allocation": {
+    "s0-generic": "not measured",
+    "s1-switch": "not measured",
+    "s2-no-alloc": "not measured",
+    "s3-fixed-width": "not measured"
+   }
+  },
+  {
+   "scenario": "timing result carries a hash that is neither version",
+   "expected": null,
+   "got": null,
+   "maxBandNode": null,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    },
+    "s1-switch": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    },
+    "s2-no-alloc": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    },
+    "s3-fixed-width": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    }
+   },
+   "allocation": {
+    "s0-generic": "not measured",
+    "s1-switch": "not measured",
+    "s2-no-alloc": "not measured",
+    "s3-fixed-width": "not measured"
+   }
+  },
+  {
+   "scenario": "timing result with the version 1 hash but started before version 1 was frozen",
+   "expected": null,
+   "got": null,
+   "maxBandNode": null,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    },
+    "s1-switch": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    },
+    "s2-no-alloc": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    },
+    "s3-fixed-width": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    }
+   },
+   "allocation": {
+    "s0-generic": "not measured",
+    "s1-switch": "not measured",
+    "s2-no-alloc": "not measured",
+    "s3-fixed-width": "not measured"
+   }
+  },
+  {
+   "scenario": "allocation file carries the version 1 hash",
+   "expected": null,
+   "got": null,
+   "maxBandNode": 0.14782916478253072,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s1-switch": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s2-no-alloc": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s3-fixed-width": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    }
+   },
+   "allocation": {
+    "s0-generic": "refused",
+    "s1-switch": "refused",
+    "s2-no-alloc": "refused",
+    "s3-fixed-width": "refused"
+   }
+  },
+  {
+   "scenario": "allocation file started before version 2 was frozen",
+   "expected": null,
+   "got": null,
+   "maxBandNode": 0.14782916478253072,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s1-switch": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s2-no-alloc": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    },
+    "s3-fixed-width": {
+     "node": "pass",
+     "bun": "pass",
+     "workerd": "pass"
+    }
+   },
+   "allocation": {
+    "s0-generic": "refused",
+    "s1-switch": "refused",
+    "s2-no-alloc": "refused",
+    "s3-fixed-width": "refused"
+   }
+  },
+  {
+   "scenario": "a core computed another checksum than the hand-written one",
+   "expected": null,
+   "got": null,
+   "maxBandNode": null,
+   "ok": true,
+   "note": null,
+   "timing": {
+    "s0-generic": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    },
+    "s1-switch": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    },
+    "s2-no-alloc": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    },
+    "s3-fixed-width": {
+     "node": "refused",
+     "bun": "refused",
+     "workerd": "refused"
+    }
+   },
+   "allocation": {
+    "s0-generic": "not measured",
+    "s1-switch": "not measured",
+    "s2-no-alloc": "not measured",
+    "s3-fixed-width": "not measured"
+   }
+  }
+ ]
+}

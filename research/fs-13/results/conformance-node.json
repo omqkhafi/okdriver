@@ -1,0 +1,4131 @@
+{
+ "runtime": {
+  "name": "node",
+  "version": "v24.22.3"
+ },
+ "corpus": [
+  {
+   "name": "kitchen-sink",
+   "bytes": 1339,
+   "messages": 55,
+   "events": 134,
+   "expectedError": null
+  },
+  {
+   "name": "short",
+   "bytes": 159,
+   "messages": 12,
+   "events": 18,
+   "expectedError": null
+  },
+  {
+   "name": "login-sasl",
+   "bytes": 71,
+   "messages": 5,
+   "events": 6,
+   "expectedError": null
+  },
+  {
+   "name": "large-frames",
+   "bytes": 205878,
+   "messages": 4,
+   "events": 8,
+   "expectedError": null
+  },
+  {
+   "name": "bench-data-head",
+   "bytes": 10717,
+   "messages": 60,
+   "events": 408,
+   "expectedError": null
+  },
+  {
+   "name": "bench-mixed-head",
+   "bytes": 12296,
+   "messages": 140,
+   "events": 579,
+   "expectedError": null
+  },
+  {
+   "name": "bad-length-0",
+   "bytes": 24,
+   "messages": 3,
+   "events": 3,
+   "expectedError": "bad message length 0 for type 68"
+  },
+  {
+   "name": "bad-length-1",
+   "bytes": 24,
+   "messages": 3,
+   "events": 3,
+   "expectedError": "bad message length 1 for type 68"
+  },
+  {
+   "name": "bad-length-3",
+   "bytes": 24,
+   "messages": 3,
+   "events": 3,
+   "expectedError": "bad message length 3 for type 68"
+  },
+  {
+   "name": "bad-length--1",
+   "bytes": 24,
+   "messages": 3,
+   "events": 3,
+   "expectedError": "bad message length -1 for type 68"
+  },
+  {
+   "name": "bad-length--5",
+   "bytes": 24,
+   "messages": 3,
+   "events": 3,
+   "expectedError": "bad message length -5 for type 68"
+  },
+  {
+   "name": "bad-length--2147483648",
+   "bytes": 24,
+   "messages": 3,
+   "events": 3,
+   "expectedError": "bad message length -2147483648 for type 68"
+  },
+  {
+   "name": "bad-length-1073741829",
+   "bytes": 24,
+   "messages": 3,
+   "events": 3,
+   "expectedError": "bad message length 1073741829 for type 68"
+  },
+  {
+   "name": "bad-length-2147483647",
+   "bytes": 24,
+   "messages": 3,
+   "events": 3,
+   "expectedError": "bad message length 2147483647 for type 68"
+  },
+  {
+   "name": "bad-length-first-frame",
+   "bytes": 5,
+   "messages": 1,
+   "events": 0,
+   "expectedError": "bad message length 2 for type 90"
+  }
+ ],
+ "requiredClasses": [
+  "frame-start",
+  "after-tag",
+  "in-length-1",
+  "in-length-2",
+  "in-length-3",
+  "body-start",
+  "body-interior",
+  "last-body-byte",
+  "in-column-count",
+  "in-column-length",
+  "column-start",
+  "in-column-data",
+  "column-end",
+  "in-cstring",
+  "cstring-end",
+  "in-fixed-field",
+  "after-field-code"
+ ],
+ "results": [
+  {
+   "core": "hand",
+   "kind": "hand",
+   "path": "cores/hand.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 0
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 0
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 0
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 0
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 0
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 0
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 0
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 0
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 0
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 0
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 0
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 0
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 0
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 0
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 0
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 0
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 0
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 0
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 0
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 0
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 0
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 0
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 0
+    }
+   },
+   "signature": "d8091ecc",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": null,
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "s0-generic",
+   "kind": "generated",
+   "path": "cores/generated/s0-generic.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 0
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 0
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 0
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 0
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 0
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 0
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 0
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 0
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 0
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 0
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 0
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 0
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 0
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 0
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 0
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 0
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 0
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 0
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 0
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 0
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 0
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 0
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 0
+    }
+   },
+   "signature": "d8091ecc",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": null,
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "s1-switch",
+   "kind": "generated",
+   "path": "cores/generated/s1-switch.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 0
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 0
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 0
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 0
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 0
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 0
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 0
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 0
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 0
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 0
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 0
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 0
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 0
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 0
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 0
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 0
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 0
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 0
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 0
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 0
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 0
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 0
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 0
+    }
+   },
+   "signature": "d8091ecc",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": null,
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "s2-no-alloc",
+   "kind": "generated",
+   "path": "cores/generated/s2-no-alloc.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 0
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 0
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 0
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 0
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 0
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 0
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 0
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 0
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 0
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 0
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 0
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 0
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 0
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 0
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 0
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 0
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 0
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 0
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 0
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 0
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 0
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 0
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 0
+    }
+   },
+   "signature": "d8091ecc",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": null,
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "s3-fixed-width",
+   "kind": "generated",
+   "path": "cores/generated/s3-fixed-width.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 0
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 0
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 0
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 0
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 0
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 0
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 0
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 0
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 0
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 0
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 0
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 0
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 0
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 0
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 0
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 0
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 0
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 0
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 0
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 0
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 0
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 0
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 0
+    }
+   },
+   "signature": "d8091ecc",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": null,
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:drop-field-s0",
+   "kind": "plant",
+   "path": "cores/plants/drop-field-s0.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 38118
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 4
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 24507
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 4
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 1200
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 12403
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 1640
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 12863
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 11018
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 12597
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 235
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 22728
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 213
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 263
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 96
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 17
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 145
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 468
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 2304
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 720
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 642
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 696
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 20
+    }
+   },
+   "signature": "e8b83f5b",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": {
+    "case": "kitchen-sink",
+    "mode": "whole",
+    "at": "one chunk",
+    "expectedEvents": 134,
+    "gotEvents": 134,
+    "firstDiff": "#34 expected \"rowDescriptionField \\\"id\\\" 16385 1 23 4 -1 0\" got \"rowDescriptionField \\\"id\\\" 16385 1 23 4 0 0\"",
+    "error": null
+   },
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:mis-dispatch-s0",
+   "kind": "plant",
+   "path": "cores/plants/mis-dispatch-s0.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 27100
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 3
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 13791
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 3
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 900
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 12403
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 1640
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 12863
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 0
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 12597
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 177
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 12427
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 155
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 204
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 90
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 17
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 87
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 432
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 1278
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 395
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 357
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 371
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 20
+    }
+   },
+   "signature": "621ac23e",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": {
+    "case": "kitchen-sink",
+    "mode": "whole",
+    "at": "one chunk",
+    "expectedEvents": 134,
+    "gotEvents": 134,
+    "firstDiff": "#122 expected \"noticeResponse\" got \"errorResponse\"",
+    "error": null
+   },
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:drop-field-s1",
+   "kind": "plant",
+   "path": "cores/plants/drop-field-s1.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 38118
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 4
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 24507
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 4
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 1200
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 12403
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 1640
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 12863
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 11018
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 12597
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 235
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 22728
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 213
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 263
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 96
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 17
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 145
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 468
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 2304
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 720
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 642
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 696
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 20
+    }
+   },
+   "signature": "e8b83f5b",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": {
+    "case": "kitchen-sink",
+    "mode": "whole",
+    "at": "one chunk",
+    "expectedEvents": 134,
+    "gotEvents": 134,
+    "firstDiff": "#34 expected \"rowDescriptionField \\\"id\\\" 16385 1 23 4 -1 0\" got \"rowDescriptionField \\\"id\\\" 16385 1 23 4 0 0\"",
+    "error": null
+   },
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:mis-dispatch-s1",
+   "kind": "plant",
+   "path": "cores/plants/mis-dispatch-s1.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 27100
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 3
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 13791
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 3
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 900
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 12403
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 1640
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 12863
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 0
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 12597
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 177
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 12427
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 155
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 204
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 90
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 17
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 87
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 432
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 1278
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 395
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 357
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 371
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 20
+    }
+   },
+   "signature": "621ac23e",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": {
+    "case": "kitchen-sink",
+    "mode": "whole",
+    "at": "one chunk",
+    "expectedEvents": 134,
+    "gotEvents": 134,
+    "firstDiff": "#122 expected \"noticeResponse\" got \"errorResponse\"",
+    "error": null
+   },
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:drop-field-s2",
+   "kind": "plant",
+   "path": "cores/plants/drop-field-s2.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 38118
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 4
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 24507
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 4
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 1200
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 12403
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 1640
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 12863
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 11018
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 12597
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 235
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 22728
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 213
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 263
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 96
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 17
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 145
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 468
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 2304
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 720
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 642
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 696
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 20
+    }
+   },
+   "signature": "e8b83f5b",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": {
+    "case": "kitchen-sink",
+    "mode": "whole",
+    "at": "one chunk",
+    "expectedEvents": 134,
+    "gotEvents": 134,
+    "firstDiff": "#34 expected \"rowDescriptionField \\\"id\\\" 16385 1 23 4 -1 0\" got \"rowDescriptionField \\\"id\\\" 16385 1 23 4 0 0\"",
+    "error": null
+   },
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:mis-dispatch-s2",
+   "kind": "plant",
+   "path": "cores/plants/mis-dispatch-s2.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 27100
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 3
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 13791
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 3
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 900
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 12403
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 1640
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 12863
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 0
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 12597
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 177
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 12427
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 155
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 204
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 90
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 17
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 87
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 432
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 1278
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 395
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 357
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 371
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 20
+    }
+   },
+   "signature": "621ac23e",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": {
+    "case": "kitchen-sink",
+    "mode": "whole",
+    "at": "one chunk",
+    "expectedEvents": 134,
+    "gotEvents": 134,
+    "firstDiff": "#122 expected \"noticeResponse\" got \"errorResponse\"",
+    "error": null
+   },
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:drop-field-s3",
+   "kind": "plant",
+   "path": "cores/plants/drop-field-s3.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 38118
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 4
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 24507
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 4
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 1200
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 12403
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 1640
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 12863
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 11018
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 12597
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 267
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 235
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 22728
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 213
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 263
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 96
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 17
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 145
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 468
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 2304
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 720
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 642
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 696
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 20
+    }
+   },
+   "signature": "e8b83f5b",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": {
+    "case": "kitchen-sink",
+    "mode": "whole",
+    "at": "one chunk",
+    "expectedEvents": 134,
+    "gotEvents": 134,
+    "firstDiff": "#34 expected \"rowDescriptionField \\\"id\\\" 16385 1 23 4 -1 0\" got \"rowDescriptionField \\\"id\\\" 16385 1 23 4 0 0\"",
+    "error": null
+   },
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:mis-dispatch-s3",
+   "kind": "plant",
+   "path": "cores/plants/mis-dispatch-s3.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 27100
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 3
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 13791
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 3
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 900
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 12403
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 1640
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 12863
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 0
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 12597
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 207
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 177
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 12427
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 155
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 204
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 90
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 17
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 87
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 432
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 1278
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 395
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 357
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 371
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 20
+    }
+   },
+   "signature": "621ac23e",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": {
+    "case": "kitchen-sink",
+    "mode": "whole",
+    "at": "one chunk",
+    "expectedEvents": 134,
+    "gotEvents": 134,
+    "firstDiff": "#122 expected \"noticeResponse\" got \"errorResponse\"",
+    "error": null
+   },
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:header-split-s1",
+   "kind": "plant",
+   "path": "cores/plants/header-split-s1.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 9276
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 0
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 1204
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 14
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 1650
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 6408
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 521
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 6705
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 158
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 16
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 541
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 861
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 18
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 301
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 301
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 301
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 301
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 0
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 0
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 0
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 0
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 0
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 0
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 0
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 0
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 0
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 0
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 0
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 0
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 0
+    }
+   },
+   "signature": "16f59448",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": {
+    "case": "kitchen-sink",
+    "mode": "single-split",
+    "at": "offset 1",
+    "expectedEvents": 134,
+    "gotEvents": 1,
+    "firstDiff": "#1 expected \"authenticationCleartextPassword\" got null",
+    "error": "bad message length 3 for type 8"
+   },
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:body-tail-s1",
+   "kind": "plant",
+   "path": "cores/plants/body-tail-s1.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 2780
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 0
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 260
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 13
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 982
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 1525
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 287
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 1605
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 55
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 4
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 308
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 409
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 32
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 0
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 228
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 0
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 0
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 2
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 2
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 17
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 20
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 12
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 0
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 8
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 0
+    }
+   },
+   "signature": "6bb00d7a",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": {
+    "case": "kitchen-sink",
+    "mode": "single-split",
+    "at": "offset 8",
+    "expectedEvents": 134,
+    "gotEvents": 1,
+    "firstDiff": "#1 expected \"authenticationCleartextPassword\" got null",
+    "error": "bad message length 1375731712 for type 0"
+   },
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:header-split-s3",
+   "kind": "plant",
+   "path": "cores/plants/header-split-s3.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 9276
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 0
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 1204
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 14
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 1650
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 6408
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 521
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 6705
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 158
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 16
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 541
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 861
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 57
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 18
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 301
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 301
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 301
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 301
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 0
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 0
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 0
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 0
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 0
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 0
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 0
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 0
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 0
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 0
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 0
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 0
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 0
+    }
+   },
+   "signature": "b3dc61f5",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": {
+    "case": "kitchen-sink",
+    "mode": "single-split",
+    "at": "offset 1",
+    "expectedEvents": 134,
+    "gotEvents": 1,
+    "firstDiff": "#1 expected \"authenticationCleartextPassword\" got null",
+    "error": "bad message length 3 for type 8"
+   },
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:body-tail-s3",
+   "kind": "plant",
+   "path": "cores/plants/body-tail-s3.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 2780
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 0
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 260
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 13
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 982
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 1525
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 287
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 1605
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 55
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 4
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 308
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 409
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 14
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 32
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 0
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 228
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 0
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 0
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 2
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 2
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 17
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 20
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 12
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 0
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 8
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 0
+    }
+   },
+   "signature": "6bb00d7a",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": {
+    "case": "kitchen-sink",
+    "mode": "single-split",
+    "at": "offset 8",
+    "expectedEvents": 134,
+    "gotEvents": 1,
+    "firstDiff": "#1 expected \"authenticationCleartextPassword\" got null",
+    "error": "bad message length 1375731712 for type 0"
+   },
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:alloc-s1",
+   "kind": "plant",
+   "path": "cores/plants/alloc-s1.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 0
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 0
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 0
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 0
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 0
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 0
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 0
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 0
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 0
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 0
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 0
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 0
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 0
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 0
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 0
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 0
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 0
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 0
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 0
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 0
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 0
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 0
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 0
+    }
+   },
+   "signature": "d8091ecc",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": null,
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:shadow-s1",
+   "kind": "plant",
+   "path": "cores/plants/shadow-s1.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 0
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 0
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 0
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 0
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 0
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 0
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 0
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 0
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 0
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 0
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 0
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 0
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 0
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 0
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 0
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 0
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 0
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 0
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 0
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 0
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 0
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 0
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 0
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 0
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 0
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 0
+    }
+   },
+   "signature": "d8091ecc",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": null,
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:redo-all-s1",
+   "kind": "plant",
+   "path": "cores/plants/redo-all-s1.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 41212
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 14
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 24862
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 13
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 3920
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 12403
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 1640
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 12863
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 372
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 122
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 11018
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 12597
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 325
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 325
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 325
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 325
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 325
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 325
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 325
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 325
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 300
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 300
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 300
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 300
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 260
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 22888
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 228
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 286
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 98
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 17
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 155
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 468
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 2331
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 729
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 642
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 705
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 20
+    }
+   },
+   "signature": "c18b2407",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": {
+    "case": "kitchen-sink",
+    "mode": "whole",
+    "at": "one chunk",
+    "expectedEvents": 134,
+    "gotEvents": 268,
+    "firstDiff": "#1 expected \"authenticationCleartextPassword\" got \"authenticationOk\"",
+    "error": null
+   },
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  },
+  {
+   "core": "plant:redo-quarter-s1",
+   "kind": "plant",
+   "path": "cores/plants/redo-quarter-s1.ts",
+   "total": {
+    "runs": 41518,
+    "mismatches": 38612
+   },
+   "modes": {
+    "whole": {
+     "runs": 15,
+     "mismatches": 6
+    },
+    "single-split": {
+     "runs": 24866,
+     "mismatches": 24678
+    },
+    "bytewise": {
+     "runs": 14,
+     "mismatches": 5
+    },
+    "random": {
+     "runs": 4220,
+     "mismatches": 1520
+    },
+    "pairs": {
+     "runs": 12403,
+     "mismatches": 12403
+    }
+   },
+   "perCase": {
+    "kitchen-sink": {
+     "runs": 1640,
+     "mismatches": 1640
+    },
+    "short": {
+     "runs": 12863,
+     "mismatches": 12863
+    },
+    "login-sasl": {
+     "runs": 372,
+     "mismatches": 372
+    },
+    "large-frames": {
+     "runs": 122,
+     "mismatches": 122
+    },
+    "bench-data-head": {
+     "runs": 11018,
+     "mismatches": 11018
+    },
+    "bench-mixed-head": {
+     "runs": 12597,
+     "mismatches": 12597
+    },
+    "bad-length-0": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-3": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--1": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--5": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length--2147483648": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-1073741829": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-2147483647": {
+     "runs": 325,
+     "mismatches": 0
+    },
+    "bad-length-first-frame": {
+     "runs": 306,
+     "mismatches": 0
+    }
+   },
+   "classCaught": {
+    "after-tag": {
+     "runs": 301,
+     "mismatches": 276
+    },
+    "in-length-1": {
+     "runs": 301,
+     "mismatches": 276
+    },
+    "in-length-2": {
+     "runs": 301,
+     "mismatches": 276
+    },
+    "in-length-3": {
+     "runs": 301,
+     "mismatches": 276
+    },
+    "body-start": {
+     "runs": 260,
+     "mismatches": 244
+    },
+    "body-interior": {
+     "runs": 22888,
+     "mismatches": 22840
+    },
+    "last-body-byte": {
+     "runs": 228,
+     "mismatches": 220
+    },
+    "frame-start": {
+     "runs": 286,
+     "mismatches": 270
+    },
+    "in-cstring": {
+     "runs": 98,
+     "mismatches": 98
+    },
+    "cstring-end": {
+     "runs": 17,
+     "mismatches": 17
+    },
+    "in-column-count": {
+     "runs": 155,
+     "mismatches": 147
+    },
+    "in-fixed-field": {
+     "runs": 468,
+     "mismatches": 468
+    },
+    "in-column-length": {
+     "runs": 2331,
+     "mismatches": 2307
+    },
+    "column-start": {
+     "runs": 729,
+     "mismatches": 721
+    },
+    "column-end": {
+     "runs": 642,
+     "mismatches": 642
+    },
+    "in-column-data": {
+     "runs": 705,
+     "mismatches": 697
+    },
+    "after-field-code": {
+     "runs": 20,
+     "mismatches": 20
+    }
+   },
+   "signature": "610b5c",
+   "oracleSignature": "d8091ecc",
+   "firstMismatch": {
+    "case": "kitchen-sink",
+    "mode": "whole",
+    "at": "one chunk",
+    "expectedEvents": 134,
+    "gotEvents": 158,
+    "firstDiff": "#6 expected \"authenticationSASL\" got \"authenticationSASLMechanism \\\"SCRAM-SHA-256\\\"\"",
+    "error": null
+   },
+   "classCovered": {
+    "after-tag": 301,
+    "in-length-1": 301,
+    "in-length-2": 301,
+    "in-length-3": 301,
+    "body-start": 260,
+    "body-interior": 22888,
+    "last-body-byte": 228,
+    "frame-start": 286,
+    "in-cstring": 98,
+    "cstring-end": 17,
+    "in-column-count": 155,
+    "in-fixed-field": 468,
+    "in-column-length": 2331,
+    "column-start": 729,
+    "column-end": 642,
+    "in-column-data": 705,
+    "after-field-code": 20
+   }
+  }
+ ]
+}
