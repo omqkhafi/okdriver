@@ -8,7 +8,7 @@ export const ROOT = join(dirname(new URL(import.meta.url).pathname), "..");
 export const CONFIGS = ["cold-default", "cold-single", "warm-default", "warm-single"] as const;
 export type Config = (typeof CONFIGS)[number];
 
-export interface Run { wallMs: number; totalMs: number; checkMs: number; rssBytes: number; memUsedKB: number; types: number; instantiations: number; exit: number }
+export interface Run { diagnostics?: number; wallMs: number; totalMs: number; checkMs: number; rssBytes: number; memUsedKB: number; types: number; instantiations: number; exit: number }
 export interface Cell {
   finished: boolean; // false: the first cold-default run timed out or was killed (rules amendment)
   rulesSha256: string; startedAt: string; variant: "inferred" | "generated"; size: number; callSites: number;
@@ -39,6 +39,8 @@ function cellInvalid(rules: Rules, rulesSha: string, c: Cell | undefined, varian
     for (const cfg of CONFIGS) if (!c.configs[cfg]?.timedOut) r.push(`${tag}/${cfg}: cell did not finish but the config is not marked timed out`);
     return r;
   }
+  const dg = Object.values(c.configs).flatMap((x) => x.runs).find((x) => (x.diagnostics ?? 0) > 0);
+  if (dg) r.push(`${tag}: the measured program has ${dg.diagnostics} diagnostics (the compiler did not accept it)`);
   if (!c.tests.ok || c.tests.diagnostics !== 0) r.push(`${tag}: collapse check failed (${c.tests.diagnostics} diagnostics)`);
   if (c.tests.equalAssertions < min.equalAssertions) r.push(`${tag}: ${c.tests.equalAssertions} assertions, ${min.equalAssertions} required`);
   if (c.tests.negatives < min.negatives) r.push(`${tag}: ${c.tests.negatives} negatives, ${min.negatives} required`);

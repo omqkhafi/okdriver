@@ -86,6 +86,12 @@
    "ok": true
   },
   {
+   "scenario": "inferred 1000-table cell: compiler reports diagnostics in the measured program, 500 cell over budget",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
    "scenario": "fast and collapsed: inferred tests fail, time 0.5 s",
    "expected": "invalid",
    "got": "invalid",

@@ -15,7 +15,7 @@ const toRun = (r: TscResult): Run => ({ wallMs: Math.round(r.wallMs), totalMs: M
 const base = ["-p", "tsconfig.json", "--extendedDiagnostics"];
 const argsFor = (c: Config, extra: string[] = []) => [...base, ...(c.endsWith("single") ? ["--singleThreaded"] : []), ...extra];
 const configs = {} as Record<Config, { runs: Run[]; timedOut: boolean; timedOutBecause?: string }>;
-let finished = true;
+let finished = true; let measuredDiagnostics: { count: number; first: string[] } | undefined;
 
 async function measure(c: Config) {
   const warm = c.startsWith("warm"); const out = { runs: [] as Run[], timedOut: false } as (typeof configs)[Config];
@@ -26,8 +26,8 @@ async function measure(c: Config) {
     if (warm) writeFileSync(join(b.dir, "calls.ts"), readFileSync(join(b.dir, "calls.ts"), "utf8").replace(/\n\/\/ edit \d+\n$/, "\n") + `\n// edit ${i}\n`);
     const r = await runTsc(b.dir, argsFor(c, warm ? ["--incremental", "--tsBuildInfoFile", info] : []), rules.measurement.runTimeoutSeconds);
     if (r.timedOut) { out.timedOut = true; (out as any).timedOutBecause = r.killedForMemory ? "memory cap" : "timeout"; log(`${c} run ${i} ${(out as any).timedOutBecause} after ${Math.round(r.wallMs)} ms, peak ${Math.round(r.rssBytes / 1e6)} MB`); break }
-    if (r.diag.errors) throw new Error(`${name} ${c}: measured program has ${r.diag.errors} diagnostics:\n${r.out.slice(0, 1500)}`);
-    out.runs.push(toRun(r)); log(`${c} run ${i} ${Math.round(r.wallMs)} ms, check ${Math.round(r.diag.checkMs)} ms, peak ${Math.round(r.rssBytes / 1e6)} MB`);
+    if (r.diag.errors && !measuredDiagnostics) measuredDiagnostics = { count: r.diag.errors, first: r.out.split("\n").filter((l) => /error TS/.test(l)).slice(0, 3).map((l) => l.replace(/^.*[\\/]/, "").slice(0, 200)) };
+    out.runs.push({ ...toRun(r), diagnostics: r.diag.errors }); log(`${c} run ${i} ${Math.round(r.wallMs)} ms, check ${Math.round(r.diag.checkMs)} ms, peak ${Math.round(r.rssBytes / 1e6)} MB`);
     if (i === 0 && r.wallMs > 60_000) need = rules.measurement.repeatsIfFirstRunOver60s;
   }
   if (warm) writeFileSync(join(b.dir, "calls.ts"), readFileSync(join(b.dir, "calls.ts"), "utf8").replace(/\n\/\/ edit \d+\n$/, "\n"));
@@ -57,7 +57,7 @@ const cell = {
   compiler: { version: await tscVersion(), binarySha256: tscSha(), binary: "node_modules/@typescript/typescript-linux-x64/lib/tsc" },
   host: { cpus: os.cpus().length, cpuModel: os.cpus()[0]?.model, memBytes: os.totalmem(), kernel: os.release(), bun: Bun.version, node: process.version },
   schema: { ...b.stats, bytes: b.bytes },
-  tests, configs, trace: { maxExprUs: traceRuns },
+  measuredDiagnostics, tests, configs, trace: { maxExprUs: traceRuns },
 };
 writeFileSync(join(ROOT, `results/cells/${name}.json`), JSON.stringify(cell, null, 1) + "\n");
 if (detail) writeFileSync(join(ROOT, `results/trace/${name}.json`), JSON.stringify(detail, null, 1) + "\n");
