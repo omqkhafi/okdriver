@@ -1,0 +1,138 @@
+{
+ "unit": "pg19",
+ "engine": "postgres",
+ "rulesSha256": "62dfe9a6d5c6042fbfc9ff1fab2bdb092b099b634c0b707eca302717c8f98e84",
+ "alignment": "aligned",
+ "completeGroups": 47,
+ "oracleTxns": 47,
+ "heartbeatEvents": 11,
+ "wireHeartbeatFrames": 11,
+ "relationEvents": 3,
+ "readerCounts": {
+  "k": 11,
+  "B": 47,
+  "R": 3,
+  "I": 44,
+  "C": 47,
+  "U": 38,
+  "D": 18
+ },
+ "intent": {
+  "binaryRowDoc": "bytes:00ff41",
+  "expected": "bytes:00ff41",
+  "ok": true
+ },
+ "extKeys": {
+  "heartbeat": [
+   "clockUs",
+   "replyRequested"
+  ],
+  "begin": [
+   "commitTimeUs",
+   "finalLsn",
+   "xid"
+  ],
+  "relation": [
+   "keyFlags",
+   "relid",
+   "replicaIdentity",
+   "typeName",
+   "typeOids",
+   "typmods"
+  ],
+  "insert": [
+   "oldTupleKind",
+   "relid",
+   "typeNames"
+  ],
+  "commit": [
+   "commitLsn",
+   "commitTimeUs",
+   "endLsn",
+   "flags"
+  ],
+  "update": [
+   "oldTupleKind",
+   "relid",
+   "typeNames"
+  ],
+  "delete": [
+   "oldTupleKind",
+   "relid",
+   "typeNames"
+  ]
+ },
+ "fields": {
+  "kind.sequence": {
+   "checked": 47,
+   "mismatch": 0,
+   "shown": true
+  },
+  "txn.id": {
+   "checked": 47,
+   "mismatch": 0,
+   "shown": true
+  },
+  "commit.time": {
+   "checked": 47,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.table": {
+   "checked": 100,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.after.values": {
+   "checked": 511,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.after.complete": {
+   "checked": 82,
+   "mismatch": 10,
+   "shown": true
+  },
+  "row.before.key": {
+   "checked": 28,
+   "mismatch": 0,
+   "shown": true
+  },
+  "row.before.full": {
+   "checked": 56,
+   "mismatch": 43,
+   "shown": true
+  },
+  "row.columns.names": {
+   "checked": 100,
+   "mismatch": 0,
+   "shown": true
+  },
+  "relation.marker": {
+   "checked": 1,
+   "mismatch": 0,
+   "shown": true
+  },
+  "relation.table": {
+   "checked": 1,
+   "mismatch": 0,
+   "shown": true
+  },
+  "relation.columns": {
+   "checked": 1,
+   "mismatch": 0,
+   "shown": true
+  },
+  "heartbeat.event": {
+   "checked": 11,
+   "mismatch": 0,
+   "shown": true,
+   "note": "events 11, frames on the wire 11"
+  },
+  "event.position": {
+   "checked": 147,
+   "mismatch": 0,
+   "shown": true
+  }
+ }
+}

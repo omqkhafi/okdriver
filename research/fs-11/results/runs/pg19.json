@@ -1,0 +1,403 @@
+{
+ "unit": "pg19",
+ "engine": "postgres",
+ "rulesSha256": "62dfe9a6d5c6042fbfc9ff1fab2bdb092b099b634c0b707eca302717c8f98e84",
+ "modes": {
+  "immediate": {
+   "policy": "immediate",
+   "fault": null,
+   "runs": 14,
+   "cuts": 337,
+   "byObserved": {
+    "mid-txn": 124,
+    "after-commit": 103,
+    "before-commit": 107,
+    "between": 3
+   },
+   "byPlanned": {
+    "mid-txn": 87,
+    "after-commit": 86,
+    "random": 81,
+    "before-commit": 83
+   },
+   "conns": 348,
+   "errors": {},
+   "slotRetries": 0,
+   "lost": 0,
+   "duplicate": 0,
+   "partial": 0,
+   "corrupt": 0,
+   "order": 0,
+   "rolledBackLeak": 0,
+   "unfinishedRuns": 0,
+   "perRun": [
+    [
+     26,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     19,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     21,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     20,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     26,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     24,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     17,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     18,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     27,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     29,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     25,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     25,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "ms": 15334
+  },
+  "batched3": {
+   "policy": "batched3",
+   "fault": null,
+   "runs": 5,
+   "cuts": 149,
+   "byObserved": {
+    "before-commit": 54,
+    "mid-txn": 54,
+    "after-commit": 41
+   },
+   "byPlanned": {
+    "before-commit": 39,
+    "mid-txn": 37,
+    "after-commit": 36,
+    "random": 37
+   },
+   "conns": 154,
+   "errors": {},
+   "slotRetries": 0,
+   "lost": 0,
+   "duplicate": 103,
+   "partial": 0,
+   "corrupt": 0,
+   "order": 0,
+   "rolledBackLeak": 0,
+   "unfinishedRuns": 0,
+   "perRun": [
+    [
+     29,
+     0,
+     22,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     23,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     24,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     19,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     15,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "ms": 6548
+  },
+  "fault:drop-first-after-reconnect": {
+   "policy": "immediate",
+   "fault": "drop-first-after-reconnect",
+   "runs": 3,
+   "cuts": 77,
+   "byObserved": {
+    "after-commit": 23,
+    "mid-txn": 28,
+    "before-commit": 24,
+    "between": 2
+   },
+   "byPlanned": {
+    "after-commit": 20,
+    "random": 19,
+    "before-commit": 19,
+    "mid-txn": 19
+   },
+   "conns": 80,
+   "errors": {},
+   "slotRetries": 0,
+   "lost": 59,
+   "duplicate": 0,
+   "partial": 59,
+   "corrupt": 0,
+   "order": 0,
+   "rolledBackLeak": 0,
+   "unfinishedRuns": 0,
+   "perRun": [
+    [
+     28,
+     19,
+     0,
+     19,
+     0,
+     0,
+     0
+    ],
+    [
+     25,
+     20,
+     0,
+     20,
+     0,
+     0,
+     0
+    ],
+    [
+     24,
+     20,
+     0,
+     20,
+     0,
+     0,
+     0
+    ]
+   ],
+   "ms": 3405
+  },
+  "fault:early-deliver": {
+   "policy": "immediate",
+   "fault": "early-deliver",
+   "runs": 3,
+   "cuts": 71,
+   "byObserved": {
+    "before-commit": 22,
+    "mid-txn": 30,
+    "after-commit": 19
+   },
+   "byPlanned": {
+    "before-commit": 18,
+    "mid-txn": 18,
+    "after-commit": 18,
+    "random": 17
+   },
+   "conns": 74,
+   "errors": {},
+   "slotRetries": 0,
+   "lost": 0,
+   "duplicate": 0,
+   "partial": 51,
+   "corrupt": 0,
+   "order": 0,
+   "rolledBackLeak": 0,
+   "unfinishedRuns": 0,
+   "perRun": [
+    [
+     19,
+     0,
+     0,
+     13,
+     0,
+     0,
+     0
+    ],
+    [
+     32,
+     0,
+     0,
+     24,
+     0,
+     0,
+     0
+    ],
+    [
+     20,
+     0,
+     0,
+     14,
+     0,
+     0,
+     0
+    ]
+   ],
+   "ms": 3177
+  },
+  "fault:plain-offset": {
+   "policy": "immediate",
+   "fault": "plain-offset",
+   "runs": 2,
+   "cuts": 79,
+   "byObserved": {
+    "before-commit": 27,
+    "after-commit": 26,
+    "between": 1,
+    "mid-txn": 25
+   },
+   "byPlanned": {
+    "before-commit": 20,
+    "mid-txn": 20,
+    "after-commit": 20,
+    "random": 19
+   },
+   "conns": 81,
+   "errors": {},
+   "slotRetries": 0,
+   "lost": 0,
+   "duplicate": 68,
+   "partial": 0,
+   "corrupt": 0,
+   "order": 0,
+   "rolledBackLeak": 0,
+   "unfinishedRuns": 0,
+   "perRun": [
+    [
+     35,
+     0,
+     32,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     44,
+     0,
+     36,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "ms": 3388
+  }
+ }
+}

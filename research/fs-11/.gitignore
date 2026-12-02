@@ -1,0 +1,3 @@
+# FS-11 scratch: downloaded vendor RPMs and extracted tools, raw logs, container logs
+work/
+*.log

@@ -1,0 +1,213 @@
+{
+ "unit": "mariadb1011",
+ "engine": "mariadb",
+ "rulesSha256": "62dfe9a6d5c6042fbfc9ff1fab2bdb092b099b634c0b707eca302717c8f98e84",
+ "modes": {
+  "immediate": {
+   "policy": "immediate",
+   "fault": null,
+   "runs": 12,
+   "cuts": 340,
+   "byObserved": {
+    "mid-txn": 119,
+    "after-commit": 94,
+    "before-commit": 109,
+    "between": 18
+   },
+   "byPlanned": {
+    "mid-txn": 89,
+    "after-commit": 86,
+    "random": 81,
+    "before-commit": 84
+   },
+   "conns": 352,
+   "errors": {},
+   "slotRetries": 0,
+   "lost": 0,
+   "duplicate": 0,
+   "partial": 0,
+   "corrupt": 0,
+   "order": 0,
+   "rolledBackLeak": 0,
+   "unfinishedRuns": 0,
+   "perRun": [
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     23,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     26,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     26,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     25,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "ms": 37619
+  },
+  "batched3": {
+   "policy": "batched3",
+   "fault": null,
+   "runs": 4,
+   "cuts": 120,
+   "byObserved": {
+    "mid-txn": 42,
+    "after-commit": 33,
+    "before-commit": 41,
+    "between": 4
+   },
+   "byPlanned": {
+    "mid-txn": 31,
+    "after-commit": 31,
+    "random": 29,
+    "before-commit": 29
+   },
+   "conns": 124,
+   "errors": {},
+   "slotRetries": 0,
+   "lost": 0,
+   "duplicate": 75,
+   "partial": 0,
+   "corrupt": 0,
+   "order": 0,
+   "rolledBackLeak": 0,
+   "unfinishedRuns": 0,
+   "perRun": [
+    [
+     30,
+     0,
+     18,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     19,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     22,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     16,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "ms": 11996
+  }
+ }
+}

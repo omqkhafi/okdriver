@@ -1,0 +1,180 @@
+{
+  "study": "FS-11",
+  "history": [
+    "v1: written before any reader run. Only server-output formats had been probed (mysqlbinlog, mariadb-binlog, test_decoding).",
+    "v2: after smoke runs on pg17, mysql84 and mariadb118 and before any measured run. (1) The planted fault drop-first-after-reconnect now drops the first event that is not a heartbeat: the smoke run dropped only heartbeats on two engines, which is no data fault. (2) Inventory: added the MySQL comment line original_commit_timestamp, the human-readable rendering of a value already listed. No threshold, field or rule text changed."
+  ],
+  "seed": 20261202,
+  "units": [
+    { "id": "pg17", "engine": "postgres", "image": "postgres:17", "port": 26417 },
+    { "id": "pg19", "engine": "postgres", "image": "postgres:19", "port": 26419 },
+    { "id": "mysql84", "engine": "mysql", "image": "mysql:8.4", "port": 26484 },
+    { "id": "mysql97", "engine": "mysql", "image": "mysql:9.7", "port": 26497 },
+    { "id": "mariadb1011", "engine": "mariadb", "image": "mariadb:10.11", "port": 26411 },
+    { "id": "mariadb118", "engine": "mariadb", "image": "mariadb:11.8", "port": 26418 }
+  ],
+  "workload": {
+    "tables": ["item", "item_full"],
+    "columns": ["id", "name", "qty", "price", "seen", "doc"],
+    "columnAddedMidStream": { "table": "item", "column": "note", "position": "last" },
+    "sampleTypes": ["integer", "text", "decimal", "datetime", "large binary (TOAST / BLOB)"],
+    "largeDocChars": [20000, 200000],
+    "randomTransactions": { "beforeDdl": 14, "afterDdl": 14, "afterRotate": 10 },
+    "rolledBack": 3,
+    "rotation": "FLUSH BINARY LOGS on MySQL and MariaDB, pg_switch_wal() on PostgreSQL, once, after the DDL",
+    "note": "The logical steps are generated once from the seed; each engine gets the same steps rendered in its dialect. item_full has REPLICA IDENTITY FULL on PostgreSQL and is identical to item elsewhere."
+  },
+  "settings": {
+    "postgres": "wal_level=logical, publication for the two tables, one pgoutput slot per run (proto_version 1, no streaming), test_decoding oracle slot",
+    "mysql": "log-bin, gtid-mode=ON, binlog_format=ROW, binlog_row_image=FULL, binlog_row_metadata=FULL, default checksum",
+    "mariadb": "log-bin, binlog_format=ROW, binlog_row_image=FULL, binlog_row_metadata=FULL where the variable exists (11.8), default checksum"
+  },
+  "oracles": {
+    "postgres": "second slot on the same cluster with the test_decoding plugin, read with pg_logical_slot_peek_changes (include-xids, include-timestamp, skip-empty-xacts): the server's own SQL decode of the same WAL by a different plugin and a different code path; it needs no replication protocol and none of the reader's parsers",
+    "mysql": "mysqlbinlog -vv --base64-output=DECODE-ROWS over the server's binlog files, run inside the container (MySQL client RPM of the same line, signature checked)",
+    "mariadb": "mariadb-binlog -vv --base64-output=DECODE-ROWS over the server's binlog files, from the server image"
+  },
+  "eventShape": {
+    "kinds": ["begin", "commit", "insert", "update", "delete", "relation", "heartbeat"],
+    "everyEvent": ["kind", "pos (typed per engine)"],
+    "begin": ["txn.id"],
+    "commit": ["txn.id", "time (epoch seconds)", "resume (typed position: where to resume after this transaction)"],
+    "rowEvents": ["table {schema, name}", "before?: Value[]", "after?: Value[]", "columns?: string[]"],
+    "relation": ["table?", "columns?"],
+    "heartbeat": ["pos"],
+    "value": "{t: null | unchanged | absent | int | dec | text | time | bytes, v?: string}; ordinal arrays, int and dec are decimal strings, time is YYYY-MM-DD HH:MM:SS, bytes is lowercase hex",
+    "extensions": "every event has an `ext` object whose keys are engine-specific and typed by engine; nothing in `ext` is a common field",
+    "positions": {
+      "postgres": "{engine: postgres, lsn: 'X/Y'}; resume = end LSN of the commit record",
+      "mysql": "{engine: mysql, file, offset, gtidSet?}; resume carries the executed GTID set",
+      "mariadb": "{engine: mariadb, file, offset, gtid?}; resume carries the gtid_binlog_pos-style state ('domain-server-seq')"
+    },
+    "noGenericResumeToken": true
+  },
+  "coreRule": {
+    "text": "A field belongs to the common core only if all three readers fill it with the same meaning on the whole workload, verified against the oracles. Otherwise it is a typed engine extension.",
+    "mechanical": "status 'verified' on every unit of every engine: the oracle shows the field, the reader fills it, and zero mismatches over the whole workload. Any other status on any engine (mismatch, unverifiable by the oracle, absent) makes the field an extension.",
+    "candidates": [
+      { "id": "kind.sequence", "what": "per transaction, the sequence of event kinds (begin, row kinds, commit) equals the oracle's" },
+      { "id": "txn.id", "what": "transaction id equals the oracle's id (engine-native text: xid, GTID, domain-server-seq)" },
+      { "id": "commit.time", "what": "commit time in epoch seconds equals the oracle's" },
+      { "id": "row.table", "what": "schema and table name of every row event equal the oracle's" },
+      { "id": "row.after.values", "what": "every after-image value that the reader fills equals the oracle's, typed (class and value)" },
+      { "id": "row.after.complete", "what": "no after image contains an unchanged or absent placeholder" },
+      { "id": "row.before.key", "what": "for every delete and every key-changing update the before image carries the key columns, equal to the oracle's" },
+      { "id": "row.before.full", "what": "for every update and delete the before image is complete" },
+      { "id": "row.columns.names", "what": "column names of row events equal the oracle's (PostgreSQL: test_decoding; MySQL family: the catalogue snapshot taken before and after the ALTER)" },
+      { "id": "relation.marker", "what": "a relation event sits between the last row of the old shape and the first row of the new shape of the altered table" },
+      { "id": "relation.table", "what": "the relation event names the table" },
+      { "id": "relation.columns", "what": "the relation event lists the column names of the new shape" },
+      { "id": "heartbeat.event", "what": "one heartbeat event per heartbeat frame the recording proxy saw on the wire" },
+      { "id": "event.position", "what": "the position of each event equals the oracle's rendering of it (LSN; binlog file and end_log_pos)" }
+    ]
+  },
+  "resumeRule": {
+    "text": "Resume is correct for an engine only with zero lost committed transactions and zero partial transactions delivered as committed, over at least 300 injected disconnects per engine (here: per server, so per engine at least 600).",
+    "minCutsPerServer": 300,
+    "checks": ["lost", "partial", "duplicate", "corrupt", "order", "rolledBackLeak"],
+    "correct": "lost == 0 and partial == 0 and injected cuts >= 300 on every server of the engine, policy 'immediate'",
+    "exactlyOnceInOrder": "correct and duplicate == 0 and corrupt == 0 and order == 0 and rolledBackLeak == 0",
+    "definitions": {
+      "lost": "an oracle transaction id never delivered as a complete begin..commit group",
+      "partial": "a delivered group that has no commit, no begin, or a different number of row events than the oracle's transaction, or events outside a group",
+      "duplicate": "a complete group whose id was already delivered",
+      "corrupt": "a complete group whose content differs from the oracle's transaction",
+      "order": "first deliveries not in the oracle's commit order",
+      "rolledBackLeak": "a row event of a rolled-back transaction"
+    },
+    "cutClasses": ["before-commit", "mid-txn", "after-commit", "random"],
+    "cutClassNote": "chosen per connection in seeded rotation; the class the proxy actually observed at the cut is what is counted",
+    "policies": { "immediate": "consumer acknowledges every commit at once", "batched3": "consumer acknowledges every third commit and at no other time (shows what at-least-once costs)" },
+    "runs": { "immediateRunsPerServer": 11, "cutsPerRunTarget": 30, "batched3RunsPerServer": 4, "faultRunsOnNewestServerPerEngine": 3 }
+  },
+  "plantedFaults": {
+    "drop-first-after-reconnect": "the reader discards the first event that is not a heartbeat that it would deliver after each reconnect",
+    "early-deliver": "the reader hands events to the consumer as they arrive, before the commit record",
+    "plain-offset": "the reader keeps one number as its position: PostgreSQL resumes at the LSN of the commit record's start, MySQL and MariaDB resume at the binlog offset in the first file name they ever saw"
+  },
+  "inventory": {
+    "note": "Classes: common (carried by the common shape), extension (carried in ext), dropped (not carried). 'shows' is a regular expression that must match the oracle's text on every server of the engine; null = protocol-native field the oracle does not show.",
+    "postgres": [
+      { "native": "per-change LSN (function column lsn)", "shows": "^0/[0-9A-F]+\\|", "class": "common", "as": "pos.lsn (typed)" },
+      { "native": "xid", "shows": "\\|\\d+\\|BEGIN \\d+", "class": "common", "as": "txn.id" },
+      { "native": "BEGIN / COMMIT markers", "shows": "\\|BEGIN \\d+", "class": "common", "as": "kind" },
+      { "native": "commit timestamp, seconds", "shows": "COMMIT \\d+ \\(at \\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d", "class": "common", "as": "commit.time" },
+      { "native": "commit timestamp, microseconds", "shows": "COMMIT \\d+ \\(at [^)]*\\.\\d+", "class": "extension", "as": "ext.commitTimeUs" },
+      { "native": "schema and table name", "shows": "table public\\.item", "class": "common", "as": "table" },
+      { "native": "operation (INSERT, UPDATE, DELETE)", "shows": ": (INSERT|UPDATE|DELETE):", "class": "common", "as": "kind" },
+      { "native": "column names", "shows": "id\\[integer\\]", "class": "extension", "as": "columns (names verified here; absent from the binlog on MariaDB 10.11)" },
+      { "native": "column type names", "shows": "\\[timestamp without time zone\\]", "class": "extension", "as": "ext.typeName (the class is common)" },
+      { "native": "old-key image", "shows": "old-key: ", "class": "common", "as": "before (key columns)" },
+      { "native": "full old tuple (REPLICA IDENTITY FULL)", "shows": "UPDATE: old-key: id\\[integer\\]:\\d+ name", "class": "extension", "as": "before (full image: depends on REPLICA IDENTITY)" },
+      { "native": "new tuple", "shows": "new-tuple: ", "class": "common", "as": "after" },
+      { "native": "unchanged TOAST marker", "shows": "unchanged-toast-datum", "class": "extension", "as": "Value.t = unchanged" },
+      { "native": "relation id", "shows": null, "class": "extension", "as": "ext.relid" },
+      { "native": "replica identity setting", "shows": null, "class": "extension", "as": "ext.replicaIdentity" },
+      { "native": "column key flag", "shows": null, "class": "extension", "as": "ext.keyFlags" },
+      { "native": "column type oid and typmod", "shows": null, "class": "extension", "as": "ext.typeOids" },
+      { "native": "Begin final LSN", "shows": null, "class": "extension", "as": "ext.finalLsn" },
+      { "native": "Commit flags", "shows": null, "class": "dropped", "as": "-" },
+      { "native": "Commit end LSN", "shows": null, "class": "common", "as": "commit.resume (typed)" },
+      { "native": "XLogData walEnd and sendTime", "shows": null, "class": "dropped", "as": "-" },
+      { "native": "keepalive walEnd", "shows": null, "class": "common", "as": "heartbeat.pos" },
+      { "native": "keepalive clock and reply-requested flag", "shows": null, "class": "dropped", "as": "-" },
+      { "native": "Truncate, Message, Origin and Type messages", "shows": null, "class": "dropped", "as": "- (not in the workload; counted, not decoded)" }
+    ],
+    "mysql": [
+      { "native": "event header timestamp", "shows": "^#\\d{6} \\d\\d:\\d\\d:\\d\\d server id", "class": "extension", "as": "ext.headerTime (commit.time comes from the GTID event)" },
+      { "native": "server id", "shows": "server id \\d+", "class": "extension", "as": "ext.serverId" },
+      { "native": "end_log_pos", "shows": "end_log_pos \\d+", "class": "common", "as": "pos.offset (typed)" },
+      { "native": "CRC32", "shows": "CRC32 0x[0-9a-f]+", "class": "dropped", "as": "- (the server strips it for a reader that did not ask for checksums)" },
+      { "native": "GTID_NEXT", "shows": "GTID_NEXT= '[0-9a-f-]+:\\d+'", "class": "common", "as": "txn.id" },
+      { "native": "last_committed", "shows": "last_committed=\\d+", "class": "extension", "as": "ext.lastCommitted" },
+      { "native": "sequence_number", "shows": "sequence_number=\\d+", "class": "extension", "as": "ext.sequenceNumber" },
+      { "native": "rbr_only", "shows": "rbr_only=(yes|no)", "class": "dropped", "as": "-" },
+      { "native": "original_committed_timestamp", "shows": "original_committed_timestamp=\\d+", "class": "common", "as": "commit.time (seconds); ext.originalCommitTsUs" },
+      { "native": "immediate_commit_timestamp", "shows": "immediate_commit_timestamp=\\d+", "class": "extension", "as": "ext.immediateCommitTsUs" },
+      { "native": "original_commit_timestamp comment line (readable rendering of the value above)", "shows": "^# original_commit_timestamp=\\d+ \\(", "class": "dropped", "as": "-" },
+      { "native": "transaction_length", "shows": "transaction_length=\\d+", "class": "extension", "as": "ext.transactionLength" },
+      { "native": "original_server_version and immediate_server_version", "shows": "original_server_version=\\d+", "class": "dropped", "as": "-" },
+      { "native": "Query thread_id", "shows": "Query\\tthread_id=\\d+", "class": "dropped", "as": "-" },
+      { "native": "Query exec_time and error_code", "shows": "exec_time=\\d+\\terror_code=\\d+", "class": "dropped", "as": "-" },
+      { "native": "Xid number", "shows": "Xid = \\d+", "class": "extension", "as": "ext.xid" },
+      { "native": "DDL statement text", "shows": "ALTER TABLE item ADD COLUMN", "class": "extension", "as": "ext.ddl (relation event of a DDL transaction)" },
+      { "native": "session context of a DDL (SET TIMESTAMP, sql_mode, charset, collation, time zone)", "shows": "SET @@session\\.sql_mode=", "class": "dropped", "as": "-" },
+      { "native": "default database of a DDL (use)", "shows": "^use `", "class": "extension", "as": "ext.ddlDb" },
+      { "native": "table name and database (Table_map)", "shows": "Table_map: `fs11`\\.`item`", "class": "common", "as": "table" },
+      { "native": "table id (mapped to number)", "shows": "mapped to number \\d+", "class": "dropped", "as": "-" },
+      { "native": "Table_map optional metadata flags", "shows": "has_generated_invisible_primary_key=\\d", "class": "dropped", "as": "-" },
+      { "native": "row event flags (STMT_END_F)", "shows": "flags: STMT_END_F", "class": "dropped", "as": "-" },
+      { "native": "row images by ordinal", "shows": "###   @1=", "class": "common", "as": "before / after (ordinal arrays)" },
+      { "native": "column type name, meta, nullable", "shows": "/\\* INT meta=0 nullable=0 is_null=0 \\*/", "class": "extension", "as": "ext.typeCodes, ext.typeMeta (the class is common)" },
+      { "native": "column names (optional metadata, not printed by mysqlbinlog)", "shows": null, "class": "extension", "as": "columns (binlog_row_metadata=FULL)" },
+      { "native": "Rotate: next file name", "shows": "Rotate to binlog|Previous-GTIDs", "class": "common", "as": "pos.file (typed)" },
+      { "native": "Previous-GTIDs and Format_description", "shows": "Previous-GTIDs", "class": "dropped", "as": "- (the reader reads Format_description for post-header lengths)" },
+      { "native": "heartbeat event (log file name, position)", "shows": null, "class": "common", "as": "heartbeat.pos" }
+    ],
+    "mariadb": [
+      { "native": "event header timestamp", "shows": "^#\\d{6} +\\d+:\\d\\d:\\d\\d server id", "class": "common", "as": "commit.time (header of the Xid event; seconds)" },
+      { "native": "server id", "shows": "server id \\d+", "class": "extension", "as": "ext.serverId (also in the GTID)" },
+      { "native": "end_log_pos", "shows": "end_log_pos \\d+", "class": "common", "as": "pos.offset (typed)" },
+      { "native": "CRC32", "shows": "CRC32 0x[0-9a-f]+", "class": "dropped", "as": "- (the server strips it for a reader that did not ask for checksums)" },
+      { "native": "GTID domain-server-seq", "shows": "GTID \\d+-\\d+-\\d+", "class": "common", "as": "txn.id" },
+      { "native": "GTID flags (trans, ddl)", "shows": "GTID \\d+-\\d+-\\d+ (trans|ddl)", "class": "extension", "as": "ext.gtidFlags" },
+      { "native": "GTID thread_id", "shows": "GTID \\d+-\\d+-\\d+ \\w+ thread_id=\\d+", "class": "dropped", "as": "-" },
+      { "native": "GTID commit id (group commit)", "shows": "cid=\\d+", "class": "extension", "as": "ext.commitId" },
+      { "native": "Query thread_id, exec_time, error_code", "shows": "Query\\tthread_id=\\d+\\texec_time=\\d+\\terror_code=\\d+", "class": "dropped", "as": "-" },
+      { "native": "Xid number", "shows": "Xid = \\d+", "class": "extension", "as": "ext.xid" },
+      { "native": "DDL statement text", "shows": "ALTER TABLE item ADD COLUMN", "class": "extension", "as": "ext.ddl (relation event of a DDL transaction)" },
+      { "native": "table name and database (Table_map)", "shows": "Table_map: `fs11`\\.`item`", "class": "common", "as": "table" },
+      { "native": "table id (mapped to number)", "shows": "mapped to number \\d+", "class": "dropped", "as": "-" },
+      { "native": "row event flags (STMT_END_F)", "shows": "flags: STMT_END_F", "class": "dropped", "as": "-" },
+      { "native": "row images by ordinal", "shows": "###   @1=", "class": "common", "as": "before / after (ordinal arrays)" },
+      { "native": "column type name, meta, nullable", "shows": "/\\* INT meta=0 nullable=0 is_null=0 \\*/", "class": "extension", "as": "ext.typeCodes, ext.typeMeta (the class is common)" },
+      { "native": "column names (optional metadata, 11.8 only, not printed by mariadb-binlog)", "shows": null, "class": "extension", "as": "columns (binlog_row_metadata=FULL; absent on 10.11)" },
+      { "native": "Binlog checkpoint", "shows": "Binlog checkpoint binlog\\.\\d+", "class": "dropped", "as": "-" },
+      { "native": "Gtid list", "shows": "Gtid list", "class": "dropped", "as": "-" },
+      { "native": "heartbeat event (log file name, position)", "shows": null, "class": "common", "as": "heartbeat.pos" }
+    ]
+  }
+}

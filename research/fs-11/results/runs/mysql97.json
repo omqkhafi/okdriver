@@ -1,0 +1,362 @@
+{
+ "unit": "mysql97",
+ "engine": "mysql",
+ "rulesSha256": "62dfe9a6d5c6042fbfc9ff1fab2bdb092b099b634c0b707eca302717c8f98e84",
+ "modes": {
+  "immediate": {
+   "policy": "immediate",
+   "fault": null,
+   "runs": 12,
+   "cuts": 347,
+   "byObserved": {
+    "mid-txn": 147,
+    "after-commit": 95,
+    "before-commit": 94,
+    "between": 11
+   },
+   "byPlanned": {
+    "mid-txn": 90,
+    "after-commit": 89,
+    "random": 83,
+    "before-commit": 85
+   },
+   "conns": 359,
+   "errors": {},
+   "slotRetries": 0,
+   "lost": 0,
+   "duplicate": 0,
+   "partial": 0,
+   "corrupt": 0,
+   "order": 0,
+   "rolledBackLeak": 0,
+   "unfinishedRuns": 0,
+   "perRun": [
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     24,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     28,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     27,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     28,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "ms": 15239
+  },
+  "batched3": {
+   "policy": "batched3",
+   "fault": null,
+   "runs": 4,
+   "cuts": 120,
+   "byObserved": {
+    "mid-txn": 47,
+    "after-commit": 35,
+    "before-commit": 35,
+    "between": 3
+   },
+   "byPlanned": {
+    "mid-txn": 31,
+    "after-commit": 31,
+    "random": 29,
+    "before-commit": 29
+   },
+   "conns": 124,
+   "errors": {},
+   "slotRetries": 0,
+   "lost": 0,
+   "duplicate": 72,
+   "partial": 0,
+   "corrupt": 0,
+   "order": 0,
+   "rolledBackLeak": 0,
+   "unfinishedRuns": 0,
+   "perRun": [
+    [
+     30,
+     0,
+     20,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     17,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     20,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     15,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "ms": 5247
+  },
+  "fault:drop-first-after-reconnect": {
+   "policy": "immediate",
+   "fault": "drop-first-after-reconnect",
+   "runs": 2,
+   "cuts": 64,
+   "byObserved": {
+    "between": 4,
+    "before-commit": 17,
+    "mid-txn": 25,
+    "after-commit": 18
+   },
+   "byPlanned": {
+    "random": 16,
+    "before-commit": 16,
+    "mid-txn": 16,
+    "after-commit": 16
+   },
+   "conns": 66,
+   "errors": {},
+   "slotRetries": 0,
+   "lost": 51,
+   "duplicate": 0,
+   "partial": 51,
+   "corrupt": 0,
+   "order": 0,
+   "rolledBackLeak": 0,
+   "unfinishedRuns": 0,
+   "perRun": [
+    [
+     34,
+     25,
+     0,
+     25,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     26,
+     0,
+     26,
+     0,
+     0,
+     0
+    ]
+   ],
+   "ms": 2783
+  },
+  "fault:early-deliver": {
+   "policy": "immediate",
+   "fault": "early-deliver",
+   "runs": 2,
+   "cuts": 65,
+   "byObserved": {
+    "mid-txn": 27,
+    "after-commit": 19,
+    "before-commit": 18,
+    "between": 1
+   },
+   "byPlanned": {
+    "mid-txn": 17,
+    "after-commit": 17,
+    "random": 16,
+    "before-commit": 15
+   },
+   "conns": 66,
+   "errors": {},
+   "slotRetries": 0,
+   "lost": 0,
+   "duplicate": 0,
+   "partial": 45,
+   "corrupt": 0,
+   "order": 0,
+   "rolledBackLeak": 0,
+   "unfinishedRuns": 0,
+   "perRun": [
+    [
+     35,
+     0,
+     0,
+     25,
+     0,
+     0,
+     0
+    ],
+    [
+     30,
+     0,
+     0,
+     20,
+     0,
+     0,
+     0
+    ]
+   ],
+   "ms": 2785
+  },
+  "fault:plain-offset": {
+   "policy": "immediate",
+   "fault": "plain-offset",
+   "runs": 2,
+   "cuts": 64,
+   "byObserved": {
+    "mid-txn": 23,
+    "after-commit": 21,
+    "before-commit": 17,
+    "between": 3
+   },
+   "byPlanned": {
+    "mid-txn": 16,
+    "after-commit": 16,
+    "random": 16,
+    "before-commit": 16
+   },
+   "conns": 88,
+   "errors": {
+    "[N] log event entry exceeded max_allowed_packet; Increase max_allowed_packet on source; th": 24
+   },
+   "slotRetries": 0,
+   "lost": 18,
+   "duplicate": 0,
+   "partial": 0,
+   "corrupt": 0,
+   "order": 0,
+   "rolledBackLeak": 0,
+   "unfinishedRuns": 2,
+   "perRun": [
+    [
+     31,
+     9,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     33,
+     9,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "ms": 3997
+  }
+ }
+}

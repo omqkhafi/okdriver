@@ -1,0 +1,558 @@
+{
+ "rulesSha256": "62dfe9a6d5c6042fbfc9ff1fab2bdb092b099b634c0b707eca302717c8f98e84",
+ "problems": [],
+ "core": [
+  {
+   "id": "kind.sequence",
+   "perUnit": {
+    "pg17": "verified",
+    "pg19": "verified",
+    "mysql84": "verified",
+    "mysql97": "verified",
+    "mariadb1011": "verified",
+    "mariadb118": "verified"
+   },
+   "perEngine": {
+    "postgres": "verified",
+    "mysql": "verified",
+    "mariadb": "verified"
+   },
+   "decision": "core",
+   "verifiedOn": [
+    "pg17",
+    "pg19",
+    "mysql84",
+    "mysql97",
+    "mariadb1011",
+    "mariadb118"
+   ]
+  },
+  {
+   "id": "txn.id",
+   "perUnit": {
+    "pg17": "verified",
+    "pg19": "verified",
+    "mysql84": "verified",
+    "mysql97": "verified",
+    "mariadb1011": "verified",
+    "mariadb118": "verified"
+   },
+   "perEngine": {
+    "postgres": "verified",
+    "mysql": "verified",
+    "mariadb": "verified"
+   },
+   "decision": "core",
+   "verifiedOn": [
+    "pg17",
+    "pg19",
+    "mysql84",
+    "mysql97",
+    "mariadb1011",
+    "mariadb118"
+   ]
+  },
+  {
+   "id": "commit.time",
+   "perUnit": {
+    "pg17": "verified",
+    "pg19": "verified",
+    "mysql84": "verified",
+    "mysql97": "verified",
+    "mariadb1011": "verified",
+    "mariadb118": "verified"
+   },
+   "perEngine": {
+    "postgres": "verified",
+    "mysql": "verified",
+    "mariadb": "verified"
+   },
+   "decision": "core",
+   "verifiedOn": [
+    "pg17",
+    "pg19",
+    "mysql84",
+    "mysql97",
+    "mariadb1011",
+    "mariadb118"
+   ]
+  },
+  {
+   "id": "row.table",
+   "perUnit": {
+    "pg17": "verified",
+    "pg19": "verified",
+    "mysql84": "verified",
+    "mysql97": "verified",
+    "mariadb1011": "verified",
+    "mariadb118": "verified"
+   },
+   "perEngine": {
+    "postgres": "verified",
+    "mysql": "verified",
+    "mariadb": "verified"
+   },
+   "decision": "core",
+   "verifiedOn": [
+    "pg17",
+    "pg19",
+    "mysql84",
+    "mysql97",
+    "mariadb1011",
+    "mariadb118"
+   ]
+  },
+  {
+   "id": "row.after.values",
+   "perUnit": {
+    "pg17": "verified",
+    "pg19": "verified",
+    "mysql84": "verified",
+    "mysql97": "verified",
+    "mariadb1011": "verified",
+    "mariadb118": "verified"
+   },
+   "perEngine": {
+    "postgres": "verified",
+    "mysql": "verified",
+    "mariadb": "verified"
+   },
+   "decision": "core",
+   "verifiedOn": [
+    "pg17",
+    "pg19",
+    "mysql84",
+    "mysql97",
+    "mariadb1011",
+    "mariadb118"
+   ]
+  },
+  {
+   "id": "row.after.complete",
+   "perUnit": {
+    "pg17": "mismatch",
+    "pg19": "mismatch",
+    "mysql84": "verified",
+    "mysql97": "verified",
+    "mariadb1011": "verified",
+    "mariadb118": "verified"
+   },
+   "perEngine": {
+    "postgres": "mismatch",
+    "mysql": "verified",
+    "mariadb": "verified"
+   },
+   "decision": "extension",
+   "verifiedOn": [
+    "mysql84",
+    "mysql97",
+    "mariadb1011",
+    "mariadb118"
+   ]
+  },
+  {
+   "id": "row.before.key",
+   "perUnit": {
+    "pg17": "verified",
+    "pg19": "verified",
+    "mysql84": "verified",
+    "mysql97": "verified",
+    "mariadb1011": "verified",
+    "mariadb118": "verified"
+   },
+   "perEngine": {
+    "postgres": "verified",
+    "mysql": "verified",
+    "mariadb": "verified"
+   },
+   "decision": "core",
+   "verifiedOn": [
+    "pg17",
+    "pg19",
+    "mysql84",
+    "mysql97",
+    "mariadb1011",
+    "mariadb118"
+   ]
+  },
+  {
+   "id": "row.before.full",
+   "perUnit": {
+    "pg17": "mismatch",
+    "pg19": "mismatch",
+    "mysql84": "verified",
+    "mysql97": "verified",
+    "mariadb1011": "verified",
+    "mariadb118": "verified"
+   },
+   "perEngine": {
+    "postgres": "mismatch",
+    "mysql": "verified",
+    "mariadb": "verified"
+   },
+   "decision": "extension",
+   "verifiedOn": [
+    "mysql84",
+    "mysql97",
+    "mariadb1011",
+    "mariadb118"
+   ]
+  },
+  {
+   "id": "row.columns.names",
+   "perUnit": {
+    "pg17": "verified",
+    "pg19": "verified",
+    "mysql84": "verified",
+    "mysql97": "verified",
+    "mariadb1011": "mismatch",
+    "mariadb118": "verified"
+   },
+   "perEngine": {
+    "postgres": "verified",
+    "mysql": "verified",
+    "mariadb": "partial"
+   },
+   "decision": "extension",
+   "verifiedOn": [
+    "pg17",
+    "pg19",
+    "mysql84",
+    "mysql97",
+    "mariadb118"
+   ]
+  },
+  {
+   "id": "relation.marker",
+   "perUnit": {
+    "pg17": "verified",
+    "pg19": "verified",
+    "mysql84": "verified",
+    "mysql97": "verified",
+    "mariadb1011": "verified",
+    "mariadb118": "verified"
+   },
+   "perEngine": {
+    "postgres": "verified",
+    "mysql": "verified",
+    "mariadb": "verified"
+   },
+   "decision": "core",
+   "verifiedOn": [
+    "pg17",
+    "pg19",
+    "mysql84",
+    "mysql97",
+    "mariadb1011",
+    "mariadb118"
+   ]
+  },
+  {
+   "id": "relation.table",
+   "perUnit": {
+    "pg17": "verified",
+    "pg19": "verified",
+    "mysql84": "mismatch",
+    "mysql97": "mismatch",
+    "mariadb1011": "mismatch",
+    "mariadb118": "mismatch"
+   },
+   "perEngine": {
+    "postgres": "verified",
+    "mysql": "mismatch",
+    "mariadb": "mismatch"
+   },
+   "decision": "extension",
+   "verifiedOn": [
+    "pg17",
+    "pg19"
+   ]
+  },
+  {
+   "id": "relation.columns",
+   "perUnit": {
+    "pg17": "verified",
+    "pg19": "verified",
+    "mysql84": "mismatch",
+    "mysql97": "mismatch",
+    "mariadb1011": "mismatch",
+    "mariadb118": "mismatch"
+   },
+   "perEngine": {
+    "postgres": "verified",
+    "mysql": "mismatch",
+    "mariadb": "mismatch"
+   },
+   "decision": "extension",
+   "verifiedOn": [
+    "pg17",
+    "pg19"
+   ]
+  },
+  {
+   "id": "heartbeat.event",
+   "perUnit": {
+    "pg17": "verified",
+    "pg19": "verified",
+    "mysql84": "verified",
+    "mysql97": "verified",
+    "mariadb1011": "verified",
+    "mariadb118": "verified"
+   },
+   "perEngine": {
+    "postgres": "verified",
+    "mysql": "verified",
+    "mariadb": "verified"
+   },
+   "decision": "core",
+   "verifiedOn": [
+    "pg17",
+    "pg19",
+    "mysql84",
+    "mysql97",
+    "mariadb1011",
+    "mariadb118"
+   ]
+  },
+  {
+   "id": "event.position",
+   "perUnit": {
+    "pg17": "verified",
+    "pg19": "verified",
+    "mysql84": "verified",
+    "mysql97": "verified",
+    "mariadb1011": "verified",
+    "mariadb118": "verified"
+   },
+   "perEngine": {
+    "postgres": "verified",
+    "mysql": "verified",
+    "mariadb": "verified"
+   },
+   "decision": "core",
+   "verifiedOn": [
+    "pg17",
+    "pg19",
+    "mysql84",
+    "mysql97",
+    "mariadb1011",
+    "mariadb118"
+   ]
+  }
+ ],
+ "resume": [
+  {
+   "engine": "postgres",
+   "units": {
+    "pg17": {
+     "cuts": 321,
+     "lost": 0,
+     "partial": 0,
+     "duplicate": 0,
+     "corrupt": 0,
+     "order": 0,
+     "leak": 0,
+     "ok": true
+    },
+    "pg19": {
+     "cuts": 337,
+     "lost": 0,
+     "partial": 0,
+     "duplicate": 0,
+     "corrupt": 0,
+     "order": 0,
+     "leak": 0,
+     "ok": true
+    }
+   },
+   "correct": true,
+   "exactlyOnceInOrder": true,
+   "reasons": []
+  },
+  {
+   "engine": "mysql",
+   "units": {
+    "mysql84": {
+     "cuts": 347,
+     "lost": 0,
+     "partial": 0,
+     "duplicate": 0,
+     "corrupt": 0,
+     "order": 0,
+     "leak": 0,
+     "ok": true
+    },
+    "mysql97": {
+     "cuts": 347,
+     "lost": 0,
+     "partial": 0,
+     "duplicate": 0,
+     "corrupt": 0,
+     "order": 0,
+     "leak": 0,
+     "ok": true
+    }
+   },
+   "correct": true,
+   "exactlyOnceInOrder": true,
+   "reasons": []
+  },
+  {
+   "engine": "mariadb",
+   "units": {
+    "mariadb1011": {
+     "cuts": 340,
+     "lost": 0,
+     "partial": 0,
+     "duplicate": 0,
+     "corrupt": 0,
+     "order": 0,
+     "leak": 0,
+     "ok": true
+    },
+    "mariadb118": {
+     "cuts": 332,
+     "lost": 0,
+     "partial": 0,
+     "duplicate": 0,
+     "corrupt": 0,
+     "order": 0,
+     "leak": 0,
+     "ok": true
+    }
+   },
+   "correct": true,
+   "exactlyOnceInOrder": true,
+   "reasons": []
+  }
+ ],
+ "plantedFaults": [
+  {
+   "engine": "postgres",
+   "unit": "pg19",
+   "fault": "drop-first-after-reconnect",
+   "checks": {
+    "lost": 59,
+    "partial": 59,
+    "duplicate": 0,
+    "corrupt": 0,
+    "order": 0,
+    "rolledBackLeak": 0
+   },
+   "caught": true
+  },
+  {
+   "engine": "postgres",
+   "unit": "pg19",
+   "fault": "early-deliver",
+   "checks": {
+    "lost": 0,
+    "partial": 51,
+    "duplicate": 0,
+    "corrupt": 0,
+    "order": 0,
+    "rolledBackLeak": 0
+   },
+   "caught": true
+  },
+  {
+   "engine": "postgres",
+   "unit": "pg19",
+   "fault": "plain-offset",
+   "checks": {
+    "lost": 0,
+    "partial": 0,
+    "duplicate": 68,
+    "corrupt": 0,
+    "order": 0,
+    "rolledBackLeak": 0
+   },
+   "caught": true
+  },
+  {
+   "engine": "mysql",
+   "unit": "mysql97",
+   "fault": "drop-first-after-reconnect",
+   "checks": {
+    "lost": 51,
+    "partial": 51,
+    "duplicate": 0,
+    "corrupt": 0,
+    "order": 0,
+    "rolledBackLeak": 0
+   },
+   "caught": true
+  },
+  {
+   "engine": "mysql",
+   "unit": "mysql97",
+   "fault": "early-deliver",
+   "checks": {
+    "lost": 0,
+    "partial": 45,
+    "duplicate": 0,
+    "corrupt": 0,
+    "order": 0,
+    "rolledBackLeak": 0
+   },
+   "caught": true
+  },
+  {
+   "engine": "mysql",
+   "unit": "mysql97",
+   "fault": "plain-offset",
+   "checks": {
+    "lost": 18,
+    "partial": 0,
+    "duplicate": 0,
+    "corrupt": 0,
+    "order": 0,
+    "rolledBackLeak": 0
+   },
+   "caught": true
+  },
+  {
+   "engine": "mariadb",
+   "unit": "mariadb118",
+   "fault": "drop-first-after-reconnect",
+   "checks": {
+    "lost": 49,
+    "partial": 49,
+    "duplicate": 0,
+    "corrupt": 0,
+    "order": 0,
+    "rolledBackLeak": 0
+   },
+   "caught": true
+  },
+  {
+   "engine": "mariadb",
+   "unit": "mariadb118",
+   "fault": "early-deliver",
+   "checks": {
+    "lost": 0,
+    "partial": 54,
+    "duplicate": 0,
+    "corrupt": 0,
+    "order": 0,
+    "rolledBackLeak": 0
+   },
+   "caught": true
+  },
+  {
+   "engine": "mariadb",
+   "unit": "mariadb118",
+   "fault": "plain-offset",
+   "checks": {
+    "lost": 26,
+    "partial": 0,
+    "duplicate": 0,
+    "corrupt": 0,
+    "order": 0,
+    "rolledBackLeak": 0
+   },
+   "caught": true
+  }
+ ],
+ "allFaultsCaught": true
+}
