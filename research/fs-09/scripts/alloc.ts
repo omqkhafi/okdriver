@@ -49,6 +49,10 @@ async function main() {
     : [{ name: 'eden', flags: { env: { BUN_JSC_logGC: 'basic' } } }];
   const out: Record<string, unknown> = { runtime: rt, startedAt: new Date().toISOString(), budgetBytes: BUDGET, passes: {} as Record<string, unknown> };
   let plan: { cell: string; impl: string; calls: number }[] | null = null;
+  // Call counts: Node's exact pass sizes them (bytes allocated per call are measured there to the byte); the other runtimes reuse them scaled to their own budget.
+  // (A first version sized Bun's calls from a 40-call probe that never reached one eden collection, which left Bun's rows quantised; see README, Defects.)
+  const sizing = rt !== 'node24' && fs.existsSync(path.join(root, 'results/alloc.node24.json')) ? JSON.parse(fs.readFileSync(path.join(root, 'results/alloc.node24.json'), 'utf8')) : null;
+  const nodeBudget = sizing ? sizing.budgetBytes : 1;
   let rowsPerCall = 0;
   for (const m of mode) {
     const srv = await start(rt, m.flags);
@@ -93,6 +97,7 @@ async function main() {
         const per: Record<string, unknown> = {};
         for (const i of c.impls) {
           let calls = plan?.find((p) => p.cell === c.id && p.impl === i.name)?.calls;
+          if (calls === undefined && sizing) calls = Math.max(40, Math.round((sizing.passes.exact.rows[c.id][i.name].calls * BUDGET) / nodeBudget));
           if (calls === undefined) {
             const probe = await measure(c.id, i.name, 40);
             const perCall = probe && probe > 0 ? probe / 40 : 20000;

@@ -5,7 +5,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { median } from './lib/stats.ts';
-import { pairVerdict, type ImplRun } from './lib/rulelib.ts';
+import { cmpPass, pairVerdict, type ImplRun } from './lib/rulelib.ts';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RT = ['node24', 'bun', 'workerd'];
@@ -115,6 +115,17 @@ if (verdict) {
     return [c, ...cols, median(ratios).toFixed(2)];
   }));
 }
+
+// ---- third pass (report only, added after the rule was applied): 40 rounds on the types the rule left unconfirmed
+const third: Record<string, any> = {}; for (const rt of RT) third[rt] = read(`third.${rt}.json`);
+if (third['node24']) {
+  const tcells = Object.keys(third['node24'].cells);
+  table('third-pass', ['type', 'runtime', 'interp', 'jit', 'aot', 'class on the third pass alone'], tcells.flatMap((c) => RT.map((rt, k) => {
+    const cs = ['interp', 'jit', 'aot'].map((b) => { const x = impl(third[rt], c, `${b}-binary`), y = impl(third[rt], c, `${b}-text`); const r = x && y ? cmpPass(x, y) : null; return r ? { v: r.xWins ? 'B' : r.yWins ? 'T' : '~', g: r.gain } : null; });
+    const cl = cs.every((x) => x?.v === 'B') ? 'binary' : cs.every((x) => x?.v === 'T') ? 'text wins' : 'no stand';
+    return [k === 0 ? c.replace('T-', '') : '', LABEL[rt]!, ...cs.map((x) => (x ? `${x.v} ${sgn(x.g)}` : '-')), cl];
+  })));
+}
 // ratios
 const ratio = (rt: string, num: string, den: string) => {
   const xs: number[] = [];
@@ -145,8 +156,9 @@ table('alloc-methods', ['runtime', 'candidates where the two Node methods agree:
 
 // ---- one-time costs
 table('one-time', ['runtime', 'plan', 'source bytes', 'generate source (µs)', 'interp: build / first call / calls 2 to 10 (µs)', 'JIT: Function + make / first call / calls 2 to 10 (µs)', 'steady interp call (µs)'], RT.flatMap((rt) => (main[rt]?.oneTime ?? []).map((o: any) => {
-  const f = (x: any) => (x && typeof x === 'object' ? `${g3(x.buildUs)} / ${g3(x.firstCallUs)} / ${g3(x.calls2to10MeanUs)}` : x ?? '-');
-  return [LABEL[rt]!, `${o.cell} ${o.variant}`, o.sourceBytes, g3(o.genSourceUs), f(o.interp), f(o.jit), g3(o.steadyInterpUs)];
+  const z = (v: number) => (rt === 'workerd' && v === 0 ? 'n/m' : g3(v));
+  const f = (x: any) => (x && typeof x === 'object' ? `${z(x.buildUs)} / ${z(x.firstCallUs)} / ${z(x.calls2to10MeanUs)}` : x ?? '-');
+  return [LABEL[rt]!, `${o.cell} ${o.variant}`, o.sourceBytes, z(o.genSourceUs), f(o.interp), f(o.jit), g3(o.steadyInterpUs)];
 })));
 const aotSizes = read('aot-sources.json') as { cell: string; variant: string; sourceBytes: number }[] | null;
 if (aotSizes) table('aot-size', ['cell', 'text plan: source bytes', 'binary plan: source bytes'], cellIds.map((c) => [c, aotSizes.find((a) => a.cell === c && a.variant === 'text')?.sourceBytes ?? '-', aotSizes.find((a) => a.cell === c && a.variant === 'binary')?.sourceBytes ?? '-']));
