@@ -5,7 +5,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { median } from './lib/stats.ts';
-import type { RunFile } from './lib/rulelib.ts';
+import { pairVerdict, type ImplRun } from './lib/rulelib.ts';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RT = ['node24', 'bun', 'workerd'];
@@ -87,6 +87,33 @@ if (verdict) {
     return [LABEL[rt]!, s === 'roadmap' ? 'roadmap: JIT where Function is allowed, AOT elsewhere' : s === 'aot' ? 'AOT everywhere' : 'interpreter everywhere', b.backend, b.losses, b.classification, s === 'interp' ? '-' : `${b.beatsInterp}/${b.units}`, b.codegenJustified === null ? '-' : b.codegenJustified ? 'yes' : 'no', `${j.jitWins} / ${j.aotWins} / ${j.unconfirmed} / ${j.contradicted} / ${j.none}`];
   })));
   table('backend-losses', ['runtime', 'strategy', 'unit', 'beaten by'], RT.flatMap((rt) => ['roadmap', 'aot'].flatMap((s) => (R2[rt]?.[s]?.lossUnits ?? []).map((u: any) => [LABEL[rt]!, `${s} (${u.backend})`, `${u.cell} ${u.variant}`, u.loses.join(', ')]))));
+}
+
+// ---- sensitivity readings (report only: the rule is the one in rules.json)
+if (verdict) {
+  const gi = (run: any, cell: string, name: string): ImplRun | undefined => run?.cells?.[cell]?.impls?.find((i: any) => i.name === name);
+  // 1. binary against text if the noise floor and the repeat clause are dropped and only "at least 10 percent faster in both passes, on every back end of every runtime" is asked
+  table('format-relaxed', ['type', 'binary gain, smallest over 3 runtimes x 3 back ends x 2 passes', 'largest (a negative value is text faster)', 'both passes at least +10% everywhere (floor and repeat clause ignored)', 'offered by the frozen rule'], typeIds.map((c) => {
+    const gains: number[] = [];
+    for (const rt of RT) for (const b of ['interp', 'jit', 'aot']) for (const run of [main[rt], rep[rt]]) { const x = med(gi(run, c, `${b}-binary`)), y = med(gi(run, c, `${b}-text`)); if (x && y) gains.push(1 - x / y); }
+    const lo = Math.min(...gains), hi = Math.max(...gains);
+    return [c.replace('T-', ''), sgn(lo), sgn(hi), lo >= 0.1 ? 'yes' : 'no', verdict.offerBinary.includes(c) ? 'yes' : 'no'];
+  }));
+  // 2. generated code against the interpreter, per cell: of the 6 units (3 runtimes x 2 variants), how many the roadmap back end of that runtime beats the interpreter in
+  table('codegen-by-cell', ['cell', ...RT.map((r) => `${LABEL[r]} (units of 2 where ${r === 'workerd' ? 'AOT' : 'JIT'} beats interp)`), 'median interp / generated ratio over the 6 units'], cellIds.map((c) => {
+    const ratios: number[] = [];
+    const cols = RT.map((rt) => {
+      let n = 0;
+      for (const v of ['text', 'binary']) {
+        const be = main[rt].canGenerateInRequest ? 'jit' : 'aot';
+        const p = pairVerdict(gi(main[rt], c, `${be}-${v}`), gi(main[rt], c, `interp-${v}`), gi(rep[rt], c, `${be}-${v}`), gi(rep[rt], c, `interp-${v}`));
+        if (p.verdict === 'X') n++;
+        ratios.push(med(gi(main[rt], c, `interp-${v}`)) / med(gi(main[rt], c, `${be}-${v}`)));
+      }
+      return n;
+    });
+    return [c, ...cols, median(ratios).toFixed(2)];
+  }));
 }
 // ratios
 const ratio = (rt: string, num: string, den: string) => {
