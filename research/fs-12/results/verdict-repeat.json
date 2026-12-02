@@ -1,0 +1,1022 @@
+{
+ "rulesSha256": "2a5ee579ded6285b31dddfecbca6bd6b95725548373a619d23d067058d565cdf",
+ "runtimesPresent": [
+  "node22",
+  "node24",
+  "node26",
+  "bun",
+  "workerd"
+ ],
+ "verdict": {
+  "workloads": {
+   "W1": {
+    "named": true,
+    "qualifyingCells": [],
+    "acceleratorProposed": false,
+    "cells": [
+     {
+      "cell": "W1-n10-m4",
+      "qualifies": false,
+      "runtimes": [
+       {
+        "runtime": "node22",
+        "qualifies": false,
+        "reasons": [
+         "gain 20.9% is below 30%",
+         "gain 20.9% is not outside the noise floor 21.9%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 376.6,
+         "nullGap": 0.10967499058853052
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 298,
+         "nullGap": 0.01692047377326565
+        },
+        "gain": 0.20870950610727568,
+        "throughputGain": 0.263758389261745,
+        "adjustedGain": 0.21239946177827795,
+        "floor": 0.21934998117706103
+       },
+       {
+        "runtime": "node24",
+        "qualifies": false,
+        "reasons": [
+         "gain 23.5% is below 30%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 410.1,
+         "nullGap": 0.035993545984857885
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 313.9,
+         "nullGap": 0.024543738200125904
+        },
+        "gain": 0.2345769324554987,
+        "throughputGain": 0.30646702771583323,
+        "adjustedGain": 0.2298555565030549,
+        "floor": 0.07198709196971577
+       },
+       {
+        "runtime": "node26",
+        "qualifies": false,
+        "reasons": [
+         "gain 23.8% is below 30%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 494.9,
+         "nullGap": 0.0020185708518368995
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 377.3,
+         "nullGap": 0.044824459126829926
+        },
+        "gain": 0.2376237623762376,
+        "throughputGain": 0.31168831168831157,
+        "adjustedGain": 0.24544098117735136,
+        "floor": 0.08964891825365985
+       },
+       {
+        "runtime": "bun",
+        "qualifies": false,
+        "reasons": [
+         "gain -8.3% is below 30%",
+         "gain -8.3% is not outside the noise floor 22.7%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 379.3,
+         "nullGap": 0.04833265829620638
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 410.9,
+         "nullGap": 0.11368312757201644
+        },
+        "gain": -0.08331136303717357,
+        "throughputGain": -0.07690435629106829,
+        "adjustedGain": -0.08799953760805446,
+        "floor": 0.22736625514403289
+       },
+       {
+        "runtime": "workerd",
+        "qualifies": false,
+        "reasons": [
+         "gain 5.9% is below 30%",
+         "gain 5.9% is not outside the noise floor 45.2%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 523,
+         "nullGap": 0.22606631052319165
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 492.2,
+         "nullGap": 0.057047330477484094
+        },
+        "gain": 0.058891013384321234,
+        "throughputGain": 0.06257618854124347,
+        "adjustedGain": 0.029700666560728894,
+        "floor": 0.4521326210463833
+       }
+      ],
+      "qualifyingRuntimes": [],
+      "passesWithThroughputReading": false
+     },
+     {
+      "cell": "W1-n10-m8",
+      "qualifies": false,
+      "runtimes": [
+       {
+        "runtime": "node22",
+        "qualifies": true,
+        "reasons": [],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 862.5,
+         "nullGap": 0.02738438032555674
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 589,
+         "nullGap": 0.07686882933709453
+        },
+        "gain": 0.3171014492753623,
+        "throughputGain": 0.46434634974533107,
+        "adjustedGain": 0.33357642984264757,
+        "floor": 0.15373765867418906
+       },
+       {
+        "runtime": "node24",
+        "qualifies": false,
+        "reasons": [
+         "gain 31.4% is not outside the noise floor 43.9%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 1004,
+         "nullGap": 0.02982057113975234
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 688.5,
+         "nullGap": 0.21943492597142308
+        },
+        "gain": 0.31424302788844627,
+        "throughputGain": 0.458242556281772,
+        "adjustedGain": 0.30510436131579877,
+        "floor": 0.43886985194284617
+       },
+       {
+        "runtime": "node26",
+        "qualifies": false,
+        "reasons": [
+         "gain 17.5% is below 30%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 963.1,
+         "nullGap": 0.020247700292923512
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 794.9,
+         "nullGap": 0.049635789337974606
+        },
+        "gain": 0.1746443775308899,
+        "throughputGain": 0.21159894326330364,
+        "adjustedGain": 0.19005964609625037,
+        "floor": 0.09927157867594921
+       },
+       {
+        "runtime": "bun",
+        "qualifies": false,
+        "reasons": [
+         "gain 4.0% is below 30%",
+         "gain 4.0% is not outside the noise floor 9.1%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 771.6,
+         "nullGap": 0.024665442141170384
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 740.4,
+         "nullGap": 0.04530386740331485
+        },
+        "gain": 0.04043545878693633,
+        "throughputGain": 0.04213938411669371,
+        "adjustedGain": 0.06377594715760582,
+        "floor": 0.0906077348066297
+       },
+       {
+        "runtime": "workerd",
+        "qualifies": false,
+        "reasons": [
+         "gain 31.9% is not outside the noise floor 35.5%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 1129,
+         "nullGap": 0.17753990067023484
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 769.1,
+         "nullGap": 0
+        },
+        "gain": 0.3187776793622674,
+        "throughputGain": 0.46794955142374195,
+        "adjustedGain": 0.3134754904928193,
+        "floor": 0.3550798013404697
+       }
+      ],
+      "qualifyingRuntimes": [
+       "node22"
+      ],
+      "passesWithThroughputReading": false
+     },
+     {
+      "cell": "W1-n1000-m4",
+      "qualifies": false,
+      "runtimes": [
+       {
+        "runtime": "node22",
+        "qualifies": true,
+        "reasons": [],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 485.9,
+         "nullGap": 0.08473667274482463
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 290.1,
+         "nullGap": 0.013884068031933355
+        },
+        "gain": 0.4029635727515949,
+        "throughputGain": 0.674939675973802,
+        "adjustedGain": 0.4166664547146126,
+        "floor": 0.16947334548964926
+       },
+       {
+        "runtime": "node24",
+        "qualifies": false,
+        "reasons": [
+         "gain 42.7% is not outside the noise floor 99.6%"
+        ],
+        "bestJs": {
+         "name": "js-gen",
+         "medianNs": 489.7,
+         "nullGap": 0.4261610155873373
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 280.7,
+         "nullGap": 0.49792642140468235
+        },
+        "gain": 0.42679191341637734,
+        "throughputGain": 0.7445671535447096,
+        "adjustedGain": 0.3779221672937987,
+        "floor": 0.9958528428093647
+       },
+       {
+        "runtime": "node26",
+        "qualifies": false,
+        "reasons": [
+         "gain 20.3% is below 30%"
+        ],
+        "bestJs": {
+         "name": "js-gen",
+         "medianNs": 766.3,
+         "nullGap": 0.021558123023300905
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 610.9,
+         "nullGap": 0.015753146569224597
+        },
+        "gain": 0.20279263995824093,
+        "throughputGain": 0.25437878539859216,
+        "adjustedGain": 0.20809079894501892,
+        "floor": 0.05
+       },
+       {
+        "runtime": "bun",
+        "qualifies": false,
+        "reasons": [
+         "gain 16.8% is below 30%"
+        ],
+        "bestJs": {
+         "name": "js-gen",
+         "medianNs": 462,
+         "nullGap": 0.03950998786005955
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 384.4,
+         "nullGap": 0.07896160086533259
+        },
+        "gain": 0.16796536796536798,
+        "throughputGain": 0.2018730489073881,
+        "adjustedGain": 0.15265292074630588,
+        "floor": 0.15792320173066518
+       },
+       {
+        "runtime": "workerd",
+        "qualifies": false,
+        "reasons": [
+         "gain 18.7% is below 30%",
+         "gain 18.7% is not outside the noise floor 23.5%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 750,
+         "nullGap": 0.11770611118082565
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 609.8,
+         "nullGap": 0.11309661947861072
+        },
+        "gain": 0.1869333333333334,
+        "throughputGain": 0.22991144637586114,
+        "adjustedGain": 0.1807496637442345,
+        "floor": 0.2354122223616513
+       }
+      ],
+      "qualifyingRuntimes": [
+       "node22"
+      ],
+      "passesWithThroughputReading": false
+     },
+     {
+      "cell": "W1-n1000-m8",
+      "qualifies": false,
+      "runtimes": [
+       {
+        "runtime": "node22",
+        "qualifies": false,
+        "reasons": [
+         "gain 28.6% is below 30%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 982.3,
+         "nullGap": 0.0018341145302628434
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 701.2,
+         "nullGap": 0.038601398601398475
+        },
+        "gain": 0.2861651226712816,
+        "throughputGain": 0.4008841985168281,
+        "adjustedGain": 0.29991701815246596,
+        "floor": 0.07720279720279695
+       },
+       {
+        "runtime": "node24",
+        "qualifies": false,
+        "reasons": [
+         "gain 25.4% is below 30%",
+         "gain 25.4% is not outside the noise floor 56.1%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 937,
+         "nullGap": 0.28073394495412846
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 698.6,
+         "nullGap": 0.16880733944954124
+        },
+        "gain": 0.2544290288153682,
+        "throughputGain": 0.34125393644431723,
+        "adjustedGain": 0.2910352966594172,
+        "floor": 0.5614678899082569
+       },
+       {
+        "runtime": "node26",
+        "qualifies": false,
+        "reasons": [
+         "gain 25.1% is below 30%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 1782,
+         "nullGap": 0.059520369835307715
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 1334,
+         "nullGap": 0.0007499062617172854
+        },
+        "gain": 0.2514029180695847,
+        "throughputGain": 0.3358320839580209,
+        "adjustedGain": 0.24480527302896404,
+        "floor": 0.11904073967061543
+       },
+       {
+        "runtime": "bun",
+        "qualifies": false,
+        "reasons": [
+         "gain 5.3% is below 30%",
+         "gain 5.3% is not outside the noise floor 21.8%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 838.5,
+         "nullGap": 0.1091442101702559
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 794.1,
+         "nullGap": 0.00809204703502336
+        },
+        "gain": 0.05295169946332734,
+        "throughputGain": 0.055912353607857845,
+        "adjustedGain": 0.0672153701334749,
+        "floor": 0.2182884203405118
+       },
+       {
+        "runtime": "workerd",
+        "qualifies": false,
+        "reasons": [
+         "gain 10.2% is below 30%",
+         "gain 10.2% is not outside the noise floor 14.7%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 1432,
+         "nullGap": 0.07332660612176253
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 1286,
+         "nullGap": 0.028391167192429023
+        },
+        "gain": 0.10195530726256985,
+        "throughputGain": 0.11353032659409013,
+        "adjustedGain": 0.09678642926130987,
+        "floor": 0.14665321224352507
+       }
+      ],
+      "qualifyingRuntimes": [],
+      "passesWithThroughputReading": false
+     },
+     {
+      "cell": "W1-n20000-m4",
+      "qualifies": false,
+      "runtimes": [
+       {
+        "runtime": "node22",
+        "qualifies": false,
+        "reasons": [
+         "gain 7.2% is below 30%"
+        ],
+        "bestJs": {
+         "name": "js-gen",
+         "medianNs": 633.7,
+         "nullGap": 0.029080164839436953
+        },
+        "bestAcc": {
+         "name": "wasm",
+         "medianNs": 588.3,
+         "nullGap": 0.02881554699279619
+        },
+        "gain": 0.07164273315448966,
+        "throughputGain": 0.0771715111337754,
+        "adjustedGain": 0.08172371118517174,
+        "floor": 0.058160329678873905
+       },
+       {
+        "runtime": "node24",
+        "qualifies": false,
+        "reasons": [
+         "gain 13.8% is below 30%",
+         "gain 13.8% is not outside the noise floor 32.9%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 554.7,
+         "nullGap": 0.16468292682926836
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 478,
+         "nullGap": 0.01263157894736842
+        },
+        "gain": 0.13827294032810533,
+        "throughputGain": 0.16046025104602513,
+        "adjustedGain": 0.02211430853382712,
+        "floor": 0.3293658536585367
+       },
+       {
+        "runtime": "node26",
+        "qualifies": false,
+        "reasons": [
+         "gain -10.8% is below 30%",
+         "gain -10.8% is not outside the noise floor 29.2%"
+        ],
+        "bestJs": {
+         "name": "js-gen",
+         "medianNs": 767.7,
+         "nullGap": 0.14598804564390505
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 850.8,
+         "nullGap": 0.10786167018792395
+        },
+        "gain": -0.10824540836264163,
+        "throughputGain": -0.09767277856135392,
+        "adjustedGain": 0.07850520051833176,
+        "floor": 0.2919760912878101
+       },
+       {
+        "runtime": "bun",
+        "qualifies": false,
+        "reasons": [
+         "gain 8.6% is below 30%",
+         "gain 8.6% is not outside the noise floor 29.0%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 500.6,
+         "nullGap": 0.14506716072255665
+        },
+        "bestAcc": {
+         "name": "wasm",
+         "medianNs": 457.4,
+         "nullGap": 0.10202205882352937
+        },
+        "gain": 0.08629644426687988,
+        "throughputGain": 0.09444687363358129,
+        "adjustedGain": 0.06355317097743596,
+        "floor": 0.2901343214451133
+       },
+       {
+        "runtime": "workerd",
+        "qualifies": false,
+        "reasons": [
+         "gain -11.6% is below 30%",
+         "gain -11.6% is not outside the noise floor 118.1%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 716.7,
+         "nullGap": 0.590352559374539
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 800,
+         "nullGap": 0.15126050420168066
+        },
+        "gain": -0.11622715222547786,
+        "throughputGain": -0.10412499999999991,
+        "adjustedGain": -0.054814696869500024,
+        "floor": 1.180705118749078
+       }
+      ],
+      "qualifyingRuntimes": [],
+      "passesWithThroughputReading": false
+     },
+     {
+      "cell": "W1-n20000-m8",
+      "qualifies": false,
+      "runtimes": [
+       {
+        "runtime": "node22",
+        "qualifies": false,
+        "reasons": [
+         "gain 6.2% is below 30%",
+         "gain 6.2% is not outside the noise floor 12.5%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 1409,
+         "nullGap": 0.0625644551392231
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 1321,
+         "nullGap": 0.046475600309837335
+        },
+        "gain": 0.06245564229950318,
+        "throughputGain": 0.06661619984859946,
+        "adjustedGain": 0.0548867692184285,
+        "floor": 0.1251289102784462
+       },
+       {
+        "runtime": "node24",
+        "qualifies": false,
+        "reasons": [
+         "gain 22.4% is below 30%",
+         "gain 22.4% is not outside the noise floor 52.4%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 1283,
+         "nullGap": 0.2619887165021157
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 995.3,
+         "nullGap": 0.035236638207570496
+        },
+        "gain": 0.22424006235385818,
+        "throughputGain": 0.28905857530392853,
+        "adjustedGain": 0.2102863137513068,
+        "floor": 0.5239774330042314
+       },
+       {
+        "runtime": "node26",
+        "qualifies": false,
+        "reasons": [
+         "gain 21.2% is below 30%",
+         "gain 21.2% is not outside the noise floor 56.5%"
+        ],
+        "bestJs": {
+         "name": "js-gen",
+         "medianNs": 1738,
+         "nullGap": 0.19005467326217132
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 1369,
+         "nullGap": 0.2823086574654956
+        },
+        "gain": 0.2123130034522439,
+        "throughputGain": 0.26953981008035055,
+        "adjustedGain": 0.11600820642906928,
+        "floor": 0.5646173149309912
+       },
+       {
+        "runtime": "bun",
+        "qualifies": false,
+        "reasons": [
+         "gain 12.1% is below 30%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 1009,
+         "nullGap": 0.05939381569547918
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 887.1,
+         "nullGap": 0.05823665893271467
+        },
+        "gain": 0.120812685827552,
+        "throughputGain": 0.13741404576710625,
+        "adjustedGain": 0.12758279911179127,
+        "floor": 0.11878763139095835
+       },
+       {
+        "runtime": "workerd",
+        "qualifies": false,
+        "reasons": [
+         "gain -15.0% is below 30%",
+         "gain -15.0% is not outside the noise floor 5.0%"
+        ],
+        "bestJs": {
+         "name": "js-lit",
+         "medianNs": 1500,
+         "nullGap": 0
+        },
+        "bestAcc": {
+         "name": "wasm-lit",
+         "medianNs": 1725,
+         "nullGap": 0.014598540145985401
+        },
+        "gain": -0.1499999999999999,
+        "throughputGain": -0.13043478260869568,
+        "adjustedGain": -0.1922099265914321,
+        "floor": 0.05
+       }
+      ],
+      "qualifyingRuntimes": [],
+      "passesWithThroughputReading": false
+     }
+    ]
+   }
+  }
+ },
+ "planted": {
+  "node22": {
+   "W1-n1000-m4": {
+    "gated": {
+     "runtime": "node22",
+     "qualifies": false,
+     "reasons": [
+      "planted-skip failed the equality gate and was excluded",
+      "no usable accelerator candidate"
+     ]
+    },
+    "gateIgnored": {
+     "runtime": "node22",
+     "qualifies": true,
+     "reasons": [],
+     "bestJs": {
+      "name": "js-lit",
+      "medianNs": 431.1,
+      "nullGap": 0.0181588323181243
+     },
+     "bestAcc": {
+      "name": "planted-skip",
+      "medianNs": 194.7,
+      "nullGap": 0.024434624382635762
+     },
+     "gain": 0.5483646485734168,
+     "throughputGain": 1.2141756548536211,
+     "adjustedGain": 0.5478471497332407,
+     "floor": 0.05
+    }
+   },
+   "W1-n20000-m4": {
+    "gated": {
+     "runtime": "node22",
+     "qualifies": false,
+     "reasons": [
+      "planted-skip failed the equality gate and was excluded",
+      "no usable accelerator candidate"
+     ]
+    },
+    "gateIgnored": {
+     "runtime": "node22",
+     "qualifies": true,
+     "reasons": [],
+     "bestJs": {
+      "name": "js-gen",
+      "medianNs": 618.4,
+      "nullGap": 0.02333386607000163
+     },
+     "bestAcc": {
+      "name": "planted-skip",
+      "medianNs": 341.4,
+      "nullGap": 0.03397638928879935
+     },
+     "gain": 0.44793014230271666,
+     "throughputGain": 0.8113649677797306,
+     "adjustedGain": 0.45948409234692134,
+     "floor": 0.0679527785775987
+    }
+   }
+  },
+  "node24": {
+   "W1-n1000-m4": {
+    "gated": {
+     "runtime": "node24",
+     "qualifies": false,
+     "reasons": [
+      "planted-skip failed the equality gate and was excluded",
+      "no usable accelerator candidate"
+     ]
+    },
+    "gateIgnored": {
+     "runtime": "node24",
+     "qualifies": true,
+     "reasons": [],
+     "bestJs": {
+      "name": "js-gen",
+      "medianNs": 422.3,
+      "nullGap": 0.015751789976133707
+     },
+     "bestAcc": {
+      "name": "planted-skip",
+      "medianNs": 189.2,
+      "nullGap": 0.026597131681877564
+     },
+     "gain": 0.551977267345489,
+     "throughputGain": 1.2320295983086682,
+     "adjustedGain": 0.5575055202424075,
+     "floor": 0.05319426336375513
+    }
+   },
+   "W1-n20000-m4": {
+    "gated": {
+     "runtime": "node24",
+     "qualifies": false,
+     "reasons": [
+      "planted-skip failed the equality gate and was excluded",
+      "no usable accelerator candidate"
+     ]
+    },
+    "gateIgnored": {
+     "runtime": "node24",
+     "qualifies": false,
+     "reasons": [
+      "gain 28.8% is below 30%",
+      "gain 28.8% is not outside the noise floor 68.2%"
+     ],
+     "bestJs": {
+      "name": "js-gen",
+      "medianNs": 426.6,
+      "nullGap": 0.08613728129205916
+     },
+     "bestAcc": {
+      "name": "planted-skip",
+      "medianNs": 303.9,
+      "nullGap": 0.34084344309647596
+     },
+     "gain": 0.28762306610407884,
+     "throughputGain": 0.4037512339585392,
+     "adjustedGain": 0.4031570055774878,
+     "floor": 0.6816868861929519
+    }
+   }
+  },
+  "node26": {
+   "W1-n1000-m4": {
+    "gated": {
+     "runtime": "node26",
+     "qualifies": false,
+     "reasons": [
+      "planted-skip failed the equality gate and was excluded",
+      "no usable accelerator candidate"
+     ]
+    },
+    "gateIgnored": {
+     "runtime": "node26",
+     "qualifies": true,
+     "reasons": [],
+     "bestJs": {
+      "name": "js-gen",
+      "medianNs": 779,
+      "nullGap": 0.023845763571790912
+     },
+     "bestAcc": {
+      "name": "planted-skip",
+      "medianNs": 251.4,
+      "nullGap": 0.18751359582336302
+     },
+     "gain": 0.6772785622593067,
+     "throughputGain": 2.0986475735879075,
+     "adjustedGain": 0.6719982307467064,
+     "floor": 0.37502719164672604
+    }
+   },
+   "W1-n20000-m4": {
+    "gated": {
+     "runtime": "node26",
+     "qualifies": false,
+     "reasons": [
+      "planted-skip failed the equality gate and was excluded",
+      "no usable accelerator candidate"
+     ]
+    },
+    "gateIgnored": {
+     "runtime": "node26",
+     "qualifies": true,
+     "reasons": [],
+     "bestJs": {
+      "name": "js-lit",
+      "medianNs": 832.7,
+      "nullGap": 0.12254100670762633
+     },
+     "bestAcc": {
+      "name": "planted-skip",
+      "medianNs": 418.8,
+      "nullGap": 0.055460122699386556
+     },
+     "gain": 0.49705776390056444,
+     "throughputGain": 0.9882999044890164,
+     "adjustedGain": 0.510154622220643,
+     "floor": 0.24508201341525265
+    }
+   }
+  },
+  "bun": {
+   "W1-n1000-m4": {
+    "gated": {
+     "runtime": "bun",
+     "qualifies": false,
+     "reasons": [
+      "planted-skip failed the equality gate and was excluded",
+      "no usable accelerator candidate"
+     ]
+    },
+    "gateIgnored": {
+     "runtime": "bun",
+     "qualifies": true,
+     "reasons": [],
+     "bestJs": {
+      "name": "js-gen",
+      "medianNs": 397.4,
+      "nullGap": 0.011508631473605261
+     },
+     "bestAcc": {
+      "name": "planted-skip",
+      "medianNs": 245.8,
+      "nullGap": 0.03517186250999194
+     },
+     "gain": 0.38147961751383985,
+     "throughputGain": 0.616761594792514,
+     "adjustedGain": 0.39481733328816726,
+     "floor": 0.07034372501998389
+    }
+   },
+   "W1-n20000-m4": {
+    "gated": {
+     "runtime": "bun",
+     "qualifies": false,
+     "reasons": [
+      "planted-skip failed the equality gate and was excluded",
+      "no usable accelerator candidate"
+     ]
+    },
+    "gateIgnored": {
+     "runtime": "bun",
+     "qualifies": true,
+     "reasons": [],
+     "bestJs": {
+      "name": "js-gen",
+      "medianNs": 483.3,
+      "nullGap": 0.08556149732620319
+     },
+     "bestAcc": {
+      "name": "planted-skip",
+      "medianNs": 222.3,
+      "nullGap": 0.06190061028770701
+     },
+     "gain": 0.5400372439478585,
+     "throughputGain": 1.1740890688259107,
+     "adjustedGain": 0.5369834286215558,
+     "floor": 0.17112299465240638
+    }
+   }
+  },
+  "workerd": {
+   "W1-n1000-m4": {
+    "gated": {
+     "runtime": "workerd",
+     "qualifies": false,
+     "reasons": [
+      "planted-skip failed the equality gate and was excluded",
+      "no usable accelerator candidate"
+     ]
+    },
+    "gateIgnored": {
+     "runtime": "workerd",
+     "qualifies": true,
+     "reasons": [],
+     "bestJs": {
+      "name": "js-lit",
+      "medianNs": 729.7,
+      "nullGap": 0
+     },
+     "bestAcc": {
+      "name": "planted-skip",
+      "medianNs": 216.5,
+      "nullGap": 0.041008720245109535
+     },
+     "gain": 0.7033027271481431,
+     "throughputGain": 2.370438799076213,
+     "adjustedGain": 0.6953088439916579,
+     "floor": 0.08201744049021907
+    }
+   },
+   "W1-n20000-m4": {
+    "gated": {
+     "runtime": "workerd",
+     "qualifies": false,
+     "reasons": [
+      "planted-skip failed the equality gate and was excluded",
+      "no usable accelerator candidate"
+     ]
+    },
+    "gateIgnored": {
+     "runtime": "workerd",
+     "qualifies": false,
+     "reasons": [
+      "gain 49.3% is not outside the noise floor 96.1%"
+     ],
+     "bestJs": {
+      "name": "js-lit",
+      "medianNs": 716.7,
+      "nullGap": 0
+     },
+     "bestAcc": {
+      "name": "planted-skip",
+      "medianNs": 363.6,
+      "nullGap": 0.48064130990960274
+     },
+     "gain": 0.49267475931352034,
+     "throughputGain": 0.971122112211221,
+     "adjustedGain": 0.50657264953212,
+     "floor": 0.9612826198192055
+    }
+   }
+  }
+ }
+}
