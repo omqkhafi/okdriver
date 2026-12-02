@@ -1,0 +1,208 @@
+{
+ "finished": false,
+ "rulesSha256": "3eb0662930f34f46aff53e49d0ecf00187b9d8f4439c43a4bae7475ec583ff04",
+ "startedAt": "2026-12-02T15:41:21.300Z",
+ "finishedAt": "2026-12-02T16:06:52.957Z",
+ "variant": "inferred",
+ "size": 1000,
+ "callSites": 40,
+ "compiler": {
+  "version": "Version 7.0.2",
+  "binarySha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+  "binary": "node_modules/@typescript/typescript-linux-x64/lib/tsc"
+ },
+ "host": {
+  "cpus": 4,
+  "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "memBytes": 16868556800,
+  "kernel": "6.18.44-fc-v1098",
+  "bun": "1.4.4",
+  "node": "v26.3.0"
+ },
+ "schema": {
+  "tables": 1000,
+  "columns": 12761,
+  "foreignKeys": 2473,
+  "bytes": {
+   "schema.ts": 609672,
+   "layer.ts": 2587,
+   "builders.ts": 2793,
+   "common.ts": 876,
+   "calls.ts": 8838,
+   "tests.ts": 10380
+  }
+ },
+ "measuredDiagnostics": {
+  "count": 11,
+  "first": [
+   "calls.ts(39,26): error TS2859: Excessive complexity comparing types 'J' and 'TableName'.",
+   "calls.ts(41,26): error TS2859: Excessive complexity comparing types 'J' and 'TableName'.",
+   "calls.ts(43,26): error TS2859: Excessive complexity comparing types 'J' and 'TableName'."
+  ]
+ },
+ "tests": {
+  "finished": false,
+  "ok": false,
+  "equalAssertions": 40,
+  "negatives": 25,
+  "diagnostics": -1,
+  "checkMs": null
+ },
+ "configs": {
+  "cold-default": {
+   "runs": [
+    {
+     "wallMs": 106980,
+     "totalMs": 101647,
+     "checkMs": 101560,
+     "rssBytes": 9054126080,
+     "memUsedKB": 6185780,
+     "types": 1672167,
+     "instantiations": 1637680,
+     "exit": 1,
+     "diagnostics": 11
+    },
+    {
+     "wallMs": 101287,
+     "totalMs": 96786,
+     "checkMs": 96713,
+     "rssBytes": 8677957632,
+     "memUsedKB": 6184064,
+     "types": 1672167,
+     "instantiations": 1637680,
+     "exit": 1,
+     "diagnostics": 11
+    },
+    {
+     "wallMs": 93268,
+     "totalMs": 88229,
+     "checkMs": 88154,
+     "rssBytes": 8533606400,
+     "memUsedKB": 6185497,
+     "types": 1672167,
+     "instantiations": 1637680,
+     "exit": 1,
+     "diagnostics": 11
+    }
+   ],
+   "timedOut": false
+  },
+  "cold-single": {
+   "runs": [
+    {
+     "wallMs": 103944,
+     "totalMs": 99043,
+     "checkMs": 98939,
+     "rssBytes": 8651788288,
+     "memUsedKB": 6130720,
+     "types": 1613857,
+     "instantiations": 1470911,
+     "exit": 1,
+     "diagnostics": 12
+    },
+    {
+     "wallMs": 93449,
+     "totalMs": 88725,
+     "checkMs": 88647,
+     "rssBytes": 8346042368,
+     "memUsedKB": 6132994,
+     "types": 1613857,
+     "instantiations": 1470911,
+     "exit": 1,
+     "diagnostics": 12
+    },
+    {
+     "wallMs": 95253,
+     "totalMs": 90790,
+     "checkMs": 90714,
+     "rssBytes": 8678744064,
+     "memUsedKB": 6133563,
+     "types": 1613857,
+     "instantiations": 1470911,
+     "exit": 1,
+     "diagnostics": 12
+    }
+   ],
+   "timedOut": false
+  },
+  "warm-default": {
+   "runs": [
+    {
+     "wallMs": 94720,
+     "totalMs": 90648,
+     "checkMs": 90569,
+     "rssBytes": 8640847872,
+     "memUsedKB": 6024544,
+     "types": 1587894,
+     "instantiations": 1428878,
+     "exit": 1,
+     "diagnostics": 11
+    },
+    {
+     "wallMs": 90637,
+     "totalMs": 86596,
+     "checkMs": 86526,
+     "rssBytes": 8161001472,
+     "memUsedKB": 6024233,
+     "types": 1587894,
+     "instantiations": 1428878,
+     "exit": 1,
+     "diagnostics": 11
+    },
+    {
+     "wallMs": 92345,
+     "totalMs": 88139,
+     "checkMs": 88072,
+     "rssBytes": 8837517312,
+     "memUsedKB": 6024644,
+     "types": 1587894,
+     "instantiations": 1428878,
+     "exit": 1,
+     "diagnostics": 11
+    }
+   ],
+   "timedOut": false
+  },
+  "warm-single": {
+   "runs": [
+    {
+     "wallMs": 95242,
+     "totalMs": 91003,
+     "checkMs": 90928,
+     "rssBytes": 8195395584,
+     "memUsedKB": 6022957,
+     "types": 1587639,
+     "instantiations": 1428878,
+     "exit": 1,
+     "diagnostics": 11
+    },
+    {
+     "wallMs": 96598,
+     "totalMs": 92511,
+     "checkMs": 92439,
+     "rssBytes": 8230531072,
+     "memUsedKB": 6022708,
+     "types": 1587639,
+     "instantiations": 1428878,
+     "exit": 1,
+     "diagnostics": 11
+    },
+    {
+     "wallMs": 98324,
+     "totalMs": 94325,
+     "checkMs": 94239,
+     "rssBytes": 8724815872,
+     "memUsedKB": 6023512,
+     "types": 1587639,
+     "instantiations": 1428878,
+     "exit": 1,
+     "diagnostics": 11
+    }
+   ],
+   "timedOut": false
+  }
+ },
+ "trace": {
+  "maxExprUs": []
+ }
+}
