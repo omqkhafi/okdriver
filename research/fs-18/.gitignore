@@ -1,0 +1,3 @@
+# FS-18 scratch: server data, raw per-run logs, throwaway probes
+work/
+*.log

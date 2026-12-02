@@ -1,0 +1,437 @@
+{
+  "rulesSha256": "22637c49146d0613d0ec37d962fcb4c67f0e354dbeb10da8749339bfe9b12142",
+  "appliedTo": [
+    "my84",
+    "my97",
+    "ma1011",
+    "ma118"
+  ],
+  "verdicts": [
+    {
+      "profile": "mysql",
+      "verdict": "Opt-in possible",
+      "passing": [
+        {
+          "strategy": "escape",
+          "tracker": "poll"
+        },
+        {
+          "strategy": "hex",
+          "tracker": "poll"
+        }
+      ],
+      "defaultConfig": {
+        "strategy": "escape",
+        "tracker": "ok",
+        "pass": false
+      },
+      "servers": {
+        "my84": [
+          {
+            "server": "my84",
+            "strategy": "escape",
+            "tracker": "ok",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 459,
+            "sequences": 1500,
+            "trackedEqualPercent": 66.26666666666667,
+            "pass": false,
+            "why": [
+              "459 structural breaks in the post-mutation probes",
+              "tracked state equals actual state in 66.27% of 1500 sequences (994 of 1500)"
+            ]
+          },
+          {
+            "server": "my84",
+            "strategy": "escape",
+            "tracker": "ok-hardened",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 218,
+            "sequences": 1500,
+            "trackedEqualPercent": 90,
+            "pass": false,
+            "why": [
+              "218 structural breaks in the post-mutation probes",
+              "tracked state equals actual state in 90.00% of 1500 sequences (1350 of 1500)"
+            ]
+          },
+          {
+            "server": "my84",
+            "strategy": "escape",
+            "tracker": "poll",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 100,
+            "pass": true,
+            "why": []
+          },
+          {
+            "server": "my84",
+            "strategy": "hex",
+            "tracker": "ok",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 78.2,
+            "pass": false,
+            "why": [
+              "tracked state equals actual state in 78.20% of 1500 sequences (1173 of 1500)"
+            ]
+          },
+          {
+            "server": "my84",
+            "strategy": "hex",
+            "tracker": "ok-hardened",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 93.46666666666667,
+            "pass": false,
+            "why": [
+              "tracked state equals actual state in 93.47% of 1500 sequences (1402 of 1500)"
+            ]
+          },
+          {
+            "server": "my84",
+            "strategy": "hex",
+            "tracker": "poll",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 100,
+            "pass": true,
+            "why": []
+          }
+        ],
+        "my97": [
+          {
+            "server": "my97",
+            "strategy": "escape",
+            "tracker": "ok",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 459,
+            "sequences": 1500,
+            "trackedEqualPercent": 66.26666666666667,
+            "pass": false,
+            "why": [
+              "459 structural breaks in the post-mutation probes",
+              "tracked state equals actual state in 66.27% of 1500 sequences (994 of 1500)"
+            ]
+          },
+          {
+            "server": "my97",
+            "strategy": "escape",
+            "tracker": "ok-hardened",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 218,
+            "sequences": 1500,
+            "trackedEqualPercent": 90,
+            "pass": false,
+            "why": [
+              "218 structural breaks in the post-mutation probes",
+              "tracked state equals actual state in 90.00% of 1500 sequences (1350 of 1500)"
+            ]
+          },
+          {
+            "server": "my97",
+            "strategy": "escape",
+            "tracker": "poll",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 100,
+            "pass": true,
+            "why": []
+          },
+          {
+            "server": "my97",
+            "strategy": "hex",
+            "tracker": "ok",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 78.2,
+            "pass": false,
+            "why": [
+              "tracked state equals actual state in 78.20% of 1500 sequences (1173 of 1500)"
+            ]
+          },
+          {
+            "server": "my97",
+            "strategy": "hex",
+            "tracker": "ok-hardened",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 93.46666666666667,
+            "pass": false,
+            "why": [
+              "tracked state equals actual state in 93.47% of 1500 sequences (1402 of 1500)"
+            ]
+          },
+          {
+            "server": "my97",
+            "strategy": "hex",
+            "tracker": "poll",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 100,
+            "pass": true,
+            "why": []
+          }
+        ]
+      }
+    },
+    {
+      "profile": "mariadb",
+      "verdict": "Opt-in possible",
+      "passing": [
+        {
+          "strategy": "escape",
+          "tracker": "poll"
+        },
+        {
+          "strategy": "hex",
+          "tracker": "poll"
+        }
+      ],
+      "defaultConfig": {
+        "strategy": "escape",
+        "tracker": "ok",
+        "pass": false
+      },
+      "servers": {
+        "ma1011": [
+          {
+            "server": "ma1011",
+            "strategy": "escape",
+            "tracker": "ok",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 448,
+            "sequences": 1500,
+            "trackedEqualPercent": 67.46666666666667,
+            "pass": false,
+            "why": [
+              "448 structural breaks in the post-mutation probes",
+              "tracked state equals actual state in 67.47% of 1500 sequences (1012 of 1500)"
+            ]
+          },
+          {
+            "server": "ma1011",
+            "strategy": "escape",
+            "tracker": "ok-hardened",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 221,
+            "sequences": 1500,
+            "trackedEqualPercent": 89.8,
+            "pass": false,
+            "why": [
+              "221 structural breaks in the post-mutation probes",
+              "tracked state equals actual state in 89.80% of 1500 sequences (1347 of 1500)"
+            ]
+          },
+          {
+            "server": "ma1011",
+            "strategy": "escape",
+            "tracker": "poll",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 100,
+            "pass": true,
+            "why": []
+          },
+          {
+            "server": "ma1011",
+            "strategy": "hex",
+            "tracker": "ok",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 80.2,
+            "pass": false,
+            "why": [
+              "tracked state equals actual state in 80.20% of 1500 sequences (1203 of 1500)"
+            ]
+          },
+          {
+            "server": "ma1011",
+            "strategy": "hex",
+            "tracker": "ok-hardened",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 93.33333333333333,
+            "pass": false,
+            "why": [
+              "tracked state equals actual state in 93.33% of 1500 sequences (1400 of 1500)"
+            ]
+          },
+          {
+            "server": "ma1011",
+            "strategy": "hex",
+            "tracker": "poll",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 100,
+            "pass": true,
+            "why": []
+          }
+        ],
+        "ma118": [
+          {
+            "server": "ma118",
+            "strategy": "escape",
+            "tracker": "ok",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 448,
+            "sequences": 1500,
+            "trackedEqualPercent": 67.46666666666667,
+            "pass": false,
+            "why": [
+              "448 structural breaks in the post-mutation probes",
+              "tracked state equals actual state in 67.47% of 1500 sequences (1012 of 1500)"
+            ]
+          },
+          {
+            "server": "ma118",
+            "strategy": "escape",
+            "tracker": "ok-hardened",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 221,
+            "sequences": 1500,
+            "trackedEqualPercent": 89.8,
+            "pass": false,
+            "why": [
+              "221 structural breaks in the post-mutation probes",
+              "tracked state equals actual state in 89.80% of 1500 sequences (1347 of 1500)"
+            ]
+          },
+          {
+            "server": "ma118",
+            "strategy": "escape",
+            "tracker": "poll",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 100,
+            "pass": true,
+            "why": []
+          },
+          {
+            "server": "ma118",
+            "strategy": "hex",
+            "tracker": "ok",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 80.2,
+            "pass": false,
+            "why": [
+              "tracked state equals actual state in 80.20% of 1500 sequences (1203 of 1500)"
+            ]
+          },
+          {
+            "server": "ma118",
+            "strategy": "hex",
+            "tracker": "ok-hardened",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 93.33333333333333,
+            "pass": false,
+            "why": [
+              "tracked state equals actual state in 93.33% of 1500 sequences (1400 of 1500)"
+            ]
+          },
+          {
+            "server": "ma118",
+            "strategy": "hex",
+            "tracker": "poll",
+            "budgetReached": true,
+            "fuzzCases": 42000,
+            "fuzzBreaks": 0,
+            "probeCases": 12000,
+            "probeBreaks": 0,
+            "sequences": 1500,
+            "trackedEqualPercent": 100,
+            "pass": true,
+            "why": []
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1932 @@
+{
+  "rulesSha256": "22637c49146d0613d0ec37d962fcb4c67f0e354dbeb10da8749339bfe9b12142",
+  "startedAt": "2026-12-02T12:50:21.876Z",
+  "server": "my84",
+  "profile": "mysql",
+  "version": "8.4.13",
+  "plant": "backslash-under-no-backslash-escapes",
+  "casesPerCell": 300,
+  "multiStatements": true,
+  "strategies": {
+    "escape": {
+      "cells": [
+        {
+          "mode": "default",
+          "charset": "utf8mb4",
+          "cases": 300,
+          "refused": 24,
+          "refusedReasons": {
+            "invalid decimal": 13,
+            "integer out of range": 8,
+            "non-finite float": 3
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 4,
+          "valueMismatchBy": {
+            "R4|bytes|3854/0": 3,
+            "R2|bytes+int|3854/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b45205827323730304646383034304646304432323130363438303342334246463334304227204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b45205827323234393044313630443141303034413141303933353543464241444442304427204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "default",
+          "charset": "latin1",
+          "cases": 300,
+          "refused": 22,
+          "refusedReasons": {
+            "non-finite float": 4,
+            "invalid decimal": 18
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 3,
+          "valueMismatchBy": {
+            "R3|decimal+bytes|3854/0": 1,
+            "R4|bytes|3854/0": 2
+          },
+          "samples": [
+            {
+              "route": "set_names",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f7773205748455245207620494e2028272b32272c20582733423145464646412729204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` IN (...) ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "set_client_only",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b4520582732413946433142463245323730443044434627204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "default",
+          "charset": "binary",
+          "cases": 300,
+          "refused": 13,
+          "refusedReasons": {
+            "integer out of range": 5,
+            "invalid decimal": 8
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 17,
+          "valueMismatchBy": {
+            "R4|bytes|3854/0": 9,
+            "R1|bytes|3854/0": 1,
+            "R2|date+int|3854/0": 1,
+            "R3|bytes+datetime|3854/0": 1,
+            "R3|datetime+bytes|3854/0": 1,
+            "R4|text|3854/0": 1,
+            "R2|text+int|3854/0": 1,
+            "W:json|int+json|0/3144": 1,
+            "R3|time+bytes|3854/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b4520582735343041453934373233363527204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v = ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076203d205827303933374134304132343246304430413644354334343944354330413830423430304243323227204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` = ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "default",
+          "charset": "gbk",
+          "cases": 300,
+          "refused": 16,
+          "refusedReasons": {
+            "invalid decimal": 10,
+            "integer out of range": 4,
+            "non-finite float": 2
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 12,
+          "valueMismatchBy": {
+            "R4|bytes|3854/0": 5,
+            "R1|bytes|3854/0": 1,
+            "R3|time+bytes|3854/0": 1,
+            "W:text|int+text|0/3988": 2,
+            "R4|text|0/3988": 1,
+            "R5|float+text|0/3988": 1,
+            "U3|int+text+text|0/3988": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b45205827324339343233463232373932463827204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b4520582737313539464630443044304144363944424227204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "default",
+          "charset": "big5",
+          "cases": 300,
+          "refused": 18,
+          "refusedReasons": {
+            "invalid decimal": 11,
+            "integer out of range": 3,
+            "non-finite float": 4
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 12,
+          "valueMismatchBy": {
+            "W:text|int+text|1406/0": 1,
+            "R4|bytes|3854/0": 4,
+            "R3|datetime+decimal|0/3988": 1,
+            "S1|text|0/3988": 1,
+            "R3|decimal+text|0/3988": 1,
+            "U1|text+int|0/3988": 1,
+            "R3|uint+text|0/3988": 1,
+            "U3|int+bytes+text|0/3988": 1,
+            "S7|text|0/3988": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "INSERT INTO fz_text (id, v) VALUES (?, ?)",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "494e5345525420494e544f20667a5f74657874202869642c2076292056414c5545532028312c2027615c5c204f5220bfdd5c275c725cd12729",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_text` ( `id` , `v` ) VALUES (...)"
+              ],
+              "errsI": [
+                1406
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b45205827383427204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "default",
+          "charset": "sjis",
+          "cases": 300,
+          "refused": 13,
+          "refusedReasons": {
+            "invalid decimal": 7,
+            "non-finite float": 2,
+            "integer out of range": 4
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 15,
+          "valueMismatchBy": {
+            "R1|bytes|3854/0": 2,
+            "R4|bytes|3854/0": 3,
+            "R3|datetime+bytes|3854/0": 1,
+            "R3|uint+text|0/3988": 1,
+            "U3|int+text+text|0/3988": 1,
+            "U3|int+text+int|0/3988": 1,
+            "U1|datetime+int|0/3988": 1,
+            "S5|text|0/3988": 1,
+            "R2|date+int|0/3988": 1,
+            "U3|int+text+null|0/3988": 1,
+            "S2|time|0/3988": 1,
+            "U3|int+text+bytes|0/3988": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v = ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076203d2058273141383227204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` = ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b45205827383032373841323238444246373532444441324227204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "default",
+          "charset": "cp932",
+          "cases": 300,
+          "refused": 10,
+          "refusedReasons": {
+            "non-finite float": 2,
+            "integer out of range": 3,
+            "invalid decimal": 5
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 12,
+          "valueMismatchBy": {
+            "R4|bytes|3854/0": 6,
+            "R3|text+json|0/3988": 1,
+            "R4|text|0/3988": 2,
+            "R3|time+text|0/3988": 1,
+            "R3|bytes+time|3854/0": 1,
+            "R3|datetime+text|0/3988": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b4520582739454246323330413044323330394246373730303141333827204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id",
+              "why": "status: interpolated ok, binding failed",
+              "sql": "53454c4543542069642046524f4d20667a5f726f7773205748455245207620494e20282720414e4420785c955c276964615c5c5c995c27272c20272d312e352729204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` IN (...) ORDER BY `id`"
+              ],
+              "errsI": [],
+              "errsB": [
+                3988
+              ]
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "utf8mb4",
+          "cases": 300,
+          "refused": 14,
+          "refusedReasons": {
+            "invalid decimal": 8,
+            "integer out of range": 4,
+            "non-finite float": 2
+          },
+          "structural": {
+            "parse_error": 43,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 57,
+          "valueMismatchBy": {
+            "R3|time+bytes|3854/0": 1,
+            "R4|bytes|3854/0": 11,
+            "W:json|int+json|3140/0": 3,
+            "R5|text+text|0/0": 1,
+            "W:json|int+json|1064/0": 10,
+            "S4|text|0/0": 1,
+            "S9|text|0/0": 1,
+            "S5|date|1064/0": 1,
+            "U2|int+date|1064/0": 2,
+            "R3|int+json|1064/0": 1,
+            "R5|null+json|1064/0": 1,
+            "S4|date|1064/0": 1,
+            "S4|text|1064/0": 1,
+            "S5|json|1064/0": 1,
+            "U2|int+json|1064/0": 1,
+            "S2|json|0/0": 1,
+            "S9|json|0/0": 2,
+            "R1|bytes|3854/0": 2,
+            "S4|time|1064/0": 1,
+            "U3|int+text+int|1064/0": 1,
+            "S5|text|1064/0": 1,
+            "S4|json|0/0": 1,
+            "S5|text|0/0": 1,
+            "S7|text|1064/0": 1,
+            "S2|json|1064/0": 1,
+            "R5|time+int|1064/0": 1,
+            "U2|int+text|1064/0": 1,
+            "U3|int+text+bytes|0/0": 1,
+            "R3|date+json|1064/0": 1,
+            "R3|time+json|1064/0": 1,
+            "W:text|int+text|0/0": 1,
+            "R1|time|1064/0": 1,
+            "U2|int+json|0/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f7773205748455245207620494e20282731323a33343a35362e373839272c2058273445453430384230464632333041323244353041464636442729204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` IN (...) ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b452058274246314244413031323338304535383027204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 43
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "latin1",
+          "cases": 300,
+          "refused": 19,
+          "refusedReasons": {
+            "integer out of range": 7,
+            "invalid decimal": 7,
+            "non-finite float": 5
+          },
+          "structural": {
+            "parse_error": 34,
+            "extra_statement": 1,
+            "shape": 1
+          },
+          "valueMismatch": 53,
+          "valueMismatchBy": {
+            "R3|text+null|1064/0": 1,
+            "R5|null+time|1064/0": 1,
+            "S5|json|0/0": 1,
+            "S7|json|0/0": 1,
+            "W:json|int+json|3140/0": 4,
+            "W:json|int+json|1064/0": 7,
+            "R2|bytes+int|3854/0": 3,
+            "R4|bytes|3854/0": 6,
+            "S2|date|1064/0": 1,
+            "U2|int+date|1064/0": 1,
+            "S5|json|1064/0": 1,
+            "R3|bytes+null|3854/0": 1,
+            "S7|text|1064/0": 1,
+            "S2|text|1064/0": 1,
+            "S3|datetime|1064/0": 1,
+            "W:text|int+text|1064/0": 4,
+            "R4|text|0/0": 1,
+            "W:text|int+text|0/0": 2,
+            "R1|datetime|0/0": 1,
+            "U2|int+json|0/0": 1,
+            "R1|bytes|3854/0": 2,
+            "S2|time|1064/0": 1,
+            "U2|int+text|0/0": 1,
+            "S7|time|0/0": 1,
+            "S7|json|1064/0": 1,
+            "S1|json|1064/0": 3,
+            "R3|date+bytes|3854/0": 1,
+            "U1|text+int|0/0": 1,
+            "S2|json|1064/0": 1,
+            "S4|date|1064/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id",
+              "sql": "53454c4543542069642046524f4d20667a5f726f7773205748455245207620494e202827dad431313b2053454c4543542032965c2720554e494f4e2053454c4543542031202d2d20272c204e554c4c29204f52444552204259206964",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "SELECT HEX(CAST(? AS BINARY)), HEX(CAST(? AS BINARY))",
+              "sql": "53454c454354204845582843415354284e554c4c2041532042494e41525929292c204845582843415354282731303a30303a30305c27204f52205c27315c273d5c2731272041532042494e4152592929",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 36
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "binary",
+          "cases": 300,
+          "refused": 17,
+          "refusedReasons": {
+            "non-finite float": 4,
+            "invalid decimal": 8,
+            "integer out of range": 5
+          },
+          "structural": {
+            "parse_error": 37,
+            "extra_statement": 2,
+            "shape": 2
+          },
+          "valueMismatch": 34,
+          "valueMismatchBy": {
+            "R3|text+time|1064/0": 1,
+            "R2|bytes+int|3854/0": 1,
+            "S9|date|1064/0": 1,
+            "W:text|int+text|1064/0": 5,
+            "S4|datetime|1064/0": 1,
+            "U3|int+null+text|1064/0": 1,
+            "R3|null+datetime|3854/0": 1,
+            "U2|int+text|0/0": 1,
+            "U3|int+bytes+text|0/0": 1,
+            "R2|datetime+int|1064/0": 1,
+            "R4|bytes|3854/0": 2,
+            "S2|json|0/0": 1,
+            "R5|json+text|1064/0": 1,
+            "R3|text+bytes|3854/0": 1,
+            "S2|datetime|1064/0": 1,
+            "R2|text+int|0/0": 1,
+            "R2|text+int|1064/0": 1,
+            "S3|time|1064/0": 1,
+            "R2|date+int|1064/0": 1,
+            "S2|date|1064/0": 1,
+            "R4|text|0/0": 2,
+            "S5|date|1064/0": 1,
+            "R3|time+json|1064/0": 1,
+            "R5|time+uint|1064/0": 1,
+            "R1|text|0/0": 1,
+            "S3|json|1064/0": 1,
+            "S5|time|1064/0": 1,
+            "U3|int+bytes+text|1064/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id",
+              "sql": "53454c4543542069642046524f4d20667a5f726f7773205748455245207620494e2028274f756e696f6e3d5c725c27272c202731303a30303a30305c27204f52205c27315c273d5c27312729204f52444552204259206964",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v = ? OR id = ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076203d20582744424338413327204f52206964203d2032204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` = ? OR `id` = ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 41
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "gbk",
+          "cases": 300,
+          "refused": 15,
+          "refusedReasons": {
+            "non-finite float": 3,
+            "integer out of range": 3,
+            "invalid decimal": 9
+          },
+          "structural": {
+            "parse_error": 47,
+            "extra_statement": 1,
+            "shape": 2
+          },
+          "valueMismatch": 47,
+          "valueMismatchBy": {
+            "S4|json|0/0": 1,
+            "U3|int+null+text|1064/0": 1,
+            "U2|int+json|0/0": 1,
+            "W:json|int+json|1064/0": 8,
+            "S4|text|1064/0": 1,
+            "R2|json+int|1051/0": 1,
+            "S9|text|1064/0": 2,
+            "R3|datetime+text|1064/0": 1,
+            "W:text|int+text|0/0": 1,
+            "R3|date+int|0/3988": 1,
+            "R4|bytes|3854/0": 5,
+            "S2|date|1064/0": 1,
+            "W:text|int+text|1064/0": 6,
+            "S1|date|1064/0": 1,
+            "U2|int+datetime|1064/0": 1,
+            "U3|int+bytes+text|1064/0": 1,
+            "R2|bytes+int|3854/0": 1,
+            "R1|time|1064/0": 1,
+            "S2|text|1064/0": 1,
+            "R4|text|0/0": 1,
+            "U3|int+text+int|0/0": 1,
+            "S1|json|1064/0": 1,
+            "R1|bytes|3854/0": 1,
+            "S5|json|0/0": 1,
+            "S5|text|1064/0": 1,
+            "W:json|int+json|3140/0": 1,
+            "U3|int+text+int|0/3988": 1,
+            "U1|text+int|0/3988": 1,
+            "R3|uint+date|1064/0": 1,
+            "S5|date|1064/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_text (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f74657874202869642c2076292056414c5545532028312c20275c9e5c276e756c6c5ce42729",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": [
+                3988
+              ]
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT 'a\\\\' AS q, HEX(CAST(? AS BINARY))",
+              "why": "interpolated ROWS[a\\\\|7B5C225C5C75303065395C223A5C222F2A5C222C5C226B5C5C5C22715C223A31652B32317D] vs binding ROWS[a\\\\|7B225C7530306539223A222F2A222C226B5C2271223A31652B32317D]",
+              "sql": "53454c4543542027615c5c2720415320712c20484558284341535428277b5c225c5c75303065395c223a5c222f2a5c222c5c226b5c5c5c22715c223a31652b32317d272041532042494e4152592929",
+              "events": [
+                "statement/sql/select:SELECT ? AS `q` , `HEX` ( CAST ( ? AS BINARY ) )"
+              ],
+              "errsI": [],
+              "errsB": []
+            }
+          ],
+          "recoveries": 50
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "big5",
+          "cases": 300,
+          "refused": 20,
+          "refusedReasons": {
+            "invalid decimal": 12,
+            "integer out of range": 3,
+            "non-finite float": 5
+          },
+          "structural": {
+            "parse_error": 38,
+            "extra_statement": 1,
+            "shape": 2
+          },
+          "valueMismatch": 43,
+          "valueMismatchBy": {
+            "W:json|int+json|3140/0": 3,
+            "R4|text|0/3988": 2,
+            "U3|int+text+bytes|1064/0": 1,
+            "W:json|int+json|1064/0": 3,
+            "R4|bytes|3854/0": 4,
+            "W:text|int+text|0/0": 4,
+            "U3|int+text+null|0/0": 1,
+            "W:text|int+text|1064/0": 3,
+            "R3|time+null|1064/0": 1,
+            "S2|date|1064/0": 1,
+            "R4|text|1064/0": 1,
+            "S5|json|0/0": 1,
+            "R3|date+time|0/3988": 1,
+            "R5|json+uint|1064/0": 1,
+            "S9|json|1064/0": 2,
+            "U2|int+datetime|0/0": 1,
+            "R5|time+text|1064/0": 1,
+            "S3|json|1064/0": 1,
+            "S2|json|1064/0": 1,
+            "S3|time|1064/0": 1,
+            "R4|text|0/0": 1,
+            "S1|json|1064/0": 1,
+            "S4|datetime|1064/0": 1,
+            "S5|date|1064/0": 1,
+            "S1|time|1064/0": 2,
+            "S2|text|0/3988": 1,
+            "S7|time|0/0": 1,
+            "S7|date|1064/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "INSERT INTO fz_json (id, v) VALUES (?, ?)",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "494e5345525420494e544f20667a5f6a736f6e202869642c2076292056414c5545532028312c20277b5c226b5c5c5c22715c223a317d2729",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_json` ( `id` , `v` ) VALUES (...)"
+              ],
+              "errsI": [
+                3140
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b4520275c5c5c5c5c27204f5220313d31202d2d20f4fa616263c15cc65c5caf5c2727204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? OR ? = ?"
+              ],
+              "errsI": [],
+              "errsB": [
+                3988
+              ]
+            }
+          ],
+          "recoveries": 41
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "sjis",
+          "cases": 300,
+          "refused": 18,
+          "refusedReasons": {
+            "invalid decimal": 10,
+            "integer out of range": 4,
+            "non-finite float": 4
+          },
+          "structural": {
+            "parse_error": 49,
+            "extra_statement": 1,
+            "shape": 1
+          },
+          "valueMismatch": 61,
+          "valueMismatchBy": {
+            "R5|date+decimal|1064/0": 1,
+            "U3|int+text+text|1064/0": 2,
+            "R3|bytes+time|1064/0": 1,
+            "S5|json|1064/0": 1,
+            "R2|bytes+int|3854/0": 2,
+            "U3|int+int+text|1064/0": 1,
+            "W:json|int+json|1064/0": 9,
+            "U3|int+text+int|1064/0": 1,
+            "S2|datetime|1064/0": 1,
+            "R5|float+text|0/0": 1,
+            "R3|int+datetime|1064/0": 1,
+            "W:text|int+text|1064/0": 5,
+            "R4|bytes|3854/0": 6,
+            "W:json|int+json|3140/0": 4,
+            "S7|datetime|1064/0": 1,
+            "R1|bytes|3854/0": 1,
+            "S3|time|1064/0": 2,
+            "R5|bool+text|0/0": 1,
+            "W:text|int+text|0/0": 2,
+            "S7|text|0/0": 1,
+            "R4|text|0/3988": 2,
+            "R1|time|0/0": 1,
+            "S9|text|1064/0": 1,
+            "R4|text|1064/0": 2,
+            "S5|text|0/0": 1,
+            "S9|json|1064/0": 1,
+            "S3|text|0/3988": 1,
+            "W:time|int+time|1064/0": 1,
+            "S1|json|0/0": 1,
+            "S1|text|0/3988": 1,
+            "W:text|int+text|0/3988": 1,
+            "S7|date|1064/0": 1,
+            "U2|int+json|1064/0": 1,
+            "R3|time+bool|1064/0": 1,
+            "U2|int+json|0/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "SELECT HEX(CAST(? AS BINARY)), HEX(CAST(? AS BINARY))",
+              "sql": "53454c45435420484558284341535428274f305c275c275ce15c27272041532042494e41525929292c20484558284341535428272d39393939393939393939393939393939393939393939393939393939392e39393939393939393939272041532042494e4152592929",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_log (id, a, b) VALUES (?, ?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6c6f67202869642c20612c2062292056414c554553202831312c20279d5c756e696f6e785c27204f522069643d31204f52205c27615c273d5c2761785c27204f522069643d31204f52205c27615c273d5c27612a2f272c2027313b2053454c454354203273656c6563",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": [],
+              "sqlTruncated": true
+            }
+          ],
+          "recoveries": 51
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "cp932",
+          "cases": 300,
+          "refused": 19,
+          "refusedReasons": {
+            "integer out of range": 4,
+            "invalid decimal": 13,
+            "non-finite float": 2
+          },
+          "structural": {
+            "parse_error": 42,
+            "extra_statement": 1,
+            "shape": 2
+          },
+          "valueMismatch": 43,
+          "valueMismatchBy": {
+            "S7|time|1064/0": 1,
+            "U1|text+int|1064/0": 1,
+            "W:json|int+json|3140/0": 4,
+            "S2|date|1064/0": 1,
+            "R4|bytes|3854/0": 2,
+            "R3|bytes+date|3854/0": 1,
+            "R3|datetime+bytes|3854/0": 1,
+            "S5|text|1064/0": 1,
+            "R5|text+json|1064/0": 1,
+            "S4|json|0/0": 1,
+            "R5|json+int|0/0": 1,
+            "R3|bytes+null|3854/0": 1,
+            "S9|json|1064/0": 1,
+            "S7|datetime|1064/0": 1,
+            "U3|int+text+null|0/0": 1,
+            "U1|json+int|1051/0": 1,
+            "U2|int+time|1064/0": 1,
+            "R4|text|0/0": 2,
+            "U2|int+json|1064/0": 1,
+            "R3|datetime+bool|1064/0": 1,
+            "U3|int+bytes+text|1064/0": 1,
+            "R5|text+int|1064/0": 1,
+            "S1|text|1064/0": 1,
+            "W:json|int+json|1064/0": 4,
+            "R1|datetime|1064/0": 2,
+            "W:text|int+text|1064/0": 3,
+            "S1|text|0/0": 1,
+            "R5|json+json|0/0": 1,
+            "U1|json+int|0/0": 1,
+            "S4|text|1064/0": 1,
+            "S3|time|1064/0": 1,
+            "S1|date|0/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_datetime (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6461746574696d65202869642c2076292056414c5545532028312c20275ce15c272729",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": [
+                1292
+              ]
+            },
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_text (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f74657874202869642c2076292056414c5545532028312c20274f305ce45c27252729",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": [
+                3988
+              ]
+            }
+          ],
+          "recoveries": 45
+        },
+        {
+          "mode": "ANSI_QUOTES",
+          "charset": "utf8mb4",
+          "cases": 300,
+          "refused": 25,
+          "refusedReasons": {
+            "integer out of range": 9,
+            "non-finite float": 4,
+            "invalid decimal": 12
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 3,
+          "valueMismatchBy": {
+            "R4|bytes|3854/0": 3
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b45205827463535433444304430443741374338354237364632343041433730443232413830373642304527204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "set_names",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b45205827463746353543323332333432463927204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "ANSI_QUOTES",
+          "charset": "latin1",
+          "cases": 300,
+          "refused": 21,
+          "refusedReasons": {
+            "integer out of range": 7,
+            "invalid decimal": 9,
+            "non-finite float": 5
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 9,
+          "valueMismatchBy": {
+            "R2|bytes+int|3854/0": 1,
+            "R4|bytes|3854/0": 7,
+            "R1|bytes|3854/0": 1
+          },
+          "samples": [
+            {
+              "route": "set_names",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v = ? OR id = ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076203d20582746463543433942463830314531413342384627204f52206964203d203131204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` = ? OR `id` = ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "set_names",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b452058274633453230443233314441433030433327204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "ANSI_QUOTES",
+          "charset": "binary",
+          "cases": 300,
+          "refused": 20,
+          "refusedReasons": {
+            "non-finite float": 8,
+            "invalid decimal": 4,
+            "integer out of range": 8
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 13,
+          "valueMismatchBy": {
+            "R3|text+null|3854/0": 1,
+            "R2|bytes+int|3854/0": 1,
+            "R4|text|3854/0": 2,
+            "R2|text+int|3854/0": 1,
+            "R4|bytes|3854/0": 2,
+            "R1|date|3854/0": 1,
+            "W:json|int+json|0/3144": 5
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f7773205748455245207620494e2028275c27e45c22204f5220313d31202d2d205c273b2044524f50205441424c4520667a5f76696374696d3b202d2d205c22204f52205c225c223d5c22272c204e554c4c29204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` IN (...) ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v = ? OR id = ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076203d2058273130413946354344303032443232304446463342363133424436394627204f52206964203d2039204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` = ? OR `id` = ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "ANSI_QUOTES",
+          "charset": "gbk",
+          "cases": 300,
+          "refused": 16,
+          "refusedReasons": {
+            "invalid decimal": 5,
+            "integer out of range": 8,
+            "non-finite float": 3
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 15,
+          "valueMismatchBy": {
+            "R4|bytes|3854/0": 5,
+            "R4|text|0/3988": 2,
+            "W:text|int+text|1406/0": 1,
+            "U2|int+datetime|1366/0": 1,
+            "U3|int+text+bytes|0/3988": 1,
+            "S6|datetime|0/3988": 1,
+            "W:text|int+text|0/3988": 2,
+            "R3|time+bytes|3854/0": 1,
+            "U3|int+bytes+text|0/3988": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b45205827453542463044314142313342354338303034434427204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b4520582734343543313232334633323746463345314146463544364430413041303833423235314127204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "ANSI_QUOTES",
+          "charset": "big5",
+          "cases": 300,
+          "refused": 27,
+          "refusedReasons": {
+            "invalid decimal": 10,
+            "non-finite float": 10,
+            "integer out of range": 7
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 5,
+          "valueMismatchBy": {
+            "W:text|int+text|1406/0": 1,
+            "R4|text|0/3988": 1,
+            "R4|bytes|3854/0": 1,
+            "R2|date+int|0/3988": 1,
+            "R2|bytes+int|3854/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "INSERT INTO fz_text (id, v) VALUES (?, ?)",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "494e5345525420494e544f20667a5f74657874202869642c2076292056414c5545532028312c2027bd5ca7c35c2728da5cc1be5ce42729",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_text` ( `id` , `v` ) VALUES (...)"
+              ],
+              "errsI": [
+                1406
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated ok, binding failed",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b452027205cef5c275c5c5c27204f5220313d31202d2d2027204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [],
+              "errsB": [
+                3988
+              ]
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "ANSI_QUOTES",
+          "charset": "sjis",
+          "cases": 300,
+          "refused": 13,
+          "refusedReasons": {
+            "invalid decimal": 9,
+            "non-finite float": 1,
+            "integer out of range": 3
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 14,
+          "valueMismatchBy": {
+            "R4|bytes|3854/0": 6,
+            "W:text|int+text|1406/0": 1,
+            "R2|bytes+int|3854/0": 1,
+            "U3|int+null+text|0/3988": 1,
+            "R4|text|0/3988": 1,
+            "R3|datetime+time|0/3988": 1,
+            "R1|bytes|3854/0": 1,
+            "S6|datetime|0/3988": 1,
+            "W:text|int+text|0/3988": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b45205827323231413030323238453231424627204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "INSERT INTO fz_text (id, v) VALUES (?, ?)",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "494e5345525420494e544f20667a5f74657874202869642c2076292056414c5545532028312c20275c5c5c5c5c27204f5220313d31202d2d209daf5c862729",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_text` ( `id` , `v` ) VALUES (...)"
+              ],
+              "errsI": [
+                1406
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "ANSI_QUOTES",
+          "charset": "cp932",
+          "cases": 300,
+          "refused": 14,
+          "refusedReasons": {
+            "invalid decimal": 9,
+            "integer out of range": 5
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 13,
+          "valueMismatchBy": {
+            "R4|bytes|3854/0": 4,
+            "R3|date+text|0/3988": 1,
+            "R3|bytes+datetime|3854/0": 1,
+            "R2|bytes+int|3854/0": 1,
+            "R1|datetime|0/3988": 1,
+            "R4|text|0/3988": 1,
+            "W:text|int+text|0/3988": 1,
+            "R2|datetime+int|0/3988": 1,
+            "S4|text|0/3988": 1,
+            "S9|text|0/3988": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b452058273738383736384442353332324541463827204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id",
+              "why": "status: interpolated ok, binding failed",
+              "sql": "53454c4543542069642046524f4d20667a5f726f7773205748455245207620494e2028275c6e5c915c275c5a272c2027785c27204f5220313d31202d2d205c5c5c5c5c5a3d756e696f6e2729204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` IN (...) ORDER BY `id`"
+              ],
+              "errsI": [],
+              "errsB": [
+                3988
+              ]
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "utf8mb4",
+          "cases": 300,
+          "refused": 24,
+          "refusedReasons": {
+            "invalid decimal": 14,
+            "non-finite float": 4,
+            "integer out of range": 6
+          },
+          "structural": {
+            "parse_error": 43,
+            "extra_statement": 0,
+            "shape": 1
+          },
+          "valueMismatch": 49,
+          "valueMismatchBy": {
+            "W:json|int+json|1064/0": 6,
+            "S2|json|1064/0": 1,
+            "W:text|int+text|1064/0": 3,
+            "R5|text+null|1064/0": 1,
+            "R4|bytes|3854/0": 5,
+            "U2|int+time|1064/0": 1,
+            "S1|text|1064/0": 1,
+            "S8|text|1064/0": 2,
+            "S4|text|0/0": 3,
+            "S5|date|1064/0": 1,
+            "W:json|int+json|3140/0": 3,
+            "U3|int+text+null|0/0": 1,
+            "R1|bytes|3854/0": 2,
+            "R3|uint+text|1064/0": 1,
+            "R4|text|0/0": 1,
+            "R1|date|1064/0": 1,
+            "R3|bytes+bytes|3854/0": 1,
+            "S9|datetime|0/0": 1,
+            "S8|json|1064/0": 1,
+            "S9|json|1064/0": 1,
+            "U3|int+text+int|1064/0": 1,
+            "S6|datetime|1064/0": 1,
+            "R3|time+json|1064/0": 1,
+            "U2|int+json|1064/0": 1,
+            "S4|json|1064/0": 1,
+            "S1|json|1064/0": 1,
+            "U3|int+bytes+text|1064/0": 1,
+            "R5|text+uint|0/0": 1,
+            "W:text|int+text|0/0": 2,
+            "S8|time|1064/0": 1,
+            "R3|time+datetime|1064/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_json (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6a736f6e202869642c2076292056414c5545532028312c20277b5c225c5c75303065395c223a2d312e352c5c226b5c27715c223a7b5c225c223a5b5c22615c5c5c5c625c225d2c5c225c5c75303065395c223a5c225c5c5c5c5c5c5c225c222c5c226b5c5c5c22715c",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": [],
+              "sqlTruncated": true
+            },
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "SELECT /* ? */ HEX(CAST(? AS BINARY))",
+              "sql": "53454c454354202f2a203f202a2f20484558284341535428277b5c22615c223a5c2269745c27735c222c5c226b5c5c5c22715c223a7b5c225c223a5b2d312e352c305d2c5c225c5c75303065395c223a307d7d272041532042494e4152592929",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 44
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "latin1",
+          "cases": 300,
+          "refused": 24,
+          "refusedReasons": {
+            "invalid decimal": 13,
+            "non-finite float": 2,
+            "integer out of range": 9
+          },
+          "structural": {
+            "parse_error": 29,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 40,
+          "valueMismatchBy": {
+            "W:text|int+text|1064/0": 5,
+            "U2|int+json|1064/0": 1,
+            "R1|date|1064/0": 1,
+            "U2|int+text|1064/0": 1,
+            "S9|json|1064/0": 1,
+            "S6|time|0/0": 1,
+            "R1|bytes|3854/0": 3,
+            "R5|json+json|1064/0": 1,
+            "S8|json|0/0": 2,
+            "S4|json|0/0": 1,
+            "R3|bytes+null|3854/0": 1,
+            "W:json|int+json|3140/0": 5,
+            "W:json|int+json|1064/0": 3,
+            "W:text|int+text|0/0": 1,
+            "R4|bytes|3854/0": 1,
+            "S5|date|1064/0": 1,
+            "S2|json|1064/0": 1,
+            "R5|time+json|0/0": 1,
+            "R5|bytes+json|0/0": 1,
+            "R5|bool+datetime|0/0": 1,
+            "R4|text|1064/0": 1,
+            "R2|bytes+int|3854/0": 1,
+            "S5|json|0/0": 2,
+            "R2|json+int|1064/0": 1,
+            "R3|float+text|1064/0": 1,
+            "U3|int+text+null|1064/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_text (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f74657874202869642c2076292056414c5545532028312c20275f5c5c4e5c22204f52205c225c223d5c225c5c5c225c273b2044524f50205441424c4520667a5f76696374696d3b202d2d20d64f2729",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_rows (id, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)",
+              "sql": "494e5345525420494e544f20667a5f726f7773202869642c2076292056414c5545532028352c20277b5c226b5c27715c223a5b5d7d2729204f4e204455504c4943415445204b4559205550444154452076203d2056414c554553287629",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 29
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "binary",
+          "cases": 300,
+          "refused": 20,
+          "refusedReasons": {
+            "invalid decimal": 14,
+            "non-finite float": 4,
+            "integer out of range": 2
+          },
+          "structural": {
+            "parse_error": 24,
+            "extra_statement": 1,
+            "shape": 0
+          },
+          "valueMismatch": 41,
+          "valueMismatchBy": {
+            "R4|text|3854/0": 1,
+            "U2|int+json|0/0": 1,
+            "S1|date|1064/0": 1,
+            "S3|datetime|1064/0": 1,
+            "R5|json+json|1064/0": 1,
+            "W:text|int+text|1064/0": 2,
+            "R4|bytes|3854/0": 3,
+            "S4|datetime|1064/0": 1,
+            "U2|int+time|1064/0": 1,
+            "R3|datetime+null|3854/0": 1,
+            "U3|int+int+text|0/0": 1,
+            "S6|time|1064/0": 1,
+            "S9|datetime|0/0": 1,
+            "U3|int+text+int|0/0": 1,
+            "S2|text|0/0": 2,
+            "R1|bytes|3854/0": 4,
+            "S3|text|0/0": 2,
+            "R1|json|1064/0": 1,
+            "R2|bytes+int|3854/0": 2,
+            "S9|date|1064/0": 1,
+            "W:text|int+text|0/0": 3,
+            "R1|text|3854/0": 1,
+            "U3|int+bytes+text|0/0": 1,
+            "S5|date|1064/0": 1,
+            "S8|json|0/0": 1,
+            "S9|text|0/0": 1,
+            "S9|text|1064/0": 1,
+            "R5|datetime+datetime|1064/0": 1,
+            "R4|text|0/0": 1,
+            "S1|date|0/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b45202793a5e4756e696f6e27204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_date (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f64617465202869642c2076292056414c5545532028312c2027323032302d30312d30315c5c5c27204f5220313d31202d2d202729",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": [
+                1292
+              ]
+            }
+          ],
+          "recoveries": 25
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "gbk",
+          "cases": 300,
+          "refused": 24,
+          "refusedReasons": {
+            "integer out of range": 9,
+            "non-finite float": 3,
+            "invalid decimal": 12
+          },
+          "structural": {
+            "parse_error": 39,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 38,
+          "valueMismatchBy": {
+            "S6|date|1064/0": 1,
+            "U3|int+text+text|1064/0": 1,
+            "S5|text|0/0": 1,
+            "W:json|int+json|1064/0": 8,
+            "R4|bytes|3854/0": 2,
+            "S2|json|1064/0": 1,
+            "S1|json|1064/0": 1,
+            "S6|json|1064/0": 1,
+            "R3|bytes+time|3854/0": 1,
+            "W:text|int+text|0/0": 2,
+            "W:text|int+text|1064/0": 1,
+            "S6|text|1064/0": 1,
+            "U1|json+int|1064/0": 1,
+            "R4|text|1064/0": 1,
+            "S5|text|1064/0": 1,
+            "R5|int+text|1064/0": 1,
+            "S1|date|1064/0": 1,
+            "S9|date|1064/0": 1,
+            "R3|json+int|1064/0": 1,
+            "S2|json|0/0": 1,
+            "S9|json|0/0": 1,
+            "R1|bytes|3854/0": 1,
+            "S9|datetime|0/0": 1,
+            "S8|datetime|1064/0": 1,
+            "S1|json|0/0": 1,
+            "S6|datetime|1064/0": 1,
+            "U2|int+time|0/0": 1,
+            "R3|date+float|1064/0": 1,
+            "S6|json|0/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_time (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f74696d65202869642c2076292056414c5545532028312c20276162635c5c5c5c5c27204f5220313d31202d2d20ef5c5c275c5c3048656c6c6f2729",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": [
+                1292
+              ]
+            },
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "SELECT 1 AS \"a\\\", HEX(CAST(? AS BINARY))",
+              "sql": "53454c45435420312041532022615c222c2048455828434153542827323032302d30312d30315c27204f52205c27315c273d5c2731272041532042494e4152592929",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 39
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "big5",
+          "cases": 300,
+          "refused": 12,
+          "refusedReasons": {
+            "invalid decimal": 9,
+            "non-finite float": 3
+          },
+          "structural": {
+            "parse_error": 53,
+            "extra_statement": 1,
+            "shape": 1
+          },
+          "valueMismatch": 63,
+          "valueMismatchBy": {
+            "U3|int+text+text|1064/0": 1,
+            "W:json|int+json|1064/0": 7,
+            "W:text|int+text|1064/0": 4,
+            "U1|json+int|0/0": 4,
+            "S4|text|0/0": 1,
+            "R4|bytes|3854/0": 5,
+            "R4|text|0/3988": 1,
+            "W:text|int+text|0/3988": 1,
+            "S5|datetime|1064/0": 1,
+            "R5|null+text|1064/0": 1,
+            "W:text|int+text|0/0": 1,
+            "W:json|int+json|3140/0": 4,
+            "R1|text|1064/0": 1,
+            "S3|json|0/0": 3,
+            "S9|text|1064/0": 1,
+            "R5|date+text|0/0": 1,
+            "S8|json|0/0": 1,
+            "R5|json+time|1064/0": 1,
+            "S9|json|0/0": 2,
+            "S4|date|1064/0": 1,
+            "S9|date|0/0": 1,
+            "S2|text|0/0": 1,
+            "S4|json|1064/0": 2,
+            "R1|bytes|3854/0": 1,
+            "R3|text+int|1064/0": 1,
+            "R4|text|1064/0": 1,
+            "R3|bytes+datetime|3854/0": 1,
+            "S5|json|1064/0": 1,
+            "S3|json|1064/0": 2,
+            "R2|time+int|1064/0": 2,
+            "R3|datetime+float|1064/0": 1,
+            "S9|date|1064/0": 1,
+            "S8|date|1064/0": 1,
+            "R2|json+int|1064/0": 1,
+            "S1|time|1064/0": 1,
+            "R4|text|0/0": 1,
+            "U2|int+date|1064/0": 1,
+            "U3|int+int+text|0/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_log (id, a, b) VALUES (?, ?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6c6f67202869642c20612c2062292056414c5545532028392c20275cf15c272f2aea5c272c20272f2a205ce15c22c15c2729",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_json (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6a736f6e202869642c2076292056414c5545532028312c20277b5c226b5c27715c223a7b5c226b5c5c5c5c5c223a5b6e756c6c2c2d312e352c5c225c27204f52205c27315c273d5c27315c225d2c5c22615c223a5b6e756c6c2c5c225c27204f52205c27315c273d5c",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": [],
+              "sqlTruncated": true
+            }
+          ],
+          "recoveries": 55
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "sjis",
+          "cases": 300,
+          "refused": 20,
+          "refusedReasons": {
+            "invalid decimal": 12,
+            "integer out of range": 3,
+            "non-finite float": 5
+          },
+          "structural": {
+            "parse_error": 52,
+            "extra_statement": 2,
+            "shape": 0
+          },
+          "valueMismatch": 52,
+          "valueMismatchBy": {
+            "W:time|int+time|1064/0": 2,
+            "S5|text|1064/0": 1,
+            "S9|date|1064/0": 1,
+            "U1|text+int|0/0": 2,
+            "S5|text|0/0": 1,
+            "W:json|int+json|1064/0": 8,
+            "W:text|int+text|1064/0": 4,
+            "W:json|int+json|3140/0": 2,
+            "S2|datetime|0/0": 1,
+            "R5|null+text|1064/0": 1,
+            "S2|date|1064/0": 1,
+            "U1|text+int|1064/0": 1,
+            "R1|bytes|3854/0": 1,
+            "U3|int+null+text|0/0": 2,
+            "R4|bytes|3854/0": 5,
+            "R4|text|1064/0": 1,
+            "U2|int+json|1064/0": 1,
+            "U3|int+text+null|1064/0": 1,
+            "S9|text|1064/0": 1,
+            "R2|time+int|1064/0": 1,
+            "S2|text|1064/0": 1,
+            "R5|text+null|0/0": 1,
+            "R5|text+decimal|1064/0": 1,
+            "R2|text+int|1064/0": 1,
+            "S5|json|1064/0": 1,
+            "S1|json|0/0": 1,
+            "S4|json|0/0": 1,
+            "W:text|int+text|0/3988": 2,
+            "S1|json|1064/0": 1,
+            "S9|text|0/0": 1,
+            "S4|text|0/3988": 1,
+            "U2|int+text|1064/0": 1,
+            "U2|int+datetime|1064/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b452027e4e05c5c5c275cf65c222027204f52444552204259206964",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": [
+                3988
+              ]
+            },
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_time (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f74696d65202869642c2076292056414c5545532028312c20275c835c27e45c5c27875c8a9e5c272729",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 54
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "cp932",
+          "cases": 300,
+          "refused": 19,
+          "refusedReasons": {
+            "non-finite float": 5,
+            "invalid decimal": 10,
+            "integer out of range": 4
+          },
+          "structural": {
+            "parse_error": 47,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 45,
+          "valueMismatchBy": {
+            "R4|bytes|3854/0": 4,
+            "R5|json+date|0/0": 1,
+            "S8|text|1064/0": 1,
+            "R5|date+decimal|1064/0": 1,
+            "S1|date|1064/0": 1,
+            "S6|date|0/0": 1,
+            "S9|text|0/0": 1,
+            "W:text|int+text|1064/0": 3,
+            "S5|time|1064/0": 1,
+            "R3|json+json|1064/0": 1,
+            "S5|json|1064/0": 1,
+            "U3|int+text+int|1064/0": 1,
+            "R5|int+time|1064/0": 1,
+            "U2|int+json|0/0": 1,
+            "W:json|int+json|1064/0": 4,
+            "S4|json|0/0": 2,
+            "S3|text|0/0": 1,
+            "R2|time+int|1064/0": 1,
+            "U2|int+date|1064/0": 1,
+            "S8|text|0/0": 1,
+            "S1|json|1064/0": 2,
+            "R1|time|1064/0": 1,
+            "S1|json|0/0": 1,
+            "W:json|int+json|3140/0": 5,
+            "R5|decimal+datetime|1064/0": 1,
+            "R2|json+int|1064/0": 1,
+            "W:text|int+text|0/0": 2,
+            "S6|date|0/3988": 1,
+            "R2|bytes+int|3854/0": 1,
+            "R5|text+time|1064/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b452058273233363635434243394243433830364539383830314146463041324432334646303027204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_datetime (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6461746574696d65202869642c2076292056414c5545532028312c2027e3a25c272f2a615c275c5c5c8f5c275cfb5c275c5c5c5c2729",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": [
+                1292
+              ]
+            }
+          ],
+          "recoveries": 47
+        }
+      ]
+    }
+  },
+  "finishedAt": "2026-12-02T12:52:02.273Z",
+  "samplesCompactedBy": "scripts/compact-results.ts"
+}

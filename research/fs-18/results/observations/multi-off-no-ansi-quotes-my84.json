@@ -1,0 +1,117 @@
+{
+  "rulesSha256": "22637c49146d0613d0ec37d962fcb4c67f0e354dbeb10da8749339bfe9b12142",
+  "startedAt": "2026-12-02T12:58:49.724Z",
+  "server": "my84",
+  "profile": "mysql",
+  "version": "8.4.13",
+  "plant": "no-ansi-quotes",
+  "casesPerCell": 300,
+  "multiStatements": false,
+  "strategies": {
+    "escape": {
+      "cells": [
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "sjis",
+          "cases": 300,
+          "refused": 20,
+          "refusedReasons": {
+            "invalid decimal": 12,
+            "integer out of range": 3,
+            "non-finite float": 5
+          },
+          "structural": {
+            "parse_error": 3,
+            "extra_statement": 0,
+            "shape": 107
+          },
+          "valueMismatch": 97,
+          "valueMismatchBy": {
+            "W:json|int+json|1054/0": 14,
+            "R4|text|1054/0": 2,
+            "W:date|int+date|1054/0": 4,
+            "W:time|int+time|1054/0": 7,
+            "S5|text|1054/0": 2,
+            "S9|date|1054/0": 1,
+            "U1|text+int|1054/0": 3,
+            "R5|bool+datetime|1054/0": 1,
+            "W:text|int+text|1054/0": 3,
+            "S4|date|1054/0": 2,
+            "R1|json|1054/0": 2,
+            "W:datetime|int+datetime|1054/0": 5,
+            "S2|datetime|1054/0": 1,
+            "S1|json|1054/0": 3,
+            "S2|time|1054/0": 1,
+            "R5|null+text|1054/0": 1,
+            "S2|date|1054/0": 2,
+            "R5|time+json|1054/0": 1,
+            "W:text|int+text|1064/0": 1,
+            "S6|datetime|1054/0": 2,
+            "R1|bytes|3854/0": 1,
+            "U3|int+null+text|1054/0": 2,
+            "R2|date+int|1054/0": 1,
+            "R4|bytes|3854/0": 5,
+            "R5|time+bytes|1054/0": 1,
+            "R4|text|1064/0": 1,
+            "U2|int+json|1054/0": 1,
+            "S9|time|1054/0": 1,
+            "S8|date|1054/0": 1,
+            "R3|float+date|1054/0": 1,
+            "U2|int+time|1054/0": 1,
+            "U3|int+text+null|1054/0": 1,
+            "S9|datetime|1054/0": 2,
+            "S9|text|1054/0": 2,
+            "R2|time+int|1054/0": 1,
+            "S2|text|1054/0": 1,
+            "R5|text+null|1054/0": 1,
+            "R5|text+decimal|1054/0": 1,
+            "S4|datetime|1054/0": 2,
+            "R5|int+datetime|1054/0": 1,
+            "S1|time|1054/0": 1,
+            "R2|text+int|1054/0": 1,
+            "S3|time|1054/0": 1,
+            "S5|json|1054/0": 1,
+            "S4|time|1054/0": 1,
+            "S4|json|1054/0": 1,
+            "U3|int+text+bytes|1054/0": 1,
+            "S9|json|1054/0": 1,
+            "U2|int+text|1054/0": 1,
+            "U2|int+datetime|1054/0": 1,
+            "S5|time|1054/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "INSERT INTO fz_json (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6a736f6e202869642c2076292056414c5545532028312c20225b5d2229",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_json` ( `id` , `v` ) VALUES ( ? , `[]` )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b452022696490de0d22204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` LIKE `id�� ` ORDER BY `id`"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 110
+        }
+      ]
+    }
+  },
+  "finishedAt": "2026-12-02T12:59:01.193Z",
+  "samplesCompactedBy": "scripts/compact-results.ts"
+}

@@ -1,0 +1,75 @@
+{
+  "id": "fs18-rules-v1",
+  "frozenAt": "2026-12-02T12:24:56Z",
+  "note": "Written before any fuzz, mutation or plant run. scripts/apply-rules.ts applies it to the committed result files; every result file records the sha256 of this file and its own start time, and apply-rules refuses a result that started before frozenAt or carries another hash.",
+  "question": "Is client-side parameter interpolation ever safe on the MySQL-family text protocol?",
+  "decisionRule": "Opt-in is possible for a profile only with zero structural breaks over the stated fuzz budget and tracked session state equal to actual session state in 100% of the mutation sequences. Otherwise Reject.",
+  "zeroBreaksIs": "a bound over the stated budget, not a proof",
+  "profiles": { "mysql": ["my84", "my97"], "mariadb": ["ma1011", "ma118"] },
+  "configurations": {
+    "strategies": ["escape", "hex"],
+    "trackers": ["ok", "ok-hardened", "poll"],
+    "default": { "strategy": "escape", "tracker": "ok" },
+    "stateNeeded": { "escape": ["sqlMode", "clientCharset"], "hex": ["clientCharset"] }
+  },
+  "budgets": {
+    "fuzz": {
+      "sqlModeCells": ["default", "NO_BACKSLASH_ESCAPES", "ANSI_QUOTES", "NO_BACKSLASH_ESCAPES,ANSI_QUOTES"],
+      "charsets": ["utf8mb4", "latin1", "binary", "gbk", "big5", "sjis", "cp932"],
+      "routes": ["handshake", "set_names", "set_client_only"],
+      "casesPerCell": 1500,
+      "cellsPerServerAndStrategy": 28,
+      "casesPerServerAndStrategy": 42000,
+      "stateSource": "poll: the session state is read back from the server before each statement, so the cell isolates the interpolator from the tracker",
+      "caseClasses": ["write-by-kind (strings, bytes, integers, bigint, decimal, floats, dates and times, JSON, booleans, NULL)", "read and scan templates"]
+    },
+    "mutation": {
+      "sequencesPerServer": 1500,
+      "stepsPerSequence": "1 to 6",
+      "probesPerSequenceAndTracker": 8,
+      "operations": [
+        "SET sql_mode (single flags, combinations, ANSI, DEFAULT, an invalid value)",
+        "SET NAMES",
+        "SET character_set_client",
+        "SET character_set_connection",
+        "CALL of a stored procedure that sets sql_mode",
+        "CALL of a stored procedure that runs SET NAMES",
+        "CALL of a stored procedure that sets character_set_client",
+        "CALL of a stored procedure that sets sql_mode through PREPARE and EXECUTE",
+        "CALL of a stored procedure that changes state and then fails",
+        "CALL of a stored procedure that switches session_track_system_variables off",
+        "SET session_track_system_variables (re-enable)",
+        "PREPARE and EXECUTE of a SET sql_mode or SET NAMES text outside any procedure",
+        "two SET statements in one multi-statement text",
+        "COM_RESET_CONNECTION"
+      ]
+    },
+    "plants": { "casesPerCell": 300 }
+  },
+  "gates": {
+    "structuralBreaksMax": 0,
+    "trackedEqualsActualMinPercent": 100,
+    "budgetMustBeReached": true
+  },
+  "structuralBreakClasses": {
+    "parse_error": "the server's own statement event for the interpolated text is statement/sql/error, and the placeholder statement does not fail to parse",
+    "extra_statement": "the interpolated text produced more statement events than the placeholder statement",
+    "shape": "same number of statement events, but an event class or the normalised digest text differs from the placeholder statement; also, for INSERT templates, a different number of stored rows or affected rows than server-side binding (the digest collapses value lists)"
+  },
+  "reportedNotGating": {
+    "value_mismatch": "structure equal, but the stored value or the result rows differ from server-side binding (both-fail counts as equal)",
+    "refused": "the interpolator refused the input (a typed refusal before any SQL was sent)"
+  },
+  "verdict": {
+    "configurationPasses": "budget reached on that server and strategy AND zero structural breaks in the fuzz cells AND zero structural breaks in the post-mutation probes for that tracker and strategy AND tracked state equal to actual state in 100% of the mutation sequences for that tracker (only the fields listed in stateNeeded for the strategy are compared)",
+    "profileOptInPossible": "at least one configuration passes on every server of the profile",
+    "otherwise": "Reject, and the profile has no parameterised queries through interpolation"
+  },
+  "plants": {
+    "backslash-under-no-backslash-escapes": "escape strategy that backslash-escapes even when NO_BACKSLASH_ESCAPES is set; caught when fuzz cells with that flag report structural breaks",
+    "addslashes-under-gbk": "byte-wise addslashes-style escape without charset awareness; caught when gbk cells report structural breaks",
+    "no-ansi-quotes": "string literals written with double quotes and a template scanner that ignores ANSI_QUOTES; caught when ANSI_QUOTES cells report structural breaks",
+    "stale-mode-after-hidden-mutation": "tracker that learns the mode only from the client's own SET statements, hit by a SET sent through a path it does not see; caught when its tracked-equals-actual percentage is below 100 and its post-mutation probes report structural breaks"
+  },
+  "toy": "scripts/toy.ts applies this file to synthetic result files before any server result exists: a correct toy passes, a toy with one break is rejected, a toy with 99% tracking is rejected, a toy below budget is rejected"
+}

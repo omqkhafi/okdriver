@@ -1,0 +1,265 @@
+{
+  "rulesSha256": "22637c49146d0613d0ec37d962fcb4c67f0e354dbeb10da8749339bfe9b12142",
+  "server": "ma1011",
+  "version": "5.5.5-10.11.20-MariaDB-ubu2204-log",
+  "settings": {
+    "historySize": "200",
+    "maxDigestLength": "8192",
+    "maxSqlTextLength": "8192"
+  },
+  "literalDigests": [
+    {
+      "literal": "1",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?"
+    },
+    {
+      "literal": "-5",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = - ? AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = - ? AND `b` = ?"
+    },
+    {
+      "literal": "NULL",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?"
+    },
+    {
+      "literal": "'a'",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?"
+    },
+    {
+      "literal": "X'61'",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = (unknown) AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?"
+    },
+    {
+      "literal": "1.5e0",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?"
+    },
+    {
+      "literal": "-1.5e0",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = - ? AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = - ? AND `b` = ?"
+    },
+    {
+      "literal": "_utf8mb4 X'61'",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = (_charset) (unknown) AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?"
+    },
+    {
+      "literal": "_binary X'61'",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = (_charset) (unknown) AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?"
+    },
+    {
+      "literal": "TRUE",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = TRUE AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = TRUE AND `b` = ?"
+    },
+    {
+      "literal": "0x61",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?"
+    },
+    {
+      "literal": "12345678901234567890",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?"
+    },
+    {
+      "literal": "'a' 'b'",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = ? ? AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = ? ? AND `b` = ?"
+    },
+    {
+      "literal": "N'a'",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?"
+    },
+    {
+      "literal": "b'101'",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = ? AND `b` = ?"
+    },
+    {
+      "literal": "DATE '2020-01-01'",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = DATE ? AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = DATE ? AND `b` = ?"
+    },
+    {
+      "literal": "(1)",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = (?) AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = (?) AND `b` = ?"
+    },
+    {
+      "literal": "1 OR 1=1",
+      "event": "statement/sql/select",
+      "errno": 0,
+      "raw": "SELECT `a` FROM `d1` WHERE `a` = ? OR ? = ? AND `b` = ?",
+      "normalised": "SELECT `a` FROM `d1` WHERE `a` = ? OR ? = ? AND `b` = ?"
+    },
+    {
+      "literal": "1) OR (1=1",
+      "event": "statement/sql/error",
+      "errno": 1064,
+      "raw": null,
+      "normalised": "<null>"
+    }
+  ],
+  "listContexts": [
+    {
+      "sql": "INSERT INTO d1 (a, b) VALUES (1, 2)",
+      "digest": "INSERT INTO `d1` ( `a` , `b` ) VALUES (...)"
+    },
+    {
+      "sql": "INSERT INTO d1 (a, b) VALUES (1, 2), (3, 4)",
+      "digest": "INSERT INTO `d1` ( `a` , `b` ) VALUES (...) /* , ... */"
+    },
+    {
+      "sql": "INSERT INTO d1 (a, b) VALUES (1, 2), (3, 4), (5, 6)",
+      "digest": "INSERT INTO `d1` ( `a` , `b` ) VALUES (...) /* , ... */"
+    },
+    {
+      "sql": "SELECT 1 FROM d1 WHERE a IN (1)",
+      "digest": "SELECT ? FROM `d1` WHERE `a` IN (?)"
+    },
+    {
+      "sql": "SELECT 1 FROM d1 WHERE a IN (1, 2)",
+      "digest": "SELECT ? FROM `d1` WHERE `a` IN (...)"
+    },
+    {
+      "sql": "SELECT 1 FROM d1 WHERE a IN (1, 2, 3, 4)",
+      "digest": "SELECT ? FROM `d1` WHERE `a` IN (...)"
+    },
+    {
+      "sql": "SELECT 1 FROM d1 WHERE a IN (1, 2, NOW())",
+      "digest": "SELECT ? FROM `d1` WHERE `a` IN ( ?, ... , NOW ( ) )"
+    }
+  ],
+  "multiStatement": {
+    "text": "SELECT 1 FROM d1 WHERE a = 'x' /*M*/; SELECT 2 /*M*/; DROP TABLE IF EXISTS zz /*M*/",
+    "statementEvents": [
+      {
+        "name": "statement/sql/select",
+        "digest": "SELECT ? FROM `d1` WHERE `a` = ? ;",
+        "errno": 0,
+        "sql": "SELECT 1 FROM d1 WHERE a = 'x' /*M*/; SELECT 2 /*M*/; DROP TABLE IF EXISTS zz /*M*/"
+      },
+      {
+        "name": "statement/sql/select",
+        "digest": "SELECT ? FROM `d1` WHERE `a` = ? ;",
+        "errno": 0,
+        "sql": "SELECT 2 /*M*/; DROP TABLE IF EXISTS zz /*M*/"
+      },
+      {
+        "name": "statement/sql/drop_table",
+        "digest": "SELECT ? FROM `d1` WHERE `a` = ? ;",
+        "errno": 0,
+        "sql": "DROP TABLE IF EXISTS zz /*M*/"
+      }
+    ],
+    "generalLogRows": [
+      {
+        "type": "Query",
+        "argument": "SELECT 1 FROM d1 WHERE a = 'x' /*M*/; SELECT 2 /*M*/; DROP TABLE IF EXISTS zz /*M*/"
+      }
+    ]
+  },
+  "parseError": {
+    "response": [
+      "err1064"
+    ],
+    "events": [
+      {
+        "name": "statement/sql/error",
+        "digest": null,
+        "errno": 1064,
+        "sql": "SELECT a FROM d1 WHERE a = 'x' AND b ="
+      }
+    ]
+  },
+  "preparedPath": {
+    "events": [
+      {
+        "name": "statement/com/Prepare",
+        "digest": null,
+        "errno": 0,
+        "sql": null
+      },
+      {
+        "name": "statement/sql/begin",
+        "digest": "BEGIN",
+        "errno": 0,
+        "sql": "BEGIN"
+      },
+      {
+        "name": "statement/com/Execute",
+        "digest": null,
+        "errno": 0,
+        "sql": null
+      },
+      {
+        "name": "statement/sql/rollback",
+        "digest": "ROLLBACK",
+        "errno": 0,
+        "sql": "ROLLBACK"
+      },
+      {
+        "name": "statement/com/Close stmt",
+        "digest": null,
+        "errno": 0,
+        "sql": null
+      }
+    ],
+    "generalLog": [
+      {
+        "type": "Execute",
+        "argument": "INSERT INTO d1 (a, b) VALUES ('x', NULL)"
+      },
+      {
+        "type": "Prepare",
+        "argument": "INSERT INTO d1 (a, b) VALUES (?, ?)"
+      }
+    ]
+  },
+  "statementDigestTextWithPlaceholder": {
+    "errno": 1305,
+    "message": "FUNCTION fs18probe.STATEMENT_DIGEST_TEXT does not exist"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "rulesSha256": "22637c49146d0613d0ec37d962fcb4c67f0e354dbeb10da8749339bfe9b12142",
+  "startedAt": "2026-12-02T12:58:44.181Z",
+  "server": "my84",
+  "profile": "mysql",
+  "version": "8.4.13",
+  "plant": "backslash-under-no-backslash-escapes",
+  "casesPerCell": 300,
+  "multiStatements": false,
+  "strategies": {
+    "escape": {
+      "cells": [
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "binary",
+          "cases": 300,
+          "refused": 17,
+          "refusedReasons": {
+            "non-finite float": 4,
+            "invalid decimal": 8,
+            "integer out of range": 5
+          },
+          "structural": {
+            "parse_error": 39,
+            "extra_statement": 0,
+            "shape": 2
+          },
+          "valueMismatch": 34,
+          "valueMismatchBy": {
+            "R3|text+time|1064/0": 1,
+            "R2|bytes+int|3854/0": 1,
+            "S9|date|1064/0": 1,
+            "W:text|int+text|1064/0": 5,
+            "S4|datetime|1064/0": 1,
+            "U3|int+null+text|1064/0": 1,
+            "R3|null+datetime|3854/0": 1,
+            "U2|int+text|0/0": 1,
+            "U3|int+bytes+text|0/0": 1,
+            "R2|datetime+int|1064/0": 1,
+            "R4|bytes|3854/0": 2,
+            "S2|json|0/0": 1,
+            "R5|json+text|1064/0": 1,
+            "R3|text+bytes|3854/0": 1,
+            "S2|datetime|1064/0": 1,
+            "R2|text+int|1064/0": 2,
+            "S3|time|1064/0": 1,
+            "R2|date+int|1064/0": 1,
+            "S2|date|1064/0": 1,
+            "R4|text|0/0": 1,
+            "S5|date|1064/0": 1,
+            "R3|time+json|1064/0": 1,
+            "R5|time+uint|1064/0": 1,
+            "R1|text|0/0": 1,
+            "S3|json|1064/0": 1,
+            "S5|time|1064/0": 1,
+            "R4|text|1064/0": 1,
+            "U3|int+bytes+text|1064/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id",
+              "sql": "53454c4543542069642046524f4d20667a5f726f7773205748455245207620494e2028274f756e696f6e3d5c725c27272c202731303a30303a30305c27204f52205c27315c273d5c27312729204f52444552204259206964",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v = ? OR id = ? ORDER BY id",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076203d20582744424338413327204f52206964203d2032204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT `id` FROM `fz_rows` WHERE `v` = ? OR `id` = ? ORDER BY `id`"
+              ],
+              "errsI": [
+                3854
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 41
+        }
+      ]
+    }
+  },
+  "finishedAt": "2026-12-02T12:58:49.692Z",
+  "samplesCompactedBy": "scripts/compact-results.ts"
+}

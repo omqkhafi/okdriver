@@ -1,0 +1,278 @@
+{
+  "rulesSha256": "22637c49146d0613d0ec37d962fcb4c67f0e354dbeb10da8749339bfe9b12142",
+  "server": "my97",
+  "version": "9.7.4",
+  "trackList": "sql_mode,character_set_client,character_set_connection",
+  "defaultTrackList": "time_zone,autocommit,character_set_client,character_set_results,character_set_connection",
+  "handshakeOkEntries": {},
+  "setSqlModeWithDefaultTracking": {
+    "entries": {},
+    "beforeLen": 0,
+    "kind": "ok"
+  },
+  "mechanisms": [
+    {
+      "name": "SET sql_mode",
+      "steps": [
+        "SET sql_mode='NO_BACKSLASH_ESCAPES'"
+      ],
+      "before": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "reportedPerStep": [
+        {
+          "sql_mode": "NO_BACKSLASH_ESCAPES"
+        }
+      ],
+      "errors": [],
+      "after": {
+        "sqlMode": "NO_BACKSLASH_ESCAPES",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "trackListAfter": "sql_mode,character_set_client,character_set_connection"
+    },
+    {
+      "name": "SET sql_mode=ANSI (composite)",
+      "steps": [
+        "SET sql_mode='ANSI'"
+      ],
+      "before": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "reportedPerStep": [
+        {
+          "sql_mode": "REAL_AS_FLOAT,PIPES_AS_CONCAT,ANSI_QUOTES,IGNORE_SPACE,ONLY_FULL_GROUP_BY,ANSI"
+        }
+      ],
+      "errors": [],
+      "after": {
+        "sqlMode": "REAL_AS_FLOAT,PIPES_AS_CONCAT,ANSI_QUOTES,IGNORE_SPACE,ONLY_FULL_GROUP_BY,ANSI",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "trackListAfter": "sql_mode,character_set_client,character_set_connection"
+    },
+    {
+      "name": "SET NAMES",
+      "steps": [
+        "SET NAMES gbk"
+      ],
+      "before": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "reportedPerStep": [
+        {
+          "character_set_client": "gbk",
+          "character_set_connection": "gbk"
+        }
+      ],
+      "errors": [],
+      "after": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "gbk",
+        "connCharset": "gbk"
+      },
+      "trackListAfter": "sql_mode,character_set_client,character_set_connection"
+    },
+    {
+      "name": "SET character_set_client only",
+      "steps": [
+        "SET character_set_client = big5"
+      ],
+      "before": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "reportedPerStep": [
+        {
+          "character_set_client": "big5"
+        }
+      ],
+      "errors": [],
+      "after": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "big5",
+        "connCharset": "utf8mb4"
+      },
+      "trackListAfter": "sql_mode,character_set_client,character_set_connection"
+    },
+    {
+      "name": "stored procedure sets sql_mode",
+      "steps": [
+        "CALL p_mode_nbe()"
+      ],
+      "before": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "reportedPerStep": [
+        {
+          "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+        }
+      ],
+      "errors": [],
+      "after": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "trackListAfter": "sql_mode,character_set_client,character_set_connection"
+    },
+    {
+      "name": "stored procedure runs SET NAMES",
+      "steps": [
+        "CALL p_names_gbk()"
+      ],
+      "before": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "reportedPerStep": [
+        {
+          "character_set_client": "utf8mb4",
+          "character_set_connection": "utf8mb4"
+        }
+      ],
+      "errors": [],
+      "after": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "trackListAfter": "sql_mode,character_set_client,character_set_connection"
+    },
+    {
+      "name": "stored procedure changes state, returns a row set, then fails",
+      "steps": [
+        "CALL p_err_names()"
+      ],
+      "before": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "reportedPerStep": [
+        {
+          "character_set_client": "sjis",
+          "character_set_connection": "sjis"
+        }
+      ],
+      "errors": [
+        1644
+      ],
+      "after": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "trackListAfter": "sql_mode,character_set_client,character_set_connection"
+    },
+    {
+      "name": "stored procedure switches session_track_system_variables off, then the client changes sql_mode",
+      "steps": [
+        "CALL p_track_off()",
+        "SET sql_mode='NO_BACKSLASH_ESCAPES'"
+      ],
+      "before": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "reportedPerStep": [
+        {},
+        {}
+      ],
+      "errors": [],
+      "after": {
+        "sqlMode": "NO_BACKSLASH_ESCAPES",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "trackListAfter": ""
+    },
+    {
+      "name": "PREPARE and EXECUTE of SET sql_mode",
+      "steps": [
+        "SET @d='SET SESSION sql_mode=''ANSI_QUOTES'''; PREPARE p FROM @d; EXECUTE p; DEALLOCATE PREPARE p"
+      ],
+      "before": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "reportedPerStep": [
+        {
+          "sql_mode": "ANSI_QUOTES"
+        }
+      ],
+      "errors": [],
+      "after": {
+        "sqlMode": "ANSI_QUOTES",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "trackListAfter": "sql_mode,character_set_client,character_set_connection"
+    },
+    {
+      "name": "SET sql_mode with an invalid value (ERR packet)",
+      "steps": [
+        "SET sql_mode='BOGUS'"
+      ],
+      "before": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "reportedPerStep": [
+        {}
+      ],
+      "errors": [
+        1231
+      ],
+      "after": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "trackListAfter": "sql_mode,character_set_client,character_set_connection"
+    },
+    {
+      "name": "COM_RESET_CONNECTION after SET NAMES gbk and SET sql_mode",
+      "steps": [
+        "(COM_RESET_CONNECTION)"
+      ],
+      "before": {
+        "sqlMode": "NO_BACKSLASH_ESCAPES",
+        "clientCharset": "gbk",
+        "connCharset": "gbk"
+      },
+      "reportedPerStep": [
+        {}
+      ],
+      "errors": [],
+      "after": {
+        "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "clientCharset": "utf8mb4",
+        "connCharset": "utf8mb4"
+      },
+      "trackListAfter": "time_zone,autocommit,character_set_client,character_set_results,character_set_connection"
+    }
+  ],
+  "initConnect": {
+    "handshakeOkEntries": {},
+    "actualAfterConnect": {
+      "sqlMode": "ANSI_QUOTES,NO_BACKSLASH_ESCAPES",
+      "clientCharset": "gbk"
+    }
+  }
+}

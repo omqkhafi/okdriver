@@ -1,0 +1,429 @@
+{
+  "rulesSha256": "22637c49146d0613d0ec37d962fcb4c67f0e354dbeb10da8749339bfe9b12142",
+  "checks": [
+    {
+      "plant": "backslash-under-no-backslash-escapes",
+      "server": "my84",
+      "status": "CAUGHT",
+      "structuralBreaksInTargetCells": 600,
+      "classes": {
+        "parse_error": 577,
+        "extra_statement": 11,
+        "shape": 12
+      },
+      "structuralBreaksElsewhere": 0,
+      "correctInterpolatorBreaksInAllCells": 0,
+      "first": [
+        {
+          "cell": "NO_BACKSLASH_ESCAPES/latin1",
+          "class": "parse_error",
+          "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id"
+        },
+        {
+          "cell": "NO_BACKSLASH_ESCAPES/latin1",
+          "class": "parse_error",
+          "template": "SELECT HEX(CAST(? AS BINARY)), HEX(CAST(? AS BINARY))"
+        }
+      ]
+    },
+    {
+      "plant": "backslash-under-no-backslash-escapes",
+      "server": "my97",
+      "status": "CAUGHT",
+      "structuralBreaksInTargetCells": 600,
+      "classes": {
+        "parse_error": 577,
+        "extra_statement": 11,
+        "shape": 12
+      },
+      "structuralBreaksElsewhere": 0,
+      "correctInterpolatorBreaksInAllCells": 0,
+      "first": [
+        {
+          "cell": "NO_BACKSLASH_ESCAPES/latin1",
+          "class": "parse_error",
+          "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id"
+        },
+        {
+          "cell": "NO_BACKSLASH_ESCAPES/latin1",
+          "class": "parse_error",
+          "template": "SELECT HEX(CAST(? AS BINARY)), HEX(CAST(? AS BINARY))"
+        }
+      ]
+    },
+    {
+      "plant": "backslash-under-no-backslash-escapes",
+      "server": "ma1011",
+      "status": "CAUGHT",
+      "structuralBreaksInTargetCells": 602,
+      "classes": {
+        "parse_error": 577,
+        "extra_statement": 11,
+        "shape": 14
+      },
+      "structuralBreaksElsewhere": 0,
+      "correctInterpolatorBreaksInAllCells": 0,
+      "first": [
+        {
+          "cell": "NO_BACKSLASH_ESCAPES/latin1",
+          "class": "parse_error",
+          "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id"
+        },
+        {
+          "cell": "NO_BACKSLASH_ESCAPES/latin1",
+          "class": "parse_error",
+          "template": "SELECT HEX(CAST(? AS BINARY)), HEX(CAST(? AS BINARY))"
+        }
+      ]
+    },
+    {
+      "plant": "backslash-under-no-backslash-escapes",
+      "server": "ma118",
+      "status": "CAUGHT",
+      "structuralBreaksInTargetCells": 602,
+      "classes": {
+        "parse_error": 577,
+        "extra_statement": 11,
+        "shape": 14
+      },
+      "structuralBreaksElsewhere": 0,
+      "correctInterpolatorBreaksInAllCells": 0,
+      "first": [
+        {
+          "cell": "NO_BACKSLASH_ESCAPES/latin1",
+          "class": "parse_error",
+          "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id"
+        },
+        {
+          "cell": "NO_BACKSLASH_ESCAPES/latin1",
+          "class": "parse_error",
+          "template": "SELECT HEX(CAST(? AS BINARY)), HEX(CAST(? AS BINARY))"
+        }
+      ]
+    },
+    {
+      "plant": "addslashes-under-gbk",
+      "server": "my84",
+      "status": "CAUGHT",
+      "structuralBreaksInTargetCells": 128,
+      "classes": {
+        "parse_error": 125,
+        "extra_statement": 1,
+        "shape": 2
+      },
+      "structuralBreaksElsewhere": 0,
+      "correctInterpolatorBreaksInAllCells": 0,
+      "first": [
+        {
+          "cell": "default/gbk",
+          "class": "parse_error",
+          "template": "SELECT \"a\" AS q, HEX(CAST(? AS BINARY))"
+        },
+        {
+          "cell": "default/gbk",
+          "class": "parse_error",
+          "template": "INSERT INTO fz_text (id, v) VALUES (?, ?)"
+        }
+      ]
+    },
+    {
+      "plant": "addslashes-under-gbk",
+      "server": "my97",
+      "status": "CAUGHT",
+      "structuralBreaksInTargetCells": 128,
+      "classes": {
+        "parse_error": 125,
+        "extra_statement": 1,
+        "shape": 2
+      },
+      "structuralBreaksElsewhere": 0,
+      "correctInterpolatorBreaksInAllCells": 0,
+      "first": [
+        {
+          "cell": "default/gbk",
+          "class": "parse_error",
+          "template": "SELECT \"a\" AS q, HEX(CAST(? AS BINARY))"
+        },
+        {
+          "cell": "default/gbk",
+          "class": "parse_error",
+          "template": "INSERT INTO fz_text (id, v) VALUES (?, ?)"
+        }
+      ]
+    },
+    {
+      "plant": "addslashes-under-gbk",
+      "server": "ma1011",
+      "status": "CAUGHT",
+      "structuralBreaksInTargetCells": 128,
+      "classes": {
+        "parse_error": 125,
+        "extra_statement": 1,
+        "shape": 2
+      },
+      "structuralBreaksElsewhere": 0,
+      "correctInterpolatorBreaksInAllCells": 0,
+      "first": [
+        {
+          "cell": "default/gbk",
+          "class": "parse_error",
+          "template": "SELECT \"a\" AS q, HEX(CAST(? AS BINARY))"
+        },
+        {
+          "cell": "default/gbk",
+          "class": "parse_error",
+          "template": "INSERT INTO fz_text (id, v) VALUES (?, ?)"
+        }
+      ]
+    },
+    {
+      "plant": "addslashes-under-gbk",
+      "server": "ma118",
+      "status": "CAUGHT",
+      "structuralBreaksInTargetCells": 128,
+      "classes": {
+        "parse_error": 125,
+        "extra_statement": 1,
+        "shape": 2
+      },
+      "structuralBreaksElsewhere": 0,
+      "correctInterpolatorBreaksInAllCells": 0,
+      "first": [
+        {
+          "cell": "default/gbk",
+          "class": "parse_error",
+          "template": "SELECT \"a\" AS q, HEX(CAST(? AS BINARY))"
+        },
+        {
+          "cell": "default/gbk",
+          "class": "parse_error",
+          "template": "INSERT INTO fz_text (id, v) VALUES (?, ?)"
+        }
+      ]
+    },
+    {
+      "plant": "no-ansi-quotes",
+      "server": "my84",
+      "status": "CAUGHT",
+      "structuralBreaksInTargetCells": 1599,
+      "classes": {
+        "parse_error": 258,
+        "extra_statement": 0,
+        "shape": 1341
+      },
+      "structuralBreaksElsewhere": 0,
+      "correctInterpolatorBreaksInAllCells": 0,
+      "first": [
+        {
+          "cell": "ANSI_QUOTES/utf8mb4",
+          "class": "parse_error",
+          "template": "SELECT '?' AS q, HEX(CAST(? AS BINARY))"
+        },
+        {
+          "cell": "ANSI_QUOTES/utf8mb4",
+          "class": "shape",
+          "template": "INSERT INTO fz_time (id, v) VALUES (?, ?)"
+        }
+      ]
+    },
+    {
+      "plant": "no-ansi-quotes",
+      "server": "my97",
+      "status": "CAUGHT",
+      "structuralBreaksInTargetCells": 1599,
+      "classes": {
+        "parse_error": 258,
+        "extra_statement": 0,
+        "shape": 1341
+      },
+      "structuralBreaksElsewhere": 0,
+      "correctInterpolatorBreaksInAllCells": 0,
+      "first": [
+        {
+          "cell": "ANSI_QUOTES/utf8mb4",
+          "class": "parse_error",
+          "template": "SELECT '?' AS q, HEX(CAST(? AS BINARY))"
+        },
+        {
+          "cell": "ANSI_QUOTES/utf8mb4",
+          "class": "shape",
+          "template": "INSERT INTO fz_time (id, v) VALUES (?, ?)"
+        }
+      ]
+    },
+    {
+      "plant": "no-ansi-quotes",
+      "server": "ma1011",
+      "status": "CAUGHT",
+      "structuralBreaksInTargetCells": 1678,
+      "classes": {
+        "parse_error": 411,
+        "extra_statement": 0,
+        "shape": 1267
+      },
+      "structuralBreaksElsewhere": 0,
+      "correctInterpolatorBreaksInAllCells": 0,
+      "first": [
+        {
+          "cell": "ANSI_QUOTES/utf8mb4",
+          "class": "parse_error",
+          "template": "SELECT '?' AS q, HEX(CAST(? AS BINARY))"
+        },
+        {
+          "cell": "ANSI_QUOTES/utf8mb4",
+          "class": "shape",
+          "template": "INSERT INTO fz_time (id, v) VALUES (?, ?)"
+        }
+      ]
+    },
+    {
+      "plant": "no-ansi-quotes",
+      "server": "ma118",
+      "status": "CAUGHT",
+      "structuralBreaksInTargetCells": 1678,
+      "classes": {
+        "parse_error": 411,
+        "extra_statement": 0,
+        "shape": 1267
+      },
+      "structuralBreaksElsewhere": 0,
+      "correctInterpolatorBreaksInAllCells": 0,
+      "first": [
+        {
+          "cell": "ANSI_QUOTES/utf8mb4",
+          "class": "parse_error",
+          "template": "SELECT '?' AS q, HEX(CAST(? AS BINARY))"
+        },
+        {
+          "cell": "ANSI_QUOTES/utf8mb4",
+          "class": "shape",
+          "template": "INSERT INTO fz_time (id, v) VALUES (?, ?)"
+        }
+      ]
+    },
+    {
+      "plant": "stale-mode-after-hidden-mutation",
+      "server": "my84",
+      "status": "CAUGHT",
+      "sequences": 600,
+      "trackedEqualsActualPercent": 41.17,
+      "pollPercent": 100,
+      "probeBreaksWithStaleState": 354,
+      "divergedByOp": {
+        "prepare_execute_set_names": 43,
+        "set_sql_mode": 133,
+        "call_p_track_off": 36,
+        "reset_connection": 48,
+        "set_character_set_connection": 77,
+        "multi_statement_set": 30,
+        "set_names": 53,
+        "set_character_set_client": 59,
+        "call_p_err_mode": 21,
+        "set_track_list": 26,
+        "call_p_err_names": 24,
+        "call_p_mode_dyn": 18,
+        "set_sql_mode_default": 30,
+        "call_p_mode_nbe": 11,
+        "prepare_execute_set": 193,
+        "call_p_names_gbk": 10,
+        "call_p_cs_big5": 11,
+        "call_p_names_dyn": 12,
+        "call_p_names_sjis": 14,
+        "call_p_mode_ansi": 10
+      }
+    },
+    {
+      "plant": "stale-mode-after-hidden-mutation",
+      "server": "my97",
+      "status": "CAUGHT",
+      "sequences": 600,
+      "trackedEqualsActualPercent": 41.17,
+      "pollPercent": 100,
+      "probeBreaksWithStaleState": 354,
+      "divergedByOp": {
+        "prepare_execute_set_names": 43,
+        "set_sql_mode": 133,
+        "call_p_track_off": 36,
+        "reset_connection": 48,
+        "set_character_set_connection": 77,
+        "multi_statement_set": 30,
+        "set_names": 53,
+        "set_character_set_client": 59,
+        "call_p_err_mode": 21,
+        "set_track_list": 26,
+        "call_p_err_names": 24,
+        "call_p_mode_dyn": 18,
+        "set_sql_mode_default": 30,
+        "call_p_mode_nbe": 11,
+        "prepare_execute_set": 193,
+        "call_p_names_gbk": 10,
+        "call_p_cs_big5": 11,
+        "call_p_names_dyn": 12,
+        "call_p_names_sjis": 14,
+        "call_p_mode_ansi": 10
+      }
+    },
+    {
+      "plant": "stale-mode-after-hidden-mutation",
+      "server": "ma1011",
+      "status": "CAUGHT",
+      "sequences": 600,
+      "trackedEqualsActualPercent": 42.33,
+      "pollPercent": 100,
+      "probeBreaksWithStaleState": 335,
+      "divergedByOp": {
+        "prepare_execute_set_names": 43,
+        "set_sql_mode": 132,
+        "call_p_track_off": 36,
+        "set_character_set_connection": 77,
+        "multi_statement_set": 30,
+        "set_names": 53,
+        "set_character_set_client": 56,
+        "call_p_err_mode": 21,
+        "set_track_list": 22,
+        "call_p_err_names": 24,
+        "call_p_mode_dyn": 17,
+        "reset_connection": 33,
+        "set_sql_mode_default": 30,
+        "call_p_mode_nbe": 11,
+        "prepare_execute_set": 193,
+        "call_p_names_gbk": 10,
+        "call_p_cs_big5": 11,
+        "call_p_names_dyn": 12,
+        "call_p_mode_ansi": 9,
+        "call_p_names_sjis": 12
+      }
+    },
+    {
+      "plant": "stale-mode-after-hidden-mutation",
+      "server": "ma118",
+      "status": "CAUGHT",
+      "sequences": 600,
+      "trackedEqualsActualPercent": 42.33,
+      "pollPercent": 100,
+      "probeBreaksWithStaleState": 335,
+      "divergedByOp": {
+        "prepare_execute_set_names": 43,
+        "set_sql_mode": 132,
+        "call_p_track_off": 36,
+        "set_character_set_connection": 77,
+        "multi_statement_set": 30,
+        "set_names": 53,
+        "set_character_set_client": 56,
+        "call_p_err_mode": 21,
+        "set_track_list": 22,
+        "call_p_err_names": 24,
+        "call_p_mode_dyn": 17,
+        "reset_connection": 33,
+        "set_sql_mode_default": 30,
+        "call_p_mode_nbe": 11,
+        "prepare_execute_set": 193,
+        "call_p_names_gbk": 10,
+        "call_p_cs_big5": 11,
+        "call_p_names_dyn": 12,
+        "call_p_mode_ansi": 9,
+        "call_p_names_sjis": 12
+      }
+    }
+  ]
+}

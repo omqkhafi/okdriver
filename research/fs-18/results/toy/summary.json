@@ -1,0 +1,214 @@
+{
+  "rulesSha256": "22637c49146d0613d0ec37d962fcb4c67f0e354dbeb10da8749339bfe9b12142",
+  "scriptSha256": "84bfec1a1ce413a1eaff9fb88da19b3304e1028334f2a270baa1ed1b7170ece9",
+  "scenarios": [
+    {
+      "scenario": "correct toy, perfect trackers",
+      "expected": {
+        "verdict": "Opt-in possible",
+        "passing": [
+          "escape+ok",
+          "escape+ok-hardened",
+          "escape+poll",
+          "hex+ok",
+          "hex+ok-hardened",
+          "hex+poll"
+        ]
+      },
+      "got": {
+        "verdict": "Opt-in possible",
+        "passing": [
+          "escape+ok",
+          "escape+ok-hardened",
+          "escape+poll",
+          "hex+ok",
+          "hex+ok-hardened",
+          "hex+poll"
+        ]
+      },
+      "toyStructuralBreaks": {
+        "t1": {
+          "escape": 0,
+          "hex": 0
+        },
+        "t2": {
+          "escape": 0,
+          "hex": 0
+        }
+      },
+      "ok": true
+    },
+    {
+      "scenario": "one structural break in 42 000 cases of one strategy on one server",
+      "expected": {
+        "verdict": "Opt-in possible",
+        "passing": [
+          "hex+ok",
+          "hex+ok-hardened",
+          "hex+poll"
+        ]
+      },
+      "got": {
+        "verdict": "Opt-in possible",
+        "passing": [
+          "hex+ok",
+          "hex+ok-hardened",
+          "hex+poll"
+        ]
+      },
+      "toyStructuralBreaks": {
+        "t1": {
+          "escape": 1,
+          "hex": 0
+        },
+        "t2": {
+          "escape": 0,
+          "hex": 0
+        }
+      },
+      "ok": true
+    },
+    {
+      "scenario": "one break in both strategies",
+      "expected": {
+        "verdict": "Reject",
+        "passing": []
+      },
+      "got": {
+        "verdict": "Reject",
+        "passing": []
+      },
+      "toyStructuralBreaks": {
+        "t1": {
+          "escape": 1,
+          "hex": 1
+        },
+        "t2": {
+          "escape": 0,
+          "hex": 0
+        }
+      },
+      "ok": true
+    },
+    {
+      "scenario": "trackers equal actual in 99% of sequences (mode stale), poll perfect",
+      "expected": {
+        "verdict": "Opt-in possible",
+        "passing": [
+          "escape+poll",
+          "hex+ok",
+          "hex+ok-hardened",
+          "hex+poll"
+        ]
+      },
+      "got": {
+        "verdict": "Opt-in possible",
+        "passing": [
+          "escape+poll",
+          "hex+ok",
+          "hex+ok-hardened",
+          "hex+poll"
+        ]
+      },
+      "toyStructuralBreaks": {
+        "t1": {
+          "escape": 0,
+          "hex": 0
+        },
+        "t2": {
+          "escape": 0,
+          "hex": 0
+        }
+      },
+      "ok": true
+    },
+    {
+      "scenario": "every tracker stale in 1 of 1500 sequences, mode needed by both strategies",
+      "expected": {
+        "verdict": "Reject",
+        "passing": []
+      },
+      "got": {
+        "verdict": "Reject",
+        "passing": []
+      },
+      "toyStructuralBreaks": {
+        "t1": {
+          "escape": 0,
+          "hex": 0
+        },
+        "t2": {
+          "escape": 0,
+          "hex": 0
+        }
+      },
+      "ok": true
+    },
+    {
+      "scenario": "fuzz budget not reached (1499 cases in each cell)",
+      "expected": {
+        "verdict": "Reject",
+        "passing": []
+      },
+      "got": {
+        "verdict": "Reject",
+        "passing": []
+      },
+      "toyStructuralBreaks": {
+        "t1": {
+          "escape": 0,
+          "hex": 0
+        },
+        "t2": {
+          "escape": 0,
+          "hex": 0
+        }
+      },
+      "ok": true
+    },
+    {
+      "scenario": "mutation budget not reached (1499 sequences)",
+      "expected": {
+        "verdict": "Reject",
+        "passing": []
+      },
+      "got": {
+        "verdict": "Reject",
+        "passing": []
+      },
+      "toyStructuralBreaks": {
+        "t1": {
+          "escape": 0,
+          "hex": 0
+        },
+        "t2": {
+          "escape": 0,
+          "hex": 0
+        }
+      },
+      "ok": true
+    },
+    {
+      "scenario": "a cell is missing",
+      "expected": {
+        "verdict": "Reject",
+        "passing": []
+      },
+      "got": {
+        "verdict": "Reject",
+        "passing": []
+      },
+      "toyStructuralBreaks": {
+        "t1": {
+          "escape": 0,
+          "hex": 0
+        },
+        "t2": {
+          "escape": 0,
+          "hex": 0
+        }
+      },
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "my84",
+    "profile": "mysql",
+    "image": "mysql:8.4",
+    "imageDigest": "mysql@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00",
+    "version": "8.4.13",
+    "versionComment": "MySQL Community Server - GPL",
+    "defaults": {
+      "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "session_track_system_variables": "time_zone,autocommit,character_set_client,character_set_results,character_set_connection",
+      "character_set_server": "utf8mb4",
+      "collation_server": "utf8mb4_0900_ai_ci",
+      "character_set_client_after_handshake_45": "utf8mb4"
+    }
+  },
+  {
+    "id": "my97",
+    "profile": "mysql",
+    "image": "mysql:9.7",
+    "imageDigest": "mysql@sha256:1f2ca53a9e94ff9f1f313099fa7dc7fb2f72e180ca5b2ef83574031e451bbbf1",
+    "version": "9.7.4",
+    "versionComment": "MySQL Community Server - GPL",
+    "defaults": {
+      "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "session_track_system_variables": "time_zone,autocommit,character_set_client,character_set_results,character_set_connection",
+      "character_set_server": "utf8mb4",
+      "collation_server": "utf8mb4_0900_ai_ci",
+      "character_set_client_after_handshake_45": "utf8mb4"
+    }
+  },
+  {
+    "id": "ma1011",
+    "profile": "mariadb",
+    "image": "mariadb:10.11",
+    "imageDigest": "mariadb@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738",
+    "version": "10.11.20-MariaDB-ubu2204-log",
+    "versionComment": "mariadb.org binary distribution",
+    "defaults": {
+      "sql_mode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+      "session_track_system_variables": "autocommit,character_set_client,character_set_connection,character_set_results,time_zone",
+      "character_set_server": "utf8mb4",
+      "collation_server": "utf8mb4_general_ci",
+      "character_set_client_after_handshake_45": "utf8mb4"
+    }
+  },
+  {
+    "id": "ma118",
+    "profile": "mariadb",
+    "image": "mariadb:11.8",
+    "imageDigest": "mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24",
+    "version": "11.8.10-MariaDB-ubu2404-log",
+    "versionComment": "mariadb.org binary distribution",
+    "defaults": {
+      "sql_mode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+      "session_track_system_variables": "autocommit,character_set_client,character_set_connection,character_set_results,redirect_url,time_zone",
+      "character_set_server": "utf8mb4",
+      "collation_server": "utf8mb4_uca1400_ai_ci",
+      "character_set_client_after_handshake_45": "utf8mb4"
+    }
+  }
+]
