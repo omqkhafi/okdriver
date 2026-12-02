@@ -5,10 +5,9 @@
    "variant": "inferred",
    "valid": false,
    "invalidReasons": [
-    "inferred/1000/cold-default: cell did not finish but the config is not marked timed out",
-    "inferred/1000/cold-single: cell did not finish but the config is not marked timed out",
-    "inferred/1000/warm-default: cell did not finish but the config is not marked timed out",
-    "inferred/1000/warm-single: cell did not finish but the config is not marked timed out"
+    "inferred/1000: the measured program has 11 diagnostics (the compiler did not accept it)",
+    "inferred/1000: collapse check failed (-1 diagnostics)",
+    "inferred/1000: trace runs did not finish (expression gate not measured)"
    ],
    "gates": [],
    "withinBudget": null
@@ -93,10 +92,9 @@
   }
  ],
  "invalidReasons": [
-  "inferred/1000/cold-default: cell did not finish but the config is not marked timed out",
-  "inferred/1000/cold-single: cell did not finish but the config is not marked timed out",
-  "inferred/1000/warm-default: cell did not finish but the config is not marked timed out",
-  "inferred/1000/warm-single: cell did not finish but the config is not marked timed out"
+  "inferred/1000: the measured program has 11 diagnostics (the compiler did not accept it)",
+  "inferred/1000: collapse check failed (-1 diagnostics)",
+  "inferred/1000: trace runs did not finish (expression gate not measured)"
  ],
  "reading500": {
   "note": "not the frozen rule: the 1000-table gates (ratio, expression1000) are left out",
