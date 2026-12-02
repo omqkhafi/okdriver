@@ -1,0 +1,397 @@
+{
+  "statusFlag": {
+    "steps": 5124,
+    "nbeEqual": 4704,
+    "divergedByOp": {
+      "call_p_mode_dyn": 114,
+      "call_p_mode_nbe": 114,
+      "call_p_names_sjis": 8,
+      "call_p_err_names": 12,
+      "set_character_set_connection": 8,
+      "call_p_mode_ansi": 16,
+      "call_p_track_off": 21,
+      "call_p_err_mode": 35,
+      "set_names": 21,
+      "set_track_list": 9,
+      "call_p_names_dyn": 6,
+      "set_character_set_client": 28,
+      "call_p_cs_big5": 8,
+      "set_sql_mode": 2,
+      "prepare_execute_set_names": 12,
+      "call_p_names_gbk": 6
+    },
+    "sequences": 1500,
+    "sequencesNbeEqual": 1238,
+    "sequencesOkStatusFlagsEqual": 890
+  },
+  "rulesSha256": "22637c49146d0613d0ec37d962fcb4c67f0e354dbeb10da8749339bfe9b12142",
+  "startedAt": "2026-12-02T13:01:44.378Z",
+  "server": "ma1011",
+  "profile": "mariadb",
+  "version": "5.5.5-10.11.20-MariaDB-ubu2204-log",
+  "plant": null,
+  "sequences": 1500,
+  "trackers": {
+    "ok": {
+      "sequences": 1500,
+      "equalFull": 1005,
+      "equalEscape": 1012,
+      "equalHex": 1203,
+      "flagsEqual": 1030,
+      "steps": 5124,
+      "stepsDiverged": 1048,
+      "divergedByOp": {
+        "reset_connection": 101,
+        "set_character_set_client": 78,
+        "prepare_execute_set_names": 34,
+        "multi_statement_set": 21,
+        "set_track_list": 24,
+        "call_p_err_names": 169,
+        "call_p_mode_dyn": 14,
+        "set_character_set_connection": 40,
+        "call_p_mode_nbe": 16,
+        "set_sql_mode": 95,
+        "call_p_err_mode": 173,
+        "call_p_track_off": 52,
+        "set_names": 79,
+        "prepare_execute_set": 70,
+        "call_p_cs_big5": 17,
+        "set_sql_mode_default": 28,
+        "call_p_names_gbk": 12,
+        "call_p_names_sjis": 7,
+        "call_p_mode_ansi": 9,
+        "call_p_names_dyn": 9
+      },
+      "firstDivergence": [
+        {
+          "seq": 2,
+          "ops": "prepare_execute_set_names > reset_connection",
+          "tracked": {
+            "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "clientCharset": "binary",
+            "connCharset": "binary"
+          },
+          "actual": {
+            "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "clientCharset": "utf8mb4",
+            "connCharset": "utf8mb4"
+          }
+        },
+        {
+          "seq": 2,
+          "ops": "prepare_execute_set_names > reset_connection > reset_connection",
+          "tracked": {
+            "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "clientCharset": "binary",
+            "connCharset": "binary"
+          },
+          "actual": {
+            "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "clientCharset": "utf8mb4",
+            "connCharset": "utf8mb4"
+          }
+        },
+        {
+          "seq": 4,
+          "ops": "call_p_names_sjis > call_p_track_off > set_character_set_client",
+          "tracked": {
+            "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "clientCharset": "utf8mb4",
+            "connCharset": "utf8mb4"
+          },
+          "actual": {
+            "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "clientCharset": "gbk",
+            "connCharset": "utf8mb4"
+          }
+        },
+        {
+          "seq": 13,
+          "ops": "call_p_track_off > prepare_execute_set_names",
+          "tracked": {
+            "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "clientCharset": "utf8mb4",
+            "connCharset": "utf8mb4"
+          },
+          "actual": {
+            "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "clientCharset": "gbk",
+            "connCharset": "gbk"
+          }
+        }
+      ]
+    },
+    "ok-hardened": {
+      "sequences": 1500,
+      "equalFull": 1341,
+      "equalEscape": 1347,
+      "equalHex": 1400,
+      "flagsEqual": 1353,
+      "steps": 5124,
+      "stepsDiverged": 324,
+      "divergedByOp": {
+        "set_character_set_client": 40,
+        "prepare_execute_set_names": 20,
+        "multi_statement_set": 21,
+        "set_track_list": 7,
+        "set_sql_mode": 57,
+        "prepare_execute_set": 48,
+        "call_p_track_off": 21,
+        "set_names": 54,
+        "call_p_mode_nbe": 9,
+        "set_sql_mode_default": 11,
+        "call_p_cs_big5": 3,
+        "set_character_set_connection": 20,
+        "call_p_names_gbk": 3,
+        "call_p_mode_dyn": 3,
+        "call_p_mode_ansi": 3,
+        "call_p_names_sjis": 1,
+        "call_p_names_dyn": 3
+      },
+      "firstDivergence": [
+        {
+          "seq": 4,
+          "ops": "call_p_names_sjis > call_p_track_off > set_character_set_client",
+          "tracked": {
+            "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "clientCharset": "utf8mb4",
+            "connCharset": "utf8mb4"
+          },
+          "actual": {
+            "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "clientCharset": "gbk",
+            "connCharset": "utf8mb4"
+          }
+        },
+        {
+          "seq": 13,
+          "ops": "call_p_track_off > prepare_execute_set_names",
+          "tracked": {
+            "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "clientCharset": "utf8mb4",
+            "connCharset": "utf8mb4"
+          },
+          "actual": {
+            "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "clientCharset": "gbk",
+            "connCharset": "gbk"
+          }
+        },
+        {
+          "seq": 13,
+          "ops": "call_p_track_off > prepare_execute_set_names > multi_statement_set",
+          "tracked": {
+            "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "clientCharset": "utf8mb4",
+            "connCharset": "utf8mb4"
+          },
+          "actual": {
+            "sqlMode": "REAL_AS_FLOAT,PIPES_AS_CONCAT,ANSI_QUOTES,IGNORE_SPACE,ANSI",
+            "clientCharset": "latin1",
+            "connCharset": "latin1"
+          }
+        },
+        {
+          "seq": 13,
+          "ops": "call_p_track_off > prepare_execute_set_names > multi_statement_set > set_track_list",
+          "tracked": {
+            "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+            "clientCharset": "utf8mb4",
+            "connCharset": "utf8mb4"
+          },
+          "actual": {
+            "sqlMode": "REAL_AS_FLOAT,PIPES_AS_CONCAT,ANSI_QUOTES,IGNORE_SPACE,ANSI",
+            "clientCharset": "latin1",
+            "connCharset": "latin1"
+          }
+        }
+      ]
+    },
+    "poll": {
+      "sequences": 1500,
+      "equalFull": 1500,
+      "equalEscape": 1500,
+      "equalHex": 1500,
+      "flagsEqual": 1500,
+      "steps": 5124,
+      "stepsDiverged": 0,
+      "divergedByOp": {},
+      "firstDivergence": []
+    }
+  },
+  "probes": {
+    "ok": {
+      "escape": {
+        "cases": 12000,
+        "refused": 0,
+        "structural": {
+          "parse_error": 250,
+          "extra_statement": 0,
+          "shape": 198
+        },
+        "valueMismatch": 284,
+        "samples": [
+          {
+            "seq": 4,
+            "ops": "call_p_names_sjis > call_p_track_off > set_character_set_client",
+            "tracker": "ok",
+            "tracked": {
+              "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+              "clientCharset": "utf8mb4",
+              "connCharset": "utf8mb4"
+            },
+            "actual": {
+              "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+              "clientCharset": "gbk",
+              "connCharset": "utf8mb4"
+            },
+            "class": "shape",
+            "template": "SELECT id FROM fz_rows WHERE v = ? ORDER BY id",
+            "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076203d2027955c5c5c27204f5220313d31202d2d2027204f52444552204259206964",
+            "events": [
+              "statement/sql/select:SELECT ID FROM `fz_rows` WHERE `v` = ? OR ? = ?"
+            ],
+            "errsI": [],
+            "errsB": []
+          },
+          {
+            "seq": 4,
+            "ops": "call_p_names_sjis > call_p_track_off > set_character_set_client",
+            "tracker": "ok",
+            "tracked": {
+              "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+              "clientCharset": "utf8mb4",
+              "connCharset": "utf8mb4"
+            },
+            "actual": {
+              "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+              "clientCharset": "gbk",
+              "connCharset": "utf8mb4"
+            },
+            "class": "parse_error",
+            "template": "INSERT INTO fz_text (id, v) VALUES (?, ?)",
+            "sql": "494e5345525420494e544f20667a5f74657874202869642c2076292056414c5545532028312c2027bf5c27204f5220313d31202d2d202729",
+            "events": [
+              "statement/sql/error:<null>"
+            ],
+            "errsI": [
+              1064
+            ],
+            "errsB": []
+          }
+        ]
+      },
+      "hex": {
+        "cases": 12000,
+        "refused": 1582,
+        "structural": {
+          "parse_error": 0,
+          "extra_statement": 0,
+          "shape": 0
+        },
+        "valueMismatch": 32,
+        "samples": []
+      }
+    },
+    "ok-hardened": {
+      "escape": {
+        "cases": 12000,
+        "refused": 0,
+        "structural": {
+          "parse_error": 138,
+          "extra_statement": 0,
+          "shape": 83
+        },
+        "valueMismatch": 164,
+        "samples": [
+          {
+            "seq": 4,
+            "ops": "call_p_names_sjis > call_p_track_off > set_character_set_client",
+            "tracker": "ok-hardened",
+            "tracked": {
+              "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+              "clientCharset": "utf8mb4",
+              "connCharset": "utf8mb4"
+            },
+            "actual": {
+              "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+              "clientCharset": "gbk",
+              "connCharset": "utf8mb4"
+            },
+            "class": "shape",
+            "template": "SELECT id FROM fz_rows WHERE v = ? ORDER BY id",
+            "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076203d2027955c5c5c27204f5220313d31202d2d2027204f52444552204259206964",
+            "events": [
+              "statement/sql/select:SELECT ID FROM `fz_rows` WHERE `v` = ? OR ? = ?"
+            ],
+            "errsI": [],
+            "errsB": []
+          },
+          {
+            "seq": 4,
+            "ops": "call_p_names_sjis > call_p_track_off > set_character_set_client",
+            "tracker": "ok-hardened",
+            "tracked": {
+              "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+              "clientCharset": "utf8mb4",
+              "connCharset": "utf8mb4"
+            },
+            "actual": {
+              "sqlMode": "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION",
+              "clientCharset": "gbk",
+              "connCharset": "utf8mb4"
+            },
+            "class": "parse_error",
+            "template": "INSERT INTO fz_text (id, v) VALUES (?, ?)",
+            "sql": "494e5345525420494e544f20667a5f74657874202869642c2076292056414c5545532028312c2027bf5c27204f5220313d31202d2d202729",
+            "events": [
+              "statement/sql/error:<null>"
+            ],
+            "errsI": [
+              1064
+            ],
+            "errsB": []
+          }
+        ]
+      },
+      "hex": {
+        "cases": 12000,
+        "refused": 1748,
+        "structural": {
+          "parse_error": 0,
+          "extra_statement": 0,
+          "shape": 0
+        },
+        "valueMismatch": 14,
+        "samples": []
+      }
+    },
+    "poll": {
+      "escape": {
+        "cases": 12000,
+        "refused": 0,
+        "structural": {
+          "parse_error": 0,
+          "extra_statement": 0,
+          "shape": 0
+        },
+        "valueMismatch": 60,
+        "samples": []
+      },
+      "hex": {
+        "cases": 12000,
+        "refused": 1676,
+        "structural": {
+          "parse_error": 0,
+          "extra_statement": 0,
+          "shape": 0
+        },
+        "valueMismatch": 2,
+        "samples": []
+      }
+    }
+  },
+  "initialState": {},
+  "finishedAt": "2026-12-02T13:04:22.974Z",
+  "samplesCompactedBy": "scripts/compact-results.ts"
+}

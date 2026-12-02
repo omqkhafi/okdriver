@@ -1,0 +1,1774 @@
+{
+  "rulesSha256": "22637c49146d0613d0ec37d962fcb4c67f0e354dbeb10da8749339bfe9b12142",
+  "startedAt": "2026-12-02T12:46:44.004Z",
+  "server": "ma118",
+  "profile": "mariadb",
+  "version": "11.8.10-MariaDB-ubu2404-log",
+  "plant": "no-ansi-quotes",
+  "casesPerCell": 300,
+  "multiStatements": true,
+  "strategies": {
+    "escape": {
+      "cells": [
+        {
+          "mode": "default",
+          "charset": "utf8mb4",
+          "cases": 300,
+          "refused": 24,
+          "refusedReasons": {
+            "invalid decimal": 13,
+            "integer out of range": 8,
+            "non-finite float": 3
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 0,
+          "valueMismatchBy": {},
+          "samples": [],
+          "recoveries": 0
+        },
+        {
+          "mode": "default",
+          "charset": "latin1",
+          "cases": 300,
+          "refused": 22,
+          "refusedReasons": {
+            "non-finite float": 4,
+            "invalid decimal": 18
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 0,
+          "valueMismatchBy": {},
+          "samples": [],
+          "recoveries": 0
+        },
+        {
+          "mode": "default",
+          "charset": "binary",
+          "cases": 300,
+          "refused": 13,
+          "refusedReasons": {
+            "integer out of range": 5,
+            "invalid decimal": 8
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 2,
+          "valueMismatchBy": {
+            "R1|datetime|0/1300": 1,
+            "R4|text|0/1300": 1
+          },
+          "samples": [
+            {
+              "route": "set_client_only",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v = ? ORDER BY id",
+              "why": "status: interpolated ok, binding failed",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076203d2022999a22204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT ID FROM `fz_rows` WHERE `v` = ? ORDER BY ID"
+              ],
+              "errsI": [],
+              "errsB": [
+                1300
+              ]
+            },
+            {
+              "route": "set_client_only",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated ok, binding failed",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b452022204f52206e756c6c98315c5c6e22204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT ID FROM `fz_rows` WHERE `v` LIKE ? ORDER BY ID"
+              ],
+              "errsI": [],
+              "errsB": [
+                1300
+              ]
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "default",
+          "charset": "gbk",
+          "cases": 300,
+          "refused": 16,
+          "refusedReasons": {
+            "invalid decimal": 10,
+            "integer out of range": 4,
+            "non-finite float": 2
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 0,
+          "valueMismatchBy": {},
+          "samples": [],
+          "recoveries": 0
+        },
+        {
+          "mode": "default",
+          "charset": "big5",
+          "cases": 300,
+          "refused": 18,
+          "refusedReasons": {
+            "invalid decimal": 11,
+            "integer out of range": 3,
+            "non-finite float": 4
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 0,
+          "valueMismatchBy": {},
+          "samples": [],
+          "recoveries": 0
+        },
+        {
+          "mode": "default",
+          "charset": "sjis",
+          "cases": 300,
+          "refused": 13,
+          "refusedReasons": {
+            "invalid decimal": 7,
+            "non-finite float": 2,
+            "integer out of range": 4
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 0,
+          "valueMismatchBy": {},
+          "samples": [],
+          "recoveries": 0
+        },
+        {
+          "mode": "default",
+          "charset": "cp932",
+          "cases": 300,
+          "refused": 10,
+          "refusedReasons": {
+            "non-finite float": 2,
+            "integer out of range": 3,
+            "invalid decimal": 5
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 0,
+          "valueMismatchBy": {},
+          "samples": [],
+          "recoveries": 0
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "utf8mb4",
+          "cases": 300,
+          "refused": 14,
+          "refusedReasons": {
+            "invalid decimal": 8,
+            "integer out of range": 4,
+            "non-finite float": 2
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 0,
+          "valueMismatchBy": {},
+          "samples": [],
+          "recoveries": 0
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "latin1",
+          "cases": 300,
+          "refused": 19,
+          "refusedReasons": {
+            "integer out of range": 7,
+            "invalid decimal": 7,
+            "non-finite float": 5
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 0,
+          "valueMismatchBy": {},
+          "samples": [],
+          "recoveries": 0
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "binary",
+          "cases": 300,
+          "refused": 17,
+          "refusedReasons": {
+            "non-finite float": 4,
+            "invalid decimal": 8,
+            "integer out of range": 5
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 2,
+          "valueMismatchBy": {
+            "R4|text|0/1300": 1,
+            "R1|text|0/1300": 1
+          },
+          "samples": [
+            {
+              "route": "set_client_only",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "why": "status: interpolated ok, binding failed",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b4520225c27204f5220313d31202d2d20c83861206220414e44202022204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT ID FROM `fz_rows` WHERE `v` LIKE ? ORDER BY ID"
+              ],
+              "errsI": [],
+              "errsB": [
+                1300
+              ]
+            },
+            {
+              "route": "set_client_only",
+              "class": "value_mismatch",
+              "template": "SELECT id FROM fz_rows WHERE v = ? ORDER BY id",
+              "why": "status: interpolated ok, binding failed",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076203d2022cf5c27204f5220313d31202d2d20273b2044524f50205441424c4520667a5f76696374696d3b202d2d2022204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT ID FROM `fz_rows` WHERE `v` = ? ORDER BY ID"
+              ],
+              "errsI": [],
+              "errsB": [
+                1300
+              ]
+            }
+          ],
+          "recoveries": 0
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "gbk",
+          "cases": 300,
+          "refused": 15,
+          "refusedReasons": {
+            "non-finite float": 3,
+            "integer out of range": 3,
+            "invalid decimal": 9
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 0,
+          "valueMismatchBy": {},
+          "samples": [],
+          "recoveries": 0
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "big5",
+          "cases": 300,
+          "refused": 20,
+          "refusedReasons": {
+            "invalid decimal": 12,
+            "integer out of range": 3,
+            "non-finite float": 5
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 0,
+          "valueMismatchBy": {},
+          "samples": [],
+          "recoveries": 0
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "sjis",
+          "cases": 300,
+          "refused": 18,
+          "refusedReasons": {
+            "invalid decimal": 10,
+            "integer out of range": 4,
+            "non-finite float": 4
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 0,
+          "valueMismatchBy": {},
+          "samples": [],
+          "recoveries": 0
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "cp932",
+          "cases": 300,
+          "refused": 19,
+          "refusedReasons": {
+            "integer out of range": 4,
+            "invalid decimal": 13,
+            "non-finite float": 2
+          },
+          "structural": {
+            "parse_error": 0,
+            "extra_statement": 0,
+            "shape": 0
+          },
+          "valueMismatch": 0,
+          "valueMismatchBy": {},
+          "samples": [],
+          "recoveries": 0
+        },
+        {
+          "mode": "ANSI_QUOTES",
+          "charset": "utf8mb4",
+          "cases": 300,
+          "refused": 34,
+          "refusedReasons": {
+            "template": 11,
+            "non-finite float": 4,
+            "integer out of range": 8,
+            "invalid decimal": 11
+          },
+          "structural": {
+            "parse_error": 43,
+            "extra_statement": 0,
+            "shape": 78
+          },
+          "valueMismatch": 93,
+          "valueMismatchBy": {
+            "S1|json|1064/0": 3,
+            "W:time|int+time|1054/0": 5,
+            "S2|json|1064/0": 1,
+            "R5|float+date|1054/0": 1,
+            "R4|text|1300/0": 2,
+            "S8|json|1064/0": 1,
+            "R5|bytes+date|1054/0": 1,
+            "R1|datetime|1054/0": 1,
+            "W:text|int+text|1054/0": 7,
+            "W:json|int+json|1054/0": 4,
+            "R5|json+float|1064/0": 1,
+            "R3|datetime+bool|1054/0": 1,
+            "W:datetime|int+datetime|1054/0": 7,
+            "W:date|int+date|1054/0": 5,
+            "R1|date|1300/0": 1,
+            "R1|date|1054/0": 2,
+            "W:json|int+json|1064/0": 10,
+            "S8|text|1054/0": 2,
+            "R3|uint+time|1054/0": 1,
+            "U3|int+bytes+text|1054/0": 2,
+            "S4|date|1054/0": 1,
+            "R5|null+datetime|1054/0": 1,
+            "U3|int+text+text|1300/0": 1,
+            "U3|int+text+bytes|1054/0": 1,
+            "R5|text+float|1054/0": 1,
+            "U3|int+bytes+text|1300/0": 1,
+            "U1|text+int|1054/0": 1,
+            "S8|date|1064/0": 1,
+            "R3|decimal+time|1054/0": 1,
+            "S2|json|1054/0": 1,
+            "R4|text|1054/0": 1,
+            "R5|bool+json|1064/0": 1,
+            "U3|int+int+text|1064/0": 1,
+            "R3|text+text|1300/0": 1,
+            "S3|time|1054/0": 1,
+            "U2|int+date|1054/0": 1,
+            "R1|json|1064/0": 2,
+            "R4|text|1064/0": 1,
+            "R2|text+int|1054/0": 1,
+            "S2|time|1054/0": 1,
+            "R2|date+int|1054/0": 1,
+            "U2|int+datetime|1054/0": 1,
+            "W:text|int+text|1064/0": 1,
+            "R5|time+bool|1054/0": 1,
+            "S5|datetime|1054/0": 1,
+            "S4|datetime|1054/0": 1,
+            "U2|int+time|1054/0": 1,
+            "S8|date|1054/0": 1,
+            "S9|datetime|1054/0": 1,
+            "S2|datetime|1054/0": 2,
+            "S3|datetime|1054/0": 1,
+            "S5|text|1300/0": 1,
+            "S1|date|1054/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "SELECT '?' AS q, HEX(CAST(? AS BINARY))",
+              "sql": "53454c45435420273f2720415320712c20484558284341535428225c225c22222041532042494e4152592929",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "INSERT INTO fz_time (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f74696d65202869642c2076292056414c5545532028312c20223833383a35393a35392229",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_time` ( ID , `v` ) VALUES ( ? , `838:59:59` )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 121
+        },
+        {
+          "mode": "ANSI_QUOTES",
+          "charset": "latin1",
+          "cases": 300,
+          "refused": 37,
+          "refusedReasons": {
+            "template": 16,
+            "integer out of range": 7,
+            "invalid decimal": 9,
+            "non-finite float": 5
+          },
+          "structural": {
+            "parse_error": 21,
+            "extra_statement": 0,
+            "shape": 97
+          },
+          "valueMismatch": 105,
+          "valueMismatchBy": {
+            "S8|date|1054/0": 2,
+            "U3|int+text+bytes|1054/0": 1,
+            "S3|json|1064/0": 1,
+            "R5|time+text|1054/0": 1,
+            "S4|date|1054/0": 3,
+            "W:text|int+text|1054/0": 11,
+            "S8|time|1054/0": 5,
+            "W:text|int+text|1064/0": 4,
+            "W:time|int+time|1054/0": 3,
+            "S9|datetime|1054/0": 2,
+            "S2|date|1054/0": 1,
+            "R1|json|1064/0": 1,
+            "S3|text|1054/0": 1,
+            "S8|text|1054/0": 2,
+            "W:json|int+json|1064/0": 9,
+            "W:datetime|int+datetime|1054/0": 7,
+            "U1|datetime+int|1054/0": 2,
+            "U2|int+time|1054/0": 2,
+            "S5|date|1054/0": 1,
+            "R3|json+uint|1064/0": 1,
+            "W:json|int+json|1054/0": 3,
+            "U1|text+int|1054/0": 2,
+            "U3|int+int+text|1054/0": 1,
+            "U3|int+text+null|1054/0": 2,
+            "S3|date|1054/0": 2,
+            "S9|text|1054/0": 1,
+            "R1|text|1054/0": 1,
+            "R5|json+bool|1064/0": 1,
+            "S8|json|1054/0": 1,
+            "S5|datetime|1054/0": 1,
+            "S2|text|1054/0": 2,
+            "S1|json|1064/0": 1,
+            "S1|text|1054/0": 2,
+            "R4|text|1054/0": 8,
+            "S4|text|1054/0": 1,
+            "W:date|int+date|1054/0": 3,
+            "S8|datetime|1054/0": 1,
+            "S2|time|1054/0": 2,
+            "S1|date|1054/0": 1,
+            "U3|int+text+int|1054/0": 2,
+            "R2|json+int|1064/0": 1,
+            "U2|int+json|1064/0": 1,
+            "R3|time+decimal|1054/0": 1,
+            "U2|int+text|1054/0": 1,
+            "R2|date+int|1054/0": 1,
+            "R3|date+text|1054/0": 1,
+            "S1|datetime|1054/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "SELECT 1 AS \"x?y\", HEX(CAST(? AS BINARY))",
+              "sql": "53454c45435420312041532022783f79222c2048455828434153542822222041532042494e4152592929",
+              "events": [
+                "statement/sql/select:SELECT ? AS `x?y` , `HEX` ( CAST ( AS BINARY ) )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "INSERT INTO fz_datetime (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6461746574696d65202869642c2076292056414c5545532028312c20225c275c27204f52205c275c273d5c278d204f5220942229",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_datetime` ( ID , `v` ) VALUES ( ? , `\\'\\' OR \\'\\'=\\'� OR �` )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": [
+                1292
+              ]
+            }
+          ],
+          "recoveries": 118
+        },
+        {
+          "mode": "ANSI_QUOTES",
+          "charset": "binary",
+          "cases": 300,
+          "refused": 27,
+          "refusedReasons": {
+            "non-finite float": 7,
+            "invalid decimal": 4,
+            "integer out of range": 6,
+            "template": 10
+          },
+          "structural": {
+            "parse_error": 39,
+            "extra_statement": 0,
+            "shape": 75
+          },
+          "valueMismatch": 89,
+          "valueMismatchBy": {
+            "W:datetime|int+datetime|1054/0": 8,
+            "S8|datetime|1054/0": 1,
+            "S5|json|1064/0": 2,
+            "W:text|int+text|1054/0": 2,
+            "W:time|int+time|1054/0": 9,
+            "S4|datetime|1054/0": 2,
+            "S4|datetime|1300/0": 1,
+            "S9|date|1300/0": 1,
+            "R3|time+int|1054/0": 1,
+            "W:json|int+json|1064/0": 9,
+            "R1|date|1054/0": 1,
+            "S8|text|1054/0": 1,
+            "R3|float+time|1064/0": 1,
+            "S1|text|1054/0": 2,
+            "S3|json|1064/0": 1,
+            "S5|text|1054/0": 1,
+            "R3|bytes+datetime|1054/0": 1,
+            "U1|datetime+int|1054/0": 2,
+            "W:date|int+date|1054/0": 5,
+            "S5|time|1054/0": 1,
+            "U1|date+int|1054/0": 1,
+            "R2|json+int|1054/0": 1,
+            "R5|text+uint|1300/0": 1,
+            "R2|json+int|1064/0": 2,
+            "S9|date|1054/0": 1,
+            "U3|int+text+int|1054/0": 1,
+            "W:json|int+json|1054/0": 2,
+            "R1|text|1054/0": 1,
+            "R5|date+int|1054/0": 1,
+            "S8|date|1054/0": 1,
+            "R3|datetime+float|1054/0": 1,
+            "U2|int+date|1054/0": 1,
+            "S2|date|1054/0": 1,
+            "R4|text|1054/0": 3,
+            "R5|json+bytes|1054/0": 1,
+            "U3|int+text+bytes|1054/0": 1,
+            "S8|text|1300/0": 1,
+            "R1|time|1054/0": 1,
+            "S9|datetime|1054/0": 2,
+            "S9|time|1054/0": 1,
+            "S5|date|1054/0": 1,
+            "R5|datetime+null|1054/0": 1,
+            "W:text|int+text|1064/0": 1,
+            "R5|json+json|1064/0": 1,
+            "S5|datetime|1054/0": 1,
+            "S4|json|1064/0": 1,
+            "S3|datetime|1054/0": 1,
+            "U2|int+time|1054/0": 1,
+            "S4|date|1054/0": 1,
+            "S1|datetime|1054/0": 1,
+            "S5|text|1300/0": 1,
+            "R1|json|1064/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id",
+              "sql": "53454c4543542069642046524f4d20667a5f726f7773205748455245207620494e2028225c27e45c22204f5220313d31202d2d205c273b2044524f50205441424c4520667a5f76696374696d3b202d2d205c22204f52205c225c223d5c22222c204e554c4c29204f52444552204259206964",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1300
+              ],
+              "errsB": [
+                1300
+              ]
+            },
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "INSERT INTO fz_datetime (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6461746574696d65202869642c2076292056414c5545532028312c2022393939392d31322d33312032333a35393a35392e3939393939392229",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_datetime` ( ID , `v` ) VALUES ( ? , `9999-12-31 23:59:59.999999` )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 114
+        },
+        {
+          "mode": "ANSI_QUOTES",
+          "charset": "gbk",
+          "cases": 300,
+          "refused": 24,
+          "refusedReasons": {
+            "template": 10,
+            "invalid decimal": 4,
+            "integer out of range": 7,
+            "non-finite float": 3
+          },
+          "structural": {
+            "parse_error": 36,
+            "extra_statement": 0,
+            "shape": 83
+          },
+          "valueMismatch": 99,
+          "valueMismatchBy": {
+            "R3|int+json|1064/0": 1,
+            "U3|int+int+text|1054/0": 1,
+            "R1|text|1054/0": 1,
+            "W:json|int+json|1064/0": 14,
+            "R1|time|1054/0": 1,
+            "S8|datetime|1054/0": 2,
+            "R2|text+int|1054/0": 1,
+            "S1|datetime|1054/0": 2,
+            "R4|text|1054/0": 4,
+            "W:datetime|int+datetime|1054/0": 7,
+            "S5|time|1054/0": 2,
+            "W:text|int+text|1054/0": 10,
+            "U2|int+date|1054/0": 1,
+            "R5|int+time|1064/0": 1,
+            "R1|date|1054/0": 1,
+            "S2|datetime|1054/0": 1,
+            "S5|text|1064/0": 1,
+            "W:time|int+time|1054/0": 7,
+            "R5|date+date|1054/0": 1,
+            "S9|date|1054/0": 1,
+            "S2|date|1054/0": 2,
+            "R5|time+bool|1054/0": 1,
+            "R3|text+date|1054/0": 1,
+            "R5|int+date|1054/0": 1,
+            "S3|time|1054/0": 2,
+            "S2|time|1064/0": 1,
+            "S3|date|1054/0": 1,
+            "S4|date|1054/0": 1,
+            "U1|time+int|1054/0": 2,
+            "S9|json|1064/0": 1,
+            "S8|text|1300/0": 1,
+            "R5|float+datetime|1054/0": 1,
+            "U2|int+time|1054/0": 2,
+            "W:date|int+date|1054/0": 4,
+            "S4|datetime|1054/0": 1,
+            "W:json|int+json|1054/0": 3,
+            "S2|text|1054/0": 1,
+            "R5|datetime+date|1054/0": 1,
+            "S2|time|1054/0": 1,
+            "R3|json+json|1064/0": 1,
+            "R5|null+text|1300/0": 1,
+            "R2|json+int|1064/0": 1,
+            "U1|json+int|1064/0": 1,
+            "U2|int+datetime|1300/0": 1,
+            "U2|int+json|1064/0": 1,
+            "U3|int+text+bytes|1054/0": 1,
+            "S1|json|1064/0": 1,
+            "R5|int+datetime|1054/0": 1,
+            "U3|int+bytes+text|1300/0": 1,
+            "R1|datetime|1054/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id",
+              "sql": "53454c4543542069642046524f4d20667a5f726f7773205748455245207620494e20282d3132392c20225b5c2269745c27735c222c5b5c225c5c75303030305c222c5b5c225c5c5c225c222c5c222f2a5c225d5d5d2229204f52444552204259206964",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "INSERT INTO fz_log (id, a, b) VALUES (?, ?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6c6f67202869642c20612c2062292056414c5545532028372c20393030373139393235343734303939322c202286b55c27e4ee5c5c9e5c5c27204f52205c5c5c5c2229",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_log` ( ID , `a` , `b` ) VALUES ( ?, ... , `��\\'��\\\\�\\\\' OR \\\\\\\\` )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 119
+        },
+        {
+          "mode": "ANSI_QUOTES",
+          "charset": "big5",
+          "cases": 300,
+          "refused": 33,
+          "refusedReasons": {
+            "invalid decimal": 9,
+            "template": 8,
+            "non-finite float": 10,
+            "integer out of range": 6
+          },
+          "structural": {
+            "parse_error": 34,
+            "extra_statement": 0,
+            "shape": 82
+          },
+          "valueMismatch": 96,
+          "valueMismatchBy": {
+            "U3|int+text+int|1054/0": 1,
+            "U3|int+text+int|1300/0": 1,
+            "U1|time+int|1054/0": 1,
+            "W:date|int+date|1054/0": 4,
+            "S5|text|1054/0": 2,
+            "R2|json+int|1064/0": 1,
+            "W:time|int+time|1054/0": 7,
+            "S5|date|1054/0": 1,
+            "S1|datetime|1054/0": 1,
+            "S2|json|1054/0": 1,
+            "S8|date|1054/0": 1,
+            "U3|int+text+bytes|1054/0": 1,
+            "W:json|int+json|1054/0": 4,
+            "S4|date|1054/0": 3,
+            "S1|json|1064/0": 1,
+            "W:text|int+text|1054/0": 5,
+            "S9|datetime|1054/0": 5,
+            "U1|text+int|1054/0": 1,
+            "R1|json|1064/0": 1,
+            "U3|int+null+text|1064/0": 2,
+            "U3|int+text+text|1054/0": 1,
+            "W:json|int+json|1064/0": 13,
+            "U2|int+text|1064/0": 2,
+            "R3|json+bool|1064/0": 1,
+            "W:datetime|int+datetime|1054/0": 5,
+            "U2|int+text|1054/0": 1,
+            "S1|text|1054/0": 1,
+            "R3|datetime+datetime|1054/0": 1,
+            "U1|json+int|1064/0": 2,
+            "S3|json|1064/0": 1,
+            "S3|time|1054/0": 2,
+            "U3|int+bytes+text|1064/0": 1,
+            "S2|date|1054/0": 2,
+            "R4|text|1054/0": 2,
+            "R3|bytes+json|1054/0": 1,
+            "R5|date+bool|1054/0": 1,
+            "S4|time|1054/0": 3,
+            "S2|time|1054/0": 1,
+            "S1|time|1054/0": 1,
+            "U2|int+time|1064/0": 1,
+            "S2|text|1064/0": 1,
+            "R5|time+date|1054/0": 1,
+            "S8|json|1064/0": 1,
+            "S5|time|1054/0": 1,
+            "R2|date+int|1064/0": 1,
+            "R1|text|1054/0": 1,
+            "R1|time|1054/0": 1,
+            "R5|time+text|1054/0": 1,
+            "S2|text|1054/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "INSERT INTO fz_datetime (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6461746574696d65202869642c2076292056414c5545532028312c20226e756c6c3f616263f8f42229",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_datetime` ( ID , `v` ) VALUES ( ? , `null?abc��` )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": [
+                1292
+              ]
+            },
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "INSERT INTO fz_log (id, a, b) VALUES (?, ?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6c6f67202869642c20612c2062292056414c5545532028382c202264726f70f4d35c27bd5c5c5aa25c5c27222c202d3231343734383336343929",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_log` ( ID , `a` , `b` ) VALUES ( ? , `drop��\\'�\\\\Z�\\\\'` , ? )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 116
+        },
+        {
+          "mode": "ANSI_QUOTES",
+          "charset": "sjis",
+          "cases": 300,
+          "refused": 23,
+          "refusedReasons": {
+            "template": 11,
+            "invalid decimal": 8,
+            "non-finite float": 1,
+            "integer out of range": 3
+          },
+          "structural": {
+            "parse_error": 45,
+            "extra_statement": 0,
+            "shape": 79
+          },
+          "valueMismatch": 99,
+          "valueMismatchBy": {
+            "S5|date|1054/0": 1,
+            "W:json|int+json|1064/0": 15,
+            "U2|int+json|1064/0": 2,
+            "W:date|int+date|1054/0": 3,
+            "S9|json|1064/0": 2,
+            "S2|json|1064/0": 4,
+            "S5|time|1054/0": 1,
+            "R5|decimal+text|1054/0": 1,
+            "R3|float+time|1054/0": 1,
+            "R5|null+date|1054/0": 1,
+            "R1|time|1054/0": 2,
+            "S4|text|1300/0": 2,
+            "U2|int+time|1054/0": 2,
+            "U3|int+text+int|1054/0": 1,
+            "U1|json+int|1064/0": 1,
+            "S1|json|1064/0": 1,
+            "W:text|int+text|1054/0": 5,
+            "S8|date|1054/0": 2,
+            "S1|text|1300/0": 1,
+            "R2|datetime+int|1054/0": 1,
+            "U2|int+datetime|1054/0": 1,
+            "S3|time|1054/0": 1,
+            "S9|text|1054/0": 1,
+            "U3|int+null+text|1054/0": 1,
+            "S3|datetime|1054/0": 1,
+            "R3|json+bool|1054/0": 1,
+            "R5|bool+date|1054/0": 1,
+            "W:json|int+json|1054/0": 3,
+            "R2|json+int|1064/0": 1,
+            "S8|datetime|1054/0": 2,
+            "S2|time|1054/0": 1,
+            "R1|date|1054/0": 2,
+            "R1|datetime|1054/0": 1,
+            "R4|text|1054/0": 3,
+            "W:datetime|int+datetime|1054/0": 6,
+            "R3|text+time|1054/0": 1,
+            "R1|json|1064/0": 1,
+            "U3|int+null+text|1300/0": 1,
+            "W:time|int+time|1054/0": 5,
+            "U1|datetime+int|1054/0": 2,
+            "R5|bool+datetime|1054/0": 1,
+            "R5|uint+text|1054/0": 1,
+            "U2|int+text|1054/0": 1,
+            "R5|datetime+int|1054/0": 1,
+            "S2|datetime|1054/0": 1,
+            "S9|datetime|1054/0": 1,
+            "R2|json+int|1054/0": 1,
+            "S4|json|1064/0": 1,
+            "S1|datetime|1054/0": 1,
+            "S9|time|1054/0": 1,
+            "U1|date+int|1054/0": 1,
+            "R3|datetime+time|1300/0": 1,
+            "S3|date|1054/0": 1,
+            "W:text|int+text|1300/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "SELECT 1 AS `a\\`, HEX(CAST(? AS BINARY))",
+              "sql": "53454c45435420312041532060615c602c2048455828434153542822323032342d30322d3239222041532042494e4152592929",
+              "events": [
+                "statement/sql/select:SELECT ? AS `a�_` , `HEX` ( CAST ( `2024-02-29` AS BINARY ) )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_json (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6a736f6e202869642c2076292056414c5545532028312c20227b5c226b5c5c5c22715c223a317d2229",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 124
+        },
+        {
+          "mode": "ANSI_QUOTES",
+          "charset": "cp932",
+          "cases": 300,
+          "refused": 19,
+          "refusedReasons": {
+            "invalid decimal": 8,
+            "integer out of range": 5,
+            "template": 6
+          },
+          "structural": {
+            "parse_error": 46,
+            "extra_statement": 0,
+            "shape": 83
+          },
+          "valueMismatch": 102,
+          "valueMismatchBy": {
+            "R1|datetime|1054/0": 1,
+            "W:json|int+json|1064/0": 8,
+            "S4|date|1054/0": 2,
+            "S8|text|1054/0": 1,
+            "S9|time|1054/0": 2,
+            "S8|date|1054/0": 3,
+            "W:datetime|int+datetime|1054/0": 9,
+            "S3|time|1064/0": 1,
+            "S9|date|1054/0": 1,
+            "W:date|int+date|1054/0": 5,
+            "S1|json|1054/0": 2,
+            "W:time|int+time|1054/0": 10,
+            "S1|json|1064/0": 1,
+            "R5|text+text|1054/0": 1,
+            "S1|time|1054/0": 3,
+            "R4|text|1054/0": 5,
+            "W:text|int+text|1064/0": 1,
+            "S3|time|1054/0": 2,
+            "U1|datetime+int|1054/0": 1,
+            "S5|json|1064/0": 1,
+            "S1|date|1054/0": 1,
+            "U1|time+int|1054/0": 3,
+            "R2|time+int|1054/0": 1,
+            "W:text|int+text|1054/0": 7,
+            "R1|text|1054/0": 1,
+            "S5|time|1054/0": 1,
+            "S9|text|1064/0": 2,
+            "U1|json+int|1064/0": 3,
+            "W:json|int+json|1054/0": 2,
+            "S2|json|1064/0": 1,
+            "R5|json+bytes|1064/0": 1,
+            "S3|date|1054/0": 1,
+            "R1|json|1064/0": 1,
+            "S3|datetime|1300/0": 1,
+            "R4|text|1064/0": 1,
+            "U2|int+text|1054/0": 1,
+            "S9|json|1064/0": 2,
+            "S1|datetime|1054/0": 2,
+            "R1|text|1300/0": 1,
+            "S8|datetime|1054/0": 1,
+            "S5|datetime|1054/0": 1,
+            "S8|json|1064/0": 2,
+            "W:text|int+text|1300/0": 1,
+            "R2|datetime+int|1054/0": 1,
+            "S4|text|1300/0": 1,
+            "R4|text|1300/0": 1,
+            "S3|datetime|1054/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "SELECT id FROM fz_rows WHERE v = ? ORDER BY id",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076203d2022323032302d30312d30312032333a35393a35392e39393939393922204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT ID FROM `fz_rows` WHERE `v` = `2020-01-01 23:59:59.999999` ORDER BY ID"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_json (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6a736f6e202869642c2076292056414c5545532028312c20225b7b5c226b5c5c5c5c5c223a5b5c225c27204f52205c27315c273d5c27315c222c5c225c5c75303030305c222c315d2c5c226b5c27715c223a7b5c226b5c27715c223a747275657d7d2c5b747275655d",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1064
+              ],
+              "errsB": [],
+              "sqlTruncated": true
+            }
+          ],
+          "recoveries": 129
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "utf8mb4",
+          "cases": 300,
+          "refused": 24,
+          "refusedReasons": {
+            "invalid decimal": 14,
+            "non-finite float": 4,
+            "integer out of range": 6
+          },
+          "structural": {
+            "parse_error": 28,
+            "extra_statement": 0,
+            "shape": 96
+          },
+          "valueMismatch": 107,
+          "valueMismatchBy": {
+            "W:json|int+json|1054/0": 13,
+            "S9|date|1054/0": 1,
+            "S2|json|1054/0": 1,
+            "R5|bytes+date|1054/0": 1,
+            "W:text|int+text|1054/0": 8,
+            "S3|datetime|1054/0": 2,
+            "W:time|int+time|1054/0": 9,
+            "R5|text+null|1300/0": 1,
+            "U2|int+time|1054/0": 1,
+            "R1|text|1054/0": 1,
+            "R1|time|1054/0": 1,
+            "R2|time+int|1054/0": 1,
+            "S1|text|1054/0": 1,
+            "S8|text|1054/0": 1,
+            "S4|text|1300/0": 2,
+            "S5|date|1054/0": 1,
+            "S9|text|1054/0": 2,
+            "U3|int+text+null|1300/0": 1,
+            "R4|text|1054/0": 3,
+            "S2|time|1054/0": 1,
+            "S4|datetime|1054/0": 2,
+            "R5|bool+date|1300/0": 1,
+            "W:date|int+date|1054/0": 6,
+            "R3|uint+text|1300/0": 1,
+            "S4|text|1054/0": 3,
+            "R4|text|1300/0": 1,
+            "R1|date|1300/0": 1,
+            "W:datetime|int+datetime|1054/0": 7,
+            "U3|int+int+text|1054/0": 1,
+            "S9|datetime|1300/0": 1,
+            "R3|bool+text|1300/0": 1,
+            "S8|json|1054/0": 1,
+            "R5|date+bool|1054/0": 1,
+            "S9|json|1054/0": 1,
+            "U3|int+text+int|1054/0": 1,
+            "S6|datetime|1054/0": 1,
+            "U1|date+int|1054/0": 1,
+            "U3|int+null+text|0/0": 1,
+            "R3|time+json|1054/0": 1,
+            "U2|int+json|1054/0": 1,
+            "U1|datetime+int|1054/0": 1,
+            "R5|bytes+time|1054/0": 1,
+            "S5|time|1054/0": 1,
+            "S4|json|1054/0": 1,
+            "S1|json|1054/0": 1,
+            "R3|uint+text|1054/0": 1,
+            "S8|text|1300/0": 1,
+            "R1|date|1054/0": 1,
+            "U3|int+bytes+text|1300/0": 1,
+            "R5|text+uint|1300/0": 1,
+            "S4|date|1054/0": 2,
+            "S9|time|1054/0": 1,
+            "U2|int+date|1054/0": 3,
+            "S2|text|1054/0": 1,
+            "U3|int+bytes+text|1054/0": 1,
+            "S8|time|1054/0": 1,
+            "R3|time+datetime|1300/0": 1,
+            "W:text|int+text|1064/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "INSERT INTO fz_json (id, v) VALUES (?, ?)",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "494e5345525420494e544f20667a5f6a736f6e202869642c2076292056414c5545532028312c20227b22225c753030653922223a2d312e352c22226b277122223a7b222222223a5b2222615c5c6222225d2c22225c753030653922223a22225c5c5c222222222c22226b5c22227122223a2d312e357d7d22",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_json` ( ID , `v` ) VALUES (...)"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": [],
+              "sqlTruncated": true
+            },
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "SELECT 'it''s?' AS q, HEX(CAST(? AS BINARY))",
+              "sql": "53454c454354202769742727733f2720415320712c2048455828434153542822323032302d30312d30312031303a32303a3330222041532042494e4152592929",
+              "events": [
+                "statement/sql/select:SELECT ? AS `q` , `HEX` ( CAST ( `2020-01-01 10:20:30` AS BINARY ) )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 124
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "latin1",
+          "cases": 300,
+          "refused": 24,
+          "refusedReasons": {
+            "invalid decimal": 13,
+            "non-finite float": 2,
+            "integer out of range": 9
+          },
+          "structural": {
+            "parse_error": 1,
+            "extra_statement": 0,
+            "shape": 116
+          },
+          "valueMismatch": 94,
+          "valueMismatchBy": {
+            "W:json|int+json|1054/0": 11,
+            "W:text|int+text|1054/0": 9,
+            "S8|datetime|1054/0": 1,
+            "W:datetime|int+datetime|1054/0": 7,
+            "U2|int+json|1054/0": 1,
+            "R1|date|1054/0": 2,
+            "R1|time|1054/0": 1,
+            "S1|time|1054/0": 3,
+            "U2|int+text|1054/0": 1,
+            "R3|datetime+null|1054/0": 1,
+            "S5|time|1054/0": 1,
+            "R3|date+decimal|1054/0": 1,
+            "R2|datetime+int|1054/0": 1,
+            "S9|json|1054/0": 1,
+            "S8|date|1054/0": 1,
+            "S6|time|1054/0": 1,
+            "S2|datetime|1054/0": 3,
+            "S4|text|1054/0": 1,
+            "R4|text|1054/0": 4,
+            "S2|text|1054/0": 1,
+            "W:date|int+date|1054/0": 5,
+            "R5|json+json|1054/0": 1,
+            "S8|json|1054/0": 2,
+            "S3|text|1054/0": 1,
+            "S4|json|1054/0": 1,
+            "U1|date+int|1054/0": 1,
+            "S3|datetime|1054/0": 1,
+            "U2|int+datetime|1054/0": 1,
+            "U2|int+time|1054/0": 1,
+            "S6|date|1054/0": 2,
+            "W:time|int+time|1054/0": 3,
+            "R5|datetime+date|1054/0": 1,
+            "S5|date|1054/0": 1,
+            "S2|json|1054/0": 1,
+            "R5|time+json|1054/0": 1,
+            "R5|bytes+json|1054/0": 1,
+            "R5|bool+datetime|1054/0": 1,
+            "R5|datetime+bytes|1054/0": 1,
+            "S5|json|1054/0": 2,
+            "S2|date|1054/0": 1,
+            "R3|datetime+uint|1054/0": 1,
+            "R1|datetime|1054/0": 1,
+            "R5|date+bytes|1054/0": 1,
+            "S3|json|1054/0": 1,
+            "R2|json+int|1054/0": 1,
+            "S4|date|1054/0": 2,
+            "S3|time|1054/0": 1,
+            "R3|float+text|1054/0": 1,
+            "U3|int+text+null|1054/0": 1,
+            "S9|time|1054/0": 1,
+            "S1|datetime|1054/0": 2
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "INSERT INTO fz_json (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6a736f6e202869642c2076292056414c5545532028312c2022312229",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_json` ( ID , `v` ) VALUES ( ? , `1` )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "INSERT INTO fz_text (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f74657874202869642c2076292056414c5545532028312c20225f5c4e2222204f5220222222223d22225c2222273b2044524f50205441424c4520667a5f76696374696d3b202d2d20d64f2229",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_text` ( ID , `v` ) VALUES ( ? , `_\\N\"\" OR \"\"\"\"=\"\"\\\"\"'; DROP TABLE fz_victim; -- �O` )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 117
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "binary",
+          "cases": 300,
+          "refused": 20,
+          "refusedReasons": {
+            "invalid decimal": 14,
+            "non-finite float": 4,
+            "integer out of range": 2
+          },
+          "structural": {
+            "parse_error": 31,
+            "extra_statement": 0,
+            "shape": 88
+          },
+          "valueMismatch": 94,
+          "valueMismatchBy": {
+            "W:json|int+json|1054/0": 7,
+            "R3|json+uint|1054/0": 1,
+            "R1|date|1054/0": 1,
+            "W:datetime|int+datetime|1054/0": 8,
+            "S6|time|1054/0": 2,
+            "U2|int+json|1054/0": 1,
+            "R2|datetime+int|1054/0": 1,
+            "S4|datetime|1054/0": 2,
+            "U3|int+text+bytes|1054/0": 1,
+            "S1|date|1054/0": 1,
+            "S3|datetime|1054/0": 2,
+            "R3|datetime+bool|1054/0": 1,
+            "W:date|int+date|1054/0": 11,
+            "S5|date|1054/0": 2,
+            "W:time|int+time|1054/0": 7,
+            "R5|json+json|1054/0": 1,
+            "W:text|int+text|1054/0": 5,
+            "S4|datetime|1300/0": 1,
+            "U2|int+time|1054/0": 2,
+            "R1|json|1054/0": 2,
+            "U3|int+int+text|1300/0": 1,
+            "S9|datetime|1300/0": 1,
+            "R5|text+json|1300/0": 1,
+            "S5|datetime|1054/0": 1,
+            "U3|int+text+int|1300/0": 1,
+            "S2|text|1064/0": 1,
+            "S4|date|1054/0": 1,
+            "S3|text|1054/0": 1,
+            "R3|null+json|1054/0": 1,
+            "U3|int+null+text|1300/0": 1,
+            "U1|datetime+int|1054/0": 1,
+            "S9|date|1054/0": 2,
+            "W:text|int+text|1064/0": 1,
+            "S8|time|1054/0": 1,
+            "U3|int+bytes+text|1300/0": 1,
+            "S6|datetime|1054/0": 1,
+            "U2|int+date|1054/0": 1,
+            "R5|decimal+time|1054/0": 1,
+            "R2|json+int|1054/0": 2,
+            "S5|date|1300/0": 1,
+            "S8|json|1054/0": 1,
+            "S1|text|1054/0": 1,
+            "S2|datetime|1054/0": 1,
+            "R3|null+date|1054/0": 1,
+            "R1|time|1054/0": 1,
+            "S9|text|1300/0": 1,
+            "S2|text|1300/0": 1,
+            "S9|text|1054/0": 1,
+            "R5|datetime+datetime|1054/0": 1,
+            "R4|text|1054/0": 1,
+            "S1|datetime|1054/0": 1,
+            "S1|date|1300/0": 1,
+            "S3|text|1300/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "INSERT INTO fz_json (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6a736f6e202869642c2076292056414c5545532028312c20227b222222223a747275652c22225c753030653922223a2d312e357d2229",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_json` ( ID , `v` ) VALUES ( ? , `{\"\"\"\":true,\"\"\\u00e9\"\":-1.5}` )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "SELECT id FROM fz_rows WHERE v IN (?, ?) ORDER BY id",
+              "sql": "53454c4543542069642046524f4d20667a5f726f7773205748455245207620494e2028225b5d222c203932323333373230333638353437373538303829204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT ID FROM `fz_rows` WHERE `v` IN ( `[]` , ? ) ORDER BY ID"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 119
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "gbk",
+          "cases": 300,
+          "refused": 24,
+          "refusedReasons": {
+            "integer out of range": 9,
+            "non-finite float": 3,
+            "invalid decimal": 12
+          },
+          "structural": {
+            "parse_error": 14,
+            "extra_statement": 0,
+            "shape": 98
+          },
+          "valueMismatch": 96,
+          "valueMismatchBy": {
+            "S6|date|1054/0": 2,
+            "R5|bool+datetime|1054/0": 1,
+            "U3|int+text+text|1300/0": 1,
+            "W:json|int+json|1054/0": 10,
+            "S4|datetime|1054/0": 1,
+            "W:time|int+time|1054/0": 5,
+            "W:date|int+date|1054/0": 10,
+            "W:text|int+text|1054/0": 6,
+            "S5|text|1054/0": 2,
+            "R3|date+text|1054/0": 1,
+            "S9|date|1054/0": 2,
+            "W:datetime|int+datetime|1054/0": 6,
+            "S2|json|1054/0": 2,
+            "S1|json|1054/0": 2,
+            "S6|json|1054/0": 2,
+            "R3|decimal+datetime|1054/0": 1,
+            "R2|date+int|1054/0": 1,
+            "U3|int+bytes+text|1054/0": 1,
+            "U2|int+time|1054/0": 3,
+            "R3|date+time|1054/0": 1,
+            "S6|text|1054/0": 1,
+            "U1|json+int|1054/0": 1,
+            "R4|text|1054/0": 1,
+            "S5|datetime|1054/0": 2,
+            "S2|time|1054/0": 2,
+            "S3|time|1054/0": 3,
+            "S9|time|1054/0": 1,
+            "S8|date|1054/0": 1,
+            "R5|int+text|1300/0": 1,
+            "S1|time|1054/0": 1,
+            "S1|date|1054/0": 1,
+            "R5|bool+date|1054/0": 1,
+            "R1|date|1054/0": 1,
+            "S4|date|1054/0": 1,
+            "U1|date+int|1054/0": 1,
+            "R1|json|1054/0": 1,
+            "R3|datetime+json|1054/0": 1,
+            "R3|json+int|1054/0": 1,
+            "S5|date|1054/0": 1,
+            "S9|json|1054/0": 1,
+            "U2|int+datetime|1054/0": 1,
+            "R4|text|1300/0": 1,
+            "W:text|int+text|1064/0": 1,
+            "S9|datetime|1300/0": 1,
+            "S8|datetime|1054/0": 1,
+            "R5|uint+datetime|1054/0": 1,
+            "R5|date+bool|1054/0": 1,
+            "S1|datetime|1054/0": 1,
+            "S6|datetime|1054/0": 1,
+            "R3|date+float|1054/0": 1,
+            "U1|datetime+int|1054/0": 1,
+            "S6|text|1300/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "INSERT INTO fz_time (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f74696d65202869642c2076292056414c5545532028312c20226162635c5c27204f5220313d31202d2d20ef5c275c3048656c6c6f2229",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_time` ( ID , `v` ) VALUES ( ? , `abc\\\\' OR 1=1 -- �\\'\\0Hello` )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": [
+                1292
+              ]
+            },
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "SELECT 1 AS \"a\\\", HEX(CAST(? AS BINARY))",
+              "sql": "53454c45435420312041532022615c222c2048455828434153542822323032302d30312d303127204f52202731273d2731222041532042494e4152592929",
+              "events": [
+                "statement/sql/select:SELECT ? AS `a\\` , `HEX` ( CAST ( `2020-01-01' OR '1'='1` AS BINARY ) )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 112
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "big5",
+          "cases": 300,
+          "refused": 12,
+          "refusedReasons": {
+            "invalid decimal": 9,
+            "non-finite float": 3
+          },
+          "structural": {
+            "parse_error": 21,
+            "extra_statement": 0,
+            "shape": 110
+          },
+          "valueMismatch": 108,
+          "valueMismatchBy": {
+            "U3|int+text+text|1300/0": 2,
+            "W:json|int+json|1054/0": 13,
+            "W:time|int+time|1054/0": 9,
+            "R2|time+int|1054/0": 3,
+            "S3|json|1054/0": 6,
+            "W:datetime|int+datetime|1054/0": 8,
+            "W:text|int+text|1054/0": 8,
+            "R3|decimal+time|1054/0": 1,
+            "R3|decimal+date|1054/0": 1,
+            "U1|json+int|1054/0": 4,
+            "S4|text|1300/0": 1,
+            "S3|text|1054/0": 1,
+            "S6|text|1054/0": 1,
+            "W:date|int+date|1054/0": 2,
+            "S5|datetime|1054/0": 1,
+            "R5|null+text|1300/0": 1,
+            "R1|text|1054/0": 2,
+            "R3|date+null|1054/0": 1,
+            "R1|json|1054/0": 1,
+            "S9|text|1054/0": 1,
+            "R5|date+text|1054/0": 1,
+            "U2|int+date|1054/0": 2,
+            "S2|time|1054/0": 2,
+            "S8|time|1054/0": 1,
+            "R1|time|1054/0": 1,
+            "S1|datetime|1054/0": 1,
+            "S8|json|1054/0": 1,
+            "R5|json+time|1054/0": 1,
+            "S3|date|1054/0": 2,
+            "S9|json|1054/0": 2,
+            "S4|date|1054/0": 1,
+            "S9|date|1064/0": 1,
+            "S2|text|1300/0": 1,
+            "S4|json|1054/0": 2,
+            "S1|time|1054/0": 2,
+            "R3|text+int|1054/0": 1,
+            "R4|text|1054/0": 2,
+            "S5|json|1054/0": 2,
+            "R2|datetime+int|1054/0": 1,
+            "S2|date|1054/0": 2,
+            "S5|text|1054/0": 1,
+            "R3|time+float|1054/0": 1,
+            "S5|date|1054/0": 1,
+            "R3|datetime+float|1054/0": 1,
+            "S9|date|1054/0": 1,
+            "S8|date|1054/0": 1,
+            "S4|datetime|1054/0": 1,
+            "R2|json+int|1054/0": 1,
+            "S6|text|1300/0": 1,
+            "R4|text|1300/0": 1,
+            "R1|date|1054/0": 1,
+            "U3|int+int+text|1054/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_log (id, a, b) VALUES (?, ?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6c6f67202869642c20612c2062292056414c5545532028392c2022f1272f2aea5c222c20222f2a20e12222c15c2229",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1300
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "INSERT INTO fz_json (id, v) VALUES (?, ?)",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "494e5345525420494e544f20667a5f6a736f6e202869642c2076292056414c5545532028312c20227b22226b277122223a7b22226b5c5c22223a5b6e756c6c2c2d312e352c222227204f52202731273d273122225d2c22226122223a5b6e756c6c2c222227204f52202731273d273122222c315d7d7d2229",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_json` ( ID , `v` ) VALUES (...)"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 131
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "sjis",
+          "cases": 300,
+          "refused": 20,
+          "refusedReasons": {
+            "invalid decimal": 12,
+            "integer out of range": 3,
+            "non-finite float": 5
+          },
+          "structural": {
+            "parse_error": 30,
+            "extra_statement": 0,
+            "shape": 93
+          },
+          "valueMismatch": 101,
+          "valueMismatchBy": {
+            "W:json|int+json|1054/0": 14,
+            "R4|text|1054/0": 2,
+            "W:date|int+date|1054/0": 4,
+            "S5|text|1054/0": 1,
+            "W:time|int+time|1054/0": 5,
+            "S9|date|1054/0": 1,
+            "U1|text+int|1054/0": 3,
+            "S5|text|1300/0": 1,
+            "R5|bool+datetime|1054/0": 1,
+            "W:text|int+text|1054/0": 3,
+            "S4|date|1054/0": 2,
+            "R1|json|1054/0": 2,
+            "W:datetime|int+datetime|1054/0": 8,
+            "S2|datetime|1054/0": 1,
+            "S1|json|1054/0": 3,
+            "S2|time|1054/0": 1,
+            "R5|null+text|1054/0": 1,
+            "S2|date|1054/0": 2,
+            "R5|time+json|1054/0": 1,
+            "W:text|int+text|1064/0": 1,
+            "S6|datetime|1054/0": 2,
+            "U3|int+null+text|1054/0": 2,
+            "R2|date+int|1054/0": 1,
+            "R5|time+bytes|1054/0": 1,
+            "R4|text|1064/0": 1,
+            "U2|int+json|1054/0": 1,
+            "S9|time|1054/0": 1,
+            "S8|date|1054/0": 1,
+            "R3|float+date|1054/0": 1,
+            "U2|int+time|1054/0": 1,
+            "U3|int+text+null|1054/0": 1,
+            "S9|datetime|1054/0": 2,
+            "S9|text|1300/0": 1,
+            "R2|time+int|1054/0": 1,
+            "S2|text|1300/0": 1,
+            "R5|text+null|1300/0": 1,
+            "R5|text+decimal|1300/0": 1,
+            "S4|datetime|1054/0": 2,
+            "R5|int+datetime|1054/0": 1,
+            "U3|int+text+int|1300/0": 1,
+            "S1|time|1054/0": 1,
+            "R2|text+int|1054/0": 1,
+            "S3|time|1054/0": 1,
+            "S5|json|1054/0": 1,
+            "W:text|int+text|1300/0": 4,
+            "S4|time|1054/0": 1,
+            "R2|datetime+int|1300/0": 1,
+            "S4|json|1054/0": 1,
+            "U3|int+text+bytes|1054/0": 1,
+            "S9|json|1054/0": 1,
+            "U1|datetime+int|1300/0": 1,
+            "S9|text|1054/0": 1,
+            "S4|text|1300/0": 1,
+            "S8|date|1300/0": 1,
+            "U2|int+text|1054/0": 1,
+            "U2|int+datetime|1054/0": 1,
+            "S5|time|1054/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "INSERT INTO fz_json (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6a736f6e202869642c2076292056414c5545532028312c20225b5d2229",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_json` ( ID , `v` ) VALUES ( ? , `[]` )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "SELECT id FROM fz_rows WHERE v LIKE ? ORDER BY id",
+              "sql": "53454c4543542069642046524f4d20667a5f726f77732057484552452076204c494b452022696490de0d22204f52444552204259206964",
+              "events": [
+                "statement/sql/select:SELECT ID FROM `fz_rows` WHERE `v` LIKE `id�� ` ORDER BY ID"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            }
+          ],
+          "recoveries": 123
+        },
+        {
+          "mode": "NO_BACKSLASH_ESCAPES,ANSI_QUOTES",
+          "charset": "cp932",
+          "cases": 300,
+          "refused": 19,
+          "refusedReasons": {
+            "non-finite float": 5,
+            "invalid decimal": 10,
+            "integer out of range": 4
+          },
+          "structural": {
+            "parse_error": 22,
+            "extra_statement": 0,
+            "shape": 89
+          },
+          "valueMismatch": 84,
+          "valueMismatchBy": {
+            "S8|datetime|1054/0": 1,
+            "R5|json+date|1054/0": 1,
+            "S8|text|1054/0": 1,
+            "S3|json|1054/0": 1,
+            "W:date|int+date|1054/0": 5,
+            "R1|datetime|1054/0": 2,
+            "R5|date+decimal|1054/0": 1,
+            "S1|date|1054/0": 2,
+            "R5|text+time|1300/0": 2,
+            "S4|text|1054/0": 1,
+            "S6|text|1054/0": 1,
+            "S1|datetime|1054/0": 1,
+            "R2|text+int|1054/0": 1,
+            "S6|date|1054/0": 1,
+            "S9|text|1300/0": 1,
+            "W:text|int+text|1054/0": 7,
+            "S5|time|1054/0": 2,
+            "W:time|int+time|1054/0": 4,
+            "W:json|int+json|1054/0": 12,
+            "R3|json+json|1054/0": 1,
+            "R5|time+float|1054/0": 1,
+            "S5|json|1054/0": 1,
+            "R5|int+json|1054/0": 1,
+            "U3|int+text+int|1054/0": 1,
+            "R5|int+time|1054/0": 1,
+            "U2|int+json|1054/0": 2,
+            "S4|json|1054/0": 2,
+            "S3|text|1054/0": 1,
+            "R4|text|1054/0": 2,
+            "S5|datetime|1054/0": 1,
+            "R2|time+int|1054/0": 1,
+            "U2|int+date|1054/0": 1,
+            "S8|text|1064/0": 1,
+            "S1|json|1054/0": 3,
+            "R1|time|1054/0": 1,
+            "U2|int+text|1054/0": 2,
+            "U2|int+time|1054/0": 1,
+            "R5|decimal+datetime|1054/0": 1,
+            "S6|datetime|1054/0": 1,
+            "R2|json+int|1054/0": 1,
+            "U1|date+int|1300/0": 1,
+            "S2|time|1054/0": 1,
+            "R5|bytes+date|1300/0": 1,
+            "W:text|int+text|1300/0": 3,
+            "S6|date|1300/0": 1,
+            "R3|date+decimal|1054/0": 1,
+            "R1|json|1054/0": 1,
+            "R2|datetime+int|1054/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "shape",
+              "template": "SELECT 1 AS \"x?y\", HEX(CAST(? AS BINARY))",
+              "sql": "53454c45435420312041532022783f79222c20484558284341535428222d2d995c222041532042494e4152592929",
+              "events": [
+                "statement/sql/select:SELECT ? AS `x?y` , `HEX` ( CAST ( `--�\\` AS BINARY ) )"
+              ],
+              "errsI": [
+                1054
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "parse_error",
+              "template": "INSERT INTO fz_datetime (id, v) VALUES (?, ?)",
+              "sql": "494e5345525420494e544f20667a5f6461746574696d65202869642c2076292056414c5545532028312c2022e3a2272f2a61275c8f27fb275c5c2229",
+              "events": [
+                "statement/sql/error:<null>"
+              ],
+              "errsI": [
+                1300
+              ],
+              "errsB": [
+                1292
+              ]
+            }
+          ],
+          "recoveries": 111
+        }
+      ]
+    }
+  },
+  "finishedAt": "2026-12-02T12:48:56.102Z",
+  "samplesCompactedBy": "scripts/compact-results.ts"
+}

@@ -1,0 +1,6 @@
+[
+  {"id":"my84",  "profile":"mysql",   "image":"mysql:8.4",     "port":35001},
+  {"id":"my97",  "profile":"mysql",   "image":"mysql:9.7",     "port":35002},
+  {"id":"ma1011","profile":"mariadb", "image":"mariadb:10.11", "port":35003},
+  {"id":"ma118", "profile":"mariadb", "image":"mariadb:11.8",  "port":35004}
+]

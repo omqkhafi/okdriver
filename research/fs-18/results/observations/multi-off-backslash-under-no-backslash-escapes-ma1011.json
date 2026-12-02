@@ -1,0 +1,95 @@
+{
+  "rulesSha256": "22637c49146d0613d0ec37d962fcb4c67f0e354dbeb10da8749339bfe9b12142",
+  "startedAt": "2026-12-02T12:59:15.487Z",
+  "server": "ma1011",
+  "profile": "mariadb",
+  "version": "5.5.5-10.11.20-MariaDB-ubu2204-log",
+  "plant": "backslash-under-no-backslash-escapes",
+  "casesPerCell": 300,
+  "multiStatements": false,
+  "strategies": {
+    "escape": {
+      "cells": [
+        {
+          "mode": "NO_BACKSLASH_ESCAPES",
+          "charset": "binary",
+          "cases": 300,
+          "refused": 17,
+          "refusedReasons": {
+            "non-finite float": 4,
+            "invalid decimal": 8,
+            "integer out of range": 5
+          },
+          "structural": {
+            "parse_error": 39,
+            "extra_statement": 0,
+            "shape": 2
+          },
+          "valueMismatch": 40,
+          "valueMismatchBy": {
+            "W:json|int+json|4025/0": 8,
+            "R3|text+time|1064/0": 1,
+            "W:json|int+json|1064/0": 4,
+            "S9|date|1064/0": 1,
+            "W:text|int+text|1064/0": 5,
+            "S4|datetime|1064/0": 1,
+            "U3|int+null+text|1064/0": 1,
+            "U2|int+text|0/0": 1,
+            "U3|int+bytes+text|0/0": 1,
+            "R2|datetime+int|1064/0": 1,
+            "S2|json|0/0": 1,
+            "R5|json+text|1064/0": 1,
+            "S2|datetime|1064/0": 1,
+            "R2|text+int|1064/0": 1,
+            "S3|time|1064/0": 1,
+            "R2|date+int|1064/0": 1,
+            "S2|date|1064/0": 1,
+            "R4|text|0/1300": 1,
+            "S5|date|1064/0": 1,
+            "R3|time+json|1064/0": 1,
+            "R5|time+uint|1064/0": 1,
+            "R1|text|0/1300": 1,
+            "S3|json|1064/0": 1,
+            "S5|time|1064/0": 1,
+            "R4|text|1064/0": 1,
+            "U3|int+bytes+text|1064/0": 1
+          },
+          "samples": [
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "INSERT INTO fz_json (id, v) VALUES (?, ?)",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "494e5345525420494e544f20667a5f6a736f6e202869642c2076292056414c5545532028312c20275c225c5c5c5c5c5c5c225c222729",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_json` ( ID , `v` ) VALUES (...)"
+              ],
+              "errsI": [
+                4025
+              ],
+              "errsB": []
+            },
+            {
+              "route": "handshake",
+              "class": "value_mismatch",
+              "template": "INSERT INTO fz_json (id, v) VALUES (?, ?)",
+              "why": "status: interpolated failed, binding ok",
+              "sql": "494e5345525420494e544f20667a5f6a736f6e202869642c2076292056414c5545532028312c20277b5c225c5c75303065395c223a7b5c226b5c5c5c5c5c223a5c225c5c75303065395c5c75383836385c5c75643833645c5c75646530305c222c5c225c223a5b5c225c5c75303030305c222c315d7d2c5c",
+              "events": [
+                "statement/sql/insert:INSERT INTO `fz_json` ( ID , `v` ) VALUES (...)"
+              ],
+              "errsI": [
+                4025
+              ],
+              "errsB": [],
+              "sqlTruncated": true
+            }
+          ],
+          "recoveries": 41
+        }
+      ]
+    }
+  },
+  "finishedAt": "2026-12-02T12:59:18.489Z",
+  "samplesCompactedBy": "scripts/compact-results.ts"
+}
