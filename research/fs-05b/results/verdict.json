@@ -658,6 +658,146 @@
     "medianRatioOfDstarToBestFixedThroughput": 1,
     "worstRatio": 1
    }
+  },
+  {
+   "set": "s4",
+   "title": "real, direct, sharing off",
+   "units": 6,
+   "validUnits": 6,
+   "excluded": {},
+   "unitList": [
+    "d20|m0-fast|standalone|off#closed2048",
+    "d20|m0-fast|standalone|off#open0.5",
+    "d20|m0-fast|standalone|off#open0.8",
+    "d4|m0-fast|standalone|off#closed2048",
+    "d4|m0-fast|standalone|off#open0.5",
+    "d4|m0-fast|standalone|off#open0.8"
+   ],
+   "fixedD": {
+    "grid": [
+     16,
+     64,
+     128,
+     256
+    ],
+    "score": [
+     {
+      "k": "fixed:16",
+      "d": 16,
+      "within": 6,
+      "regret": 1.1038584297894682
+     },
+     {
+      "k": "fixed:64",
+      "d": 64,
+      "within": 6,
+      "regret": 1.1038584297894682
+     },
+     {
+      "k": "fixed:128",
+      "d": 128,
+      "within": 6,
+      "regret": 1.1038584297894682
+     },
+     {
+      "k": "fixed:256",
+      "d": 256,
+      "within": 6,
+      "regret": 1.1038584297894682
+     }
+    ],
+    "dstar": "fixed:16"
+   },
+   "candidates": [
+    "control",
+    "fixed:16",
+    "latency-aware",
+    "rtt-aware",
+    "aimd"
+   ],
+   "failsPerCandidate": {
+    "control": 0,
+    "fixed:16": 0,
+    "latency-aware": 0,
+    "rtt-aware": 0,
+    "aimd": 0
+   },
+   "failsByMetric": {
+    "control": {},
+    "fixed:16": {},
+    "latency-aware": {},
+    "rtt-aware": {},
+    "aimd": {}
+   },
+   "failingUnitsList": {
+    "control": [],
+    "fixed:16": [],
+    "latency-aware": [],
+    "rtt-aware": [],
+    "aimd": []
+   },
+   "aliasedUnits": 6,
+   "default": "control",
+   "baseline": "control",
+   "baselineSkippedUnits": [],
+   "wins": {
+    "control": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    },
+    "fixed:16": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    },
+    "latency-aware": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    },
+    "rtt-aware": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    },
+    "aimd": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    }
+   },
+   "fixedVsRttAware": {
+    "fixed:16": {
+     "units": 6,
+     "withinNoiseOfRttAware": 6,
+     "fixedWorseThanRttAware": [],
+     "rttAwareWorseThanFixed": []
+    },
+    "fixed:64": {
+     "units": 6,
+     "withinNoiseOfRttAware": 6,
+     "fixedWorseThanRttAware": [],
+     "rttAwareWorseThanFixed": []
+    },
+    "fixed:128": {
+     "units": 6,
+     "withinNoiseOfRttAware": 6,
+     "fixedWorseThanRttAware": [],
+     "rttAwareWorseThanFixed": []
+    },
+    "fixed:256": {
+     "units": 6,
+     "withinNoiseOfRttAware": 6,
+     "fixedWorseThanRttAware": [],
+     "rttAwareWorseThanFixed": []
+    }
+   },
+   "oracleBound": {
+    "unitsCompared": 2,
+    "medianRatioOfDstarToBestFixedThroughput": 1,
+    "worstRatio": 1
+   }
   }
  ]
 }

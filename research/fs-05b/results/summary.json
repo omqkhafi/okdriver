@@ -55,11 +55,19 @@
    "retried": 0,
    "dnf": 0,
    "overloaded": 10
+  },
+  "s4": {
+   "runs": 60,
+   "finished": 60,
+   "defects": 0,
+   "retried": 0,
+   "dnf": 0,
+   "overloaded": 0
   }
  },
  "total": {
-  "runs": 1034,
-  "finished": 1034,
+  "runs": 1094,
+  "finished": 1094,
   "defects": 0,
   "retried": 0,
   "dnf": 0,

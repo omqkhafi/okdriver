@@ -94,3 +94,19 @@ thr = statements per second at 2048 callers (median [min, max] of 5); p99.9 and 
 | control | 16.2k [14.9k, 17.0k] | 20.0 | 4290.0 [4433.0]* | 4449.0 [4629.0]* | - | - | 83.8 | 0.53 | 0 |
 | fixed:16 | 73.2k [65.0k, 76.3k] | 10.0 | 28.1 [128.2] | 107.6 [199.2] | - | - | 20.4 | 0.75 | 0 |
 
+## s4
+
+### d20|m0-fast|standalone|off   (open rates 207 / 331 statements/s)
+
+| config | thr median [min, max] | cpu closed | p99.9 @0.5 | p99.9 @0.8 | slow p99 @0.5 | slow p99 @0.8 | cpu @0.5 | util | retries |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| control | 410 [408, 416] | 48.0 | 31.1 [39.2] | 57.0 [90.0] | - | - | 107.0 | 0.03 | 0 |
+| latency-aware | 413 [406, 416] | 44.6 | 31.2 [31.7] | 56.5 [64.2] | - | - | 113.8 | 0.03 | 0 |
+
+### d4|m0-fast|standalone|off   (open rates 828 / 1.3k statements/s)
+
+| config | thr median [min, max] | cpu closed | p99.9 @0.5 | p99.9 @0.8 | slow p99 @0.5 | slow p99 @0.8 | cpu @0.5 | util | retries |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| control | 1.6k [1.6k, 1.7k] | 44.7 | 17.9 [228.0] | 23.7 [76.7] | - | - | 96.7 | 0.09 | 0 |
+| latency-aware | 1.7k [1.6k, 1.7k] | 45.0 | 10.3 [12.4] | 14.1 [22.6] | - | - | 99.0 | 0.09 | 0 |
+

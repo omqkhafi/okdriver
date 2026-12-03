@@ -57,3 +57,31 @@ units each candidate is outside noise, by metric: {"fixed:128":{},"rtt-aware":{"
 
 oracle bound (best fixed D per unit, throughput): D* reaches median 1.000 of it, worst 1.000 over 2 units
 
+## real, direct, sharing off
+
+units 6, valid 6; excluded: {}
+
+fixed D*: **fixed:16** (within noise of the best in 6 of 6 units); candidates control, fixed:16, latency-aware, rtt-aware, aimd
+
+default: **control**; units each candidate is outside noise: {"control":0,"fixed:16":0,"latency-aware":0,"rtt-aware":0,"aimd":0}
+
+
+wins somewhere against the baseline **control** (worst run beats the baseline's best run by a factor of at least 1 + max(margin, floor)):
+
+- control: 0 unit-metrics in 0 units
+- fixed:16: 0 unit-metrics in 0 units
+- latency-aware: 0 unit-metrics in 0 units
+- rtt-aware: 0 unit-metrics in 0 units
+- aimd: 0 unit-metrics in 0 units
+
+each fixed depth against rtt-aware (rtt-aware as the reference, same within-noise test):
+
+- fixed:16: within noise of rtt-aware in 6 of 6 units; worse than rtt-aware: none; rtt-aware worse than it: none
+- fixed:64: within noise of rtt-aware in 6 of 6 units; worse than rtt-aware: none; rtt-aware worse than it: none
+- fixed:128: within noise of rtt-aware in 6 of 6 units; worse than rtt-aware: none; rtt-aware worse than it: none
+- fixed:256: within noise of rtt-aware in 6 of 6 units; worse than rtt-aware: none; rtt-aware worse than it: none
+
+units each candidate is outside noise, by metric: {"control":{},"fixed:16":{},"latency-aware":{},"rtt-aware":{},"aimd":{}}; units with aliased rows: 6
+
+oracle bound (best fixed D per unit, throughput): D* reaches median 1.000 of it, worst 1.000 over 2 units
+
