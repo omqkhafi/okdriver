@@ -1,0 +1,90 @@
+{
+  "$schema": "../contract.schema.json",
+  "format": "okdriver-contract/1",
+  "contractVersion": "0.0.0",
+  "status": "sample",
+  "title": "SAMPLE: outcomes",
+  "description": "Taken from ADR 034. This is a sample that shows the contract format. It is not the Driver Contract.",
+  "engines": [
+    "postgres",
+    "mysql",
+    "mariadb",
+    "sqlite"
+  ],
+  "behaviours": [
+    {
+      "id": "outcomes.two-levels",
+      "area": "outcomes",
+      "title": "Outcomes are reported at two levels",
+      "since": "0.0.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "An outcome reports two levels as separate values: the statement outcome and the transaction state."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "Run one statement that succeeds and one that fails, and assert that each outcome carries a statement outcome and a transaction state as separate values."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "034"
+      ]
+    },
+    {
+      "id": "outcomes.transaction-state-per-engine",
+      "area": "outcomes",
+      "title": "The transaction state is specified per engine",
+      "since": "0.0.0",
+      "applies": {
+        "variance": "forked",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ],
+        "forks": [
+          {
+            "engine": "postgres",
+            "statement": "Specified in this engine's own spec under spec/<engine>/ once that exists. This sample does not state it."
+          },
+          {
+            "engine": "mysql",
+            "statement": "Specified in this engine's own spec under spec/<engine>/ once that exists. This sample does not state it."
+          },
+          {
+            "engine": "mariadb",
+            "statement": "Specified in this engine's own spec under spec/<engine>/ once that exists. This sample does not state it."
+          },
+          {
+            "engine": "sqlite",
+            "statement": "Specified in this engine's own spec under spec/<engine>/ once that exists. This sample does not state it."
+          }
+        ]
+      },
+      "observable": {
+        "statement": "Statement atomicity and implicit commits differ between engines, so what the transaction state is after a statement is specified for each engine separately."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "Each engine's own suite checks the transaction state against that engine's spec."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "034"
+      ]
+    }
+  ]
+}

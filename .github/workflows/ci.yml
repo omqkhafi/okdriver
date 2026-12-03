@@ -1,7 +1,7 @@
 # CI for OKDriver.
 #
 # checks   The repo's own gates on the Bun pinned in .bun-version: install from the frozen
-#          lockfile, typecheck src/, typecheck the tests, run bun test.
+#          lockfile, typecheck src/, typecheck the tests, typecheck tools/, run bun test.
 # node     Maintained Node.js lines. Each leg runs the runtime smoke test on that major,
 #          with no install step and no Bun. The matrix is the supported lines per ADR 029.
 # bun      Bun "latest" (current stable release) and "canary" (informative only, not a gate).
@@ -46,6 +46,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run typecheck:tests
+      - run: bun run typecheck:tools
       - run: bun test
 
   node:

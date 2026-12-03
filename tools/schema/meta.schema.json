@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:okdriver:tools:schema-subset",
+  "title": "OKDriver schema subset",
+  "description": "The subset of JSON Schema 2020-12 that tools/schema/validate.ts supports. It is written in that subset, so it validates itself. A schema that uses any other keyword is rejected.",
+  "$ref": "#/$defs/schema",
+  "$defs": {
+    "schema": {
+      "type": "object",
+      "properties": {
+        "$schema": { "const": "https://json-schema.org/draft/2020-12/schema" },
+        "$id": { "type": "string", "minLength": 1 },
+        "$ref": { "type": "string", "pattern": "^#(/\\$defs/[A-Za-z0-9_-]+)?$" },
+        "$defs": { "type": "object", "additionalProperties": { "$ref": "#/$defs/schema" } },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "type": { "enum": ["object", "array", "string", "integer"] },
+        "properties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/schema" } },
+        "required": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "additionalProperties": { "anyOf": [{ "const": false }, { "$ref": "#/$defs/schema" }] },
+        "items": { "$ref": "#/$defs/schema" },
+        "minItems": { "type": "integer" },
+        "uniqueItems": { "const": true },
+        "minLength": { "type": "integer" },
+        "pattern": { "type": "string" },
+        "enum": { "type": "array", "minItems": 1, "uniqueItems": true },
+        "const": {},
+        "anyOf": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/schema" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}

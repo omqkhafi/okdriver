@@ -1,0 +1,19 @@
+# Tools
+
+Repository tooling. It is not part of `src/` and not published (`package.json` `files` lists no `tools/`). No dependency, no install script. `bun run typecheck:tools` typechecks it and `bun test` runs its tests.
+
+| Path | What it is |
+| --- | --- |
+| `schema/validate.ts` | A JSON Schema checker for the subset of 2020-12 that this repository's schemas use. `validate(schema, instance)` returns issues `{ path, reason, message }` and throws if the schema fails `checkSchema`. `checkSchema(schema)` checks a schema itself. |
+| `schema/meta.schema.json` | The subset, as a schema written in the subset. It is the list of supported keywords. |
+| `schema/meta.ts` | Loads the meta schema; `readJson` for callers. |
+| `contract/check.ts` | `checkContract(schema, document)`: the shape from `spec/contract.schema.json`, then the contract rules a schema cannot express. |
+| `**/*.test.ts` | Tests. |
+
+## Reuse by another schema
+
+Another schema (P2-T02, P2-T12) uses `validate` and `checkSchema` as they are. The checker fails on a keyword it does not support, so that nothing is silently ignored. To support one more keyword, add it to `KEYWORDS` and to `check` in `validate.ts`, add it to `meta.schema.json`, and cover it in `validate.test.ts`. A test fails if a supported keyword is used by no schema under `spec/` and not by the meta schema.
+
+A rule that a schema cannot say (cross-references between fields, uniqueness by key) goes in a small checker next to the schema, as `contract/check.ts` does, and runs only on a document of the right shape.
+
+Reasons are fixed names (`missing-required`, `unknown-property`, `pattern-mismatch`, `type-mismatch`, `unknown-keyword`, and so on; see `Reason` in `validate.ts`), so a test can say why a planted document fails.

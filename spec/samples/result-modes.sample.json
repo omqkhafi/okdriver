@@ -1,0 +1,44 @@
+{
+  "$schema": "../contract.schema.json",
+  "format": "okdriver-contract/1",
+  "contractVersion": "0.0.0",
+  "status": "sample",
+  "title": "SAMPLE: result modes",
+  "description": "Taken from ADR 017. This is a sample that shows the contract format. It is not the Driver Contract.",
+  "engines": [
+    "postgres",
+    "mysql",
+    "mariadb",
+    "sqlite"
+  ],
+  "behaviours": [
+    {
+      "id": "result-modes.default-row-plain-object",
+      "area": "result-modes",
+      "title": "Default row is a plain object",
+      "since": "0.0.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "When the caller selects no row mode, each row of a result is a plain object. The class and array row modes are optional and are not the default."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "Run a query that returns at least one row with no row mode selected, and assert that each row is a plain object."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "017"
+      ]
+    }
+  ]
+}

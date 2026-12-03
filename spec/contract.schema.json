@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:okdriver:spec:contract-format:1",
+  "title": "OKDriver Driver Contract document, format 1",
+  "description": "The format of a Driver Contract document: plain data, no code. This file defines the format only; it states no behaviour. Rules that a schema cannot express (unique behaviour ids, ids that start with their area, forks that match the engines, version order) are checked by tools/contract/check.ts. Versioning rules: spec/README.md.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Optional pointer to this file, for editors.",
+      "type": "string"
+    },
+    "format": {
+      "description": "The format of this document. It changes only when a document that was valid becomes invalid.",
+      "const": "okdriver-contract/1"
+    },
+    "contractVersion": {
+      "description": "The contract version this document describes. EngineDescriptor.contractVersion names the version an engine implements.",
+      "$ref": "#/$defs/version"
+    },
+    "status": {
+      "description": "sample: shows the format, is not the contract. draft: the contract before the 0.9 feature freeze. published: the contract from 1.0.0 on.",
+      "enum": ["sample", "draft", "published"]
+    },
+    "title": { "$ref": "#/$defs/text" },
+    "description": { "$ref": "#/$defs/text" },
+    "engines": {
+      "description": "The engine ids this document speaks about. A behaviour may name only these.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/slug" }
+    },
+    "behaviours": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/behaviour" }
+    }
+  },
+  "required": ["format", "contractVersion", "status", "title", "engines", "behaviours"],
+  "additionalProperties": false,
+  "$defs": {
+    "version": {
+      "description": "MAJOR.MINOR.PATCH: three decimal integers without leading zeros. No prerelease and no build part.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "slug": {
+      "description": "Lower-case words joined by hyphens, starting with a letter.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "behaviour": {
+      "description": "One observable behaviour that a driver must show, with the way it is checked. The id is stable for the life of the contract.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The area, a dot, then a slug: for example result-modes.default-row-plain-object. Never reused, never renamed.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(\\.[a-z][a-z0-9]*(-[a-z0-9]+)*)+$"
+        },
+        "area": { "$ref": "#/$defs/slug" },
+        "title": { "$ref": "#/$defs/text" },
+        "since": {
+          "description": "The contract version that added the behaviour. It may not be later than contractVersion.",
+          "$ref": "#/$defs/version"
+        },
+        "applies": { "$ref": "#/$defs/applies" },
+        "observable": { "$ref": "#/$defs/observable" },
+        "checks": {
+          "description": "How a test or an oracle decides whether the behaviour holds.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/check" }
+        },
+        "evidence": {
+          "description": "Repository paths (or Evidence Registry ids, once the registry exists) that support the behaviour. An empty list means no evidence yet.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "adrs": {
+          "description": "ADR numbers, three digits, for example 017.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[0-9]{3}$" }
+        },
+        "deprecation": {
+          "description": "Present exactly when the behaviour is deprecated.",
+          "$ref": "#/$defs/deprecation"
+        }
+      },
+      "required": ["id", "area", "title", "since", "applies", "observable", "checks", "evidence", "adrs"],
+      "additionalProperties": false
+    },
+    "applies": {
+      "description": "The engines the behaviour covers. identical: one observable statement holds for all of them, and a shared test may be generated from it. forked: every listed engine has its own statement, in forks.",
+      "type": "object",
+      "properties": {
+        "variance": { "enum": ["identical", "forked"] },
+        "engines": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/slug" }
+        },
+        "forks": {
+          "description": "Required when variance is forked, absent when identical. One entry per listed engine.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "engine": { "$ref": "#/$defs/slug" },
+              "statement": { "$ref": "#/$defs/text" }
+            },
+            "required": ["engine", "statement"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["variance", "engines"],
+      "additionalProperties": false
+    },
+    "observable": {
+      "type": "object",
+      "properties": {
+        "statement": {
+          "description": "What a caller, a test or a trace can observe, stated so that a check can fail it.",
+          "$ref": "#/$defs/text"
+        },
+        "outputTypes": {
+          "description": "Names of the output types the behaviour fixes. They are frozen for an engine once its cell is stable.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        }
+      },
+      "required": ["statement"],
+      "additionalProperties": false
+    },
+    "check": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "description": "shared-test: generated from the contract, valid only for an identical behaviour. engine-test: written in an engine's own suite. oracle: compared with an independent tool.",
+          "enum": ["shared-test", "engine-test", "oracle"]
+        },
+        "description": { "$ref": "#/$defs/text" }
+      },
+      "required": ["method", "description"],
+      "additionalProperties": false
+    },
+    "deprecation": {
+      "type": "object",
+      "properties": {
+        "since": {
+          "description": "The contract version in which the deprecation started.",
+          "$ref": "#/$defs/version"
+        },
+        "warning": {
+          "description": "The text of the development-mode warning.",
+          "$ref": "#/$defs/text"
+        },
+        "migration": {
+          "description": "The migration note: what a user does instead.",
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": ["since", "warning", "migration"],
+      "additionalProperties": false
+    }
+  }
+}
