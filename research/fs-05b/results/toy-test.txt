@@ -1,0 +1,31 @@
+ok   cpu 10.4 is inside the best run range (10.5): within noise via the range
+ok   cpu 10.6 is above the range but under median x 1.05 = 10.71: within noise via the floor
+ok   cpu 10.8 is above the floor: outside noise
+ok   throughput 98.5 is inside the range (worst 98)
+ok   throughput 96 is below the range but above 100 / 1.05 = 95.2: within noise via the floor
+ok   throughput 94 is outside noise
+ok   a missing value is never within noise
+ok   two valid units
+ok   D* is fixed:128 (got fixed:128)
+ok   with the floor, fixed:128 (cpu +4% to +4.4% above the best's worst run, p99.9 inside the best's range) is the default (got fixed:128)
+ok   the baseline is the default
+ok   rtt-aware does not win: its worst p99.9 (17) is not better than the baseline best (16)
+ok   with floor 0 the +4% cpu of fixed:128 is outside the range, so fixed:128 is no default (got rtt-aware)
+ok   when the default is within noise of the best everywhere nobody can win against it (no vacuity: the baseline is one policy, and units differ)
+ok   no default, baseline is fixed:D* = fixed:128 (default null, baseline fixed:128)
+ok   rtt-aware wins thr (worst 118 >= 102 x 1.1 = 112.2) and p99.9 (worst 12 <= 30 / 1.2 = 25): ["p999","thr"]
+ok   with floors of 20% and 300% the same gaps (1.16 and 2.5) are not wins: need = max(margin, floor)
+ok   with 2% floors the 10% margin decides
+ok   a win needs the WORST run to beat the baseline best run: worst 105 < 112.2 is no win
+ok   a config that did not finish fails every unit it is in, as did-not-finish
+ok   a delivery defect puts the config out of the unit, whatever its speed
+ok   a fast but incorrect row is not the best of its unit (rtt-aware is not pushed out of noise by it)
+ok   a client-bound config puts the unit out
+ok   a run with fewer than 100,000 fast statements makes the cell indicative
+ok   no candidate within noise everywhere: default none, baseline is fixed:D* (fixed:128)
+ok   floor = 2 x largest ratio gap (3%) = 6%
+ok   floor never below 2%
+ok   floor rounds up to a whole percent (5.02% -> 6%)
+ok   ratio gap of two medians is max / min - 1, whichever is larger
+ok   null gaps pair arm a with arm b per metric
+toy test passed

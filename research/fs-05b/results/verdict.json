@@ -1,0 +1,803 @@
+{
+ "rulesSha256": "3fe1ee7bd10bfea6dbd385a332ec29bda5ae86d08745efe6d6dcd9e6e241ff21",
+ "results": [
+  {
+   "set": "s2",
+   "title": "real, direct to PostgreSQL 19.0, sharing on",
+   "units": 15,
+   "validUnits": 15,
+   "excluded": {},
+   "unitList": [
+    "d20|m0-fast|standalone|on#closed2048",
+    "d20|m0-fast|standalone|on#open0.5",
+    "d20|m0-fast|standalone|on#open0.8",
+    "d20|m2-sleep50-1|standalone|on#closed2048",
+    "d20|m2-sleep50-1|standalone|on#open0.5",
+    "d20|m2-sleep50-1|standalone|on#open0.8",
+    "d4|m0-fast|standalone|on#closed2048",
+    "d4|m0-fast|standalone|on#open0.5",
+    "d4|m0-fast|standalone|on#open0.8",
+    "loop|m0-fast|standalone|on#closed2048",
+    "loop|m0-fast|standalone|on#open0.5",
+    "loop|m0-fast|standalone|on#open0.8",
+    "loop|m2-sleep50-1|standalone|on#closed2048",
+    "loop|m2-sleep50-1|standalone|on#open0.5",
+    "loop|m2-sleep50-1|standalone|on#open0.8"
+   ],
+   "fixedD": {
+    "grid": [
+     16,
+     64,
+     128,
+     256
+    ],
+    "score": [
+     {
+      "k": "fixed:256",
+      "d": 256,
+      "within": 10,
+      "regret": 1.1573117689755383
+     },
+     {
+      "k": "fixed:128",
+      "d": 128,
+      "within": 6,
+      "regret": 1.2673303605781598
+     },
+     {
+      "k": "fixed:64",
+      "d": 64,
+      "within": 5,
+      "regret": 1.7480935469576795
+     },
+     {
+      "k": "fixed:16",
+      "d": 16,
+      "within": 3,
+      "regret": 4.626301634620713
+     }
+    ],
+    "dstar": "fixed:256"
+   },
+   "candidates": [
+    "control",
+    "fixed:256",
+    "latency-aware",
+    "rtt-aware",
+    "aimd"
+   ],
+   "failsPerCandidate": {
+    "control": 13,
+    "fixed:256": 5,
+    "latency-aware": 13,
+    "rtt-aware": 3,
+    "aimd": 13
+   },
+   "failsByMetric": {
+    "control": {
+     "thr": 5,
+     "cpu": 13,
+     "p999": 7,
+     "sp99": 3
+    },
+    "fixed:256": {
+     "cpu": 3,
+     "sp99": 2
+    },
+    "latency-aware": {
+     "thr": 3,
+     "cpu": 11,
+     "p999": 6,
+     "sp99": 4
+    },
+    "rtt-aware": {
+     "thr": 1,
+     "p999": 1,
+     "cpu": 1,
+     "sp99": 1
+    },
+    "aimd": {
+     "thr": 5,
+     "cpu": 13,
+     "p999": 6,
+     "sp99": 3
+    }
+   },
+   "failingUnitsList": {
+    "control": [
+     "d20|m0-fast|standalone|on#closed2048 thr+cpu thr:17880.4% cpu:717.2%",
+     "d20|m0-fast|standalone|on#open0.5 p999+cpu p999:17164.6% cpu:12186.4%",
+     "d20|m0-fast|standalone|on#open0.8 p999+cpu p999:10345.1% cpu:16162.0%",
+     "d20|m2-sleep50-1|standalone|on#closed2048 thr+cpu thr:3605.6% cpu:829.4%",
+     "d20|m2-sleep50-1|standalone|on#open0.5 p999+sp99+cpu p999:9853.8% sp99:9988.4% cpu:2063.4%",
+     "d20|m2-sleep50-1|standalone|on#open0.8 p999+sp99+cpu p999:4297.6% sp99:4406.3% cpu:3912.6%",
+     "d4|m0-fast|standalone|on#closed2048 thr+cpu thr:4726.8% cpu:632.7%",
+     "d4|m0-fast|standalone|on#open0.5 p999+cpu p999:32244.7% cpu:3346.5%",
+     "d4|m0-fast|standalone|on#open0.8 p999+cpu p999:8241.5% cpu:6369.4%",
+     "loop|m0-fast|standalone|on#closed2048 thr+cpu thr:69.9% cpu:66.0%",
+     "loop|m0-fast|standalone|on#open0.8 p999+cpu p999:4286.3% cpu:68.6%",
+     "loop|m2-sleep50-1|standalone|on#closed2048 thr+cpu thr:16.7% cpu:110.3%",
+     "loop|m2-sleep50-1|standalone|on#open0.8 sp99+cpu p999:38.5% sp99:41.9% cpu:25.0%"
+    ],
+    "fixed:256": [
+     "d20|m2-sleep50-1|standalone|on#closed2048 cpu thr:0.0% cpu:20.2%",
+     "d4|m0-fast|standalone|on#closed2048 cpu thr:0.0% cpu:17.1%",
+     "loop|m2-sleep50-1|standalone|on#closed2048 cpu thr:2.5% cpu:19.3%",
+     "loop|m2-sleep50-1|standalone|on#open0.5 sp99 p999:197.3% sp99:43.6% cpu:4.2%",
+     "loop|m2-sleep50-1|standalone|on#open0.8 sp99 p999:101.0% sp99:52.6% cpu:2.0%"
+    ],
+    "latency-aware": [
+     "d20|m0-fast|standalone|on#closed2048 thr+cpu thr:1016.8% cpu:182.9%",
+     "d20|m0-fast|standalone|on#open0.5 p999+cpu p999:16591.4% cpu:785.3%",
+     "d20|m0-fast|standalone|on#open0.8 p999+cpu p999:10362.6% cpu:1092.8%",
+     "d20|m2-sleep50-1|standalone|on#closed2048 thr+cpu thr:200.2% cpu:129.6%",
+     "d20|m2-sleep50-1|standalone|on#open0.5 p999+sp99+cpu p999:3412.7% sp99:3473.1% cpu:82.3%",
+     "d20|m2-sleep50-1|standalone|on#open0.8 p999+sp99+cpu p999:2673.5% sp99:2745.2% cpu:257.8%",
+     "d4|m0-fast|standalone|on#closed2048 thr+cpu thr:234.7% cpu:90.8%",
+     "d4|m0-fast|standalone|on#open0.5 p999+cpu p999:14833.3% cpu:172.4%",
+     "d4|m0-fast|standalone|on#open0.8 p999+cpu p999:6648.1% cpu:434.3%",
+     "loop|m0-fast|standalone|on#closed2048 cpu thr:0.0% cpu:16.9%",
+     "loop|m2-sleep50-1|standalone|on#closed2048 cpu thr:2.4% cpu:26.1%",
+     "loop|m2-sleep50-1|standalone|on#open0.5 sp99 p999:217.8% sp99:108.3% cpu:0.0%",
+     "loop|m2-sleep50-1|standalone|on#open0.8 sp99 p999:29.6% sp99:19.2% cpu:0.0%"
+    ],
+    "rtt-aware": [
+     "d20|m0-fast|standalone|on#closed2048 thr thr:50.4% cpu:2.4%",
+     "d20|m0-fast|standalone|on#open0.8 p999+cpu p999:1292.5% cpu:20.1%",
+     "loop|m2-sleep50-1|standalone|on#open0.5 sp99 p999:75.3% sp99:42.9% cpu:2.1%"
+    ],
+    "aimd": [
+     "d20|m0-fast|standalone|on#closed2048 thr+cpu thr:92.2% cpu:32.5%",
+     "d20|m0-fast|standalone|on#open0.5 p999+cpu p999:2809.1% cpu:22.7%",
+     "d20|m0-fast|standalone|on#open0.8 p999+cpu p999:3969.3% cpu:129.7%",
+     "d20|m2-sleep50-1|standalone|on#closed2048 thr+cpu thr:285.5% cpu:151.8%",
+     "d20|m2-sleep50-1|standalone|on#open0.5 p999+sp99+cpu p999:4861.9% sp99:4958.4% cpu:135.0%",
+     "d20|m2-sleep50-1|standalone|on#open0.8 p999+sp99+cpu p999:3066.7% sp99:3148.6% cpu:337.4%",
+     "d4|m0-fast|standalone|on#closed2048 thr+cpu thr:70.1% cpu:39.1%",
+     "d4|m0-fast|standalone|on#open0.8 p999+cpu p999:1704.1% cpu:75.7%",
+     "loop|m0-fast|standalone|on#closed2048 thr+cpu thr:70.1% cpu:70.7%",
+     "loop|m0-fast|standalone|on#open0.5 cpu p999:308.4% cpu:21.3%",
+     "loop|m0-fast|standalone|on#open0.8 p999+cpu p999:4232.1% cpu:73.1%",
+     "loop|m2-sleep50-1|standalone|on#closed2048 thr+cpu thr:14.6% cpu:100.8%",
+     "loop|m2-sleep50-1|standalone|on#open0.8 sp99+cpu p999:39.4% sp99:40.5% cpu:24.9%"
+    ]
+   },
+   "aliasedUnits": 0,
+   "default": null,
+   "noDefault": [
+    {
+     "candidate": "control",
+     "failingUnits": 13,
+     "worst": [
+      {
+       "unit": "d4|m0-fast|standalone|on#open0.5",
+       "bad": [
+        "p999",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 322.44747533372026,
+        "cpu": 33.464973056197074
+       }
+      },
+      {
+       "unit": "d20|m0-fast|standalone|on#closed2048",
+       "bad": [
+        "thr",
+        "cpu"
+       ],
+       "gaps": {
+        "thr": 178.80392156862746,
+        "cpu": 7.172418814620649
+       }
+      },
+      {
+       "unit": "d20|m0-fast|standalone|on#open0.5",
+       "bad": [
+        "p999",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 171.64627264627265,
+        "cpu": 121.8639240506329
+       }
+      },
+      {
+       "unit": "d20|m0-fast|standalone|on#open0.8",
+       "bad": [
+        "p999",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 103.45077833808375,
+        "cpu": 161.6195732155997
+       }
+      },
+      {
+       "unit": "d20|m2-sleep50-1|standalone|on#open0.5",
+       "bad": [
+        "p999",
+        "sp99",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 98.53810623556582,
+        "sp99": 99.88443396226415,
+        "cpu": 20.63377696190913
+       }
+      }
+     ]
+    },
+    {
+     "candidate": "fixed:256",
+     "failingUnits": 5,
+     "worst": [
+      {
+       "unit": "loop|m2-sleep50-1|standalone|on#open0.5",
+       "bad": [
+        "sp99"
+       ],
+       "gaps": {
+        "p999": 1.9725000000000001,
+        "sp99": 0.43605721569182854,
+        "cpu": 0.041582442968524314
+       }
+      },
+      {
+       "unit": "loop|m2-sleep50-1|standalone|on#open0.8",
+       "bad": [
+        "sp99"
+       ],
+       "gaps": {
+        "p999": 1.009746588693957,
+        "sp99": 0.5261075949367089,
+        "cpu": 0.019727891156462674
+       }
+      },
+      {
+       "unit": "d20|m2-sleep50-1|standalone|on#closed2048",
+       "bad": [
+        "cpu"
+       ],
+       "gaps": {
+        "thr": 0,
+        "cpu": 0.20163646990064277
+       }
+      },
+      {
+       "unit": "loop|m2-sleep50-1|standalone|on#closed2048",
+       "bad": [
+        "cpu"
+       ],
+       "gaps": {
+        "thr": 0.024879060124395336,
+        "cpu": 0.19289340101522834
+       }
+      },
+      {
+       "unit": "d4|m0-fast|standalone|on#closed2048",
+       "bad": [
+        "cpu"
+       ],
+       "gaps": {
+        "thr": 0,
+        "cpu": 0.17089647617308734
+       }
+      }
+     ]
+    },
+    {
+     "candidate": "latency-aware",
+     "failingUnits": 13,
+     "worst": [
+      {
+       "unit": "d20|m0-fast|standalone|on#open0.5",
+       "bad": [
+        "p999",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 165.9141669141669,
+        "cpu": 7.852848101265822
+       }
+      },
+      {
+       "unit": "d4|m0-fast|standalone|on#open0.5",
+       "bad": [
+        "p999",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 148.3325594892629,
+        "cpu": 1.7236335642802159
+       }
+      },
+      {
+       "unit": "d20|m0-fast|standalone|on#open0.8",
+       "bad": [
+        "p999",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 103.62617846963386,
+        "cpu": 10.927888153053715
+       }
+      },
+      {
+       "unit": "d4|m0-fast|standalone|on#open0.8",
+       "bad": [
+        "p999",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 66.48055706276,
+        "cpu": 4.343399482312338
+       }
+      },
+      {
+       "unit": "d20|m2-sleep50-1|standalone|on#open0.5",
+       "bad": [
+        "p999",
+        "sp99",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 34.1270207852194,
+        "sp99": 34.7311320754717,
+        "cpu": 0.8233134465351077
+       }
+      }
+     ]
+    },
+    {
+     "candidate": "rtt-aware",
+     "failingUnits": 3,
+     "worst": [
+      {
+       "unit": "d20|m0-fast|standalone|on#open0.8",
+       "bad": [
+        "p999",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 12.924577943433459,
+        "cpu": 0.20088300220750566
+       }
+      },
+      {
+       "unit": "loop|m2-sleep50-1|standalone|on#open0.5",
+       "bad": [
+        "sp99"
+       ],
+       "gaps": {
+        "p999": 0.7534375,
+        "sp99": 0.4289760657130719,
+        "cpu": 0.02050245451920296
+       }
+      },
+      {
+       "unit": "d20|m0-fast|standalone|on#closed2048",
+       "bad": [
+        "thr"
+       ],
+       "gaps": {
+        "thr": 0.5035868005738882,
+        "cpu": 0.02388233580894128
+       }
+      }
+     ]
+    },
+    {
+     "candidate": "aimd",
+     "failingUnits": 13,
+     "worst": [
+      {
+       "unit": "d20|m2-sleep50-1|standalone|on#open0.5",
+       "bad": [
+        "p999",
+        "sp99",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 48.618937644341806,
+        "sp99": 49.58372641509434,
+        "cpu": 1.3497016980266179
+       }
+      },
+      {
+       "unit": "loop|m0-fast|standalone|on#open0.8",
+       "bad": [
+        "p999",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 42.32054794520548,
+        "cpu": 0.7306532663316583
+       }
+      },
+      {
+       "unit": "d20|m0-fast|standalone|on#open0.8",
+       "bad": [
+        "p999",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 39.69283051962289,
+        "cpu": 1.2965415746872702
+       }
+      },
+      {
+       "unit": "d20|m2-sleep50-1|standalone|on#open0.8",
+       "bad": [
+        "p999",
+        "sp99",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 30.666666666666664,
+        "sp99": 31.485703393061378,
+        "cpu": 3.3743686868686877
+       }
+      },
+      {
+       "unit": "d20|m0-fast|standalone|on#open0.5",
+       "bad": [
+        "p999",
+        "cpu"
+       ],
+       "gaps": {
+        "p999": 28.09117909117909,
+        "cpu": 0.22705696202531644
+       }
+      }
+     ]
+    }
+   ],
+   "baseline": "fixed:256",
+   "baselineSkippedUnits": [],
+   "wins": {
+    "control": {
+     "count": 1,
+     "units": 1,
+     "examples": [
+      {
+       "unit": "loop|m2-sleep50-1|standalone|on#open0.5",
+       "metric": "sp99",
+       "ratio": 1.3930555555555555
+      }
+     ]
+    },
+    "fixed:256": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    },
+    "latency-aware": {
+     "count": 1,
+     "units": 1,
+     "examples": [
+      {
+       "unit": "loop|m2-sleep50-1|standalone|on#open0.8",
+       "metric": "sp99",
+       "ratio": 1.1130327362569485
+      }
+     ]
+    },
+    "rtt-aware": {
+     "count": 1,
+     "units": 1,
+     "examples": [
+      {
+       "unit": "loop|m2-sleep50-1|standalone|on#open0.8",
+       "metric": "sp99",
+       "ratio": 1.2531293463143254
+      }
+     ]
+    },
+    "aimd": {
+     "count": 1,
+     "units": 1,
+     "examples": [
+      {
+       "unit": "loop|m2-sleep50-1|standalone|on#open0.5",
+       "metric": "sp99",
+       "ratio": 1.3533936041020105
+      }
+     ]
+    }
+   },
+   "fixedVsRttAware": {
+    "fixed:16": {
+     "units": 15,
+     "withinNoiseOfRttAware": 4,
+     "fixedWorseThanRttAware": [
+      "d20|m0-fast|standalone|on#closed2048 thr:640.6% cpu:163.7%",
+      "d20|m0-fast|standalone|on#open0.5 p999:16600.3% cpu:779.0%",
+      "d20|m0-fast|standalone|on#open0.8 p999:649.8% cpu:914.1%",
+      "d20|m2-sleep50-1|standalone|on#closed2048 thr:172.6% cpu:121.7%",
+      "d20|m2-sleep50-1|standalone|on#open0.5 p999:3413.3% sp99:3441.5% cpu:89.9%",
+      "d20|m2-sleep50-1|standalone|on#open0.8 p999:2677.9% sp99:2717.9% cpu:238.9%",
+      "d4|m0-fast|standalone|on#closed2048 thr:206.1% cpu:81.0%",
+      "d4|m0-fast|standalone|on#open0.5 p999:14351.5% cpu:160.8%",
+      "d4|m0-fast|standalone|on#open0.8 p999:4080.9% cpu:403.1%",
+      "loop|m2-sleep50-1|standalone|on#closed2048 cpu:20.2%",
+      "loop|m2-sleep50-1|standalone|on#open0.8 sp99:16.7%"
+     ],
+     "rttAwareWorseThanFixed": []
+    },
+    "fixed:64": {
+     "units": 15,
+     "withinNoiseOfRttAware": 6,
+     "fixedWorseThanRttAware": [
+      "d20|m0-fast|standalone|on#closed2048 thr:92.4% cpu:43.2%",
+      "d20|m0-fast|standalone|on#open0.5 p999:5070.8% cpu:110.4%",
+      "d20|m0-fast|standalone|on#open0.8 cpu:191.1%",
+      "d20|m2-sleep50-1|standalone|on#closed2048 thr:24.7% cpu:46.1%",
+      "d20|m2-sleep50-1|standalone|on#open0.8 sp99:228.1% cpu:17.0%",
+      "d4|m0-fast|standalone|on#closed2048 cpu:28.4%",
+      "d4|m0-fast|standalone|on#open0.8 cpu:16.5%",
+      "loop|m2-sleep50-1|standalone|on#closed2048 cpu:24.6%",
+      "loop|m2-sleep50-1|standalone|on#open0.8 sp99:37.3%"
+     ],
+     "rttAwareWorseThanFixed": []
+    },
+    "fixed:128": {
+     "units": 15,
+     "withinNoiseOfRttAware": 9,
+     "fixedWorseThanRttAware": [
+      "d20|m2-sleep50-1|standalone|on#closed2048 cpu:38.7%",
+      "d20|m2-sleep50-1|standalone|on#open0.8 cpu:17.0%",
+      "d4|m0-fast|standalone|on#closed2048 cpu:25.7%",
+      "d4|m0-fast|standalone|on#open0.8 cpu:16.1%",
+      "loop|m2-sleep50-1|standalone|on#closed2048 cpu:26.1%",
+      "loop|m2-sleep50-1|standalone|on#open0.8 sp99:43.2%"
+     ],
+     "rttAwareWorseThanFixed": []
+    },
+    "fixed:256": {
+     "units": 15,
+     "withinNoiseOfRttAware": 11,
+     "fixedWorseThanRttAware": [
+      "d20|m2-sleep50-1|standalone|on#closed2048 cpu:20.2%",
+      "d4|m0-fast|standalone|on#closed2048 cpu:17.1%",
+      "loop|m2-sleep50-1|standalone|on#closed2048 cpu:19.3%",
+      "loop|m2-sleep50-1|standalone|on#open0.8 sp99:52.6%"
+     ],
+     "rttAwareWorseThanFixed": [
+      "d20|m0-fast|standalone|on#closed2048 thr:-50.4%",
+      "d20|m0-fast|standalone|on#open0.8 p999:-1292.5% cpu:-20.1%"
+     ]
+    }
+   },
+   "oracleBound": {
+    "unitsCompared": 5,
+    "medianRatioOfDstarToBestFixedThroughput": 1,
+    "worstRatio": 0.9411190631099544
+   }
+  },
+  {
+   "set": "s3",
+   "title": "real, behind PgBouncer 1.26.1, sharing on",
+   "units": 6,
+   "validUnits": 6,
+   "excluded": {},
+   "unitList": [
+    "d20|m0-fast|standalone|on#closed2048",
+    "d20|m0-fast|standalone|on#open0.5",
+    "d20|m0-fast|standalone|on#open0.8",
+    "loop|m0-fast|standalone|on#closed2048",
+    "loop|m0-fast|standalone|on#open0.5",
+    "loop|m0-fast|standalone|on#open0.8"
+   ],
+   "fixedD": {
+    "grid": [
+     16,
+     64,
+     128,
+     256
+    ],
+    "score": [
+     {
+      "k": "fixed:128",
+      "d": 128,
+      "within": 6,
+      "regret": 1.05081204994984
+     }
+    ],
+    "dstar": "fixed:128"
+   },
+   "candidates": [
+    "fixed:128",
+    "rtt-aware"
+   ],
+   "failsPerCandidate": {
+    "fixed:128": 0,
+    "rtt-aware": 1
+   },
+   "failsByMetric": {
+    "fixed:128": {},
+    "rtt-aware": {
+     "p999": 1,
+     "cpu": 1
+    }
+   },
+   "failingUnitsList": {
+    "fixed:128": [],
+    "rtt-aware": [
+     "loop|m0-fast|standalone|on#open0.5 p999+cpu p999:1935.9% cpu:132.1%"
+    ]
+   },
+   "aliasedUnits": 0,
+   "default": "fixed:128",
+   "baseline": "fixed:128",
+   "baselineSkippedUnits": [],
+   "wins": {
+    "fixed:128": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    },
+    "rtt-aware": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    }
+   },
+   "fixedVsRttAware": {
+    "fixed:128": {
+     "units": 6,
+     "withinNoiseOfRttAware": 6,
+     "fixedWorseThanRttAware": [],
+     "rttAwareWorseThanFixed": [
+      "loop|m0-fast|standalone|on#open0.5 p999:-1935.9% cpu:-132.1%"
+     ]
+    }
+   },
+   "oracleBound": {
+    "unitsCompared": 2,
+    "medianRatioOfDstarToBestFixedThroughput": 1,
+    "worstRatio": 1
+   }
+  },
+  {
+   "set": "s4",
+   "title": "real, direct, sharing off",
+   "units": 6,
+   "validUnits": 6,
+   "excluded": {},
+   "unitList": [
+    "d20|m0-fast|standalone|off#closed2048",
+    "d20|m0-fast|standalone|off#open0.5",
+    "d20|m0-fast|standalone|off#open0.8",
+    "d4|m0-fast|standalone|off#closed2048",
+    "d4|m0-fast|standalone|off#open0.5",
+    "d4|m0-fast|standalone|off#open0.8"
+   ],
+   "fixedD": {
+    "grid": [
+     16,
+     64,
+     128,
+     256
+    ],
+    "score": [
+     {
+      "k": "fixed:16",
+      "d": 16,
+      "within": 6,
+      "regret": 1.1038584297894682
+     },
+     {
+      "k": "fixed:64",
+      "d": 64,
+      "within": 6,
+      "regret": 1.1038584297894682
+     },
+     {
+      "k": "fixed:128",
+      "d": 128,
+      "within": 6,
+      "regret": 1.1038584297894682
+     },
+     {
+      "k": "fixed:256",
+      "d": 256,
+      "within": 6,
+      "regret": 1.1038584297894682
+     }
+    ],
+    "dstar": "fixed:16"
+   },
+   "candidates": [
+    "control",
+    "fixed:16",
+    "latency-aware",
+    "rtt-aware",
+    "aimd"
+   ],
+   "failsPerCandidate": {
+    "control": 0,
+    "fixed:16": 0,
+    "latency-aware": 0,
+    "rtt-aware": 0,
+    "aimd": 0
+   },
+   "failsByMetric": {
+    "control": {},
+    "fixed:16": {},
+    "latency-aware": {},
+    "rtt-aware": {},
+    "aimd": {}
+   },
+   "failingUnitsList": {
+    "control": [],
+    "fixed:16": [],
+    "latency-aware": [],
+    "rtt-aware": [],
+    "aimd": []
+   },
+   "aliasedUnits": 6,
+   "default": "control",
+   "baseline": "control",
+   "baselineSkippedUnits": [],
+   "wins": {
+    "control": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    },
+    "fixed:16": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    },
+    "latency-aware": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    },
+    "rtt-aware": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    },
+    "aimd": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    }
+   },
+   "fixedVsRttAware": {
+    "fixed:16": {
+     "units": 6,
+     "withinNoiseOfRttAware": 6,
+     "fixedWorseThanRttAware": [],
+     "rttAwareWorseThanFixed": []
+    },
+    "fixed:64": {
+     "units": 6,
+     "withinNoiseOfRttAware": 6,
+     "fixedWorseThanRttAware": [],
+     "rttAwareWorseThanFixed": []
+    },
+    "fixed:128": {
+     "units": 6,
+     "withinNoiseOfRttAware": 6,
+     "fixedWorseThanRttAware": [],
+     "rttAwareWorseThanFixed": []
+    },
+    "fixed:256": {
+     "units": 6,
+     "withinNoiseOfRttAware": 6,
+     "fixedWorseThanRttAware": [],
+     "rttAwareWorseThanFixed": []
+    }
+   },
+   "oracleBound": {
+    "unitsCompared": 2,
+    "medianRatioOfDstarToBestFixedThroughput": 1,
+    "worstRatio": 1
+   }
+  }
+ ]
+}

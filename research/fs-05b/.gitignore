@@ -1,0 +1,3 @@
+# FS-05b scratch: raw per-run JSONL (with traces), Postgres data, PgBouncer build context, logs
+work/
+*.log
