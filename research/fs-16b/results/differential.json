@@ -1,0 +1,109 @@
+{
+ "rulesSha256": "807758940be57b8dc961630a6fe8849e840eb68699ed26e520be15acbfe6e72a",
+ "formulations": {
+  "A": {
+   "layer": "61155328cb404eff607fac4948c4a1e256a5007ec5ee1c789e3f00acb85176df",
+   "builders": "ba294c0a18e4f0655856c182b0259630133f3bb93c51dfa3157f1d7c8ae640b6",
+   "generator": "3b16071bcaa666ec4bc68faad1cc9e3cf80452191df0fb82320804376050003f"
+  },
+  "B": {
+   "layer": "ee660d0219433ec482fbde6d4d64dd7cb6f66525f40b4b8676b2b7982e20e5f9",
+   "builders": "6f5359e8be50bcf155a8515b4bf3d95244d1d81c24810c2684b058d34b860227",
+   "generator": "3b16071bcaa666ec4bc68faad1cc9e3cf80452191df0fb82320804376050003f"
+  },
+  "C": {
+   "layer": "55d085c600c3c0b89969def6dea5ab2e54a1f7ae109e944b209b97596ac35b7f",
+   "builders": "e7f1ad06d594dc4ee15c1072af6a018e18c4db025f289d05367dcb5ff7e92068",
+   "generator": "3b16071bcaa666ec4bc68faad1cc9e3cf80452191df0fb82320804376050003f"
+  }
+ },
+ "startedAt": "2026-12-17T23:23:34.957Z",
+ "probe": {
+  "statements": 40069,
+  "where": 25704,
+  "update": 7992,
+  "join": 6373,
+  "tables": 62,
+  "bytes": 3598299
+ },
+ "perProgram": {
+  "baseline": {
+   "statements": 40069,
+   "linesWithError": 32751,
+   "checkS": 12.77,
+   "errorsOutsideProbe": 0,
+   "timedOut": false
+  },
+  "A": {
+   "statements": 40069,
+   "linesWithError": 32751,
+   "checkS": 3.13,
+   "errorsOutsideProbe": 0,
+   "timedOut": false
+  },
+  "B": {
+   "statements": 40069,
+   "linesWithError": 32751,
+   "checkS": 19.28,
+   "errorsOutsideProbe": 0,
+   "timedOut": false
+  },
+  "C": {
+   "statements": 40069,
+   "linesWithError": 32751,
+   "checkS": 196.14,
+   "errorsOutsideProbe": 0,
+   "timedOut": false
+  }
+ },
+ "results": [
+  {
+   "formulation": "A",
+   "mismatches": 0,
+   "byKind": {
+    "where": 0,
+    "update": 0,
+    "join": 0
+   },
+   "looser": 0,
+   "stricter": 0,
+   "first": []
+  },
+  {
+   "formulation": "B",
+   "mismatches": 0,
+   "byKind": {
+    "where": 0,
+    "update": 0,
+    "join": 0
+   },
+   "looser": 0,
+   "stricter": 0,
+   "first": []
+  },
+  {
+   "formulation": "C",
+   "mismatches": 0,
+   "byKind": {
+    "where": 0,
+    "update": 0,
+    "join": 0
+   },
+   "looser": 0,
+   "stricter": 0,
+   "first": []
+  }
+ ],
+ "demos": [
+  {
+   "demo": "A with like allowed on ordered columns",
+   "mismatches": 258,
+   "acceptsWhatBaselineRejects": 258
+  },
+  {
+   "demo": "B with the ON column of join() typed string",
+   "mismatches": 2177,
+   "acceptsWhatBaselineRejects": 2177
+  }
+ ]
+}

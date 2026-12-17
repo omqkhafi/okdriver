@@ -1,0 +1,122 @@
+{
+  "id": "fs16b-rules-v1",
+  "firstFrozenAt": "2026-12-17T22:44:11Z",
+  "frozenAt": "2026-12-17T22:45:31Z",
+  "amendments": [
+    { "at": "2026-12-17T22:45:31Z", "beforeAnyRecordedRun": true, "why": "found by the toy: a formulation whose 500-table cell did not finish cannot have planted-fault runs that finish either, so the frozen order would label it 'unverified' and hide the more informative 'did not finish'; both fail, only the label differs", "changes": [
+      "the 'unverified' status about planted faults applies only when the 500-table cell finished; a formulation whose 500 cell did not finish is 'did not finish'"
+    ] }
+  ],
+  "note": "Written before any formulation (A, B or C), any generator change or any recorded run of FS-16b existed. scripts/apply-rules.ts refuses a cell that carries another hash of this file or started before frozenAt. The first thing run after this file was the toy (scripts/toy.ts).",
+  "question": "Can a different formulation of the shared builders get the generated variant under the 100 ms per-expression gate, at 500 and at 1000 tables?",
+  "parent": {
+    "study": "research/fs-16 (PR #34), rules fs16-rules-v1",
+    "inherited": "budget, configs, repeat counts, measurement, memory cap, collapse check and trace gate are the parent's, with the readings the parent made (wall time of the native process, ru_maxrss, median of repeats for time and highest for memory, a single expression is any checkExpression event of the trace)",
+    "changed": [
+      "the 100 ms expression gate is read per formulation and is not budgeted away (owner decision of 2026-12-02: the budget stays)",
+      "runTimeoutSeconds is 600 for every measured run (the parent used 180)",
+      "negatives minimum is 25 (the parent's minimum was 20; the file has 25)",
+      "all 11 parent planted faults are required on every formulation (the parent required 8)",
+      "'did not compile' and 'did not finish' are named cases with a defined outcome (the parent had no case for the first)",
+      "an expression gate that excludes call site 15 is computed as a named reading (it never replaces the gate)"
+    ]
+  },
+  "formulations": {
+    "gating": ["A", "B", "C"],
+    "control": "baseline",
+    "definitions": {
+      "A": "operators as generated per-column metadata: the generator emits per qualified column the operators it allows and the value each takes (a QOps registry); where() looks the answer up instead of relating ColValue<C> to Ordered",
+      "B": "whatever the traces of A point to for the 4-join chain (call site 15); written after the site-15 prefix breakdown of A and before any recorded cell; may be a no-op if A already brings site 15 under the gate",
+      "C": "the cheapest formulation that still passes the collapse check; a floor, not a proposal",
+      "baseline": "the parent's generated formulation, unchanged, measured again on this machine as a control; it gates nothing and is not in the verdict"
+    },
+    "sameSchema": "one schema model (scripts/model.ts, seed 16); the generator may emit extra registries for a formulation, the model and the 40 call sites, 40 assertions and 25 negatives are the parent's bytes"
+  },
+  "budget": {
+    "owner": "the planner; changeable only by an ADR; not touched here",
+    "at500": { "tables": 500, "callSites": 40, "typeCheckSecondsMax": 10, "peakMemoryBytesMax": 2000000000, "memoryNote": "2 GB read as 2,000,000,000 bytes" },
+    "at1000": { "tables": 1000, "timeVersus500Max": 3 },
+    "perExpression": { "milliseconds": 100, "source": "the compiler's own trace (--generateTrace), event checkExpression, field dur", "scope": "both sizes" }
+  },
+  "compiler": {
+    "gating": "the TypeScript in package.json (devDependency ^7.0.2, installed 7.0.2), the native binary node_modules/@typescript/typescript-linux-x64/lib/tsc run directly",
+    "flagsAlways": ["--noEmit", "--extendedDiagnostics"],
+    "configs": {
+      "cold-default": "no incremental state, default checkers",
+      "cold-single": "no incremental state, --singleThreaded",
+      "warm-default": "--incremental with tsbuildinfo present and one call-site file changed, default checkers",
+      "warm-single": "--incremental with tsbuildinfo present and one call-site file changed, --singleThreaded"
+    }
+  },
+  "prototype": {
+    "formulations": ["A", "B", "C"],
+    "sizes": [500, 1000],
+    "supplementarySizes": [2000],
+    "callSites": 40,
+    "callSiteMarker": "// @call",
+    "schemaSeed": 16
+  },
+  "measurement": {
+    "wallTime": "external clock around the native process, spawn to exit",
+    "peakMemory": "ru_maxrss of the native process (wait4), read through Bun.spawn resourceUsage",
+    "repeats": 7,
+    "repeatsIfFirstRunOver60s": 3,
+    "runTimeoutSeconds": 600,
+    "memoryCapBytes": 11000000000,
+    "memoryCapNote": "polled every 100 ms; a run whose process passes the cap is killed",
+    "timeoutAndCapCount": "as did not finish (see statuses)",
+    "aggregate": { "time": "median of repeats", "peakMemory": "highest of repeats" },
+    "traceRuns": { "perCell": 3, "config": "cold-default", "aggregate": "median over the runs of the largest checkExpression dur; the largest overall is reported", "timingFromTraceRunsIsNotUsed": true },
+    "calibration": "before the cells: a child that sleeps 1.000 s must read 1.00 s within 0.05 s; a child that touches 300 MiB must read at least 300 MiB of peak memory and under 400 MiB"
+  },
+  "collapseCheck": {
+    "why": "a type that silently becomes any is fast and wrong",
+    "test": "tests.ts type-checked in the same program as schema, api and the 40 call sites; zero diagnostics required",
+    "minimum": { "equalAssertions": 40, "negatives": 25 },
+    "assertionsAreStrict": "identity (Equal), not assignability",
+    "plantedFaults": {
+      "minimum": 11,
+      "rule": "each of the 11 planted faults is applied to the program text of every formulation at 500 tables; each must make the test program fail with a diagnostic in tests.ts that names an assertion or a negative; the unplanted control must pass. A fault that is not caught on a formulation makes that formulation 'unverified'"
+    }
+  },
+  "gates": {
+    "time500": "median wall time of every config at 500 tables <= typeCheckSecondsMax",
+    "memory500": "highest peak memory of every config at 500 tables <= peakMemoryBytesMax",
+    "ratio1000": "median wall time at 1000 tables / at 500 tables <= 3, per config",
+    "expression500": "median over the 3 trace runs of the largest checkExpression dur, any expression of any file, at 500 tables <= 100 ms",
+    "expression1000": "the same at 1000 tables"
+  },
+  "namedReadings": {
+    "excludingSite15": "the same two expression gates computed over every checkExpression event whose position is not inside call site 15 of calls.ts (median over the 3 trace runs of the largest such event). Never replaces a gate; it only decides whether a formulation is 'all but site 15'."
+  },
+  "statuses": {
+    "order": "the first that applies; a formulation has exactly one",
+    "list": [
+      "invalid: an instrument defect in one of its cells (cell missing, other rules hash, started before frozenAt, not 40 call sites, too few repeats or trace runs for a cell that finished, cell not marked consistently when it did not finish, planted control disagrees with the cell's own collapse check). Makes the whole outcome invalid.",
+      "did not compile: the measured program (schema, layer, builders, calls, without tests.ts) has at least one diagnostic in any run of the 500 or the 1000 cell. Defined outcome: the formulation fails every gate; its numbers are reported and gate nothing. Not invalid.",
+      "collapsed: the measured program compiles and finishes but the collapse check of a finished cell reports diagnostics (the program is fast and wrong, or the tests do not hold). Defined outcome: the formulation fails. Not invalid.",
+      "unverified: the collapse check of a finished cell did not finish within 600 s, or (only when the 500-table cell finished) a planted fault was not caught on this formulation, or the fault run did not finish. Defined outcome: the formulation cannot pass, because its collapse check is not shown to work. Not invalid.",
+      "did not finish: the first cold-default run of the 500 or the 1000 cell timed out (600 s) or was killed at the memory cap, or a later run of a config did, or a trace run did. Defined outcome: every gate that depends on the missing run counts as over (not measured is not a pass); the formulation fails. Not invalid. A cell that did not finish has all four configs marked timed out, no repeats and no trace runs; a trace run that did not finish makes only the two expression gates over.",
+      "fails gates: compiles, finishes, collapse check passes, faults caught, and at least one gate is over.",
+      "passes: every gate passes."
+    ],
+    "allButSite15": "a formulation whose status is 'fails gates', whose failing gates are only expression500 and/or expression1000, and whose excludingSite15 readings are both <= 100 ms"
+  },
+  "outcomes": {
+    "order": "the first that applies",
+    "list": [
+      "invalid: the calibration failed or is missing, fewer than 11 planted faults ran, or any formulation is invalid. No decision input.",
+      "A or B passes every gate: at least one of A and B has status passes (C may too; it is named).",
+      "only C passes every gate: C passes, A and B do not. The floor is reachable; no proposal-grade formulation reaches it.",
+      "none passes every gate, one or more pass everything except site 15: no formulation passes, at least one is 'all but site 15' (they are named).",
+      "none passes: no formulation passes and none is 'all but site 15'."
+    ],
+    "notADecision": "an outcome is evidence for a later ADR on the type budget; it decides nothing, and it never changes the 100 ms budget"
+  },
+  "diagnostics": {
+    "site15Breakdown": "non-gating: the prefixes of call site 15 with 1, 2, 3 and 4 joins at 500 and 1000 tables on A, traced once each (scripts/prefix.ts), the self time of each call of the chain, and the largest structuredTypeRelatedTo relations per step",
+    "largestRelations": "non-gating: the twelve largest structuredTypeRelatedTo events of one traced run per formulation and size, grouped by the two types they relate",
+    "supplementary": "2000 tables, cold-default, 3 repeats, per formulation; not gating"
+  },
+  "zeroIsABound": "a passing collapse check says the 40 call sites and the negatives give the expected types; it does not say that every use of the API does"
+}

@@ -1,0 +1,93 @@
+{
+ "formulation": "A",
+ "size": 1000,
+ "note": "dev trace run, tracing overhead included; durations in ms; the twelve largest structuredTypeRelatedTo events, grouped by the two types they relate",
+ "relatedTo": [
+  {
+   "ms": 299,
+   "events": 5,
+   "source": "C(TypeParameter)",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 93,
+   "events": 1,
+   "source": "P & keyof RowOf<T>",
+   "target": "(Index)"
+  },
+  {
+   "ms": 93,
+   "events": 1,
+   "source": "P(TypeParameter)",
+   "target": "(Index)"
+  },
+  {
+   "ms": 81,
+   "events": 1,
+   "source": "`inventory_snapshots.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 46,
+   "events": 1,
+   "source": "`ledger_entries.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 44,
+   "events": 1,
+   "source": "L(TypeParameter)",
+   "target": "keyof Pairs"
+  },
+  {
+   "ms": 41,
+   "events": 1,
+   "source": "`orders.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 36,
+   "events": 1,
+   "source": "JoinTargets(Conditional)",
+   "target": "Tabs(TypeParameter)"
+  }
+ ],
+ "allRelations": {
+  "n": 104,
+  "ms": 1459
+ },
+ "expressions": [
+  {
+   "ms": 437.2,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 437.2,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 418.6,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 418.6,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 418.4,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 418.3,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 231.8,
+   "text": " db.select(\"order_items\").join(\"orders\", \"order_items.order_id\", \"orders.id\").join(\"users\", \"orders.user_id\", \"users.id\").join(\"orgs\", \"users.org_id\","
+  },
+  {
+   "ms": 231.8,
+   "text": " db.select(\"order_items\").join(\"orders\", \"order_items.order_id\", \"orders.id\").join(\"users\", \"orders.user_id\", \"users.id\").join(\"orgs\", \"users.org_id\","
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "formulation": "baseline",
+ "size": 500,
+ "note": "dev trace run, tracing overhead included; durations in ms; the twelve largest structuredTypeRelatedTo events, grouped by the two types they relate",
+ "relatedTo": [
+  {
+   "ms": 820,
+   "events": 10,
+   "source": "NonNullable<ColValue<C>>",
+   "target": "Ordered"
+  },
+  {
+   "ms": 185,
+   "events": 2,
+   "source": "QCols[C] & ColValue<C> & {}",
+   "target": "Ordered"
+  }
+ ],
+ "allRelations": {
+  "n": 286,
+  "ms": 3419
+ },
+ "expressions": [
+  {
+   "ms": 315.4,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 315.4,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 238.8,
+   "text": " db.select(\"users\").columns(\"users.id\", \"users.name\").where(\"users.email\", \"=\", \"a@b.c\").first"
+  },
+  {
+   "ms": 238.8,
+   "text": " db.select(\"users\").columns(\"users.id\", \"users.name\").where(\"users.email\", \"=\", \"a@b.c\")"
+  },
+  {
+   "ms": 225.2,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 225.2,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 225,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 225,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  }
+ ]
+}

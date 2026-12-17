@@ -1,0 +1,150 @@
+{
+ "maxExprUs": 555124.867,
+ "maxExprUsExcl15": 223875.812,
+ "site15Us": 555124.867,
+ "maxExprSelfUs": 263920.74100000004,
+ "maxVarDeclUs": 555220.431,
+ "checkSourceFileMs": {
+  "common.ts": 1,
+  "builders.ts": 517,
+  "schema.ts": 833,
+  "layer.ts": 1641,
+  "calls.ts": 2173
+ },
+ "events": {
+  "checkExpression": {
+   "n": 143,
+   "totalMs": 10137,
+   "maxMs": 555.1
+  },
+  "structuredTypeRelatedTo": {
+   "n": 124,
+   "totalMs": 1524,
+   "maxMs": 75.1
+  },
+  "checkVariableDeclaration": {
+   "n": 27,
+   "totalMs": 2169,
+   "maxMs": 555.2
+  }
+ },
+ "sites": {
+  "10": 18.5,
+  "11": 186.8,
+  "12": 43,
+  "13": 223.9,
+  "14": 133.3,
+  "15": 555.1,
+  "16": 21.5,
+  "17": 86.3,
+  "18": 23.4,
+  "19": 35.2,
+  "20": 74.9,
+  "21": 24.2,
+  "23": 49.3,
+  "24": 86.4,
+  "25": 101.9,
+  "27": 26,
+  "34": 37.9,
+  "35": 35.5,
+  "37": 37.7,
+  "38": 44,
+  "01": 9,
+  "03": 24.5,
+  "04": 75.5,
+  "05": 19.1,
+  "06": 45.7,
+  "07": 45.4,
+  "09": 18.6
+ },
+ "topSites": [
+  {
+   "site": "15",
+   "ms": 555.1
+  },
+  {
+   "site": "13",
+   "ms": 223.9
+  },
+  {
+   "site": "11",
+   "ms": 186.8
+  },
+  {
+   "site": "14",
+   "ms": 133.3
+  },
+  {
+   "site": "25",
+   "ms": 101.9
+  },
+  {
+   "site": "24",
+   "ms": 86.4
+  },
+  {
+   "site": "17",
+   "ms": 86.3
+  },
+  {
+   "site": "04",
+   "ms": 75.5
+  },
+  {
+   "site": "20",
+   "ms": 74.9
+  },
+  {
+   "site": "23",
+   "ms": 49.3
+  }
+ ],
+ "families": [
+  {
+   "family": "(StringLiteral)",
+   "n": 101250
+  },
+  {
+   "family": "(Intersection)",
+   "n": 56854
+  },
+  {
+   "family": "(Union)",
+   "n": 14362
+  },
+  {
+   "family": "Extract (lib.es5.d.ts:1623)",
+   "n": 7276
+  },
+  {
+   "family": "Exclude (lib.es5.d.ts:1618)",
+   "n": 2004
+  },
+  {
+   "family": "Ord (schema.ts:5)",
+   "n": 1905
+  },
+  {
+   "family": "__type (common.ts:3)",
+   "n": 1896
+  },
+  {
+   "family": "Id (common.ts:3)",
+   "n": 1896
+  },
+  {
+   "family": "OrdN (schema.ts:6)",
+   "n": 573
+  },
+  {
+   "family": "(IndexedAccess)",
+   "n": 474
+  }
+ ],
+ "typesPerChecker": [
+  43162,
+  61197,
+  39049,
+  51713
+ ]
+}

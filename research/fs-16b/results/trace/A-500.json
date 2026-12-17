@@ -1,0 +1,149 @@
+{
+ "maxExprUs": 313516.345,
+ "maxExprUsExcl15": 113295.344,
+ "site15Us": 313516.345,
+ "maxExprSelfUs": 159513.394,
+ "maxVarDeclUs": 313597.805,
+ "checkSourceFileMs": {
+  "common.ts": 0,
+  "builders.ts": 211,
+  "schema.ts": 396,
+  "layer.ts": 800,
+  "calls.ts": 1140
+ },
+ "events": {
+  "checkExpression": {
+   "n": 138,
+   "totalMs": 5589,
+   "maxMs": 313.5
+  },
+  "checkVariableDeclaration": {
+   "n": 27,
+   "totalMs": 1134,
+   "maxMs": 313.6
+  },
+  "structuredTypeRelatedTo": {
+   "n": 81,
+   "totalMs": 637,
+   "maxMs": 35.6
+  }
+ },
+ "sites": {
+  "10": 12.4,
+  "11": 82.8,
+  "12": 27.4,
+  "13": 113.3,
+  "14": 77.8,
+  "15": 313.5,
+  "16": 11,
+  "17": 49.9,
+  "18": 11.9,
+  "19": 17.5,
+  "20": 42,
+  "21": 12.7,
+  "23": 11.9,
+  "24": 54.4,
+  "25": 60.7,
+  "27": 12.5,
+  "33": 0.2,
+  "34": 18.3,
+  "35": 17.6,
+  "37": 19.2,
+  "38": 20.4,
+  "04": 21.7,
+  "05": 11.4,
+  "06": 33,
+  "07": 34,
+  "09": 10.3
+ },
+ "topSites": [
+  {
+   "site": "15",
+   "ms": 313.5
+  },
+  {
+   "site": "13",
+   "ms": 113.3
+  },
+  {
+   "site": "11",
+   "ms": 82.8
+  },
+  {
+   "site": "14",
+   "ms": 77.8
+  },
+  {
+   "site": "25",
+   "ms": 60.7
+  },
+  {
+   "site": "24",
+   "ms": 54.4
+  },
+  {
+   "site": "17",
+   "ms": 49.9
+  },
+  {
+   "site": "20",
+   "ms": 42
+  },
+  {
+   "site": "07",
+   "ms": 34
+  },
+  {
+   "site": "06",
+   "ms": 33
+  }
+ ],
+ "families": [
+  {
+   "family": "(StringLiteral)",
+   "n": 50498
+  },
+  {
+   "family": "(Intersection)",
+   "n": 30141
+  },
+  {
+   "family": "(Union)",
+   "n": 7481
+  },
+  {
+   "family": "Extract (lib.es5.d.ts:1623)",
+   "n": 5660
+  },
+  {
+   "family": "Exclude (lib.es5.d.ts:1618)",
+   "n": 1004
+  },
+  {
+   "family": "Ord (schema.ts:5)",
+   "n": 963
+  },
+  {
+   "family": "__type (common.ts:3)",
+   "n": 954
+  },
+  {
+   "family": "Id (common.ts:3)",
+   "n": 954
+  },
+  {
+   "family": "(IndexedAccess)",
+   "n": 474
+  },
+  {
+   "family": "OrdN (schema.ts:6)",
+   "n": 271
+  }
+ ],
+ "typesPerChecker": [
+  21601,
+  30469,
+  19675,
+  31106
+ ]
+}

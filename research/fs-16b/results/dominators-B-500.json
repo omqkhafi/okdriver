@@ -1,0 +1,87 @@
+{
+ "formulation": "B",
+ "size": 500,
+ "note": "dev trace run, tracing overhead included; durations in ms; the twelve largest structuredTypeRelatedTo events, grouped by the two types they relate",
+ "relatedTo": [
+  {
+   "ms": 89,
+   "events": 6,
+   "source": "C(TypeParameter)",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 67,
+   "events": 1,
+   "source": "J(TypeParameter)",
+   "target": "(Index)"
+  },
+  {
+   "ms": 40,
+   "events": 1,
+   "source": "`ledger_entries.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 31,
+   "events": 1,
+   "source": "`orders.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 25,
+   "events": 1,
+   "source": "`inventory_snapshots.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 15,
+   "events": 1,
+   "source": "`users.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 8,
+   "events": 1,
+   "source": "P & keyof RowOf<T>",
+   "target": "(Index)"
+  }
+ ],
+ "allRelations": {
+  "n": 38,
+  "ms": 335
+ },
+ "expressions": [
+  {
+   "ms": 149.4,
+   "text": " db.select(\"orders\").join(\"users\", \"orders.user_id\", \"users.id\").columns(\"orders.id\", \"orders.status\", \"users.email\").rows"
+  },
+  {
+   "ms": 149.4,
+   "text": " db.select(\"orders\").join(\"users\", \"orders.user_id\", \"users.id\").columns(\"orders.id\", \"orders.status\", \"users.email\")"
+  },
+  {
+   "ms": 149.3,
+   "text": " db.select(\"orders\").join(\"users\", \"orders.user_id\", \"users.id\").columns"
+  },
+  {
+   "ms": 149.2,
+   "text": " db.select(\"orders\").join(\"users\", \"orders.user_id\", \"users.id\")"
+  },
+  {
+   "ms": 95.6,
+   "text": " db.select(\"categories\").join(\"products\", \"categories.id\", \"products.category_id\").rows"
+  },
+  {
+   "ms": 95.5,
+   "text": " db.select(\"categories\").join(\"products\", \"categories.id\", \"products.category_id\")"
+  },
+  {
+   "ms": 48.2,
+   "text": " db.select(\"users\").columns(\"users.id\", \"users.name\").where(\"users.email\", \"=\", \"a@b.c\").first"
+  },
+  {
+   "ms": 48.2,
+   "text": " db.select(\"users\").columns(\"users.id\", \"users.name\").where(\"users.email\", \"=\", \"a@b.c\")"
+  }
+ ]
+}

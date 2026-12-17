@@ -1,0 +1,145 @@
+{
+ "maxExprUs": 384846.716,
+ "maxExprUsExcl15": 384846.716,
+ "site15Us": 111605.445,
+ "maxExprSelfUs": 380678.629,
+ "maxVarDeclUs": 384941.648,
+ "checkSourceFileMs": {
+  "common.ts": 1,
+  "layer.ts": 573,
+  "builders.ts": 637,
+  "schema.ts": 1053,
+  "calls.ts": 1567
+ },
+ "events": {
+  "checkExpression": {
+   "n": 150,
+   "totalMs": 5551,
+   "maxMs": 384.8
+  },
+  "structuredTypeRelatedTo": {
+   "n": 11,
+   "totalMs": 200,
+   "maxMs": 120.1
+  },
+  "checkVariableDeclaration": {
+   "n": 23,
+   "totalMs": 1557,
+   "maxMs": 384.9
+  }
+ },
+ "sites": {
+  "10": 19.4,
+  "11": 125.4,
+  "12": 21.4,
+  "13": 40.1,
+  "14": 39.7,
+  "15": 111.6,
+  "16": 25.5,
+  "17": 36.6,
+  "18": 42.1,
+  "19": 14,
+  "20": 36.1,
+  "21": 54,
+  "23": 23,
+  "24": 42.1,
+  "25": 83.2,
+  "34": 4.3,
+  "03": 122.2,
+  "04": 384.8,
+  "05": 180.4,
+  "06": 12.4,
+  "07": 9.5,
+  "09": 28.9
+ },
+ "topSites": [
+  {
+   "site": "04",
+   "ms": 384.8
+  },
+  {
+   "site": "05",
+   "ms": 180.4
+  },
+  {
+   "site": "11",
+   "ms": 125.4
+  },
+  {
+   "site": "03",
+   "ms": 122.2
+  },
+  {
+   "site": "15",
+   "ms": 111.6
+  },
+  {
+   "site": "25",
+   "ms": 83.2
+  },
+  {
+   "site": "21",
+   "ms": 54
+  },
+  {
+   "site": "18",
+   "ms": 42.1
+  },
+  {
+   "site": "24",
+   "ms": 42.1
+  },
+  {
+   "site": "13",
+   "ms": 40.1
+  }
+ ],
+ "families": [
+  {
+   "family": "(StringLiteral)",
+   "n": 97509
+  },
+  {
+   "family": "(Intersection)",
+   "n": 16904
+  },
+  {
+   "family": "(Union)",
+   "n": 16039
+  },
+  {
+   "family": "__type (common.ts:3)",
+   "n": 1884
+  },
+  {
+   "family": "Id (common.ts:3)",
+   "n": 1884
+  },
+  {
+   "family": "(IndexedAccess)",
+   "n": 161
+  },
+  {
+   "family": "Array (lib.es5.d.ts:1323)",
+   "n": 127
+  },
+  {
+   "family": "__type (common.ts:4)",
+   "n": 120
+  },
+  {
+   "family": "Uuid (common.ts:4)",
+   "n": 120
+  },
+  {
+   "family": "Select (builders.ts:12)",
+   "n": 97
+  }
+ ],
+ "typesPerChecker": [
+  58933,
+  27633,
+  49258,
+  45904
+ ]
+}
