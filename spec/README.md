@@ -12,6 +12,7 @@ Today it holds the Driver Contract **format**, and the feature records with the 
 | `features/inventory.json` | Every (feature, engine) pair that must have a record, and every N/A cell that must have none. |
 | `features/<engine>/<feature>.json` | One feature record per feature and engine. |
 | `features/matrix-target.md`, `features/matrix-capability.md` | Generated tables. Do not edit them: run `bun run gen:matrix`. |
+| `evidence/evidence.schema.json`, `evidence/EV-NNNN.json` | The Evidence Registry (ADR 055): one record per decision-bearing claim. A `[V]` tag in a document cites a record as `[V EV-NNNN]`. See `evidence/README.md`. |
 | `samples/*.sample.json` | Three small documents that show the format, taken from ADR 017, ADR 034 and the FS-01 provisional error taxonomy. They are samples. They are not the Driver Contract and they add no behaviour. |
 
 ## The Driver Contract
@@ -41,7 +42,7 @@ A feature record (ADR 054) keeps four things apart, because target is not capabi
 | `in-progress` | the same as `specified` |
 | `done` | the same, plus non-empty `evidence` and `verified`, and a `support_level` |
 
-`support_level` needs a non-empty `verified`, and a non-empty `verified` needs `evidence`. Records are JSON, not YAML, and a duplicate key fails the check. A new feature or engine cell goes into `features/inventory.json` first (a scope change, ADR 010); `bun run gen:matrix -- stubs` then writes the missing `planned` stubs, which are hand-owned from then on.
+`support_level` needs a non-empty `verified`, and a non-empty `verified` needs `evidence`. Records are JSON, not YAML, and a duplicate key fails the check. An `evidence` entry that starts with `EV-` is an Evidence Registry id and must name an existing record (ADR 055); any other entry is a test-report link. A new feature or engine cell goes into `features/inventory.json` first (a scope change, ADR 010); `bun run gen:matrix -- stubs` then writes the missing `planned` stubs, which are hand-owned from then on.
 
 ## Versioning rules
 
@@ -72,3 +73,5 @@ The same text is in ADR 053. A test fails if the two copies differ.
 3. Every sample document passes `contract.schema.json` and the semantic rules, and planted invalid documents fail, each with a named reason.
 
 Feature records are checked by `tools/gen-matrix/check.ts` under `bun test`: every record validates, the inventory and the records agree (a missing record, a record without an inventory cell, or a record for an N/A cell fails), and the two generated files equal the regenerated output.
+
+The Evidence Registry is checked by `tools/evidence/check.ts` under `bun test`: every record validates, every `[V]` in the tracked Markdown outside `research/` cites an existing record, a `disputed` record cited by an ADR fails, and the `evidence` ids of the feature records exist (ADR 055).

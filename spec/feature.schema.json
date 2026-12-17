@@ -51,7 +51,7 @@
     "test_strategy": { "$ref": "#/$defs/textList" },
     "acceptance": { "$ref": "#/$defs/textList" },
     "v1_required": { "enum": [true, false] },
-    "evidence": { "description": "Evidence Registry ids and test-report links. A status of done always points at proof.", "type": "array", "items": { "$ref": "#/$defs/text" }, "uniqueItems": true }
+    "evidence": { "description": "Evidence Registry ids (EV-NNNN, each must name a record in spec/evidence/, ADR 055) and test-report links. A status of done always points at proof.", "type": "array", "items": { "$ref": "#/$defs/text" }, "uniqueItems": true }
   },
   "required": ["format", "feature", "engine", "description", "status", "target"],
   "additionalProperties": false,

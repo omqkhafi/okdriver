@@ -1,0 +1,19 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0007",
+  "claim": "Aurora DSQL and RDS IAM tokens are the basis of ADR 027: dynamic credential providers are core.",
+  "subject": "Amazon Aurora DSQL and Amazon RDS IAM authentication",
+  "observed": {},
+  "source": {
+    "text": "Aurora DSQL and RDS IAM tokens (ADR 027, Basis)"
+  },
+  "how_checked": "Not checked. ADR 027 states it in its Basis; nothing newer has been checked in this repository. The ADR gives the basis in those words and no more.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "Amazon RDS IAM authentication"
+  }
+}

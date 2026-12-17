@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0004",
+  "claim": "Npgsql removed connection multiplexing in version 11.0.0.",
+  "subject": "Npgsql",
+  "observed": {
+    "version": "11.0.0"
+  },
+  "source": {
+    "text": "Npgsql removed it in 11.0.0 (ADR 019, Basis)"
+  },
+  "how_checked": "Not checked. ADR 019 states it in its Basis; nothing newer has been checked in this repository.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "Npgsql"
+  }
+}

@@ -9,4 +9,4 @@ Roadmap status: Settled
 Dynamic credential providers are a core feature
 
 ## Basis
-[V] Aurora DSQL and RDS IAM tokens
+[V EV-0007] Aurora DSQL and RDS IAM tokens

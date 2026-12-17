@@ -1,0 +1,22 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0002",
+  "claim": "PostgreSQL 19 is the basis of ADR 013: protocol 3.0 as the default and 3.2 as opt-in.",
+  "subject": "PostgreSQL",
+  "observed": {
+    "version": "19"
+  },
+  "source": {
+    "text": "PostgreSQL 19 (ADR 013, Basis)",
+    "repo_path": "research/fs-02/README.md"
+  },
+  "how_checked": "Not checked in this change. ADR 013 gives the basis in those words and no more. The FS-02 README (section Observations against ADRs) states its own result: libpq 19.0 defaults to protocol 3.0. That result is the study's, and this record does not re-check it.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "PostgreSQL"
+  }
+}

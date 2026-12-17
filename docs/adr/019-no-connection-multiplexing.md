@@ -9,4 +9,4 @@ Roadmap status: Rejected
 No connection multiplexing
 
 ## Basis
-[V] Npgsql removed it in 11.0.0
+[V EV-0004] Npgsql removed it in 11.0.0

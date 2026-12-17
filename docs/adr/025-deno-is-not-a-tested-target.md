@@ -9,4 +9,4 @@ Roadmap status: Settled
 Deno is not a tested target
 
 ## Basis
-[V] Deno announcement, 2026-10-09
+[V EV-0005] Deno announcement, 2026-10-09

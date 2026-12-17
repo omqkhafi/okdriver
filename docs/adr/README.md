@@ -60,6 +60,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [052](052-no-client-side-interpolation-opt-in-in-0-x.md) | No client-side parameter interpolation opt-in in 0.x | Accepted |
 | [053](053-driver-contract-format.md) | Driver Contract format: JSON Schema documents of behaviours with ids, one contract version and a deprecation path | Proposed |
 | [054](054-feature-record-format.md) | Feature records: one JSON file per feature and engine, status-driven required fields, an inventory, and generated matrix tables | Accepted |
+| [055](055-evidence-registry-format-and-citation-check.md) | Evidence Registry: one JSON record per decision-bearing claim, a `[V EV-NNNN]` citation, and a check under `bun test` | Accepted |
 
 ## Template
 

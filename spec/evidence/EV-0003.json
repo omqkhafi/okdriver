@@ -1,0 +1,18 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0003",
+  "claim": "A field report exists of a regression in a latency-aware scheduler.",
+  "subject": "A latency-aware pipeline scheduler in a driver, which ADR 018 does not name",
+  "observed": {},
+  "source": {
+    "text": "Field report of a regression in a latency-aware scheduler (ADR 018, Basis)",
+    "repo_path": "research/fs-05/README.md"
+  },
+  "how_checked": "Not checked in this change. The FS-05 README (finding 10) states its own result: one search round of two queries did not find the report. That neither confirms nor refutes the claim.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
