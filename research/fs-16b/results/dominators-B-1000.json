@@ -1,0 +1,99 @@
+{
+ "formulation": "B",
+ "size": 1000,
+ "note": "dev trace run, tracing overhead included; durations in ms; the twelve largest structuredTypeRelatedTo events, grouped by the two types they relate",
+ "relatedTo": [
+  {
+   "ms": 150,
+   "events": 4,
+   "source": "C(TypeParameter)",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 110,
+   "events": 1,
+   "source": "P & keyof RowOf<T>",
+   "target": "(Index)"
+  },
+  {
+   "ms": 110,
+   "events": 1,
+   "source": "P(TypeParameter)",
+   "target": "(Index)"
+  },
+  {
+   "ms": 92,
+   "events": 1,
+   "source": "`users.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 70,
+   "events": 1,
+   "source": "`orders.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 66,
+   "events": 1,
+   "source": "J(TypeParameter)",
+   "target": "(Index)"
+  },
+  {
+   "ms": 41,
+   "events": 1,
+   "source": "`ledger_entries.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 40,
+   "events": 1,
+   "source": "`inventory_snapshots.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 25,
+   "events": 1,
+   "source": "keyof QOps & Q",
+   "target": "keyof QOps"
+  }
+ ],
+ "allRelations": {
+  "n": 86,
+  "ms": 1044
+ },
+ "expressions": [
+  {
+   "ms": 283.3,
+   "text": " db.select(\"orders\").join(\"users\", \"orders.user_id\", \"users.id\").columns(\"orders.id\", \"orders.status\", \"users.email\").rows"
+  },
+  {
+   "ms": 283.3,
+   "text": " db.select(\"orders\").join(\"users\", \"orders.user_id\", \"users.id\").columns(\"orders.id\", \"orders.status\", \"users.email\")"
+  },
+  {
+   "ms": 283.1,
+   "text": " db.select(\"orders\").join(\"users\", \"orders.user_id\", \"users.id\").columns"
+  },
+  {
+   "ms": 283.1,
+   "text": " db.select(\"orders\").join(\"users\", \"orders.user_id\", \"users.id\")"
+  },
+  {
+   "ms": 173.4,
+   "text": " db.select(\"orders\").join(\"users\", \"orders.user_id\", \"users.id\").leftJoin(\"payments\", \"orders.id\", \"payments.order_id\").columns(\"orders.id\", \"users.na"
+  },
+  {
+   "ms": 173.4,
+   "text": " db.select(\"orders\").join(\"users\", \"orders.user_id\", \"users.id\").leftJoin(\"payments\", \"orders.id\", \"payments.order_id\").columns(\"orders.id\", \"users.na"
+  },
+  {
+   "ms": 173.1,
+   "text": " db.select(\"orders\").join(\"users\", \"orders.user_id\", \"users.id\").leftJoin(\"payments\", \"orders.id\", \"payments.order_id\").columns"
+  },
+  {
+   "ms": 173.1,
+   "text": " db.select(\"orders\").join(\"users\", \"orders.user_id\", \"users.id\").leftJoin(\"payments\", \"orders.id\", \"payments.order_id\")"
+  }
+ ]
+}

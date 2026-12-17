@@ -1,0 +1,99 @@
+{
+ "formulation": "C",
+ "size": 1000,
+ "note": "dev trace run, tracing overhead included; durations in ms; the twelve largest structuredTypeRelatedTo events, grouped by the two types they relate",
+ "relatedTo": [
+  {
+   "ms": 119,
+   "events": 1,
+   "source": "Array(Object)",
+   "target": "ReadonlyArray(Object)"
+  },
+  {
+   "ms": 43,
+   "events": 2,
+   "source": "J(TypeParameter)",
+   "target": "(Index)"
+  },
+  {
+   "ms": 15,
+   "events": 1,
+   "source": "keyof QCols & Q",
+   "target": "keyof QCols"
+  },
+  {
+   "ms": 11,
+   "events": 1,
+   "source": "Q(TypeParameter)",
+   "target": "(String)"
+  },
+  {
+   "ms": 11,
+   "events": 1,
+   "source": "(Conditional)",
+   "target": "(String)"
+  },
+  {
+   "ms": 11,
+   "events": 1,
+   "source": "ScopeCol(Conditional)",
+   "target": "(String)"
+  },
+  {
+   "ms": 11,
+   "events": 1,
+   "source": "(IndexedAccess)",
+   "target": "(String)"
+  },
+  {
+   "ms": 10,
+   "events": 1,
+   "source": "P(TypeParameter)",
+   "target": "(Index)"
+  },
+  {
+   "ms": 2,
+   "events": 1,
+   "source": "T(TypeParameter)",
+   "target": "keyof TableUpdates"
+  }
+ ],
+ "allRelations": {
+  "n": 10,
+  "ms": 234
+ },
+ "expressions": [
+  {
+   "ms": 357.8,
+   "text": " db.select(\"users\").columns(\"users.id\", \"users.name\").where(\"users.email\", \"=\", \"a@b.c\").first"
+  },
+  {
+   "ms": 357.8,
+   "text": " db.select(\"users\").columns(\"users.id\", \"users.name\").where(\"users.email\", \"=\", \"a@b.c\")"
+  },
+  {
+   "ms": 219.3,
+   "text": " db.select(\"users\").columns(\"users.id\", \"users.email\", \"users.age\").rows"
+  },
+  {
+   "ms": 219.2,
+   "text": " db.select(\"users\").columns(\"users.id\", \"users.email\", \"users.age\")"
+  },
+  {
+   "ms": 177.4,
+   "text": " db.select(\"users\").columns(\"users.id\").where(\"users.age\", \">\", 18).where(\"users.is_active\", \"=\", true).orderBy(\"users.id\", \"desc\").limit(10).rows"
+  },
+  {
+   "ms": 177.4,
+   "text": " db.select(\"users\").columns(\"users.id\").where(\"users.age\", \">\", 18).where(\"users.is_active\", \"=\", true).orderBy(\"users.id\", \"desc\").limit(10)"
+  },
+  {
+   "ms": 177.3,
+   "text": " db.select(\"users\").columns(\"users.id\").where(\"users.age\", \">\", 18).where(\"users.is_active\", \"=\", true).orderBy(\"users.id\", \"desc\").limit"
+  },
+  {
+   "ms": 177.3,
+   "text": " db.select(\"users\").columns(\"users.id\").where(\"users.age\", \">\", 18).where(\"users.is_active\", \"=\", true).orderBy(\"users.id\", \"desc\")"
+  }
+ ]
+}

@@ -1,0 +1,147 @@
+{
+ "maxExprUs": 143368.962,
+ "maxExprUsExcl15": 143368.962,
+ "site15Us": 28660.031,
+ "maxExprSelfUs": 143113.045,
+ "maxVarDeclUs": 143441.209,
+ "checkSourceFileMs": {
+  "common.ts": 1,
+  "builders.ts": 207,
+  "schema.ts": 532,
+  "calls.ts": 683,
+  "layer.ts": 702
+ },
+ "events": {
+  "checkExpression": {
+   "n": 113,
+   "totalMs": 2400,
+   "maxMs": 143.4
+  },
+  "checkVariableDeclaration": {
+   "n": 25,
+   "totalMs": 670,
+   "maxMs": 143.4
+  },
+  "structuredTypeRelatedTo": {
+   "n": 44,
+   "totalMs": 307,
+   "maxMs": 53.2
+  }
+ },
+ "sites": {
+  "10": 9,
+  "11": 143.4,
+  "12": 6.6,
+  "13": 10.5,
+  "14": 7.5,
+  "15": 28.7,
+  "17": 7.9,
+  "18": 28.2,
+  "19": 67.7,
+  "20": 13,
+  "21": 11.3,
+  "23": 5.3,
+  "24": 9.9,
+  "25": 20.1,
+  "27": 13.4,
+  "34": 34.9,
+  "35": 54.1,
+  "37": 17.5,
+  "38": 20.3,
+  "04": 35.3,
+  "05": 10,
+  "06": 13.9,
+  "07": 31.8,
+  "09": 26.2
+ },
+ "topSites": [
+  {
+   "site": "11",
+   "ms": 143.4
+  },
+  {
+   "site": "19",
+   "ms": 67.7
+  },
+  {
+   "site": "35",
+   "ms": 54.1
+  },
+  {
+   "site": "04",
+   "ms": 35.3
+  },
+  {
+   "site": "34",
+   "ms": 34.9
+  },
+  {
+   "site": "07",
+   "ms": 31.8
+  },
+  {
+   "site": "15",
+   "ms": 28.7
+  },
+  {
+   "site": "18",
+   "ms": 28.2
+  },
+  {
+   "site": "09",
+   "ms": 26.2
+  },
+  {
+   "site": "38",
+   "ms": 20.3
+  }
+ ],
+ "families": [
+  {
+   "family": "(StringLiteral)",
+   "n": 49567
+  },
+  {
+   "family": "(Intersection)",
+   "n": 18492
+  },
+  {
+   "family": "(Union)",
+   "n": 8719
+  },
+  {
+   "family": "Ord (schema.ts:5)",
+   "n": 963
+  },
+  {
+   "family": "__type (common.ts:3)",
+   "n": 954
+  },
+  {
+   "family": "Id (common.ts:3)",
+   "n": 954
+  },
+  {
+   "family": "(IndexedAccess)",
+   "n": 413
+  },
+  {
+   "family": "OrdN (schema.ts:6)",
+   "n": 271
+  },
+  {
+   "family": "(Conditional)",
+   "n": 239
+  },
+  {
+   "family": "(Substitution)",
+   "n": 178
+  }
+ ],
+ "typesPerChecker": [
+  28177,
+  25399,
+  24595,
+  23228
+ ]
+}

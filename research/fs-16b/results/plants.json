@@ -17,7 +17,7 @@
    "generator": "3b16071bcaa666ec4bc68faad1cc9e3cf80452191df0fb82320804376050003f"
   }
  },
- "startedAt": "2026-12-17T23:00:14.334Z",
+ "startedAt": "2026-12-17T23:18:36.178Z",
  "control": {
   "passed": true,
   "byFormulation": {
@@ -42,8 +42,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1229,
-   "wallMs": 1532
+   "checkMs": 1057,
+   "wallMs": 1275
   },
   {
    "name": "where-value-any",
@@ -60,8 +60,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1210,
-   "wallMs": 1463
+   "checkMs": 1047,
+   "wallMs": 1251
   },
   {
    "name": "where-returns-any",
@@ -78,8 +78,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1281,
-   "wallMs": 1543
+   "checkMs": 1023,
+   "wallMs": 1238
   },
   {
    "name": "insert-any",
@@ -96,8 +96,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1212,
-   "wallMs": 1479
+   "checkMs": 1064,
+   "wallMs": 1277
   },
   {
    "name": "update-any",
@@ -114,8 +114,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1213,
-   "wallMs": 1471
+   "checkMs": 1062,
+   "wallMs": 1275
   },
   {
    "name": "join-any-table",
@@ -132,8 +132,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 766,
-   "wallMs": 1007
+   "checkMs": 722,
+   "wallMs": 935
   },
   {
    "name": "leftjoin-not-null",
@@ -150,8 +150,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1240,
-   "wallMs": 1471
+   "checkMs": 1072,
+   "wallMs": 1276
   },
   {
    "name": "nullable-dropped",
@@ -168,8 +168,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1190,
-   "wallMs": 1440
+   "checkMs": 1044,
+   "wallMs": 1253
   },
   {
    "name": "json-any",
@@ -186,8 +186,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1238,
-   "wallMs": 1481
+   "checkMs": 1044,
+   "wallMs": 1253
   },
   {
    "name": "wide-tail-any",
@@ -204,8 +204,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 15,
-   "checkMs": 1280,
-   "wallMs": 1521
+   "checkMs": 1097,
+   "wallMs": 1313
   },
   {
    "name": "tail-table-any",
@@ -222,8 +222,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1219,
-   "wallMs": 1470
+   "checkMs": 1082,
+   "wallMs": 1285
   },
   {
    "name": "rows-any",
@@ -240,8 +240,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 724,
-   "wallMs": 976
+   "checkMs": 591,
+   "wallMs": 812
   },
   {
    "name": "where-value-any",
@@ -258,8 +258,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 608,
-   "wallMs": 857
+   "checkMs": 576,
+   "wallMs": 799
   },
   {
    "name": "where-returns-any",
@@ -276,8 +276,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 696,
-   "wallMs": 966
+   "checkMs": 560,
+   "wallMs": 783
   },
   {
    "name": "insert-any",
@@ -294,8 +294,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 745,
-   "wallMs": 1020
+   "checkMs": 559,
+   "wallMs": 799
   },
   {
    "name": "update-any",
@@ -312,8 +312,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 679,
-   "wallMs": 986
+   "checkMs": 613,
+   "wallMs": 836
   },
   {
    "name": "join-any-table",
@@ -330,8 +330,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 609,
-   "wallMs": 871
+   "checkMs": 535,
+   "wallMs": 756
   },
   {
    "name": "leftjoin-not-null",
@@ -348,8 +348,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 642,
-   "wallMs": 894
+   "checkMs": 626,
+   "wallMs": 845
   },
   {
    "name": "nullable-dropped",
@@ -366,8 +366,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 691,
-   "wallMs": 950
+   "checkMs": 551,
+   "wallMs": 806
   },
   {
    "name": "json-any",
@@ -384,8 +384,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 635,
-   "wallMs": 873
+   "checkMs": 561,
+   "wallMs": 784
   },
   {
    "name": "wide-tail-any",
@@ -402,8 +402,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 15,
-   "checkMs": 776,
-   "wallMs": 1028
+   "checkMs": 678,
+   "wallMs": 909
   },
   {
    "name": "tail-table-any",
@@ -420,8 +420,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 659,
-   "wallMs": 905
+   "checkMs": 588,
+   "wallMs": 808
   },
   {
    "name": "rows-any",
@@ -438,8 +438,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1074,
-   "wallMs": 1342
+   "checkMs": 933,
+   "wallMs": 1165
   },
   {
    "name": "where-value-any",
@@ -456,8 +456,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 968,
-   "wallMs": 1233
+   "checkMs": 811,
+   "wallMs": 1039
   },
   {
    "name": "where-returns-any",
@@ -474,8 +474,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1014,
-   "wallMs": 1272
+   "checkMs": 906,
+   "wallMs": 1132
   },
   {
    "name": "insert-any",
@@ -492,8 +492,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1081,
-   "wallMs": 1348
+   "checkMs": 934,
+   "wallMs": 1172
   },
   {
    "name": "update-any",
@@ -510,8 +510,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1107,
-   "wallMs": 1391
+   "checkMs": 906,
+   "wallMs": 1137
   },
   {
    "name": "join-any-table",
@@ -528,8 +528,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 939,
-   "wallMs": 1216
+   "checkMs": 841,
+   "wallMs": 1076
   },
   {
    "name": "leftjoin-not-null",
@@ -546,8 +546,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1114,
-   "wallMs": 1386
+   "checkMs": 953,
+   "wallMs": 1192
   },
   {
    "name": "nullable-dropped",
@@ -564,8 +564,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1002,
-   "wallMs": 1262
+   "checkMs": 904,
+   "wallMs": 1144
   },
   {
    "name": "json-any",
@@ -582,8 +582,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1016,
-   "wallMs": 1268
+   "checkMs": 909,
+   "wallMs": 1149
   },
   {
    "name": "wide-tail-any",
@@ -600,8 +600,8 @@
    "otherInTests": 0,
    "inCalls": 1,
    "outside": 22,
-   "checkMs": 1047,
-   "wallMs": 1313
+   "checkMs": 912,
+   "wallMs": 1150
   },
   {
    "name": "tail-table-any",
@@ -618,8 +618,8 @@
    "otherInTests": 0,
    "inCalls": 0,
    "outside": 0,
-   "checkMs": 1007,
-   "wallMs": 1286
+   "checkMs": 930,
+   "wallMs": 1163
   }
  ],
  "weakDemo": {

@@ -1,0 +1,391 @@
+{
+ "finished": true,
+ "traceFinished": true,
+ "rulesSha256": "807758940be57b8dc961630a6fe8849e840eb68699ed26e520be15acbfe6e72a",
+ "formulationSha256": {
+  "layer": "ee660d0219433ec482fbde6d4d64dd7cb6f66525f40b4b8676b2b7982e20e5f9",
+  "builders": "6f5359e8be50bcf155a8515b4bf3d95244d1d81c24810c2684b058d34b860227",
+  "generator": "3b16071bcaa666ec4bc68faad1cc9e3cf80452191df0fb82320804376050003f"
+ },
+ "startedAt": "2026-12-17T23:15:46.989Z",
+ "finishedAt": "2026-12-17T23:16:44.058Z",
+ "formulation": "B",
+ "size": 1000,
+ "callSites": 40,
+ "compiler": {
+  "version": "Version 7.0.2",
+  "binarySha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+  "binary": "node_modules/@typescript/typescript-linux-x64/lib/tsc"
+ },
+ "host": {
+  "cpus": 4,
+  "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "memBytes": 16868507648,
+  "kernel": "6.18.44-fc-v2771",
+  "bun": "1.4.4",
+  "node": "v26.3.0"
+ },
+ "schema": {
+  "tables": 1000,
+  "columns": 12761,
+  "foreignKeys": 2473,
+  "bytes": {
+   "schema.ts": 9925241,
+   "layer.ts": 1608,
+   "builders.ts": 2293,
+   "common.ts": 876,
+   "calls.ts": 8838,
+   "tests.ts": 10380
+  }
+ },
+ "tests": {
+  "finished": true,
+  "ok": true,
+  "equalAssertions": 40,
+  "negatives": 25,
+  "diagnostics": 0,
+  "checkMs": 1329
+ },
+ "configs": {
+  "cold-default": {
+   "runs": [
+    {
+     "wallMs": 1523,
+     "totalMs": 1324,
+     "checkMs": 1112,
+     "rssBytes": 542842880,
+     "memUsedKB": 377368,
+     "types": 200092,
+     "instantiations": 27608,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1501,
+     "totalMs": 1301,
+     "checkMs": 1087,
+     "rssBytes": 531922944,
+     "memUsedKB": 377573,
+     "types": 200092,
+     "instantiations": 27608,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1480,
+     "totalMs": 1273,
+     "checkMs": 1048,
+     "rssBytes": 590512128,
+     "memUsedKB": 377408,
+     "types": 200092,
+     "instantiations": 27608,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1484,
+     "totalMs": 1279,
+     "checkMs": 1053,
+     "rssBytes": 575950848,
+     "memUsedKB": 377650,
+     "types": 200092,
+     "instantiations": 27608,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1475,
+     "totalMs": 1273,
+     "checkMs": 1066,
+     "rssBytes": 524742656,
+     "memUsedKB": 377530,
+     "types": 200092,
+     "instantiations": 27608,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1504,
+     "totalMs": 1309,
+     "checkMs": 1088,
+     "rssBytes": 594567168,
+     "memUsedKB": 377335,
+     "types": 200092,
+     "instantiations": 27608,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1548,
+     "totalMs": 1351,
+     "checkMs": 1131,
+     "rssBytes": 585965568,
+     "memUsedKB": 377395,
+     "types": 200092,
+     "instantiations": 27608,
+     "exit": 0,
+     "diagnostics": 0
+    }
+   ],
+   "timedOut": false
+  },
+  "cold-single": {
+   "runs": [
+    {
+     "wallMs": 2196,
+     "totalMs": 2014,
+     "checkMs": 1793,
+     "rssBytes": 512200704,
+     "memUsedKB": 335286,
+     "types": 97583,
+     "instantiations": 22834,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 2200,
+     "totalMs": 2019,
+     "checkMs": 1798,
+     "rssBytes": 515395584,
+     "memUsedKB": 335366,
+     "types": 97583,
+     "instantiations": 22834,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 2181,
+     "totalMs": 2002,
+     "checkMs": 1782,
+     "rssBytes": 508071936,
+     "memUsedKB": 335348,
+     "types": 97583,
+     "instantiations": 22834,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 2205,
+     "totalMs": 2028,
+     "checkMs": 1808,
+     "rssBytes": 522149888,
+     "memUsedKB": 335303,
+     "types": 97583,
+     "instantiations": 22834,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 2209,
+     "totalMs": 2028,
+     "checkMs": 1798,
+     "rssBytes": 486379520,
+     "memUsedKB": 335293,
+     "types": 97583,
+     "instantiations": 22834,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 2191,
+     "totalMs": 2019,
+     "checkMs": 1796,
+     "rssBytes": 491540480,
+     "memUsedKB": 335313,
+     "types": 97583,
+     "instantiations": 22834,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 2196,
+     "totalMs": 2010,
+     "checkMs": 1793,
+     "rssBytes": 505630720,
+     "memUsedKB": 335339,
+     "types": 97583,
+     "instantiations": 22834,
+     "exit": 0,
+     "diagnostics": 0
+    }
+   ],
+   "timedOut": false
+  },
+  "warm-default": {
+   "runs": [
+    {
+     "wallMs": 853,
+     "totalMs": 791,
+     "checkMs": 559,
+     "rssBytes": 207589376,
+     "memUsedKB": 149751,
+     "types": 44098,
+     "instantiations": 18468,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 838,
+     "totalMs": 776,
+     "checkMs": 550,
+     "rssBytes": 206147584,
+     "memUsedKB": 149394,
+     "types": 44098,
+     "instantiations": 18468,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 837,
+     "totalMs": 769,
+     "checkMs": 552,
+     "rssBytes": 205492224,
+     "memUsedKB": 149652,
+     "types": 44098,
+     "instantiations": 18468,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 856,
+     "totalMs": 785,
+     "checkMs": 562,
+     "rssBytes": 205099008,
+     "memUsedKB": 149478,
+     "types": 44098,
+     "instantiations": 18468,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 852,
+     "totalMs": 790,
+     "checkMs": 573,
+     "rssBytes": 205230080,
+     "memUsedKB": 149400,
+     "types": 44098,
+     "instantiations": 18468,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 864,
+     "totalMs": 790,
+     "checkMs": 565,
+     "rssBytes": 206016512,
+     "memUsedKB": 149424,
+     "types": 44098,
+     "instantiations": 18468,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 871,
+     "totalMs": 804,
+     "checkMs": 568,
+     "rssBytes": 205754368,
+     "memUsedKB": 149530,
+     "types": 44098,
+     "instantiations": 18468,
+     "exit": 0,
+     "diagnostics": 0
+    }
+   ],
+   "timedOut": false
+  },
+  "warm-single": {
+   "runs": [
+    {
+     "wallMs": 822,
+     "totalMs": 753,
+     "checkMs": 528,
+     "rssBytes": 206147584,
+     "memUsedKB": 148862,
+     "types": 43843,
+     "instantiations": 18468,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 830,
+     "totalMs": 755,
+     "checkMs": 528,
+     "rssBytes": 206733312,
+     "memUsedKB": 149000,
+     "types": 43843,
+     "instantiations": 18468,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 856,
+     "totalMs": 784,
+     "checkMs": 556,
+     "rssBytes": 207065088,
+     "memUsedKB": 148786,
+     "types": 43843,
+     "instantiations": 18468,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 836,
+     "totalMs": 767,
+     "checkMs": 542,
+     "rssBytes": 205099008,
+     "memUsedKB": 148755,
+     "types": 43843,
+     "instantiations": 18468,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 831,
+     "totalMs": 769,
+     "checkMs": 546,
+     "rssBytes": 196640768,
+     "memUsedKB": 148812,
+     "types": 43843,
+     "instantiations": 18468,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 852,
+     "totalMs": 769,
+     "checkMs": 547,
+     "rssBytes": 206209024,
+     "memUsedKB": 148786,
+     "types": 43843,
+     "instantiations": 18468,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 839,
+     "totalMs": 777,
+     "checkMs": 552,
+     "rssBytes": 196710400,
+     "memUsedKB": 148674,
+     "types": 43843,
+     "instantiations": 18468,
+     "exit": 0,
+     "diagnostics": 0
+    }
+   ],
+   "timedOut": false
+  }
+ },
+ "trace": {
+  "maxExprUs": [
+   330928.001,
+   348197.561,
+   344290.622
+  ],
+  "maxExprUsExcl15": [
+   330928.001,
+   348197.561,
+   344290.622
+  ]
+ }
+}

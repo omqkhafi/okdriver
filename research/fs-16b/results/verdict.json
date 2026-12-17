@@ -1,0 +1,278 @@
+{
+ "outcome": "none passes",
+ "formulations": [
+  {
+   "formulation": "A",
+   "status": "fails gates",
+   "reasons": [],
+   "gates": [
+    {
+     "name": "time500 cold-default",
+     "pass": true,
+     "detail": "0.987 s median (max 10)"
+    },
+    {
+     "name": "memory500 cold-default",
+     "pass": true,
+     "detail": "339 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 cold-default",
+     "pass": true,
+     "detail": "1.876x (max 3)"
+    },
+    {
+     "name": "time500 cold-single",
+     "pass": true,
+     "detail": "1.496 s median (max 10)"
+    },
+    {
+     "name": "memory500 cold-single",
+     "pass": true,
+     "detail": "366 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 cold-single",
+     "pass": true,
+     "detail": "1.914x (max 3)"
+    },
+    {
+     "name": "time500 warm-default",
+     "pass": true,
+     "detail": "0.731 s median (max 10)"
+    },
+    {
+     "name": "memory500 warm-default",
+     "pass": true,
+     "detail": "151 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 warm-default",
+     "pass": true,
+     "detail": "1.782x (max 3)"
+    },
+    {
+     "name": "time500 warm-single",
+     "pass": true,
+     "detail": "0.724 s median (max 10)"
+    },
+    {
+     "name": "memory500 warm-single",
+     "pass": true,
+     "detail": "147 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 warm-single",
+     "pass": true,
+     "detail": "1.785x (max 3)"
+    },
+    {
+     "name": "expression500",
+     "pass": false,
+     "detail": "257.5 ms median of largest (max 100); largest overall 313.5 ms"
+    },
+    {
+     "name": "expression1000",
+     "pass": false,
+     "detail": "446.8 ms median of largest (max 100); largest overall 555.1 ms"
+    }
+   ],
+   "allButSite15": false,
+   "excluding15": [
+    {
+     "name": "expression500 excluding site 15",
+     "pass": false,
+     "detail": "128.2 ms median of largest outside site 15"
+    },
+    {
+     "name": "expression1000 excluding site 15",
+     "pass": false,
+     "detail": "253.6 ms median of largest outside site 15"
+    }
+   ]
+  },
+  {
+   "formulation": "B",
+   "status": "fails gates",
+   "reasons": [],
+   "gates": [
+    {
+     "name": "time500 cold-default",
+     "pass": true,
+     "detail": "0.758 s median (max 10)"
+    },
+    {
+     "name": "memory500 cold-default",
+     "pass": true,
+     "detail": "309 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 cold-default",
+     "pass": true,
+     "detail": "1.980x (max 3)"
+    },
+    {
+     "name": "time500 cold-single",
+     "pass": true,
+     "detail": "1.034 s median (max 10)"
+    },
+    {
+     "name": "memory500 cold-single",
+     "pass": true,
+     "detail": "274 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 cold-single",
+     "pass": true,
+     "detail": "2.124x (max 3)"
+    },
+    {
+     "name": "time500 warm-default",
+     "pass": true,
+     "detail": "0.389 s median (max 10)"
+    },
+    {
+     "name": "memory500 warm-default",
+     "pass": true,
+     "detail": "118 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 warm-default",
+     "pass": true,
+     "detail": "2.193x (max 3)"
+    },
+    {
+     "name": "time500 warm-single",
+     "pass": true,
+     "detail": "0.392 s median (max 10)"
+    },
+    {
+     "name": "memory500 warm-single",
+     "pass": true,
+     "detail": "116 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 warm-single",
+     "pass": true,
+     "detail": "2.133x (max 3)"
+    },
+    {
+     "name": "expression500",
+     "pass": false,
+     "detail": "143.4 ms median of largest (max 100); largest overall 166.7 ms"
+    },
+    {
+     "name": "expression1000",
+     "pass": false,
+     "detail": "344.3 ms median of largest (max 100); largest overall 348.2 ms"
+    }
+   ],
+   "allButSite15": false,
+   "excluding15": [
+    {
+     "name": "expression500 excluding site 15",
+     "pass": false,
+     "detail": "143.4 ms median of largest outside site 15"
+    },
+    {
+     "name": "expression1000 excluding site 15",
+     "pass": false,
+     "detail": "344.3 ms median of largest outside site 15"
+    }
+   ]
+  },
+  {
+   "formulation": "C",
+   "status": "fails gates",
+   "reasons": [],
+   "gates": [
+    {
+     "name": "time500 cold-default",
+     "pass": true,
+     "detail": "0.924 s median (max 10)"
+    },
+    {
+     "name": "memory500 cold-default",
+     "pass": true,
+     "detail": "251 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 cold-default",
+     "pass": true,
+     "detail": "2.090x (max 3)"
+    },
+    {
+     "name": "time500 cold-single",
+     "pass": true,
+     "detail": "1.201 s median (max 10)"
+    },
+    {
+     "name": "memory500 cold-single",
+     "pass": true,
+     "detail": "233 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 cold-single",
+     "pass": true,
+     "detail": "2.157x (max 3)"
+    },
+    {
+     "name": "time500 warm-default",
+     "pass": true,
+     "detail": "0.764 s median (max 10)"
+    },
+    {
+     "name": "memory500 warm-default",
+     "pass": true,
+     "detail": "139 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 warm-default",
+     "pass": true,
+     "detail": "2.120x (max 3)"
+    },
+    {
+     "name": "time500 warm-single",
+     "pass": true,
+     "detail": "0.767 s median (max 10)"
+    },
+    {
+     "name": "memory500 warm-single",
+     "pass": true,
+     "detail": "137 MB highest (max 2000)"
+    },
+    {
+     "name": "ratio1000 warm-single",
+     "pass": true,
+     "detail": "2.116x (max 3)"
+    },
+    {
+     "name": "expression500",
+     "pass": false,
+     "detail": "184.1 ms median of largest (max 100); largest overall 230.1 ms"
+    },
+    {
+     "name": "expression1000",
+     "pass": false,
+     "detail": "384.8 ms median of largest (max 100); largest overall 410.2 ms"
+    }
+   ],
+   "allButSite15": false,
+   "excluding15": [
+    {
+     "name": "expression500 excluding site 15",
+     "pass": false,
+     "detail": "184.1 ms median of largest outside site 15"
+    },
+    {
+     "name": "expression1000 excluding site 15",
+     "pass": false,
+     "detail": "384.8 ms median of largest outside site 15"
+    }
+   ]
+  }
+ ],
+ "invalidReasons": [],
+ "passing": [],
+ "allButSite15": []
+}

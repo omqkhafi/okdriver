@@ -1,0 +1,148 @@
+{
+ "maxExprUs": 332133.059,
+ "maxExprUsExcl15": 251172.624,
+ "site15Us": 332133.059,
+ "maxExprSelfUs": 251137.32,
+ "maxVarDeclUs": 332222.861,
+ "checkSourceFileMs": {
+  "common.ts": 0,
+  "builders.ts": 171,
+  "schema.ts": 318,
+  "layer.ts": 567,
+  "calls.ts": 2152
+ },
+ "events": {
+  "structuredTypeRelatedTo": {
+   "n": 280,
+   "totalMs": 3329,
+   "maxMs": 131.6
+  },
+  "checkVariableDeclaration": {
+   "n": 26,
+   "totalMs": 2147,
+   "maxMs": 332.2
+  },
+  "checkExpression": {
+   "n": 119,
+   "totalMs": 8800,
+   "maxMs": 332.1
+  }
+ },
+ "sites": {
+  "10": 87.8,
+  "11": 32.9,
+  "12": 26.8,
+  "13": 85.7,
+  "14": 77.7,
+  "15": 332.1,
+  "16": 11.1,
+  "17": 49.5,
+  "18": 102.6,
+  "19": 18.5,
+  "20": 54.6,
+  "21": 100.9,
+  "23": 11,
+  "24": 18.9,
+  "25": 140.6,
+  "27": 12.4,
+  "34": 62.7,
+  "35": 78.1,
+  "37": 59.8,
+  "38": 53.2,
+  "04": 251.2,
+  "05": 126.8,
+  "06": 125.8,
+  "07": 90.8,
+  "09": 87.4
+ },
+ "topSites": [
+  {
+   "site": "15",
+   "ms": 332.1
+  },
+  {
+   "site": "04",
+   "ms": 251.2
+  },
+  {
+   "site": "25",
+   "ms": 140.6
+  },
+  {
+   "site": "05",
+   "ms": 126.8
+  },
+  {
+   "site": "06",
+   "ms": 125.8
+  },
+  {
+   "site": "18",
+   "ms": 102.6
+  },
+  {
+   "site": "21",
+   "ms": 100.9
+  },
+  {
+   "site": "07",
+   "ms": 90.8
+  },
+  {
+   "site": "10",
+   "ms": 87.8
+  },
+  {
+   "site": "09",
+   "ms": 87.4
+  }
+ ],
+ "families": [
+  {
+   "family": "(Intersection)",
+   "n": 127247
+  },
+  {
+   "family": "(StringLiteral)",
+   "n": 50036
+  },
+  {
+   "family": "(IndexedAccess)",
+   "n": 25363
+  },
+  {
+   "family": "(Union)",
+   "n": 8258
+  },
+  {
+   "family": "Extract (lib.es5.d.ts:1623)",
+   "n": 5660
+  },
+  {
+   "family": "Exclude (lib.es5.d.ts:1618)",
+   "n": 1004
+  },
+  {
+   "family": "__type (common.ts:3)",
+   "n": 942
+  },
+  {
+   "family": "Id (common.ts:3)",
+   "n": 942
+  },
+  {
+   "family": "(Conditional)",
+   "n": 188
+  },
+  {
+   "family": "Array (lib.es5.d.ts:1323)",
+   "n": 140
+  }
+ ],
+ "typesPerChecker": [
+  20923,
+  21795,
+  19688,
+  161442
+ ]
+}

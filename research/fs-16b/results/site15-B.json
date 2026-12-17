@@ -1,0 +1,595 @@
+{
+ "formulation": "B",
+ "note": "one traced run per program, tracing overhead included; each prefix is a program of its own (cold); durations in ms",
+ "startedAt": "2026-12-17T23:21:27.695Z",
+ "sizes": {
+  "500": {
+   "steps": [
+    {
+     "step": "select + 0 joins",
+     "errors": 0,
+     "checkMs": 543,
+     "largestExprMs": 0,
+     "types": 78802,
+     "instantiations": 4723,
+     "relatedTo": {
+      "n": 8,
+      "ms": 61
+     },
+     "dominant": [
+      {
+       "source": "J(TypeParameter)",
+       "target": "(Index)",
+       "events": 2,
+       "ms": 41
+      },
+      {
+       "source": "keyof QCols & Q",
+       "target": "keyof QCols",
+       "events": 1,
+       "ms": 7
+      },
+      {
+       "source": "keyof QOps & Q",
+       "target": "keyof QOps",
+       "events": 1,
+       "ms": 7
+      },
+      {
+       "source": "C(TypeParameter)",
+       "target": "string | number | symbol",
+       "events": 1,
+       "ms": 1
+      }
+     ]
+    },
+    {
+     "step": "select + 1 join",
+     "errors": 0,
+     "checkMs": 584,
+     "largestExprMs": 103.1,
+     "types": 90114,
+     "instantiations": 4818,
+     "relatedTo": {
+      "n": 20,
+      "ms": 102
+     },
+     "dominant": [
+      {
+       "source": "J(TypeParameter)",
+       "target": "(Index)",
+       "events": 2,
+       "ms": 42
+      },
+      {
+       "source": "keyof QCols & Q",
+       "target": "keyof QCols",
+       "events": 1,
+       "ms": 8
+      },
+      {
+       "source": "P & keyof RowOf<T>",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 8
+      },
+      {
+       "source": "P(TypeParameter)",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 8
+      }
+     ]
+    },
+    {
+     "step": "select + 2 joins",
+     "errors": 0,
+     "checkMs": 573,
+     "largestExprMs": 95,
+     "types": 90189,
+     "instantiations": 4907,
+     "relatedTo": {
+      "n": 11,
+      "ms": 53
+     },
+     "dominant": [
+      {
+       "source": "J(TypeParameter)",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 11
+      },
+      {
+       "source": "keyof QCols & Q",
+       "target": "keyof QCols",
+       "events": 1,
+       "ms": 10
+      },
+      {
+       "source": "P & keyof RowOf<T>",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 8
+      },
+      {
+       "source": "P(TypeParameter)",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 8
+      }
+     ]
+    },
+    {
+     "step": "select + 3 joins",
+     "errors": 0,
+     "checkMs": 582,
+     "largestExprMs": 100.9,
+     "types": 90247,
+     "instantiations": 5000,
+     "relatedTo": {
+      "n": 16,
+      "ms": 74
+     },
+     "dominant": [
+      {
+       "source": "keyof QCols & Q",
+       "target": "keyof QCols",
+       "events": 1,
+       "ms": 13
+      },
+      {
+       "source": "J(TypeParameter)",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 11
+      },
+      {
+       "source": "P & keyof RowOf<T>",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 8
+      },
+      {
+       "source": "P(TypeParameter)",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 8
+      }
+     ]
+    },
+    {
+     "step": "select + 4 joins",
+     "errors": 0,
+     "checkMs": 571,
+     "largestExprMs": 90.2,
+     "types": 90320,
+     "instantiations": 5097,
+     "relatedTo": {
+      "n": 16,
+      "ms": 118
+     },
+     "dominant": [
+      {
+       "source": "P & keyof RowOf<T>",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 20
+      },
+      {
+       "source": "P(TypeParameter)",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 20
+      },
+      {
+       "source": "J(TypeParameter)",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 12
+      },
+      {
+       "source": "keyof QCols & Q",
+       "target": "keyof QCols",
+       "events": 1,
+       "ms": 10
+      }
+     ]
+    },
+    {
+     "step": "select + 4 joins + columns + where + rows (site 15)",
+     "errors": 0,
+     "checkMs": 616,
+     "largestExprMs": 255.5,
+     "types": 98166,
+     "instantiations": 9992,
+     "relatedTo": {
+      "n": 19,
+      "ms": 107
+     },
+     "dominant": [
+      {
+       "source": "keyof QOps & Q",
+       "target": "keyof QOps",
+       "events": 1,
+       "ms": 22
+      },
+      {
+       "source": "J(TypeParameter)",
+       "target": "(Index)",
+       "events": 2,
+       "ms": 21
+      },
+      {
+       "source": "C(TypeParameter)",
+       "target": "keyof QOps",
+       "events": 1,
+       "ms": 12
+      },
+      {
+       "source": "P & keyof RowOf<T>",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 10
+      }
+     ]
+    }
+   ],
+   "chainOfSite15": [
+    {
+     "ms": 98.2,
+     "selfMs": 98.2,
+     "tail": "rder_items\").join(\"products\", \"order_items.product_id\", \"products.id\")"
+    },
+    {
+     "ms": 98.2,
+     "selfMs": 0,
+     "tail": "items\").join(\"products\", \"order_items.product_id\", \"products.id\").join"
+    },
+    {
+     "ms": 169.8,
+     "selfMs": 71.6,
+     "tail": "ducts.id\").join(\"categories\", \"products.category_id\", \"categories.id\")"
+    },
+    {
+     "ms": 169.8,
+     "selfMs": 0,
+     "tail": ".id\").join(\"categories\", \"products.category_id\", \"categories.id\").join"
+    },
+    {
+     "ms": 176.9,
+     "selfMs": 7,
+     "tail": ", \"categories.id\").join(\"orders\", \"order_items.order_id\", \"orders.id\")"
+    },
+    {
+     "ms": 176.9,
+     "selfMs": 0,
+     "tail": "tegories.id\").join(\"orders\", \"order_items.order_id\", \"orders.id\").join"
+    },
+    {
+     "ms": 189.2,
+     "selfMs": 12.3,
+     "tail": "ms.order_id\", \"orders.id\").join(\"users\", \"orders.user_id\", \"users.id\")"
+    },
+    {
+     "ms": 189.3,
+     "selfMs": 0.1,
+     "tail": "_id\", \"orders.id\").join(\"users\", \"orders.user_id\", \"users.id\").columns"
+    },
+    {
+     "ms": 207.4,
+     "selfMs": 18.2,
+     "tail": ", \"products.title\", \"categories.name\", \"orders.status\", \"users.email\")"
+    },
+    {
+     "ms": 207.5,
+     "selfMs": 0.1,
+     "tail": "ducts.title\", \"categories.name\", \"orders.status\", \"users.email\").where"
+    },
+    {
+     "ms": 255.5,
+     "selfMs": 48,
+     "tail": "\"orders.status\", \"users.email\").where(\"categories.slug\", \"=\", \"tools\")"
+    },
+    {
+     "ms": 255.5,
+     "selfMs": 0,
+     "tail": "rs.status\", \"users.email\").where(\"categories.slug\", \"=\", \"tools\").rows"
+    }
+   ]
+  },
+  "1000": {
+   "steps": [
+    {
+     "step": "select + 0 joins",
+     "errors": 0,
+     "checkMs": 1118,
+     "largestExprMs": 0,
+     "types": 157411,
+     "instantiations": 9339,
+     "relatedTo": {
+      "n": 29,
+      "ms": 255
+     },
+     "dominant": [
+      {
+       "source": "keyof QCols & Q",
+       "target": "keyof QCols",
+       "events": 1,
+       "ms": 52
+      },
+      {
+       "source": "J(TypeParameter)",
+       "target": "(Index)",
+       "events": 2,
+       "ms": 46
+      },
+      {
+       "source": "P & keyof RowOf<T>",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 19
+      },
+      {
+       "source": "P(TypeParameter)",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 19
+      }
+     ]
+    },
+    {
+     "step": "select + 1 join",
+     "errors": 0,
+     "checkMs": 1174,
+     "largestExprMs": 160.6,
+     "types": 180027,
+     "instantiations": 9434,
+     "relatedTo": {
+      "n": 26,
+      "ms": 345
+     },
+     "dominant": [
+      {
+       "source": "J(TypeParameter)",
+       "target": "(Index)",
+       "events": 2,
+       "ms": 173
+      },
+      {
+       "source": "keyof QCols & Q",
+       "target": "keyof QCols",
+       "events": 1,
+       "ms": 25
+      },
+      {
+       "source": "P & keyof RowOf<T>",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 17
+      },
+      {
+       "source": "P(TypeParameter)",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 17
+      }
+     ]
+    },
+    {
+     "step": "select + 2 joins",
+     "errors": 0,
+     "checkMs": 1141,
+     "largestExprMs": 191.9,
+     "types": 180102,
+     "instantiations": 9523,
+     "relatedTo": {
+      "n": 28,
+      "ms": 271
+     },
+     "dominant": [
+      {
+       "source": "J(TypeParameter)",
+       "target": "(Index)",
+       "events": 2,
+       "ms": 41
+      },
+      {
+       "source": "ScopeCol(Conditional)",
+       "target": "(String)",
+       "events": 2,
+       "ms": 32
+      },
+      {
+       "source": "C(TypeParameter)",
+       "target": "(String)",
+       "events": 1,
+       "ms": 22
+      },
+      {
+       "source": "(IndexedAccess)",
+       "target": "(String)",
+       "events": 1,
+       "ms": 22
+      }
+     ]
+    },
+    {
+     "step": "select + 3 joins",
+     "errors": 0,
+     "checkMs": 1182,
+     "largestExprMs": 209.3,
+     "types": 180160,
+     "instantiations": 9616,
+     "relatedTo": {
+      "n": 26,
+      "ms": 274
+     },
+     "dominant": [
+      {
+       "source": "ScopeCol(Conditional)",
+       "target": "(String)",
+       "events": 2,
+       "ms": 34
+      },
+      {
+       "source": "(IndexedAccess)",
+       "target": "(String)",
+       "events": 2,
+       "ms": 34
+      },
+      {
+       "source": "J(TypeParameter)",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 29
+      },
+      {
+       "source": "keyof QCols & Q",
+       "target": "keyof QCols",
+       "events": 1,
+       "ms": 28
+      }
+     ]
+    },
+    {
+     "step": "select + 4 joins",
+     "errors": 0,
+     "checkMs": 1147,
+     "largestExprMs": 363,
+     "types": 180233,
+     "instantiations": 9713,
+     "relatedTo": {
+      "n": 22,
+      "ms": 255
+     },
+     "dominant": [
+      {
+       "source": "J(TypeParameter)",
+       "target": "(Index)",
+       "events": 2,
+       "ms": 86
+      },
+      {
+       "source": "P & keyof RowOf<T>",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 19
+      },
+      {
+       "source": "P(TypeParameter)",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 19
+      },
+      {
+       "source": "keyof QOps & Q",
+       "target": "keyof QOps",
+       "events": 1,
+       "ms": 19
+      }
+     ]
+    },
+    {
+     "step": "select + 4 joins + columns + where + rows (site 15)",
+     "errors": 0,
+     "checkMs": 1182,
+     "largestExprMs": 511.8,
+     "types": 195875,
+     "instantiations": 14608,
+     "relatedTo": {
+      "n": 32,
+      "ms": 493
+     },
+     "dominant": [
+      {
+       "source": "P & keyof RowOf<T>",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 74
+      },
+      {
+       "source": "P(TypeParameter)",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 74
+      },
+      {
+       "source": "C(TypeParameter)",
+       "target": "keyof QOps",
+       "events": 1,
+       "ms": 59
+      },
+      {
+       "source": "J(TypeParameter)",
+       "target": "(Index)",
+       "events": 1,
+       "ms": 29
+      }
+     ]
+    }
+   ],
+   "chainOfSite15": [
+    {
+     "ms": 329.4,
+     "selfMs": 329.4,
+     "tail": "rder_items\").join(\"products\", \"order_items.product_id\", \"products.id\")"
+    },
+    {
+     "ms": 329.5,
+     "selfMs": 0.1,
+     "tail": "items\").join(\"products\", \"order_items.product_id\", \"products.id\").join"
+    },
+    {
+     "ms": 344.8,
+     "selfMs": 15.3,
+     "tail": "ducts.id\").join(\"categories\", \"products.category_id\", \"categories.id\")"
+    },
+    {
+     "ms": 344.9,
+     "selfMs": 0.1,
+     "tail": ".id\").join(\"categories\", \"products.category_id\", \"categories.id\").join"
+    },
+    {
+     "ms": 359.8,
+     "selfMs": 14.9,
+     "tail": ", \"categories.id\").join(\"orders\", \"order_items.order_id\", \"orders.id\")"
+    },
+    {
+     "ms": 359.8,
+     "selfMs": 0,
+     "tail": "tegories.id\").join(\"orders\", \"order_items.order_id\", \"orders.id\").join"
+    },
+    {
+     "ms": 375.7,
+     "selfMs": 15.9,
+     "tail": "ms.order_id\", \"orders.id\").join(\"users\", \"orders.user_id\", \"users.id\")"
+    },
+    {
+     "ms": 375.8,
+     "selfMs": 0.1,
+     "tail": "_id\", \"orders.id\").join(\"users\", \"orders.user_id\", \"users.id\").columns"
+    },
+    {
+     "ms": 427.6,
+     "selfMs": 51.8,
+     "tail": ", \"products.title\", \"categories.name\", \"orders.status\", \"users.email\")"
+    },
+    {
+     "ms": 427.7,
+     "selfMs": 0.1,
+     "tail": "ducts.title\", \"categories.name\", \"orders.status\", \"users.email\").where"
+    },
+    {
+     "ms": 511.7,
+     "selfMs": 84,
+     "tail": "\"orders.status\", \"users.email\").where(\"categories.slug\", \"=\", \"tools\")"
+    },
+    {
+     "ms": 511.8,
+     "selfMs": 0.1,
+     "tail": "rs.status\", \"users.email\").where(\"categories.slug\", \"=\", \"tools\").rows"
+    }
+   ]
+  }
+ }
+}

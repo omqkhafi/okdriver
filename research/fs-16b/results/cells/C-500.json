@@ -1,0 +1,391 @@
+{
+ "finished": true,
+ "traceFinished": true,
+ "rulesSha256": "807758940be57b8dc961630a6fe8849e840eb68699ed26e520be15acbfe6e72a",
+ "formulationSha256": {
+  "layer": "55d085c600c3c0b89969def6dea5ab2e54a1f7ae109e944b209b97596ac35b7f",
+  "builders": "e7f1ad06d594dc4ee15c1072af6a018e18c4db025f289d05367dcb5ff7e92068",
+  "generator": "3b16071bcaa666ec4bc68faad1cc9e3cf80452191df0fb82320804376050003f"
+ },
+ "startedAt": "2026-12-17T23:16:44.203Z",
+ "finishedAt": "2026-12-17T23:17:20.124Z",
+ "formulation": "C",
+ "size": 500,
+ "callSites": 40,
+ "compiler": {
+  "version": "Version 7.0.2",
+  "binarySha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+  "binary": "node_modules/@typescript/typescript-linux-x64/lib/tsc"
+ },
+ "host": {
+  "cpus": 4,
+  "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "memBytes": 16868507648,
+  "kernel": "6.18.44-fc-v2771",
+  "bun": "1.4.4",
+  "node": "v26.3.0"
+ },
+ "schema": {
+  "tables": 500,
+  "columns": 6287,
+  "foreignKeys": 1211,
+  "bytes": {
+   "schema.ts": 5342277,
+   "layer.ts": 917,
+   "builders.ts": 3448,
+   "common.ts": 876,
+   "calls.ts": 8838,
+   "tests.ts": 10380
+  }
+ },
+ "tests": {
+  "finished": true,
+  "ok": true,
+  "equalAssertions": 40,
+  "negatives": 25,
+  "diagnostics": 0,
+  "checkMs": 945
+ },
+ "configs": {
+  "cold-default": {
+   "runs": [
+    {
+     "wallMs": 960,
+     "totalMs": 873,
+     "checkMs": 723,
+     "rssBytes": 250519552,
+     "memUsedKB": 161524,
+     "types": 92130,
+     "instantiations": 6124,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 919,
+     "totalMs": 833,
+     "checkMs": 696,
+     "rssBytes": 241405952,
+     "memUsedKB": 161488,
+     "types": 92130,
+     "instantiations": 6124,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 925,
+     "totalMs": 839,
+     "checkMs": 694,
+     "rssBytes": 236621824,
+     "memUsedKB": 161642,
+     "types": 92130,
+     "instantiations": 6124,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 912,
+     "totalMs": 827,
+     "checkMs": 685,
+     "rssBytes": 240762880,
+     "memUsedKB": 161613,
+     "types": 92130,
+     "instantiations": 6124,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 929,
+     "totalMs": 842,
+     "checkMs": 702,
+     "rssBytes": 236949504,
+     "memUsedKB": 161549,
+     "types": 92130,
+     "instantiations": 6124,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 881,
+     "totalMs": 796,
+     "checkMs": 655,
+     "rssBytes": 240357376,
+     "memUsedKB": 161649,
+     "types": 92130,
+     "instantiations": 6124,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 924,
+     "totalMs": 836,
+     "checkMs": 697,
+     "rssBytes": 240943104,
+     "memUsedKB": 161587,
+     "types": 92130,
+     "instantiations": 6124,
+     "exit": 0,
+     "diagnostics": 0
+    }
+   ],
+   "timedOut": false
+  },
+  "cold-single": {
+   "runs": [
+    {
+     "wallMs": 1206,
+     "totalMs": 1104,
+     "checkMs": 959,
+     "rssBytes": 231313408,
+     "memUsedKB": 140032,
+     "types": 41156,
+     "instantiations": 5084,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1182,
+     "totalMs": 1100,
+     "checkMs": 956,
+     "rssBytes": 230789120,
+     "memUsedKB": 140032,
+     "types": 41156,
+     "instantiations": 5084,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1201,
+     "totalMs": 1125,
+     "checkMs": 981,
+     "rssBytes": 228560896,
+     "memUsedKB": 140059,
+     "types": 41156,
+     "instantiations": 5084,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1215,
+     "totalMs": 1114,
+     "checkMs": 970,
+     "rssBytes": 233148416,
+     "memUsedKB": 140037,
+     "types": 41156,
+     "instantiations": 5084,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1189,
+     "totalMs": 1112,
+     "checkMs": 965,
+     "rssBytes": 228167680,
+     "memUsedKB": 140026,
+     "types": 41156,
+     "instantiations": 5084,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1186,
+     "totalMs": 1108,
+     "checkMs": 967,
+     "rssBytes": 209948672,
+     "memUsedKB": 140058,
+     "types": 41156,
+     "instantiations": 5084,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1210,
+     "totalMs": 1134,
+     "checkMs": 988,
+     "rssBytes": 228167680,
+     "memUsedKB": 140059,
+     "types": 41156,
+     "instantiations": 5084,
+     "exit": 0,
+     "diagnostics": 0
+    }
+   ],
+   "timedOut": false
+  },
+  "warm-default": {
+   "runs": [
+    {
+     "wallMs": 775,
+     "totalMs": 731,
+     "checkMs": 581,
+     "rssBytes": 138252288,
+     "memUsedKB": 91865,
+     "types": 24556,
+     "instantiations": 5205,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 776,
+     "totalMs": 726,
+     "checkMs": 586,
+     "rssBytes": 136216576,
+     "memUsedKB": 91773,
+     "types": 24556,
+     "instantiations": 5205,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 764,
+     "totalMs": 719,
+     "checkMs": 571,
+     "rssBytes": 138575872,
+     "memUsedKB": 91840,
+     "types": 24556,
+     "instantiations": 5205,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 766,
+     "totalMs": 721,
+     "checkMs": 581,
+     "rssBytes": 137728000,
+     "memUsedKB": 91826,
+     "types": 24556,
+     "instantiations": 5205,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 758,
+     "totalMs": 713,
+     "checkMs": 567,
+     "rssBytes": 138575872,
+     "memUsedKB": 91758,
+     "types": 24556,
+     "instantiations": 5205,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 756,
+     "totalMs": 710,
+     "checkMs": 567,
+     "rssBytes": 138776576,
+     "memUsedKB": 91755,
+     "types": 24556,
+     "instantiations": 5205,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 764,
+     "totalMs": 714,
+     "checkMs": 572,
+     "rssBytes": 137400320,
+     "memUsedKB": 91832,
+     "types": 24556,
+     "instantiations": 5205,
+     "exit": 0,
+     "diagnostics": 0
+    }
+   ],
+   "timedOut": false
+  },
+  "warm-single": {
+   "runs": [
+    {
+     "wallMs": 766,
+     "totalMs": 719,
+     "checkMs": 573,
+     "rssBytes": 137003008,
+     "memUsedKB": 91148,
+     "types": 24301,
+     "instantiations": 5205,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 770,
+     "totalMs": 721,
+     "checkMs": 574,
+     "rssBytes": 136679424,
+     "memUsedKB": 91146,
+     "types": 24301,
+     "instantiations": 5205,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 757,
+     "totalMs": 712,
+     "checkMs": 564,
+     "rssBytes": 136286208,
+     "memUsedKB": 91120,
+     "types": 24301,
+     "instantiations": 5205,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 773,
+     "totalMs": 727,
+     "checkMs": 575,
+     "rssBytes": 137072640,
+     "memUsedKB": 91146,
+     "types": 24301,
+     "instantiations": 5205,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 789,
+     "totalMs": 742,
+     "checkMs": 596,
+     "rssBytes": 136417280,
+     "memUsedKB": 91148,
+     "types": 24301,
+     "instantiations": 5205,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 767,
+     "totalMs": 723,
+     "checkMs": 580,
+     "rssBytes": 128421888,
+     "memUsedKB": 91174,
+     "types": 24301,
+     "instantiations": 5205,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 758,
+     "totalMs": 714,
+     "checkMs": 570,
+     "rssBytes": 135630848,
+     "memUsedKB": 91154,
+     "types": 24301,
+     "instantiations": 5205,
+     "exit": 0,
+     "diagnostics": 0
+    }
+   ],
+   "timedOut": false
+  }
+ },
+ "trace": {
+  "maxExprUs": [
+   171650.845,
+   230087.75,
+   184118.381
+  ],
+  "maxExprUsExcl15": [
+   171650.845,
+   230087.75,
+   184118.381
+  ]
+ }
+}

@@ -1,0 +1,391 @@
+{
+ "finished": true,
+ "traceFinished": true,
+ "rulesSha256": "807758940be57b8dc961630a6fe8849e840eb68699ed26e520be15acbfe6e72a",
+ "formulationSha256": {
+  "layer": "61155328cb404eff607fac4948c4a1e256a5007ec5ee1c789e3f00acb85176df",
+  "builders": "ba294c0a18e4f0655856c182b0259630133f3bb93c51dfa3157f1d7c8ae640b6",
+  "generator": "3b16071bcaa666ec4bc68faad1cc9e3cf80452191df0fb82320804376050003f"
+ },
+ "startedAt": "2026-12-17T23:13:27.818Z",
+ "finishedAt": "2026-12-17T23:14:06.819Z",
+ "formulation": "A",
+ "size": 500,
+ "callSites": 40,
+ "compiler": {
+  "version": "Version 7.0.2",
+  "binarySha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+  "binary": "node_modules/@typescript/typescript-linux-x64/lib/tsc"
+ },
+ "host": {
+  "cpus": 4,
+  "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "memBytes": 16868507648,
+  "kernel": "6.18.44-fc-v2771",
+  "bun": "1.4.4",
+  "node": "v26.3.0"
+ },
+ "schema": {
+  "tables": 500,
+  "columns": 6287,
+  "foreignKeys": 1211,
+  "bytes": {
+   "schema.ts": 2836921,
+   "layer.ts": 1482,
+   "builders.ts": 2279,
+   "common.ts": 876,
+   "calls.ts": 8838,
+   "tests.ts": 10380
+  }
+ },
+ "tests": {
+  "finished": true,
+  "ok": true,
+  "equalAssertions": 40,
+  "negatives": 25,
+  "diagnostics": 0,
+  "checkMs": 1070
+ },
+ "configs": {
+  "cold-default": {
+   "runs": [
+    {
+     "wallMs": 996,
+     "totalMs": 887,
+     "checkMs": 801,
+     "rssBytes": 320245760,
+     "memUsedKB": 190591,
+     "types": 102855,
+     "instantiations": 89275,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1017,
+     "totalMs": 903,
+     "checkMs": 816,
+     "rssBytes": 331124736,
+     "memUsedKB": 190162,
+     "types": 102855,
+     "instantiations": 89275,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 987,
+     "totalMs": 879,
+     "checkMs": 794,
+     "rssBytes": 328626176,
+     "memUsedKB": 190170,
+     "types": 102855,
+     "instantiations": 89275,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 970,
+     "totalMs": 858,
+     "checkMs": 778,
+     "rssBytes": 314474496,
+     "memUsedKB": 190136,
+     "types": 102855,
+     "instantiations": 89275,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1027,
+     "totalMs": 913,
+     "checkMs": 824,
+     "rssBytes": 338661376,
+     "memUsedKB": 190416,
+     "types": 102855,
+     "instantiations": 89275,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 969,
+     "totalMs": 861,
+     "checkMs": 782,
+     "rssBytes": 327782400,
+     "memUsedKB": 190167,
+     "types": 102855,
+     "instantiations": 89275,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 966,
+     "totalMs": 857,
+     "checkMs": 771,
+     "rssBytes": 314941440,
+     "memUsedKB": 190198,
+     "types": 102855,
+     "instantiations": 89275,
+     "exit": 0,
+     "diagnostics": 0
+    }
+   ],
+   "timedOut": false
+  },
+  "cold-single": {
+   "runs": [
+    {
+     "wallMs": 1445,
+     "totalMs": 1334,
+     "checkMs": 1249,
+     "rssBytes": 366387200,
+     "memUsedKB": 174245,
+     "types": 59480,
+     "instantiations": 83280,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1559,
+     "totalMs": 1431,
+     "checkMs": 1346,
+     "rssBytes": 323780608,
+     "memUsedKB": 174159,
+     "types": 59480,
+     "instantiations": 83280,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1600,
+     "totalMs": 1485,
+     "checkMs": 1377,
+     "rssBytes": 332632064,
+     "memUsedKB": 174258,
+     "types": 59480,
+     "instantiations": 83280,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1496,
+     "totalMs": 1383,
+     "checkMs": 1294,
+     "rssBytes": 331644928,
+     "memUsedKB": 174198,
+     "types": 59480,
+     "instantiations": 83280,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1476,
+     "totalMs": 1364,
+     "checkMs": 1274,
+     "rssBytes": 316772352,
+     "memUsedKB": 174163,
+     "types": 59480,
+     "instantiations": 83280,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1576,
+     "totalMs": 1425,
+     "checkMs": 1340,
+     "rssBytes": 362840064,
+     "memUsedKB": 174302,
+     "types": 59480,
+     "instantiations": 83280,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 1496,
+     "totalMs": 1389,
+     "checkMs": 1302,
+     "rssBytes": 365977600,
+     "memUsedKB": 174362,
+     "types": 59480,
+     "instantiations": 83280,
+     "exit": 0,
+     "diagnostics": 0
+    }
+   ],
+   "timedOut": false
+  },
+  "warm-default": {
+   "runs": [
+    {
+     "wallMs": 712,
+     "totalMs": 678,
+     "checkMs": 593,
+     "rssBytes": 144412672,
+     "memUsedKB": 66010,
+     "types": 31395,
+     "instantiations": 81222,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 741,
+     "totalMs": 702,
+     "checkMs": 617,
+     "rssBytes": 149000192,
+     "memUsedKB": 66182,
+     "types": 31395,
+     "instantiations": 81222,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 754,
+     "totalMs": 716,
+     "checkMs": 627,
+     "rssBytes": 147943424,
+     "memUsedKB": 66194,
+     "types": 31395,
+     "instantiations": 81222,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 721,
+     "totalMs": 686,
+     "checkMs": 592,
+     "rssBytes": 142118912,
+     "memUsedKB": 66123,
+     "types": 31395,
+     "instantiations": 81222,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 723,
+     "totalMs": 687,
+     "checkMs": 603,
+     "rssBytes": 150769664,
+     "memUsedKB": 66067,
+     "types": 31395,
+     "instantiations": 81222,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 738,
+     "totalMs": 701,
+     "checkMs": 613,
+     "rssBytes": 147689472,
+     "memUsedKB": 66351,
+     "types": 31395,
+     "instantiations": 81222,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 731,
+     "totalMs": 694,
+     "checkMs": 604,
+     "rssBytes": 147156992,
+     "memUsedKB": 66248,
+     "types": 31395,
+     "instantiations": 81222,
+     "exit": 0,
+     "diagnostics": 0
+    }
+   ],
+   "timedOut": false
+  },
+  "warm-single": {
+   "runs": [
+    {
+     "wallMs": 735,
+     "totalMs": 701,
+     "checkMs": 610,
+     "rssBytes": 143163392,
+     "memUsedKB": 65245,
+     "types": 31140,
+     "instantiations": 81222,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 719,
+     "totalMs": 684,
+     "checkMs": 597,
+     "rssBytes": 147034112,
+     "memUsedKB": 65404,
+     "types": 31140,
+     "instantiations": 81222,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 725,
+     "totalMs": 689,
+     "checkMs": 600,
+     "rssBytes": 145788928,
+     "memUsedKB": 65452,
+     "types": 31140,
+     "instantiations": 81222,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 715,
+     "totalMs": 680,
+     "checkMs": 589,
+     "rssBytes": 147431424,
+     "memUsedKB": 65617,
+     "types": 31140,
+     "instantiations": 81222,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 723,
+     "totalMs": 684,
+     "checkMs": 596,
+     "rssBytes": 145330176,
+     "memUsedKB": 65664,
+     "types": 31140,
+     "instantiations": 81222,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 724,
+     "totalMs": 690,
+     "checkMs": 599,
+     "rssBytes": 144674816,
+     "memUsedKB": 65404,
+     "types": 31140,
+     "instantiations": 81222,
+     "exit": 0,
+     "diagnostics": 0
+    },
+    {
+     "wallMs": 726,
+     "totalMs": 690,
+     "checkMs": 601,
+     "rssBytes": 143626240,
+     "memUsedKB": 65403,
+     "types": 31140,
+     "instantiations": 81222,
+     "exit": 0,
+     "diagnostics": 0
+    }
+   ],
+   "timedOut": false
+  }
+ },
+ "trace": {
+  "maxExprUs": [
+   313516.345,
+   257450.867,
+   250032.489
+  ],
+  "maxExprUsExcl15": [
+   113295.344,
+   137583.023,
+   128217.42
+  ]
+ }
+}

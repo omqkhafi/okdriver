@@ -1,0 +1,148 @@
+{
+ "maxExprUs": 637777.08,
+ "maxExprUsExcl15": 552477.307,
+ "site15Us": 637777.08,
+ "maxExprSelfUs": 552431.781,
+ "maxVarDeclUs": 637861.881,
+ "checkSourceFileMs": {
+  "common.ts": 0,
+  "builders.ts": 407,
+  "schema.ts": 690,
+  "layer.ts": 1159,
+  "calls.ts": 4437
+ },
+ "events": {
+  "structuredTypeRelatedTo": {
+   "n": 505,
+   "totalMs": 8443,
+   "maxMs": 319.2
+  },
+  "checkExpression": {
+   "n": 137,
+   "totalMs": 17951,
+   "maxMs": 637.8
+  },
+  "checkVariableDeclaration": {
+   "n": 26,
+   "totalMs": 4431,
+   "maxMs": 637.9
+  }
+ },
+ "sites": {
+  "10": 204,
+  "11": 101.7,
+  "12": 71.7,
+  "13": 91.7,
+  "14": 132.9,
+  "15": 637.8,
+  "16": 20.5,
+  "17": 85.5,
+  "18": 202.8,
+  "19": 34.6,
+  "20": 95.7,
+  "21": 225.1,
+  "23": 21.1,
+  "24": 37.1,
+  "25": 292.4,
+  "27": 26.9,
+  "34": 125.5,
+  "35": 211.5,
+  "37": 121.5,
+  "38": 113.1,
+  "04": 552.5,
+  "05": 260.3,
+  "06": 285.1,
+  "07": 198.4,
+  "09": 205.1
+ },
+ "topSites": [
+  {
+   "site": "15",
+   "ms": 637.8
+  },
+  {
+   "site": "04",
+   "ms": 552.5
+  },
+  {
+   "site": "25",
+   "ms": 292.4
+  },
+  {
+   "site": "06",
+   "ms": 285.1
+  },
+  {
+   "site": "05",
+   "ms": 260.3
+  },
+  {
+   "site": "21",
+   "ms": 225.1
+  },
+  {
+   "site": "35",
+   "ms": 211.5
+  },
+  {
+   "site": "09",
+   "ms": 205.1
+  },
+  {
+   "site": "10",
+   "ms": 204
+  },
+  {
+   "site": "18",
+   "ms": 202.8
+  }
+ ],
+ "families": [
+  {
+   "family": "(Intersection)",
+   "n": 252622
+  },
+  {
+   "family": "(StringLiteral)",
+   "n": 100288
+  },
+  {
+   "family": "(IndexedAccess)",
+   "n": 51259
+  },
+  {
+   "family": "(Union)",
+   "n": 15293
+  },
+  {
+   "family": "Extract (lib.es5.d.ts:1623)",
+   "n": 7276
+  },
+  {
+   "family": "Exclude (lib.es5.d.ts:1618)",
+   "n": 2004
+  },
+  {
+   "family": "__type (common.ts:3)",
+   "n": 1884
+  },
+  {
+   "family": "Id (common.ts:3)",
+   "n": 1884
+  },
+  {
+   "family": "(Conditional)",
+   "n": 188
+  },
+  {
+   "family": "Array (lib.es5.d.ts:1323)",
+   "n": 140
+  }
+ ],
+ "typesPerChecker": [
+  41830,
+  43895,
+  39062,
+  314235
+ ]
+}

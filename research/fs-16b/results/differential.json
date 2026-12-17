@@ -17,7 +17,7 @@
    "generator": "3b16071bcaa666ec4bc68faad1cc9e3cf80452191df0fb82320804376050003f"
   }
  },
- "startedAt": "2026-12-17T23:05:24.849Z",
+ "startedAt": "2026-12-17T23:23:34.957Z",
  "probe": {
   "statements": 40069,
   "where": 25704,
@@ -30,28 +30,28 @@
   "baseline": {
    "statements": 40069,
    "linesWithError": 32751,
-   "checkS": 11.73,
+   "checkS": 12.77,
    "errorsOutsideProbe": 0,
    "timedOut": false
   },
   "A": {
    "statements": 40069,
    "linesWithError": 32751,
-   "checkS": 2.74,
+   "checkS": 3.13,
    "errorsOutsideProbe": 0,
    "timedOut": false
   },
   "B": {
    "statements": 40069,
    "linesWithError": 32751,
-   "checkS": 16.84,
+   "checkS": 19.28,
    "errorsOutsideProbe": 0,
    "timedOut": false
   },
   "C": {
    "statements": 40069,
    "linesWithError": 32751,
-   "checkS": 144.77,
+   "checkS": 196.14,
    "errorsOutsideProbe": 0,
    "timedOut": false
   }

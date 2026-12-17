@@ -1,0 +1,142 @@
+{
+ "maxExprUs": 171650.845,
+ "maxExprUsExcl15": 171650.845,
+ "site15Us": 52107.896,
+ "maxExprSelfUs": 171617.926,
+ "maxVarDeclUs": 171747.269,
+ "checkSourceFileMs": {
+  "common.ts": 0,
+  "layer.ts": 294,
+  "builders.ts": 311,
+  "schema.ts": 517,
+  "calls.ts": 746
+ },
+ "events": {
+  "checkExpression": {
+   "n": 105,
+   "totalMs": 2487,
+   "maxMs": 171.7
+  },
+  "structuredTypeRelatedTo": {
+   "n": 7,
+   "totalMs": 88,
+   "maxMs": 59
+  },
+  "checkVariableDeclaration": {
+   "n": 20,
+   "totalMs": 725,
+   "maxMs": 171.7
+  }
+ },
+ "sites": {
+  "10": 9.6,
+  "11": 57.2,
+  "12": 9,
+  "13": 17.2,
+  "14": 17.9,
+  "15": 52.1,
+  "16": 10.9,
+  "17": 16.7,
+  "18": 19.8,
+  "20": 14.8,
+  "21": 27.4,
+  "23": 9.4,
+  "24": 16.3,
+  "25": 38,
+  "03": 103.8,
+  "04": 171.7,
+  "05": 83.4,
+  "07": 5.1,
+  "09": 14.1
+ },
+ "topSites": [
+  {
+   "site": "04",
+   "ms": 171.7
+  },
+  {
+   "site": "03",
+   "ms": 103.8
+  },
+  {
+   "site": "05",
+   "ms": 83.4
+  },
+  {
+   "site": "11",
+   "ms": 57.2
+  },
+  {
+   "site": "15",
+   "ms": 52.1
+  },
+  {
+   "site": "25",
+   "ms": 38
+  },
+  {
+   "site": "21",
+   "ms": 27.4
+  },
+  {
+   "site": "18",
+   "ms": 19.8
+  },
+  {
+   "site": "14",
+   "ms": 17.9
+  },
+  {
+   "site": "13",
+   "ms": 17.2
+  }
+ ],
+ "families": [
+  {
+   "family": "(StringLiteral)",
+   "n": 48474
+  },
+  {
+   "family": "(Intersection)",
+   "n": 8928
+  },
+  {
+   "family": "(Union)",
+   "n": 8316
+  },
+  {
+   "family": "__type (common.ts:3)",
+   "n": 942
+  },
+  {
+   "family": "Id (common.ts:3)",
+   "n": 942
+  },
+  {
+   "family": "(IndexedAccess)",
+   "n": 161
+  },
+  {
+   "family": "Array (lib.es5.d.ts:1323)",
+   "n": 127
+  },
+  {
+   "family": "Select (builders.ts:12)",
+   "n": 97
+  },
+  {
+   "family": "(Index)",
+   "n": 87
+  },
+  {
+   "family": "(Object)",
+   "n": 64
+  }
+ ],
+ "typesPerChecker": [
+  29453,
+  13685,
+  24686,
+  24302
+ ]
+}

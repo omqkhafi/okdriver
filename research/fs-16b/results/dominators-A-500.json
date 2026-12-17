@@ -1,0 +1,105 @@
+{
+ "formulation": "A",
+ "size": 500,
+ "note": "dev trace run, tracing overhead included; durations in ms; the twelve largest structuredTypeRelatedTo events, grouped by the two types they relate",
+ "relatedTo": [
+  {
+   "ms": 48,
+   "events": 2,
+   "source": "C(TypeParameter)",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 39,
+   "events": 2,
+   "source": "L(TypeParameter)",
+   "target": "keyof Pairs"
+  },
+  {
+   "ms": 33,
+   "events": 1,
+   "source": "JoinTargets(Conditional)",
+   "target": "Tabs(TypeParameter)"
+  },
+  {
+   "ms": 33,
+   "events": 1,
+   "source": "(IndexedAccess)",
+   "target": "Tabs(TypeParameter)"
+  },
+  {
+   "ms": 27,
+   "events": 1,
+   "source": "`inventory_snapshots.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 19,
+   "events": 1,
+   "source": "keyof QCols & Q",
+   "target": "keyof QCols"
+  },
+  {
+   "ms": 18,
+   "events": 1,
+   "source": "`ledger_entries.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 17,
+   "events": 1,
+   "source": "`orders.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 16,
+   "events": 1,
+   "source": "`users.${C}`",
+   "target": "keyof QOps"
+  },
+  {
+   "ms": 16,
+   "events": 1,
+   "source": "P & keyof RowOf<T>",
+   "target": "(Index)"
+  }
+ ],
+ "allRelations": {
+  "n": 70,
+  "ms": 525
+ },
+ "expressions": [
+  {
+   "ms": 241.8,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 241.8,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 231.8,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 231.7,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 231.6,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 231.5,
+   "text": " db.select(\"order_items\").join(\"products\", \"order_items.product_id\", \"products.id\").join(\"categories\", \"products.category_id\", \"categories.id\").join(\""
+  },
+  {
+   "ms": 130.2,
+   "text": " db.select(\"order_items\").join(\"orders\", \"order_items.order_id\", \"orders.id\").join(\"users\", \"orders.user_id\", \"users.id\").join(\"orgs\", \"users.org_id\","
+  },
+  {
+   "ms": 130.2,
+   "text": " db.select(\"order_items\").join(\"orders\", \"order_items.order_id\", \"orders.id\").join(\"users\", \"orders.user_id\", \"users.id\").join(\"orgs\", \"users.org_id\","
+  }
+ ]
+}
