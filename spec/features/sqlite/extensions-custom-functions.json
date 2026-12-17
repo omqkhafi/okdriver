@@ -1,0 +1,13 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "extensions-custom-functions",
+  "engine": "sqlite",
+  "description": "Stub for \"Extensions, custom functions\" on SQLite. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full",
+    "detail": "per binding"
+  },
+  "verified": [],
+  "evidence": []
+}

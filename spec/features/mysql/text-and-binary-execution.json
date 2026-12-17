@@ -1,0 +1,12 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "text-and-binary-execution",
+  "engine": "mysql",
+  "description": "Stub for \"Text and binary execution\" on MySQL. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full"
+  },
+  "verified": [],
+  "evidence": []
+}

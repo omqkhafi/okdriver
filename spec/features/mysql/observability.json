@@ -1,0 +1,12 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "observability",
+  "engine": "mysql",
+  "description": "Stub for \"OpenTelemetry, recorder, error capsules\" on MySQL. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full"
+  },
+  "verified": [],
+  "evidence": []
+}

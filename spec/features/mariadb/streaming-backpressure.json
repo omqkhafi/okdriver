@@ -1,0 +1,12 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "streaming-backpressure",
+  "engine": "mariadb",
+  "description": "Stub for \"Streaming with backpressure\" on MariaDB. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full"
+  },
+  "verified": [],
+  "evidence": []
+}

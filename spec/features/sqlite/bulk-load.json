@@ -1,0 +1,13 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "bulk-load",
+  "engine": "sqlite",
+  "description": "Stub for \"Bulk load\" on SQLite. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "partial",
+    "detail": "transaction batching"
+  },
+  "verified": [],
+  "evidence": []
+}

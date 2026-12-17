@@ -1,0 +1,13 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "large-objects",
+  "engine": "mariadb",
+  "description": "Stub for \"Large objects, long data\" on MariaDB. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full",
+    "detail": "send long data"
+  },
+  "verified": [],
+  "evidence": []
+}

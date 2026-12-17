@@ -1,0 +1,13 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "streaming-backpressure",
+  "engine": "sqlite",
+  "description": "Stub for \"Streaming with backpressure\" on SQLite. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full",
+    "detail": "iteration"
+  },
+  "verified": [],
+  "evidence": []
+}

@@ -1,0 +1,13 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "query-cancellation",
+  "engine": "mariadb",
+  "description": "Stub for \"Query cancellation\" on MariaDB. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full",
+    "detail": "KILL QUERY"
+  },
+  "verified": [],
+  "evidence": []
+}

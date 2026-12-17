@@ -1,0 +1,13 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "bulk-load",
+  "engine": "mysql",
+  "description": "Stub for \"Bulk load\" on MySQL. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "partial",
+    "detail": "LOCAL INFILE, opt-in"
+  },
+  "verified": [],
+  "evidence": []
+}
