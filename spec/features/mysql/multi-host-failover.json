@@ -1,0 +1,13 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "multi-host-failover",
+  "engine": "mysql",
+  "description": "Stub for \"Multi-host, failover, DNS refresh\" on MySQL. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full",
+    "detail": "probed"
+  },
+  "verified": [],
+  "evidence": []
+}

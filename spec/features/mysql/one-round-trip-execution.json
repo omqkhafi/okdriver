@@ -1,0 +1,13 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "one-round-trip-execution",
+  "engine": "mysql",
+  "description": "Stub for \"One-round-trip execution\" on MySQL. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "partial",
+    "tag": "E"
+  },
+  "verified": [],
+  "evidence": []
+}

@@ -1,0 +1,13 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "replication-cdc",
+  "engine": "sqlite",
+  "description": "Stub for \"Replication and CDC\" on SQLite. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "partial",
+    "detail": "session extension, per binding"
+  },
+  "verified": [],
+  "evidence": []
+}

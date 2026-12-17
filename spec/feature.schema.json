@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:okdriver:spec:feature-record",
+  "title": "OKDriver feature record",
+  "description": "One feature on one engine. The shape only: which fields a status requires, and the rules between fields, are in tools/gen-matrix/check.ts (ADR 054). Target is not capability: `target` says what 1.0 must support, `expected` is the current belief, `verified` is what tests have proven, and `support_level` is set from `verified` only.",
+  "type": "object",
+  "properties": {
+    "format": { "const": "okdriver-feature/1" },
+    "feature": { "$ref": "#/$defs/slug", "description": "The feature id, as in spec/features/inventory.json." },
+    "engine": { "enum": ["postgres", "mysql", "mariadb", "sqlite"] },
+    "description": { "$ref": "#/$defs/text" },
+    "status": { "enum": ["planned", "specified", "in-progress", "done"] },
+    "target": {
+      "description": "What 1.0 must support for this engine. A target, not a capability.",
+      "type": "object",
+      "properties": {
+        "level": { "enum": ["full", "partial"] },
+        "detail": { "$ref": "#/$defs/text" },
+        "tag": { "$ref": "#/$defs/tag" }
+      },
+      "required": ["level"],
+      "additionalProperties": false
+    },
+    "expected": {
+      "description": "The current belief, each statement tagged [A] (assumed) or [E] (expected from a source not yet tested).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": { "statement": { "$ref": "#/$defs/text" }, "tag": { "$ref": "#/$defs/tag" } },
+        "required": ["statement", "tag"],
+        "additionalProperties": false
+      }
+    },
+    "verified": { "description": "What tests have proven. Empty until evidence exists.", "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "support_level": { "description": "Set from `verified` only.", "enum": ["Stable", "Limited Support", "Experimental", "Unsupported"] },
+    "server_versions": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "functional_requirements": { "$ref": "#/$defs/textList" },
+    "dependencies": { "$ref": "#/$defs/textList" },
+    "architectural_components": { "$ref": "#/$defs/textList" },
+    "compatibility": {
+      "type": "object",
+      "properties": {
+        "servers": { "$ref": "#/$defs/text" },
+        "poolers": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } },
+        "transports": { "type": "object", "additionalProperties": { "enum": ["stable", "limited", "unsupported", "verify"] } }
+      },
+      "additionalProperties": false
+    },
+    "security": { "$ref": "#/$defs/text" },
+    "performance": { "$ref": "#/$defs/text" },
+    "test_strategy": { "$ref": "#/$defs/textList" },
+    "acceptance": { "$ref": "#/$defs/textList" },
+    "v1_required": { "enum": [true, false] },
+    "evidence": { "description": "Evidence Registry ids and test-report links. A status of done always points at proof.", "type": "array", "items": { "$ref": "#/$defs/text" }, "uniqueItems": true }
+  },
+  "required": ["format", "feature", "engine", "description", "status", "target"],
+  "additionalProperties": false,
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "text": { "type": "string", "minLength": 1 },
+    "textList": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "tag": { "enum": ["A", "E"] }
+  }
+}

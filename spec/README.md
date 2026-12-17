@@ -2,11 +2,16 @@
 
 `spec/` holds the specification of OKDriver. Constitution principle 13 makes it the source of truth: change the spec before the core, and never edit a generated file by hand.
 
-Today it holds the Driver Contract **format** and nothing else. The real contract, the feature records and the per-engine specs come from later tasks (ADR 053).
+Today it holds the Driver Contract **format**, and the feature records with the matrix generated from them, as `planned` stubs that state targets only. The real contract and the per-engine specs come from later tasks (ADR 053, ADR 054).
 
 | Path | What it is |
 | --- | --- |
 | `contract.schema.json` | The format of a contract document, as a JSON Schema. |
+| `feature.schema.json` | The format of a feature record, as a JSON Schema. |
+| `feature-inventory.schema.json` | The format of the feature inventory. |
+| `features/inventory.json` | Every (feature, engine) pair that must have a record, and every N/A cell that must have none. |
+| `features/<engine>/<feature>.json` | One feature record per feature and engine. |
+| `features/matrix-target.md`, `features/matrix-capability.md` | Generated tables. Do not edit them: run `bun run gen:matrix`. |
 | `samples/*.sample.json` | Three small documents that show the format, taken from ADR 017, ADR 034 and the FS-01 provisional error taxonomy. They are samples. They are not the Driver Contract and they add no behaviour. |
 
 ## The Driver Contract
@@ -24,6 +29,19 @@ A document has a `format`, a `contractVersion`, a `status` (`sample`, `draft` or
 | `checks` | How a test or an oracle decides: `shared-test`, `engine-test` or `oracle`, each with a description. A `shared-test` needs an identical behaviour. |
 | `evidence`, `adrs` | Repository paths that support the behaviour (an empty list means no evidence yet) and the numbers of the ADRs behind it. |
 | `deprecation` | Present exactly when the behaviour is deprecated: `since`, `warning`, `migration`. |
+
+## Feature records
+
+A feature record (ADR 054) keeps four things apart, because target is not capability: `target` is what 1.0 must support for the engine, `expected` is the current belief (each statement tagged [A] or [E]), `verified` is what tests have proven (empty until evidence exists), and `support_level` (`Stable`, `Limited Support`, `Experimental`, `Unsupported`) is set from `verified` only. Generated capability tables and public docs read `verified` and `support_level`, never `target`.
+
+| Status | Needs, besides identity, `description` and `target` |
+| --- | --- |
+| `planned` | nothing |
+| `specified` | the requirement, component, test and acceptance lists, and `dependencies`, `compatibility`, `security`, `performance`, `v1_required` |
+| `in-progress` | the same as `specified` |
+| `done` | the same, plus non-empty `evidence` and `verified`, and a `support_level` |
+
+`support_level` needs a non-empty `verified`, and a non-empty `verified` needs `evidence`. Records are JSON, not YAML, and a duplicate key fails the check. A new feature or engine cell goes into `features/inventory.json` first (a scope change, ADR 010); `bun run gen:matrix -- stubs` then writes the missing `planned` stubs, which are hand-owned from then on.
 
 ## Versioning rules
 
@@ -52,3 +70,5 @@ The same text is in ADR 053. A test fails if the two copies differ.
 1. The meta schema of the checker (`tools/schema/meta.schema.json`), which is written in the subset the checker supports, is accepted by the checker. A schema that uses a keyword outside that subset is rejected.
 2. `contract.schema.json` is accepted by the meta schema, and what a schema cannot say about itself holds: every `$ref` resolves, every pattern compiles, every required name is declared.
 3. Every sample document passes `contract.schema.json` and the semantic rules, and planted invalid documents fail, each with a named reason.
+
+Feature records are checked by `tools/gen-matrix/check.ts` under `bun test`: every record validates, the inventory and the records agree (a missing record, a record without an inventory cell, or a record for an N/A cell fails), and the two generated files equal the regenerated output.

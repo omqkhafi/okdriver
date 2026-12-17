@@ -1,0 +1,12 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "transactional-batch",
+  "engine": "postgres",
+  "description": "Stub for \"Transactional batch\" on PostgreSQL. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full"
+  },
+  "verified": [],
+  "evidence": []
+}

@@ -29,9 +29,10 @@ typechecked by `bun run typecheck:tools`.
 - Never mark a gate as passed without the linked artifact.
 - Never weaken, skip or delete a test to make it pass.
 - The Driver Contract format is `spec/contract.schema.json`, and the specification lives under
-  `spec/` (see `spec/README.md`). Feature-record locations are defined by a later task. Do not
-  invent paths for them. Until they exist, the PR names the spec area it belongs to, or says
-  "none yet".
+  `spec/` (see `spec/README.md`). Feature records are `spec/features/<engine>/<feature>.json`, listed
+  by `spec/features/inventory.json` and described by `spec/feature.schema.json` (ADR 054). The PR
+  names the spec area it belongs to, or says "none yet". Edit a generated matrix file only through
+  `bun run gen:matrix`.
 
 ## Human review
 

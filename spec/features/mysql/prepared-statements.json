@@ -1,0 +1,12 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "prepared-statements",
+  "engine": "mysql",
+  "description": "Stub for \"Prepared statements with cache\" on MySQL. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full"
+  },
+  "verified": [],
+  "evidence": []
+}

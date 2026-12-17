@@ -1,0 +1,767 @@
+{
+  "format": "okdriver-feature-inventory/1",
+  "engines": [
+    {
+      "id": "postgres",
+      "name": "PostgreSQL"
+    },
+    {
+      "id": "mysql",
+      "name": "MySQL"
+    },
+    {
+      "id": "mariadb",
+      "name": "MariaDB"
+    },
+    {
+      "id": "sqlite",
+      "name": "SQLite"
+    }
+  ],
+  "features": [
+    {
+      "id": "protocol-version-negotiation",
+      "title": "Protocol version negotiation",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full",
+          "detail": "3.0, 3.2"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full",
+          "detail": "capability flags"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full",
+          "detail": "extended capabilities"
+        },
+        "sqlite": {
+          "state": "na"
+        }
+      }
+    },
+    {
+      "id": "password-authentication",
+      "title": "Password authentication, modern",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full",
+          "detail": "SCRAM, SCRAM-PLUS"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full",
+          "detail": "caching_sha2"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full",
+          "detail": "ed25519, PARSEC"
+        },
+        "sqlite": {
+          "state": "na"
+        }
+      }
+    },
+    {
+      "id": "authentication-allowlist",
+      "title": "Authentication allowlist, downgrade refusal",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "na"
+        }
+      }
+    },
+    {
+      "id": "tls",
+      "title": "TLS, verify-full, mTLS",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "na"
+        }
+      }
+    },
+    {
+      "id": "dynamic-credentials",
+      "title": "Dynamic credentials, token providers",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "na"
+        }
+      }
+    },
+    {
+      "id": "multi-host-failover",
+      "title": "Multi-host, failover, DNS refresh",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full",
+          "detail": "probed"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full",
+          "detail": "probed"
+        },
+        "sqlite": {
+          "state": "na"
+        }
+      }
+    },
+    {
+      "id": "text-and-binary-execution",
+      "title": "Text and binary execution",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "full",
+          "detail": "step API"
+        }
+      }
+    },
+    {
+      "id": "prepared-statements",
+      "title": "Prepared statements with cache",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "full"
+        }
+      }
+    },
+    {
+      "id": "one-round-trip-execution",
+      "title": "One-round-trip execution",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "partial",
+          "tag": "E"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full",
+          "tag": "E"
+        },
+        "sqlite": {
+          "state": "na"
+        }
+      }
+    },
+    {
+      "id": "pipelining",
+      "title": "Pipelining",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "na",
+          "tag": "E"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full",
+          "tag": "E"
+        },
+        "sqlite": {
+          "state": "na"
+        }
+      }
+    },
+    {
+      "id": "transactional-batch",
+      "title": "Transactional batch",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "partial"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full",
+          "detail": "bulk execute"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "full"
+        }
+      }
+    },
+    {
+      "id": "multi-result-sets",
+      "title": "Multi-result sets",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "partial",
+          "detail": "simple protocol"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "na"
+        }
+      }
+    },
+    {
+      "id": "transactions",
+      "title": "Transactions, isolation levels",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "partial",
+          "detail": "locking modes"
+        }
+      }
+    },
+    {
+      "id": "savepoints",
+      "title": "Savepoints",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "full"
+        }
+      }
+    },
+    {
+      "id": "returning",
+      "title": "RETURNING",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "na"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "full"
+        }
+      }
+    },
+    {
+      "id": "streaming-backpressure",
+      "title": "Streaming with backpressure",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "full",
+          "detail": "iteration"
+        }
+      }
+    },
+    {
+      "id": "server-cursors",
+      "title": "Server cursors and portals",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full",
+          "detail": "stmt fetch"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full",
+          "detail": "stmt fetch"
+        },
+        "sqlite": {
+          "state": "na"
+        }
+      }
+    },
+    {
+      "id": "bulk-load",
+      "title": "Bulk load",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full",
+          "detail": "COPY"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "partial",
+          "detail": "LOCAL INFILE, opt-in"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "partial",
+          "detail": "LOCAL INFILE, bulk execute"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "partial",
+          "detail": "transaction batching"
+        }
+      }
+    },
+    {
+      "id": "large-objects",
+      "title": "Large objects, long data",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full",
+          "detail": "LO API"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full",
+          "detail": "send long data"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full",
+          "detail": "send long data"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "partial",
+          "detail": "incremental blob, per binding"
+        }
+      }
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full",
+          "detail": "LISTEN/NOTIFY"
+        },
+        "mysql": {
+          "state": "na"
+        },
+        "mariadb": {
+          "state": "na"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "partial",
+          "detail": "update hooks, per binding"
+        }
+      }
+    },
+    {
+      "id": "replication-cdc",
+      "title": "Replication and CDC",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full",
+          "detail": "pgoutput"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full",
+          "detail": "binlog"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full",
+          "detail": "binlog, MariaDB GTID"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "partial",
+          "detail": "session extension, per binding"
+        }
+      }
+    },
+    {
+      "id": "query-cancellation",
+      "title": "Query cancellation",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full",
+          "detail": "CancelRequest"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full",
+          "detail": "KILL QUERY on second connection"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full",
+          "detail": "KILL QUERY"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "partial",
+          "detail": "interrupt, per binding"
+        }
+      }
+    },
+    {
+      "id": "pooler-proxy-profiles",
+      "title": "Pooler and proxy profiles",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "na"
+        }
+      }
+    },
+    {
+      "id": "session-contract-checker",
+      "title": "Session Contract checker",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "na"
+        }
+      }
+    },
+    {
+      "id": "connection-pool",
+      "title": "Connection pool",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "partial",
+          "detail": "reader handles, writer queue"
+        }
+      }
+    },
+    {
+      "id": "compiled-statement-plans",
+      "title": "Compiled statement plans (JIT, AOT, interpreter)",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "full"
+        }
+      }
+    },
+    {
+      "id": "build-time-query-compiler",
+      "title": "Build-time query compiler",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "full"
+        }
+      }
+    },
+    {
+      "id": "wal-busy-backup",
+      "title": "WAL, busy handling, backup",
+      "cells": {
+        "postgres": {
+          "state": "na"
+        },
+        "mysql": {
+          "state": "na"
+        },
+        "mariadb": {
+          "state": "na"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "full"
+        }
+      }
+    },
+    {
+      "id": "extensions-custom-functions",
+      "title": "Extensions, custom functions",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "partial",
+          "detail": "custom types by name"
+        },
+        "mysql": {
+          "state": "na"
+        },
+        "mariadb": {
+          "state": "na"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "full",
+          "detail": "per binding"
+        }
+      }
+    },
+    {
+      "id": "worker-execution",
+      "title": "Worker-based execution",
+      "cells": {
+        "postgres": {
+          "state": "na"
+        },
+        "mysql": {
+          "state": "na"
+        },
+        "mariadb": {
+          "state": "na"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "full",
+          "tag": "E"
+        }
+      }
+    },
+    {
+      "id": "graceful-shutdown",
+      "title": "Graceful shutdown and draining",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "full"
+        }
+      }
+    },
+    {
+      "id": "observability",
+      "title": "OpenTelemetry, recorder, error capsules",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "partial",
+          "detail": "no wire to record"
+        }
+      }
+    },
+    {
+      "id": "agent-safe-mode",
+      "title": "Agent-safe mode",
+      "cells": {
+        "postgres": {
+          "state": "record",
+          "level": "full"
+        },
+        "mysql": {
+          "state": "record",
+          "level": "full"
+        },
+        "mariadb": {
+          "state": "record",
+          "level": "full"
+        },
+        "sqlite": {
+          "state": "record",
+          "level": "full"
+        }
+      }
+    }
+  ]
+}

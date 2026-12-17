@@ -1,0 +1,12 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "build-time-query-compiler",
+  "engine": "mariadb",
+  "description": "Stub for \"Build-time query compiler\" on MariaDB. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full"
+  },
+  "verified": [],
+  "evidence": []
+}

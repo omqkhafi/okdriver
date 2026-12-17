@@ -1,0 +1,12 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "transactions",
+  "engine": "mysql",
+  "description": "Stub for \"Transactions, isolation levels\" on MySQL. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full"
+  },
+  "verified": [],
+  "evidence": []
+}

@@ -1,0 +1,13 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "observability",
+  "engine": "sqlite",
+  "description": "Stub for \"OpenTelemetry, recorder, error capsules\" on SQLite. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "partial",
+    "detail": "no wire to record"
+  },
+  "verified": [],
+  "evidence": []
+}

@@ -1,0 +1,13 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "transactions",
+  "engine": "sqlite",
+  "description": "Stub for \"Transactions, isolation levels\" on SQLite. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "partial",
+    "detail": "locking modes"
+  },
+  "verified": [],
+  "evidence": []
+}

@@ -8,6 +8,9 @@ Repository tooling. It is not part of `src/` and not published (`package.json` `
 | `schema/meta.schema.json` | The subset, as a schema written in the subset. It is the list of supported keywords. |
 | `schema/meta.ts` | Loads the meta schema; `readJson` for callers. |
 | `contract/check.ts` | `checkContract(schema, document)`: the shape from `spec/contract.schema.json`, then the contract rules a schema cannot express. |
+| `gen-matrix/check.ts` | `checkFeatures(input)`: the shape of the feature records and the inventory, then the rules between fields, between a record and the inventory, and by status (ADR 054). |
+| `gen-matrix/strict-json.ts` | `parseStrictJson(text)`: `JSON.parse` plus every duplicate key, which `JSON.parse` silently drops. |
+| `gen-matrix/render.ts`, `index.ts` | `bun run gen:matrix` writes `spec/features/matrix-target.md` and `matrix-capability.md`. `bun run gen:matrix -- stubs` writes a `planned` stub for each inventory record cell that has no file, and never overwrites one. |
 | `**/*.test.ts` | Tests. |
 
 ## Reuse by another schema

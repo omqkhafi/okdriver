@@ -1,0 +1,13 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "server-cursors",
+  "engine": "mysql",
+  "description": "Stub for \"Server cursors and portals\" on MySQL. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full",
+    "detail": "stmt fetch"
+  },
+  "verified": [],
+  "evidence": []
+}

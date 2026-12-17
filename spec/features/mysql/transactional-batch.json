@@ -1,0 +1,12 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "transactional-batch",
+  "engine": "mysql",
+  "description": "Stub for \"Transactional batch\" on MySQL. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "partial"
+  },
+  "verified": [],
+  "evidence": []
+}

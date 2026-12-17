@@ -1,0 +1,13 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "worker-execution",
+  "engine": "sqlite",
+  "description": "Stub for \"Worker-based execution\" on SQLite. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full",
+    "tag": "E"
+  },
+  "verified": [],
+  "evidence": []
+}

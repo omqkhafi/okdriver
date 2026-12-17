@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:okdriver:spec:feature-inventory",
+  "title": "OKDriver feature inventory",
+  "description": "Every (feature, engine) pair that must have a record, and every N/A cell that must have none. A cell is a target, not a capability. What a schema cannot say (one cell per listed engine, a record cell has a level, an N/A cell has none, unique ids) is checked in tools/gen-matrix/check.ts.",
+  "type": "object",
+  "properties": {
+    "format": { "const": "okdriver-feature-inventory/1" },
+    "engines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": { "id": { "$ref": "#/$defs/slug" }, "name": { "type": "string", "minLength": 1 } },
+        "required": ["id", "name"],
+        "additionalProperties": false
+      }
+    },
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "title": { "type": "string", "minLength": 1 },
+          "cells": { "type": "object", "additionalProperties": { "$ref": "#/$defs/cell" } }
+        },
+        "required": ["id", "title", "cells"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["format", "engines", "features"],
+  "additionalProperties": false,
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "cell": {
+      "description": "`record`: the pair needs a record, and its `target` equals level, detail and tag here. `na`: the concept does not exist for the engine and the pair has no record; `tag` is the knowledge tag of that claim.",
+      "type": "object",
+      "properties": {
+        "state": { "enum": ["record", "na"] },
+        "level": { "enum": ["full", "partial"] },
+        "detail": { "type": "string", "minLength": 1 },
+        "tag": { "enum": ["A", "E"] }
+      },
+      "required": ["state"],
+      "additionalProperties": false
+    }
+  }
+}

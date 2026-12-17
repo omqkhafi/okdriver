@@ -1,0 +1,13 @@
+{
+  "format": "okdriver-feature/1",
+  "feature": "replication-cdc",
+  "engine": "mariadb",
+  "description": "Stub for \"Replication and CDC\" on MariaDB. It states the target only: no behaviour is specified yet.",
+  "status": "planned",
+  "target": {
+    "level": "full",
+    "detail": "binlog, MariaDB GTID"
+  },
+  "verified": [],
+  "evidence": []
+}
