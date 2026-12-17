@@ -1,0 +1,17 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0001",
+  "claim": "A competing driver ships a CDC entry point.",
+  "subject": "A competing driver, which ADR 007 does not name",
+  "observed": {},
+  "source": {
+    "text": "Competitor ships a CDC entry point (ADR 007, Basis)"
+  },
+  "how_checked": "Not checked. ADR 007 states it in its Basis; nothing newer has been checked in this repository. The ADR names no product, so no major-release trigger can be set.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

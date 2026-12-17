@@ -9,4 +9,4 @@ Roadmap status: Settled
 Build-time compiler does not depend on the TypeScript compiler API
 
 ## Basis
-[V] TypeScript 7 has no stable programmatic API
+[V EV-0006] TypeScript 7 has no stable programmatic API

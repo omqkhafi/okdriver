@@ -1,0 +1,19 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0005",
+  "claim": "Deno published an announcement dated 2026-10-09, which is the basis of ADR 025.",
+  "subject": "Deno",
+  "observed": {},
+  "source": {
+    "text": "Deno announcement, 2026-10-09 (ADR 025, Basis)"
+  },
+  "how_checked": "Not checked. ADR 025 states it in its Basis; nothing newer has been checked in this repository. The ADR does not say what the announcement says, and the date is the announcement's, not a day of observation.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "Deno"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0006",
+  "claim": "TypeScript 7 has no stable programmatic API.",
+  "subject": "TypeScript",
+  "observed": {
+    "version": "7"
+  },
+  "source": {
+    "text": "TypeScript 7 has no stable programmatic API (ADR 026, Basis)"
+  },
+  "how_checked": "Not checked. ADR 026 states it in its Basis; nothing newer has been checked in this repository.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "TypeScript"
+  }
+}

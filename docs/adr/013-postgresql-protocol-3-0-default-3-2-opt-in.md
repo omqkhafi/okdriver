@@ -12,4 +12,4 @@ The default protocol version is revisited by FS-02.
 PostgreSQL protocol 3.0 default, 3.2 opt-in
 
 ## Basis
-[V] PostgreSQL 19
+[V EV-0002] PostgreSQL 19
