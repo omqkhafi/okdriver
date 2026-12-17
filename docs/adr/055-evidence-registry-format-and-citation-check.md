@@ -35,7 +35,7 @@ ADR 053 and ADR 054 set the conventions: plain JSON data described by a schema i
 
 - A `[V]` can no longer be written without a record, in an ADR or any tracked document outside `research/`. The cost is one small JSON file per claim.
 - Seven ADRs now point at records that say plainly that the claim was stated and not re-checked here. Nothing in the repository says these claims are verified, and the registry makes that visible where before the tag implied it.
-- Half of the roadmap's acceptance ("Every [V] claim in this roadmap and in the ADRs cites a record") cannot be checked here: the roadmap is not in the repository. The ADR half is checked. Importing the roadmap's tags is a follow-up: one record per roadmap `[V]`, cited from wherever the roadmap text is kept.
+- Half of the roadmap's acceptance ("Every `[V]` claim in this roadmap and in the ADRs cites a record") cannot be checked here: the roadmap is not in the repository. The ADR half is checked. Importing the roadmap's tags is a follow-up: one record per roadmap `[V]`, cited from wherever the roadmap text is kept.
 - `research/` is not covered. A study that turns a quoted claim into a result can cite it through a record's `source.repo_path`, but nothing forces it to.
 - A feature record whose `status` is `done` may cite a `disputed` record in its `evidence` and pass; only an ADR citing one fails. Whether that should also fail is left open.
 - The check cannot tell whether a `verified` record was really verified. It checks that the record says when and how; review checks that it is true.
