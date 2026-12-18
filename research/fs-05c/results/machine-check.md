@@ -4,15 +4,15 @@
 | --- | --- | --- | --- | --- | --- |
 | loaded round trip d4 (ms) | 4.89 | 4.95 | 1.2% | 5% | true |
 | loaded round trip d20 (ms) | 19.64 | 19.75 | 0.6% | 5% | true |
-| thr d20|m0-fast|standalone|on fixed:256 (stmts/s, median) | 73360 | 67020 | 9.5% | 10% | true |
-| thr d20|m0-fast|standalone|on rtt-aware (stmts/s, median) | 48790 | 46760 | 4.3% | 10% | true |
-| thr d20|m2-sleep50-1|standalone|on fixed:256 (stmts/s, median) | 14600 | 14830 | 1.6% | 10% | true |
-| thr d20|m2-sleep50-1|standalone|on rtt-aware (stmts/s, median) | 13340 | 13290 | 0.4% | 10% | true |
-| thr d4|m0-fast|standalone|on fixed:256 (stmts/s, median) | 80270 | 65160 | 23.2% | 10% | false |
-| thr d4|m0-fast|standalone|on rtt-aware (stmts/s, median) | 73900 | 62100 | 19.0% | 10% | false |
-| thr loop|m0-fast|standalone|on fixed:256 (stmts/s, median) | 57860 | 48730 | 18.7% | 10% | false |
-| thr loop|m0-fast|standalone|on rtt-aware (stmts/s, median) | 58450 | 49840 | 17.3% | 10% | false |
-| thr loop|m2-sleep50-1|standalone|on fixed:256 (stmts/s, median) | 14470 | 14580 | 0.8% | 10% | true |
-| thr loop|m2-sleep50-1|standalone|on rtt-aware (stmts/s, median) | 14830 | 14640 | 1.3% | 10% | true |
+| thr d20|m0-fast|standalone|on fixed:256 (stmts/s, median) | 73360 | 67020 | 9.5% | 9% | false |
+| thr d20|m0-fast|standalone|on rtt-aware (stmts/s, median) | 48790 | 46760 | 4.3% | 9% | true |
+| thr d20|m2-sleep50-1|standalone|on fixed:256 (stmts/s, median) | 14600 | 14830 | 1.6% | 9% | true |
+| thr d20|m2-sleep50-1|standalone|on rtt-aware (stmts/s, median) | 13340 | 13290 | 0.4% | 9% | true |
+| thr d4|m0-fast|standalone|on fixed:256 (stmts/s, median) | 80270 | 65160 | 23.2% | 9% | false |
+| thr d4|m0-fast|standalone|on rtt-aware (stmts/s, median) | 73900 | 62100 | 19.0% | 9% | false |
+| thr loop|m0-fast|standalone|on fixed:256 (stmts/s, median) | 57860 | 48730 | 18.7% | 9% | false |
+| thr loop|m0-fast|standalone|on rtt-aware (stmts/s, median) | 58450 | 49840 | 17.3% | 9% | false |
+| thr loop|m2-sleep50-1|standalone|on fixed:256 (stmts/s, median) | 14470 | 14580 | 0.8% | 9% | true |
+| thr loop|m2-sleep50-1|standalone|on rtt-aware (stmts/s, median) | 14830 | 14640 | 1.3% | 9% | true |
 
 the machine DIFFERS: re-measure the floors (protocol.json machine.ifItFails)

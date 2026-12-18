@@ -1575,6 +1575,83 @@
    }
   },
   {
+   "set": "s3",
+   "title": "real, behind PgBouncer 1.26.1, sharing on: rtt-aware and the chosen variant",
+   "units": 9,
+   "validUnits": 9,
+   "excluded": {},
+   "unitList": [
+    "d20|m0-fast|standalone|on#closed2048",
+    "d20|m0-fast|standalone|on#open0.5",
+    "d20|m0-fast|standalone|on#open0.8",
+    "loop|m0-fast|standalone|on#closed2048",
+    "loop|m0-fast|standalone|on#open0.5",
+    "loop|m0-fast|standalone|on#open0.8",
+    "loopT|m0-fast|standalone|on#closed2048",
+    "loopT|m0-fast|standalone|on#open0.5",
+    "loopT|m0-fast|standalone|on#open0.8"
+   ],
+   "fixedD": {
+    "grid": [
+     16,
+     64,
+     128,
+     256
+    ],
+    "score": []
+   },
+   "candidates": [
+    "rtt-aware",
+    "rtt-aware:256"
+   ],
+   "failsPerCandidate": {
+    "rtt-aware": 3,
+    "rtt-aware:256": 0
+   },
+   "failsByMetric": {
+    "rtt-aware": {
+     "thr": 1,
+     "p999": 2,
+     "cpu": 2
+    },
+    "rtt-aware:256": {}
+   },
+   "failingUnitsList": {
+    "rtt-aware": [
+     "d20|m0-fast|standalone|on#closed2048 thr thr:31.4% cpu:11.0%",
+     "d20|m0-fast|standalone|on#open0.8 p999+cpu p999:443.5% cpu:16.9%",
+     "loop|m0-fast|standalone|on#open0.8 p999+cpu p999:292.5% cpu:64.3%"
+    ],
+    "rtt-aware:256": []
+   },
+   "aliasedUnits": 0,
+   "default": "rtt-aware:256",
+   "baseline": "rtt-aware:256",
+   "baselineSkippedUnits": [],
+   "wins": {
+    "rtt-aware": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    },
+    "rtt-aware:256": {
+     "count": 0,
+     "units": 0,
+     "examples": []
+    }
+   },
+   "fixedVsVariant": {
+    "rtt-aware": {},
+    "rtt-aware:256": {}
+   },
+   "fixedVsRttAware": {},
+   "oracleBound": {
+    "unitsCompared": 0,
+    "medianRatioOfDstarToBestFixedThroughput": null,
+    "worstRatio": null
+   }
+  },
+  {
    "set": "s2-F5b",
    "title": "E1 under FS-05b's floors (rules-fs05b.json), for comparison",
    "units": 15,

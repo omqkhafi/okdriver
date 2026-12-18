@@ -93,6 +93,28 @@ units each candidate is outside noise, by metric: {"control":{"thr":5,"cpu":13,"
 
 oracle bound (best fixed D per unit, throughput): D* reaches median 1.000 of it, worst 0.940 over 5 units
 
+## real, behind PgBouncer 1.26.1, sharing on: rtt-aware and the chosen variant
+
+units 9, valid 9; excluded: {}
+
+no fixed rows in this set; candidates rtt-aware, rtt-aware:256
+
+default: **rtt-aware:256**; units each candidate is outside noise: {"rtt-aware":3,"rtt-aware:256":0}
+
+
+wins somewhere against the baseline **rtt-aware:256** (worst run beats the baseline's best run by a factor of at least 1 + max(margin, floor)):
+
+- rtt-aware: 0 unit-metrics in 0 units
+- rtt-aware:256: 0 unit-metrics in 0 units
+
+each fixed depth against rtt-aware (rtt-aware as the reference, same within-noise test):
+
+
+each fixed depth against rtt-aware:256 (rtt-aware:256 as the reference, same within-noise test):
+
+
+units each candidate is outside noise, by metric: {"rtt-aware":{"thr":1,"p999":2,"cpu":2},"rtt-aware:256":{}}; units with aliased rows: 0
+
 ## E1 under FS-05b's floors (rules-fs05b.json), for comparison
 
 units 15, valid 15; excluded: {}

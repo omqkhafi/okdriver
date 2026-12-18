@@ -22,9 +22,11 @@ scripts/real/run-plan.sh s2 && scripts/real/run-plan.sh correct && bun scripts/e
 # step 3: PgBouncer 1.26.1 (needs work/build/pgbouncer-1.26.1.tar.gz, sha256 00886a2994b4844cd37110970df777772cfc42a74c400522c82fba509a3f42d9)
 scripts/pooler/pgbouncer-up.sh
 (taskset -c 1 bun scripts/pooler/watch.ts &) ; sleep 2
-scripts/real/run-plan.sh s3                               # then: mv work/pooler-watch.jsonl work/pooler-watch-s3.jsonl and save `docker logs fs05c-pgbouncer` as work/pgbouncer.log
+scripts/real/run-plan.sh s3                               # then: mv work/pooler-watch.jsonl work/pooler-watch-s3.jsonl and save `docker logs fs05c-pgbouncer` as work/pgbouncer-s3.log
+# attribution after the s3 traces were read (post hoc; predictions committed first in results/s3x-predictions.json); restart the watch, then save the container log as work/pgbouncer-s3x.log
+scripts/real/run-plan.sh s3x                              # watch file -> work/pooler-watch-s3x.jsonl
 STATS_PERIOD=1 scripts/pooler/pgbouncer-up.sh && scripts/pooler/qcount.sh   # count check against PostgreSQL's commit counter (watch file -> work/pooler-watch-s3q.jsonl)
-bun scripts/export-runs.ts s3 s3q && bun scripts/pooler/report.ts && bun scripts/pooler/trace.ts
+bun scripts/export-runs.ts s3 s3x s3q && bun scripts/pooler/report.ts && bun scripts/pooler/trace.ts && bun scripts/pooler/s3x.ts && bun scripts/depth.ts
 # everything below runs from the committed results/runs.jsonl alone
 bun scripts/verdict.ts && bun scripts/tables.ts && bun scripts/sensitivity.ts && bun scripts/summary.ts
 bun scripts/toy-test.ts && bun scripts/regress.ts

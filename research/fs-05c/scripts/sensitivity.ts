@@ -15,9 +15,9 @@ for (const [label, title] of [['s2', 'direct, sharing on'], ['s3', 'behind PgBou
   md.push(`## ${title}`, '', '| factor | floors thr / p99.9 / slow p99 / cpu | D* | default | units outside noise per candidate | fixed:128 within noise of rtt-aware | fixed:256 within noise of rtt-aware |', '| --- | --- | --- | --- | --- | --- | --- |');
   for (const f of [0, 0.25, 0.5, 1, 1.5]) {
     const R: Rules = { ...rules, toleranceFloor: Object.fromEntries((['thr', 'p999', 'sp99', 'cpu'] as const).map((m) => [m, rules.toleranceFloor[m] * f])) as Rules['toleranceFloor'] };
-    const e = evaluate(rs, R, title); if (!e.fixedD?.dstar) continue;
+    const e = evaluate(rs, R, title); if (!e.candidates) continue;
     const fl = R.toleranceFloor; const w = (k: string) => (e.fixedVsRttAware?.[k] ? `${e.fixedVsRttAware[k].withinNoiseOfRttAware}/${e.fixedVsRttAware[k].units}` : '-');
-    md.push(`| ${f}${f === 1 ? ' (rule)' : ''} | ${[fl.thr, fl.p999, fl.sp99, fl.cpu].map((x) => (x * 100).toFixed(0) + '%').join(' / ')} | ${e.fixedD.dstar} | ${e.default ?? 'none'} | ${e.candidates.map((k: string) => `${k}: ${e.failsPerCandidate[k]}`).join(', ')} | ${w('fixed:128')} | ${w('fixed:256')} |`);
+    md.push(`| ${f}${f === 1 ? ' (rule)' : ''} | ${[fl.thr, fl.p999, fl.sp99, fl.cpu].map((x) => (x * 100).toFixed(0) + '%').join(' / ')} | ${e.fixedD.dstar ?? '-'} | ${e.default ?? 'none'} | ${e.candidates.map((k: string) => `${k}: ${e.failsPerCandidate[k]}`).join(', ')} | ${w('fixed:128')} | ${w('fixed:256')} |`);
   }
   md.push('');
 }

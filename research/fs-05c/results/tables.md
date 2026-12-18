@@ -102,3 +102,23 @@ thr = statements per second at 2048 callers (median [min, max] of 5); p99.9 and 
 | rtt-aware | 62.8k [55.0k, 68.7k] | 8.0 | 877.4 [2665.0] | 2058.0 [3509.0]o | - | - | 32.0 | 0.65 | 0 |
 | rtt-aware:256 | 63.9k [61.1k, 69.5k] | 7.1 | 608.9 [2314.0] | 1606.0 [3309.0]o | - | - | 27.9 | 0.58 | 0 |
 
+## s3x
+
+### loop|m0-fast|standalone|on   (open rates - / 39.9k statements/s)
+
+| config | thr median [min, max] | cpu closed | p99.9 @0.5 | p99.9 @0.8 | slow p99 @0.5 | slow p99 @0.8 | cpu @0.5 | util | retries |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| fixed:16 | - | - | - | 74.4 [277.4] | - | - | - | 0.72 | 0 |
+| fixed:3 | - | - | - | 170.4 [505.0] | - | - | - | 0.76 | 0 |
+| rtt-aware | - | - | - | 1728.0 [2116.0] | - | - | - | 0.69 | 0 |
+| rtt-aware:128:min16 | - | - | - | 264.6 [1306.0] | - | - | - | 0.66 | 0 |
+
+### loopT|m0-fast|standalone|on   (open rates 32.0k / 51.1k statements/s)
+
+| config | thr median [min, max] | cpu closed | p99.9 @0.5 | p99.9 @0.8 | slow p99 @0.5 | slow p99 @0.8 | cpu @0.5 | util | retries |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| fixed:16 | - | - | 12.8 [19.1] | 194.7 [338.0] | - | - | 21.9 | 0.60 | 0 |
+| fixed:3 | - | - | 641.6 [760.3] | 3052.0 [3432.0]o | - | - | 27.5 | 0.57 | 0 |
+| rtt-aware | - | - | 906.4 [2236.0] | 972.2 [1302.0] | - | - | 28.6 | 0.59 | 0 |
+| rtt-aware:128:min16 | - | - | 12.3 [21.5] | 187.5 [641.6] | - | - | 22.1 | 0.62 | 0 |
+
