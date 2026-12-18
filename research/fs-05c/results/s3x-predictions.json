@@ -1,0 +1,13 @@
+{
+  "status": "written and committed after reading the s3 traces and before the first s3x run; post hoc with respect to protocol.json (the protocol's causeCriterion asks for an intervention but names none)",
+  "seen_in_s3": "in every open-loop run behind PgBouncer with p99.9 above about 400 ms, rtt-aware's depth limit sat at 2 to 5 per connection (service-time estimate 0.26 to 0.42 ms, against 0.03 to 0.045 ms in the deep closed loop) while 16,000 to 76,000 callers waited in the client's own pool queue and the proxy saw no Sync older than 7 ms. Runs that left that state (cap 8 to 21, service estimate 0.05 to 0.15 ms) had lower p99.9. Hypothesis: at a depth of 2 to 5 per connection the pooler's per-statement service rate is below the offered rate, the pool queue grows for the whole run, and the p99.9 is that queue's wait; the depth stays low because the service-time estimate (gap between completions on one connection) is inflated by the pooler's sharing of 2 server connections among 8 client connections.",
+  "plan": "s3x: loop at 0.8 of T*, loopT at 0.5 and 0.8 of T* (the cells and load points where rtt-aware showed p99.9 above 400 ms in s3), the open rates of plan s3 (T* from s3), 5 runs per point, interleaved: rtt-aware (contrast, again), fixed:3 (imposes the depth rtt-aware settled at), fixed:16 and rtt-aware with DMAX 128 and a floor of 16 under the depth limit (both lift it).",
+  "unit_of_prediction": "the median p99.9 of the 5 runs of a (cell, load point, config), against the line at 400 ms",
+  "predictions": {
+    "rtt-aware": "above 400 ms in each of the three units (the s3 result repeats). If it does not repeat in a unit, that unit says nothing about the cause",
+    "fixed:3": "above 400 ms in each of the three units",
+    "fixed:16": "below 400 ms in each of the three units",
+    "rtt-aware:128:min16": "below 400 ms in each of the three units"
+  },
+  "reading": "the cause 'the depth limit collapses to 2 to 5 and the pool queue grows' is called shown only if the contrast repeats and all three of the other predictions hold in the units where the contrast repeats; any prediction that fails is reported as failed and the cause is then 'seen in the trace, not confirmed'. Not tested either way: why the service-time estimate is inflated."
+}

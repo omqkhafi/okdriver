@@ -1,0 +1,8 @@
+{
+ "variant": "rtt-aware:256",
+ "rule": "protocol.json variantForPooler: fewest valid units outside noise in E1, ties the smaller DMAX",
+ "unitsOutsideNoise": {
+  "rtt-aware:256": 3,
+  "rtt-aware:512": 3
+ }
+}

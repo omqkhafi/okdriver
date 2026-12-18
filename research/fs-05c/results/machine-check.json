@@ -1,0 +1,95 @@
+{
+ "ok": false,
+ "loaded": {
+  "now": {
+   "d4": 4.95,
+   "d20": 19.75
+  },
+  "then": {
+   "d4": 4.89,
+   "d20": 19.64
+  }
+ },
+ "detail": [
+  {
+   "cell": "d20|m0-fast|standalone|on",
+   "config": "fixed:256",
+   "fs05b": 73360,
+   "here": 67020,
+   "gap": 0.09459862727544022,
+   "ok": false
+  },
+  {
+   "cell": "d20|m0-fast|standalone|on",
+   "config": "rtt-aware",
+   "fs05b": 48790,
+   "here": 46760,
+   "gap": 0.04341317365269459,
+   "ok": true
+  },
+  {
+   "cell": "d20|m2-sleep50-1|standalone|on",
+   "config": "fixed:256",
+   "fs05b": 14600,
+   "here": 14830,
+   "gap": 0.015753424657534154,
+   "ok": true
+  },
+  {
+   "cell": "d20|m2-sleep50-1|standalone|on",
+   "config": "rtt-aware",
+   "fs05b": 13340,
+   "here": 13290,
+   "gap": 0.003762227238525151,
+   "ok": true
+  },
+  {
+   "cell": "d4|m0-fast|standalone|on",
+   "config": "fixed:256",
+   "fs05b": 80270,
+   "here": 65160,
+   "gap": 0.23189073050951503,
+   "ok": false
+  },
+  {
+   "cell": "d4|m0-fast|standalone|on",
+   "config": "rtt-aware",
+   "fs05b": 73900,
+   "here": 62100,
+   "gap": 0.19001610305958128,
+   "ok": false
+  },
+  {
+   "cell": "loop|m0-fast|standalone|on",
+   "config": "fixed:256",
+   "fs05b": 57860,
+   "here": 48730,
+   "gap": 0.1873589164785554,
+   "ok": false
+  },
+  {
+   "cell": "loop|m0-fast|standalone|on",
+   "config": "rtt-aware",
+   "fs05b": 58450,
+   "here": 49840,
+   "gap": 0.172752808988764,
+   "ok": false
+  },
+  {
+   "cell": "loop|m2-sleep50-1|standalone|on",
+   "config": "fixed:256",
+   "fs05b": 14470,
+   "here": 14580,
+   "gap": 0.007601935038009655,
+   "ok": true
+  },
+  {
+   "cell": "loop|m2-sleep50-1|standalone|on",
+   "config": "rtt-aware",
+   "fs05b": 14830,
+   "here": 14640,
+   "gap": 0.012978142076502719,
+   "ok": true
+  }
+ ]
+}

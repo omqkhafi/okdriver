@@ -1,0 +1,34 @@
+{
+  "note": "median / p10 / p90 of 300 sequential depth-1 point lookups (ms); one-way delay is the proxy setting in each direction",
+  "measured": {
+    "loop": {
+      "p10": 0.07409400000000232,
+      "median": 0.09261899999999912,
+      "p90": 0.3098799999999997
+    },
+    "loopT": {
+      "p10": 0.1426600000002054,
+      "median": 0.2128860000000259,
+      "p90": 0.4342059999999037
+    },
+    "d4": {
+      "p10": 5.0376500000002125,
+      "median": 5.1833780000015395,
+      "p90": 5.374569999999949
+    },
+    "d20": {
+      "p10": 19.163754000001063,
+      "median": 19.341537000000244,
+      "p90": 19.564530000003288
+    }
+  },
+  "oneWay": {
+    "d4": 1.51,
+    "d20": 8.73
+  },
+  "loaded": {
+    "d4": 4.89,
+    "d20": 19.64
+  },
+  "loadedNote": "ms, 8 connections at depth 1 under load: 8000 / median throughput of 3 runs"
+}
