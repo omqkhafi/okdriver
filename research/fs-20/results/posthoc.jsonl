@@ -1,0 +1,17 @@
+{"kind":"posthoc-A2-U","target":"direct","reps":10,"ops":12000,"wrong":0,"errors":0,"firstStart":1797626712763,"end":1797626729783}
+{"kind":"posthoc-A2-U","target":"pgbouncer-off","reps":10,"ops":12000,"wrong":0,"errors":0,"firstStart":1797626731460,"end":1797626761350}
+{"kind":"posthoc-A2-U","target":"pgbouncer-on","reps":10,"ops":12000,"wrong":0,"errors":0,"firstStart":1797626763285,"end":1797626793585}
+{"kind":"posthoc-A2-U","target":"pgdog-extended","reps":10,"ops":12000,"wrong":0,"errors":0,"firstStart":1797626795359,"end":1797626825200}
+{"kind":"posthoc-A2-U","target":"pgdog-extended_anonymous","reps":10,"ops":12000,"wrong":0,"errors":0,"firstStart":1797626826899,"end":1797626857583}
+{"kind":"posthoc-repro-a2","target":"pgbouncer-on","attempts":20,"aWrong":0,"bWrong":20,"bErr":0,"start":1797626871386,"end":1797626871386}
+{"kind":"posthoc-repro-a2","target":"pgdog-extended","attempts":20,"aWrong":0,"bWrong":20,"bErr":0,"start":1797626888072,"end":1797626888072}
+{"kind":"posthoc-repro-a2","target":"pgdog-extended_anonymous","attempts":20,"aWrong":0,"bWrong":0,"bErr":0,"start":1797626904705,"end":1797626904705}
+{"kind":"posthoc-A2-U","target":"pgdog-disabled","reps":10,"ops":12000,"wrong":0,"errors":0,"firstStart":1797626934801,"end":1797626965483}
+{"kind":"posthoc-A2-U","target":"odyssey-on","reps":10,"ops":12000,"wrong":0,"errors":0,"firstStart":1797626967314,"end":1797627000755}
+{"kind":"posthoc-A2-U","target":"odyssey-off","reps":10,"ops":12000,"wrong":0,"errors":0,"firstStart":1797627002621,"end":1797627032258}
+{"kind":"posthoc-A2-U","target":"supavisor-default","reps":10,"ops":12000,"wrong":0,"errors":0,"firstStart":1797627037711,"end":1797627065413}
+{"kind":"posthoc-repro-a2","target":"odyssey-on","attempts":20,"aWrong":0,"bWrong":0,"bErr":0,"start":1797627079343,"end":1797627079343}
+{"kind":"posthoc-A2-U","target":"supavisor-on","reps":10,"ops":12000,"wrong":0,"errors":0,"firstStart":1797627776290,"end":1797627804566}
+{"kind":"posthoc-repro-a2","target":"supavisor-on","attempts":20,"aWrong":0,"bWrong":0,"bErr":0,"start":1797627821284,"end":1797627821284}
+{"kind":"posthoc-repro-a2","target":"supavisor-default","attempts":20,"aWrong":0,"bWrong":0,"bErr":0,"start":1797627840777,"end":1797627840777}
+{"kind":"posthoc-supavisor-limit","target":"supavisor-on","finding":"Parse of the 101st distinct statement on one client connection answered XX000 (EMAXPREPARED) limit 100 per connection, then the pooler closed the client connection (closed:true, no further responses)","cacheCapUsed":"unbounded","bound.ts counters":"ok 2400 of 38400"}

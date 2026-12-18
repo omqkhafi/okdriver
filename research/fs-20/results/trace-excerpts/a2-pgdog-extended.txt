@@ -1,0 +1,23 @@
+target pgdog-extended; attempt 0; A (prefix 38299b19eff9a25a) saw 5, B (prefix 6e0e2ef9cf043070) saw 5, B expected 0
+pooler-to-server link, in order (type, statement name or SQL), connection ids are the server-side proxy's:
+  conn 2 SSLRequest {}
+  conn 2 Startup {"protocol":"3.0","params":{"application_name":"PgDog","client_encoding":"utf-8","database":"fs20","user":"fs20"}}
+  conn 2 Q {"sql":";"}
+  conn 2 Q {"sql":"SET \"application_name\" TO \"fs20-a2-A\""}
+  conn 2 Q {"sql":"SET \"DateStyle\" TO \"ISO, MDY\""}
+  conn 2 Q {"sql":"BEGIN"}
+  conn 2 Q {"sql":"SET LOCAL \"transform_null_equals\" TO \"on\""}
+  conn 2 P {"name":"__pgdog_1","sql":"SELECT count(*)::int AS c FROM adv_gt WHERE v = NULL","nOids":0,"oids":[]}
+  conn 2 B {"portal":"","stmt":"__pgdog_1","nParamFormats":0,"nParams":0,"nResultFormats":0}
+  conn 2 D {"kind":"P","name":""}
+  conn 2 E {"portal":"","maxRows":0}
+  conn 2 S {}
+  conn 2 Q {"sql":"ROLLBACK"}
+  conn 2 Q {"sql":"SET \"application_name\" TO \"fs20-a2-B\""}
+  conn 2 Q {"sql":"BEGIN"}
+  conn 2 Q {"sql":"SET LOCAL \"transform_null_equals\" TO \"off\""}
+  conn 2 B {"portal":"","stmt":"__pgdog_1","nParamFormats":0,"nParams":0,"nResultFormats":0}
+  conn 2 D {"kind":"P","name":""}
+  conn 2 E {"portal":"","maxRows":0}
+  conn 2 S {}
+  conn 2 Q {"sql":"ROLLBACK"}
