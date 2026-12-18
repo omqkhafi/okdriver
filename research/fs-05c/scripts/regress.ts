@@ -1,4 +1,4 @@
-// Regression test of the copied rule: scripts/verdict.ts, run on FS-05b's own s2 rows (results/fs05b-s2-runs.jsonl, extracted from research/fs-05b/results/runs.jsonl at the base
+// Regression test of the copied rule (rules-fs05b.json, FS-05b's floors): scripts/verdict.ts, run on FS-05b's own s2 rows (results/fs05b-s2-runs.jsonl, extracted from research/fs-05b/results/runs.jsonl at the base
 // commit), must give FS-05b's published verdict (D* fixed:256, no default, units outside noise control 13, fixed:256 5, latency-aware 13, rtt-aware 3, aimd 13; fixed:256 within
 // noise of rtt-aware in 11 units). Exit code 1 on a difference. bun scripts/regress.ts
 import { readFileSync } from 'node:fs';
@@ -6,7 +6,7 @@ import { aggregateRuns, fromArray } from './results.ts';
 import { evaluate, type Rules } from './verdict.ts';
 
 const ROOT = new URL('../', import.meta.url).pathname;
-const rules = JSON.parse(readFileSync(ROOT + 'rules.json', 'utf8')) as Rules;
+const rules = JSON.parse(readFileSync(ROOT + 'rules-fs05b.json', 'utf8')) as Rules; // FS-05b's own rule, byte for byte: the floors measured on FS-05b's machine
 (rules as any).simplicityOrder = JSON.parse(readFileSync(ROOT + 'results/simplest.json', 'utf8')).order.map((r: { policy: string }) => r.policy);
 const rows = aggregateRuns(readFileSync(ROOT + 'results/fs05b-s2-runs.jsonl', 'utf8').split('\n').slice(1).filter(Boolean).map((l) => fromArray(JSON.parse(l))));
 const e = evaluate(rows, rules, 'FS-05b s2');

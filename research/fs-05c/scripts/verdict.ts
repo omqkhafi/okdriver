@@ -233,7 +233,9 @@ if (import.meta.main) {
   const fr = checkFreeze(); // rules.json and protocol.json are the frozen ones
   if (existsSync(ROOT + 'results/run-times.json')) {
     const t = JSON.parse(readFileSync(ROOT + 'results/run-times.json', 'utf8')) as Record<string, { first: number }>;
-    for (const [plan, v] of Object.entries(t)) if (v.first < Date.parse(fr.frozenAt)) throw new Error(`plan ${plan} has a run that starts before the freeze (${fr.frozenAt})`);
+    // mc and null belong to the first freeze (results/freeze-1.json, protocol 1); every other plan must start after the last one
+    const f1 = existsSync(ROOT + 'results/freeze-1.json') ? (JSON.parse(readFileSync(ROOT + 'results/freeze-1.json', 'utf8')) as { frozenAt: string }).frozenAt : fr.frozenAt;
+    for (const [plan, v] of Object.entries(t)) { const at = plan === 'mc' || plan === 'null' ? f1 : fr.frozenAt; if (v.first < Date.parse(at)) throw new Error(`plan ${plan} has a run that starts before its freeze (${at})`); }
   }
   const order: string[] = JSON.parse(readFileSync(ROOT + 'results/simplest.json', 'utf8')).order.map((r: { policy: string }) => r.policy);
   (rules as any).simplicityOrder = order;
@@ -241,7 +243,9 @@ if (import.meta.main) {
   const rows = aggregateRuns(lines);
   const s2 = rows.filter((r) => r.l === 's2');
   const sets: [string, string, Row[]][] = [['s2', 'E1: real, direct to PostgreSQL 19.0, sharing on, with the rtt-aware variants as candidates', s2], ['s2-E2', 'E2: the same data, FS-05b candidates only (no variant rows)', s2.filter((r) => !isVariant(r.k))], ['s3', 'real, behind PgBouncer 1.26.1, sharing on: rtt-aware and the chosen variant', rows.filter((r) => r.l === 's3')]];
-  const results = sets.map(([l, t, rs]) => ({ set: l, ...evaluate(rs, rules, t, l === 's2' ? protocol : undefined) })).filter((r) => r.units > 0);
+  // the same E1 under FS-05b's floors (rules-fs05b.json), reported next to the rule of this study (protocol.json "floors"); outcomes are read from the first
+  const rules5b = JSON.parse(readFileSync(ROOT + 'rules-fs05b.json', 'utf8')) as Rules; (rules5b as any).simplicityOrder = order;
+  const results = [...sets.map(([l, t, rs]) => ({ set: l, ...evaluate(rs, rules, t, l === 's2' ? protocol : undefined) })), { set: 's2-F5b', ...evaluate(s2, rules5b, 'E1 under FS-05b\'s floors (rules-fs05b.json), for comparison', protocol) }].filter((r) => r.units > 0);
   const e1 = results.find((r) => r.set === 's2');
   if (e1?.chosenVariant) writeFileSync(ROOT + 'results/variant.json', JSON.stringify({ variant: e1.chosenVariant, rule: 'protocol.json variantForPooler: fewest valid units outside noise in E1, ties the smaller DMAX', unitsOutsideNoise: Object.fromEntries(Object.entries(e1.outcomes).map(([k, o]: [string, any]) => [k, o.unitsOutsideNoise])) }, null, 1) + '\n');
   writeFileSync(ROOT + 'results/verdict.json', JSON.stringify({ rulesSha256: fr.rulesSha256, protocolSha256: fr.protocolSha256, frozenAt: fr.frozenAt, results }, null, 1) + '\n');

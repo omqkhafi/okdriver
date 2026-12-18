@@ -1,12 +1,13 @@
 {
-  "version": 2,
-  "study": "FS-05b",
-  "status": "frozen before any measured run of steps 2 to 4. The only data that preceded it are the null runs of step 1, which set the tolerance floor. scripts/verdict.ts reads this file and records its sha256; no threshold moves after the data.",
+  "version": 3,
+  "study": "FS-05c",
+  "status": "frozen (second freeze of this study) before any measured run of s2 or s3. The data that preceded it: the machine check (plan mc) and the null runs of plan null, which set the tolerance floors again because the machine check failed (protocol-1). scripts/verdict.ts and the runner read this file and check its sha256 against results/freeze.json; no threshold moves after the data.",
   "basedOn": {
-    "file": "research/fs-05/rules.json",
-    "commit": "19a0d5fad8bd6e92ba1f33e0a0793684fcc3babf",
-    "keeps": "units, the 8-connection pool, the closed-loop point at 2048 callers, open loop at 0.5 and 0.8 of the cell's saturation throughput, 5 runs per point, the four metrics, the 5-run range as noise, the margin 0.10, the default as the simplest candidate within noise everywhere, the fixed depth judged at one D*, the validity rules (100,000 fast statements, client-bound, proxy-bound, correctness gate) and the simplicity order",
-    "amends": "1. a tolerance floor measured by a null comparison (toleranceFloor, noise.withinNoise); 2. client CPU per statement is reported everywhere and gates only above the floor (the same test, one floor per metric); 3. 'wins somewhere' is judged against one stated baseline (wins); 4. a run that did not finish is defined (didNotFinish); 5. the fixed grid is 16, 64, 128, 256 and the open fractions are 0.5 and 0.8 only; 6. runs of a cell are interleaved across configs"
+    "file": "research/fs-05b/rules.json (kept here byte for byte as rules-fs05b.json)",
+    "sha256": "3fe1ee7bd10bfea6dbd385a332ec29bda5ae86d08745efe6d6dcd9e6e241ff21",
+    "commit": "9e721a6ffc00b81349301eee7d72ec97d33f30db",
+    "keeps": "everything of FS-05b's rules.json (itself FS-05's with the FS-05b amendments): units, the 8-connection pool, closed loop at 2048 callers, open loop at 0.5 and 0.8 of the cell's T*, 5 runs per point, the four metrics, the range of 5 as noise, margin 0.10, default = simplest candidate within noise everywhere, the fixed depth judged at one D*, the validity rules, the didNotFinish definition, the single-baseline win test, the simplicity order, the null-comparison method and the floor formula",
+    "amends": "1. the four tolerance floors, measured again by the same null comparison on this machine (plan null, results/null-floors.json), because the machine check of protocol 1 failed (results/machine-check.md); 2. nullComparison.unitOfNoise says what FS-05b's code did (the ratio of the two medians, max/min - 1), not 'relative to their mean' (FS-05b README, defect 2); 3. sets.s3 names the two configs of FS-05c"
   },
   "terms": {
     "unit": "one (cell, load point). cell = (rtt, mix, shape, sharing); load point = closed loop at 2048 callers, or open loop at a fraction of the cell's saturation throughput",
@@ -58,14 +59,14 @@
   },
   "nullComparison": {
     "what": "step 1: the same config twice (arms null-a and null-b), five runs each, interleaved, on the real harness, on the five cells of step 2, for rtt-aware and fixed:128; load points as step 2",
-    "unitOfNoise": "per null unit and metric, the gap of the two medians relative to their mean",
+    "unitOfNoise": "per null unit and metric, the ratio gap of the two arm medians: max/min - 1 (as FS-05b's scripts/floors.ts computes it)",
     "floorFormula": "floor = max(0.02, 2 x the largest gap seen in any null unit for that metric), rounded up to a whole percent",
     "source": "results/null-floors.json, made by scripts/floors.ts from results/runs.jsonl"
   },
   "toleranceFloor": {
-    "thr": 0.1,
-    "p999": 4.38,
-    "sp99": 0.08,
+    "thr": 0.09,
+    "p999": 1.41,
+    "sp99": 0.16,
     "cpu": 0.16,
     "reading": "a floor f means: a median up to (1 + f) times worse than the reference is within noise"
   },
@@ -103,8 +104,8 @@
     "correctness": "a result delivered to the wrong caller (unique id mismatch), a reordered result inside a pipeline, an unexpected error, or one statement's error failing another puts that config out of that unit, whatever its speed; the check runs in every run"
   },
   "sets": {
-    "s2": "step 2, direct to PostgreSQL 19.0, sharing on: one set, rule applied once",
-    "s3": "step 3, behind PgBouncer 1.26.1, fixed:128 and rtt-aware only: reported on its own; the rule is applied to the two, and the pooler checks below are reported",
+    "s2": "step 2, direct to PostgreSQL 19.0, sharing on: one set, rule applied once (E1 of protocol.json; E2 and the FS-05b floors are reported next to it)",
+    "s3": "step 3, behind PgBouncer 1.26.1, rtt-aware and the variant chosen by protocol.json variantForPooler only: reported on its own; the rule is applied to the two, and the pooler checks below are reported",
     "s4": "step 4, direct, sharing off, standalone statements: control and latency-aware are run, the other policies place by least in flight and are control by construction (rows marked alias)"
   },
   "poolerMisbehaviour": "a config makes the pooler misbehave when, in a run behind it, any of: a delivery defect; a did-not-finish run; a client error or an unexpected disconnect in the pooler log; more server connections than the configured pool size; the pooler's own query count differing from the statements the harness completed by more than the statements in flight at the end of the run. Reported per config and cell.",

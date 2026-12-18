@@ -1,21 +1,33 @@
 {
-  "version": 1,
+  "version": 2,
   "study": "FS-05c",
-  "status": "frozen, together with rules.json, before any measured run (results/freeze.json holds both hashes and the time; scripts/real/driver.ts refuses to run otherwise). Nothing below moves after data.",
+  "status": "frozen a second time, together with rules.json (version 3), before any measured run of s2 or s3. Version 1 (results/protocol-1.json, results/freeze-1.json) was frozen before the machine check; its machine test failed, so the floors were measured again (README). Everything outside 'rules', 'machine' and 'floors' is unchanged from version 1.",
   "question": "Does rtt-aware with a depth limit (DMAX) above 128 become the default for sharing on, direct to PostgreSQL 19.0; and why is rtt-aware's p99.9 0.4 to 3.0 s behind PgBouncer at loopback half load (FS-05b finding 5)?",
   "rules": {
     "file": "rules.json",
-    "sha256": "3fe1ee7bd10bfea6dbd385a332ec29bda5ae86d08745efe6d6dcd9e6e241ff21",
-    "note": "byte for byte FS-05b's rules.json (research/fs-05b, base 9e721a6ffc00b81349301eee7d72ec97d33f30db). Its floors (thr 10%, p99.9 438%, slow p99 8%, cpu 16%) are kept; its 'study' field still says FS-05b."
+    "sha256": "99b0efb4580f89ac2600e791f8e1a6293ad50304634ef0f90ecfe1e913eb1423",
+    "note": "FS-05b's rule with its four tolerance floors measured again on this machine by plan null (thr 9%, p99.9 141%, slow p99 16%, cpu 16%; FS-05b: 10%, 438%, 8%, 16%). Everything else is FS-05b's. FS-05b's own rule is kept as rules-fs05b.json (sha256 3fe1ee7bd10bfea6dbd385a332ec29bda5ae86d08745efe6d6dcd9e6e241ff21)."
   },
   "machine": {
     "why": "FS-05b's floors were measured on one machine. This run is in a new container; FS-05b recorded no CPU model or kernel, so sameness cannot be shown, only tested. results/machine.json records what this one is.",
     "pathsReused": "the one-way delays of FS-05b's results/rtt.json (1.51 ms and 8.73 ms) are used as they are; rtt-probe is not run",
     "test": "after the freeze and before plan s2: (1) scripts/real/rtt-loaded.ts: the loaded round trips d4 and d20 each within 5% of FS-05b's 4.89 ms and 19.64 ms; (2) plan mc (rtt-aware and fixed:256, closed loop at 2048 callers, 3 runs, the five cells of s2): the median throughput of each of the 10 rows within the throughput floor of rules.json (max/min - 1 <= 0.10) of FS-05b's median for the same row (results/fs05b-reference.json, taken from FS-05b's results/runs.jsonl, label s2). scripts/machine-check.ts applies it.",
-    "ifItFails": "the machine differs: say so in the README; re-measure the floors with plan null as FS-05b step 1 did, write a new rules.json and a new protocol version, freeze again, and only then run s2. Nothing from s2 or s3 is recorded before that."
+    "ifItFails": "the machine differs: say so in the README; re-measure the floors with plan null as FS-05b step 1 did, write a new rules.json and a new protocol version, freeze again, and only then run s2. Nothing from s2 or s3 is recorded before that.",
+    "result": "FAILED (results/machine-check.md): loaded round trips within 5% (4.95 and 19.75 ms), but fast-only closed-loop throughput is 17% to 23% below FS-05b's at loopback and at 4.89 ms (and 9.5% below, fixed:256, at 19.64 ms; the sleeper cells are within 2%). The floors were measured again with plan null (300 runs, as FS-05b step 1) and rules.json version 3 holds them."
   },
   "configs": {
-    "s2": ["control", "fixed:16", "fixed:64", "fixed:128", "fixed:256", "rtt-aware", "aimd", "latency-aware", "rtt-aware:256", "rtt-aware:512"],
+    "s2": [
+      "control",
+      "fixed:16",
+      "fixed:64",
+      "fixed:128",
+      "fixed:256",
+      "rtt-aware",
+      "aimd",
+      "latency-aware",
+      "rtt-aware:256",
+      "rtt-aware:512"
+    ],
     "note": "rtt-aware is DMAX 128, FS-05b's policy, unchanged. rtt-aware:N is the same file with the depth limit N (scripts/policy/rtt-aware.ts, option DMAX). The eight FS-05b configs are re-run, not taken from FS-05b, so that D*, T* and the best of every unit come from one machine and one day."
   },
   "evaluation": {
@@ -24,7 +36,10 @@
   },
   "outcomes": {
     "units": "valid units of plan s2: 5 cells x (closed loop at 2048 callers, open loop at 0.5 and 0.8 of T*) = 15. A variant is judged on the valid units; if fewer than 15 are valid, the verdict says so and names the ones left out.",
-    "gapUnits": ["d20|m0-fast|standalone|on#closed2048", "d20|m0-fast|standalone|on#open0.8"],
+    "gapUnits": [
+      "d20|m0-fast|standalone|on#closed2048",
+      "d20|m0-fast|standalone|on#open0.8"
+    ],
     "gapUnitsWhy": "the two 19.64 ms units where rtt-aware (DMAX 128) was outside noise in FS-05b (throughput -50.4%; p99.9 and cpu at 0.8 load), the units the depth limit is thought to bind in. The third FS-05b miss of rtt-aware is loop|m2-sleep50-1|standalone|on#open0.5 (slow p99).",
     "a": "a variant is within noise of the best (E1) in every valid unit -> it is the default candidate (the verdict's default is the simplest candidate that passes, which may be a simpler one; both are reported)",
     "b": "a variant is within noise of the best in both gapUnits (every metric of them) and outside noise in at least one other valid unit -> it closes the 19.64 ms gap but misses elsewhere; the units, metrics and gaps are listed",
@@ -43,5 +58,17 @@
     "attribution": "a follow-up cell (label s3x) run after the s3 trace is read is outside the rule and outside this protocol's pre-registration; the README marks it as post hoc."
   },
   "validityAndCorrectness": "as rules.json and FS-05b: 100,000 fast statements per open-loop run, client-bound and proxy-bound units out of the rule, the correctness gate in every run, a run that did not finish defined by rules.json didNotFinish, an overloaded open-loop run is not one.",
-  "reported": ["E1 and E2 verdicts", "the outcome per variant (a, b or c) with the units listed", "the key-question table (each fixed D against each rtt-aware variant)", "the sensitivity table (floors x0 to x1.5)", "the machine check", "the pooler checks per config and cell, and the longest queue wait", "the p99.9 trace result under the cause criterion"]
+  "reported": [
+    "E1 and E2 verdicts",
+    "the outcome per variant (a, b or c) with the units listed",
+    "the key-question table (each fixed D against each rtt-aware variant)",
+    "the sensitivity table (floors x0 to x1.5)",
+    "the machine check",
+    "the pooler checks per config and cell, and the longest queue wait",
+    "the p99.9 trace result under the cause criterion"
+  ],
+  "floors": {
+    "primary": "rules.json (version 3): the floors measured here. All verdicts and outcomes are read from it.",
+    "secondary": "the same E1 under rules-fs05b.json (FS-05b's floors) is reported next to it as 's2-F5b'. If an outcome differs between the two, both are reported and the primary is the one named in the README's findings."
+  }
 }

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "study": "FS-05c",
+  "status": "frozen, together with rules.json, before any measured run (results/freeze.json holds both hashes and the time; scripts/real/driver.ts refuses to run otherwise). Nothing below moves after data.",
+  "question": "Does rtt-aware with a depth limit (DMAX) above 128 become the default for sharing on, direct to PostgreSQL 19.0; and why is rtt-aware's p99.9 0.4 to 3.0 s behind PgBouncer at loopback half load (FS-05b finding 5)?",
+  "rules": {
+    "file": "rules.json",
+    "sha256": "3fe1ee7bd10bfea6dbd385a332ec29bda5ae86d08745efe6d6dcd9e6e241ff21",
+    "note": "byte for byte FS-05b's rules.json (research/fs-05b, base 9e721a6ffc00b81349301eee7d72ec97d33f30db). Its floors (thr 10%, p99.9 438%, slow p99 8%, cpu 16%) are kept; its 'study' field still says FS-05b."
+  },
+  "machine": {
+    "why": "FS-05b's floors were measured on one machine. This run is in a new container; FS-05b recorded no CPU model or kernel, so sameness cannot be shown, only tested. results/machine.json records what this one is.",
+    "pathsReused": "the one-way delays of FS-05b's results/rtt.json (1.51 ms and 8.73 ms) are used as they are; rtt-probe is not run",
+    "test": "after the freeze and before plan s2: (1) scripts/real/rtt-loaded.ts: the loaded round trips d4 and d20 each within 5% of FS-05b's 4.89 ms and 19.64 ms; (2) plan mc (rtt-aware and fixed:256, closed loop at 2048 callers, 3 runs, the five cells of s2): the median throughput of each of the 10 rows within the throughput floor of rules.json (max/min - 1 <= 0.10) of FS-05b's median for the same row (results/fs05b-reference.json, taken from FS-05b's results/runs.jsonl, label s2). scripts/machine-check.ts applies it.",
+    "ifItFails": "the machine differs: say so in the README; re-measure the floors with plan null as FS-05b step 1 did, write a new rules.json and a new protocol version, freeze again, and only then run s2. Nothing from s2 or s3 is recorded before that."
+  },
+  "configs": {
+    "s2": ["control", "fixed:16", "fixed:64", "fixed:128", "fixed:256", "rtt-aware", "aimd", "latency-aware", "rtt-aware:256", "rtt-aware:512"],
+    "note": "rtt-aware is DMAX 128, FS-05b's policy, unchanged. rtt-aware:N is the same file with the depth limit N (scripts/policy/rtt-aware.ts, option DMAX). The eight FS-05b configs are re-run, not taken from FS-05b, so that D*, T* and the best of every unit come from one machine and one day."
+  },
+  "evaluation": {
+    "E1": "rules.json applied to plan s2 with the candidates control, fixed:D*, rtt-aware, rtt-aware:256, rtt-aware:512, latency-aware, aimd. D* by rules.json fixedDSelection over every usable config of the unit (the variants included). The best of a unit is the best median per metric over the usable candidates. The default is the simplest candidate within noise of the best in every valid unit; the variants have rtt-aware's place in the simplicity order, and equal places keep the order above.",
+    "E2": "the same, with the five FS-05b candidates only (control, fixed:D*, rtt-aware, latency-aware, aimd) and D* chosen among the eight FS-05b configs: the replication of FS-05b's finding 1 on this machine and day. Reported next to E1; the outcomes below are read from E1."
+  },
+  "outcomes": {
+    "units": "valid units of plan s2: 5 cells x (closed loop at 2048 callers, open loop at 0.5 and 0.8 of T*) = 15. A variant is judged on the valid units; if fewer than 15 are valid, the verdict says so and names the ones left out.",
+    "gapUnits": ["d20|m0-fast|standalone|on#closed2048", "d20|m0-fast|standalone|on#open0.8"],
+    "gapUnitsWhy": "the two 19.64 ms units where rtt-aware (DMAX 128) was outside noise in FS-05b (throughput -50.4%; p99.9 and cpu at 0.8 load), the units the depth limit is thought to bind in. The third FS-05b miss of rtt-aware is loop|m2-sleep50-1|standalone|on#open0.5 (slow p99).",
+    "a": "a variant is within noise of the best (E1) in every valid unit -> it is the default candidate (the verdict's default is the simplest candidate that passes, which may be a simpler one; both are reported)",
+    "b": "a variant is within noise of the best in both gapUnits (every metric of them) and outside noise in at least one other valid unit -> it closes the 19.64 ms gap but misses elsewhere; the units, metrics and gaps are listed",
+    "c": "a variant is outside noise in at least one gapUnit -> the depth limit above 128 does not close the gap: no change",
+    "overall": "the best outcome over the two variants in the order a, b, c; both variants are reported either way"
+  },
+  "variantForPooler": {
+    "rule": "the variant with the fewest valid units outside noise in E1; ties: the smaller DMAX. Written to results/variant.json by scripts/verdict.ts from plan s2, before plan s3 starts.",
+    "baselineStays": "rtt-aware (DMAX 128) is run in the same plans"
+  },
+  "pooler": {
+    "plan": "s3: PgBouncer 1.26.1, transaction mode, server pool 2, sharing on, fast-only standalone statements, rtt-aware and the chosen variant; cells loop (no proxy, as FS-05b s3), loopT (through the zero-delay proxy, depth trace) and d20 (19.64 ms proxy, depth trace); closed loop at 2048 callers, open loop at 0.5 and 0.8 of the plan's T* (largest median closed-loop throughput of its two configs); 5 runs per point, interleaved. s3q: the count check of FS-05b (closed loop, loopT and d20, 3 runs, pauses between runs). correct: the error-injection pass of FS-05b (1% 1/0 statements) for rtt-aware and the two variants.",
+    "checksAsFS05b": "per config and cell: a delivery defect; a did-not-finish run; a client error or an unexpected disconnect in the pooler log; more server connections than the pool of 2; a mid-run close of a server connection; PostgreSQL's xact_commit over plan s3q between the results delivered and the statements sent (+10). Plus the longest wait of a client in the pooler's queue per run (SHOW POOLS maxwait, sampled every 250 ms).",
+    "trace": "from the delay proxy, per connection, every 20 ms: depth (Syncs seen minus ReadyForQuery delivered), age of the oldest Sync waiting, ReadyForQuery delivered, largest Sync-to-ReadyForQuery time since the last sample; from the client, every 20 ms: callers queued in the pool, statements in flight per connection, the policy's cap, rtt estimate and service-time estimate. Raw traces stay in the ignored work/trace/; the README commits a terse summary and the worst run's downsampled series.",
+    "causeCriterion": "the cause is reported as shown only if (1) the trace of the runs with p99.9 above 400 ms shows one pattern that the traces of the runs below 400 ms (same config and cell, or the other config) do not, and (2) an intervention or contrast that removes or imposes the pattern moves p99.9 across the 400 ms line, in the direction the pattern predicts. A pattern seen in the trace alone is reported as 'seen, not tested'. If the runs behind PgBouncer at loopback half load show no p99.9 above 400 ms for rtt-aware on this machine, the question is reported as not reproduced. Anything else: still open.",
+    "attribution": "a follow-up cell (label s3x) run after the s3 trace is read is outside the rule and outside this protocol's pre-registration; the README marks it as post hoc."
+  },
+  "validityAndCorrectness": "as rules.json and FS-05b: 100,000 fast statements per open-loop run, client-bound and proxy-bound units out of the rule, the correctness gate in every run, a run that did not finish defined by rules.json didNotFinish, an overloaded open-loop run is not one.",
+  "reported": ["E1 and E2 verdicts", "the outcome per variant (a, b or c) with the units listed", "the key-question table (each fixed D against each rtt-aware variant)", "the sensitivity table (floors x0 to x1.5)", "the machine check", "the pooler checks per config and cell, and the longest queue wait", "the p99.9 trace result under the cause criterion"]
+}
