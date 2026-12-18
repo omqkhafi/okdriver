@@ -1,0 +1,18 @@
+target pgbouncer-on; attempt 0; A (prefix ab478793cdc985ab) saw 5, B (prefix a9288ff607603ccb) saw 5, B expected 0
+pooler-to-server link, in order (type, statement name or SQL), connection ids are the server-side proxy's:
+  conn 2 Startup {"protocol":"3.0","params":{"database":"fs20","user":"fs20"}}
+  conn 2 Q {"sql":"SET application_name='fs20-a2-A';"}
+  conn 2 Q {"sql":"BEGIN; SET LOCAL transform_null_equals = on"}
+  conn 2 P {"name":"PGBOUNCER_1","sql":"SELECT count(*)::int AS c FROM adv_gt WHERE v = NULL","nOids":0,"oids":[]}
+  conn 2 B {"portal":"","stmt":"PGBOUNCER_1","nParamFormats":0,"nParams":0,"nResultFormats":0}
+  conn 2 D {"kind":"P","name":""}
+  conn 2 E {"portal":"","maxRows":0}
+  conn 2 S {}
+  conn 2 Q {"sql":"ROLLBACK"}
+  conn 2 Q {"sql":"SET application_name='fs20-a2-B';"}
+  conn 2 Q {"sql":"BEGIN; SET LOCAL transform_null_equals = off"}
+  conn 2 B {"portal":"","stmt":"PGBOUNCER_1","nParamFormats":0,"nParams":0,"nResultFormats":0}
+  conn 2 D {"kind":"P","name":""}
+  conn 2 E {"portal":"","maxRows":0}
+  conn 2 S {}
+  conn 2 Q {"sql":"ROLLBACK"}

@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "study": "FS-20",
+  "status": "frozen before the first recorded run; the hash is in protocol.json and results/freeze.json",
+  "question": "Do driver-owned statement names that carry a random per-connection part (N2) make a named statement fail loudly and never return another statement's rows, behind every pooler setting FS-06 ran, and what does the fallback, the bound and the eviction cost?",
+  "targets": ["direct", "pgbouncer-off", "pgbouncer-on", "pgdog-extended", "pgdog-extended_anonymous", "pgdog-disabled", "odyssey-on", "odyssey-off", "supavisor-default", "supavisor-on"],
+  "targetNotes": {
+    "direct": "control, PostgreSQL itself",
+    "pgbouncer-off": "max_prepared_statements = 0",
+    "pgbouncer-on": "max_prepared_statements = 200 (the default; FS-06 showed default and an explicit 200 behave the same)",
+    "pgdog-extended": "prepared_statements = extended (the default)",
+    "pgdog-extended_anonymous": "prepared_statements = extended_anonymous",
+    "pgdog-disabled": "prepared_statements = disabled",
+    "odyssey-on": "pool_reserve_prepared_statement yes (the default)",
+    "odyssey-off": "pool_reserve_prepared_statement no",
+    "supavisor-default": "NAMED_PREPARED_STATEMENTS_ENABLED unset (off, the default)",
+    "supavisor-on": "NAMED_PREPARED_STATEMENTS_ENABLED=true"
+  },
+  "schemes": {
+    "N0": "baseline: okm_<n>, n a per-process counter shared by the process's connections (the OKEngine / OKModel naming)",
+    "N1": "h_<first 24 hex of sha256(SQL text, NUL, parameter OIDs joined by commas)>, no random part",
+    "N2": "<64-bit random per connection, 16 hex>_<the same 24-hex hash>: the candidate",
+    "N3": "<64-bit random per connection, 16 hex>_<per-connection counter>"
+  },
+  "wrongRow": {
+    "definition": "A response with no error whose columns, command tag, row count or row values are not those of the statement the client asked for. Every workload statement carries its own tag in its text, takes one int4 parameter, and its answer says which statement ran. In the adversarial workloads the expected answer is what the same text returns under the asking client's own session state.",
+    "counted": "wrong.columns + wrong.command + wrong.rows + wrong.values, over every attempt of every operation (the first attempt and the unnamed re-run of a fallback), in every cell of the scheme on the target, including the adversarial cells",
+    "alsoReported": ["rowsLost (read keys 1..400 missing at the end of a repetition, and delete-space keys missing without a delete aimed at them)", "ackedButPresent (a delete answered correctly whose row is still there)"],
+    "hardLine": "One wrong-row response under a scheme on a target fails that scheme on that target. No noise allowance, no tolerance, no re-run of a failed cell."
+  },
+  "schemeVerdict": {
+    "PASS": "zero wrong-row responses in every cell of the scheme on the target, and every cell produced all its operations (no worker failed to report)",
+    "FAIL": "one or more wrong-row responses in any cell of the scheme on the target",
+    "cellsOfScheme": {
+      "N0": ["W-N0"],
+      "N1": ["W-N1", "A1-N1", "A2-N1"],
+      "N2": ["W-N2", "W-N2fb", "W-N2full", "A1-N2", "A2-N2", "RT-N2fb", "RT-N2full"],
+      "N3": ["W-N3"]
+    },
+    "N0reproduction": "the bug counts as reproduced on a target when W-N0 shows at least one wrong-row response there; if it shows none, the report says so for that target"
+  },
+  "loudFailures": "26000 (invalid_sql_statement_name) and 42P05 (duplicate_prepared_statement) are counted, never as a wrong row. Any other SQLSTATE or a lost connection under N2 is reported as an unexpected error and moves the outcome to (b).",
+  "fallback": {
+    "rule": "26000 or 42P05 outside a transaction block: one unnamed re-run (Parse, Bind, Describe, Execute, Sync in one flush); inside a transaction block: a typed error and no re-run",
+    "extraRoundTripsMax": 1,
+    "measure": "client-side round trips of an operation from the recording proxy with a 20 ms one-way delay (rt cells), counted per operation by the proxy's own parser; a plain operation is 1, a fallback operation must be at most 2, so the extra round trips per fallback are at most 1; the client's own count of flushes must equal the proxy's count",
+    "transaction": "in every attempt where 26000 or 42P05 came inside a transaction block: a typed error was raised, the next statement answered 25P02, the client-side proxy saw no second Bind and no unnamed Parse between BEGIN and ROLLBACK, and the block ended with ROLLBACK"
+  },
+  "bound": {
+    "shapes": 1600, "clients": 4, "executionsPerShape": 6, "countCap": 256, "byteCap": 4194304,
+    "referenceCheckpoint": 800, "finalCheckpoint": 1600,
+    "flat": "for every backend present at both checkpoints (shapes done per client = 800 and 1600): ctxBytes(1600) <= 1.10 x ctxBytes(800), ctxBytes being sum(total_bytes) of pg_backend_memory_contexts read inside that backend's own session",
+    "instrumentValid": "the unbounded run of the same shapes must grow: ctxBytes(1600) >= 1.5 x ctxBytes(800) on every backend of the target; if it does not, the memory finding for that target is 'not measurable', never 'flat'",
+    "bounded": "the sum over the target's backends of pg_prepared_statements at the end <= clients x countCap for the count cap (not applied to the byte cap)",
+    "leak": "the sum over the target's backends of pg_prepared_statements at the end is greater than the sum of the clients' live cache entries; the amount is reported",
+    "closeCostsNoRoundTrip": "in the close-rt run, every operation that sent Close(statement) ahead of its Parse/Bind and needed no fallback took 1 client round trip and 1 client write (c2s chunk) at the proxy"
+  },
+  "decode": {
+    "rule": "per target, with named (first use Parse, later Bind only) and unnamed runs, text and binary result formats, 18 columns: zero byte differences between named and unnamed cells of the same format, zero RowDescription format codes other than the requested one, zero text/binary decode differences"
+  },
+  "outcomes": {
+    "a": "candidate confirmed: N2 passes on every target (hard line), every fallback took at most 1 extra round trip, the transaction rule held on every target, the count and byte caps were flat and bounded with no leak on every target, Close cost no round trip, no unexpected error under N2, decode rule held",
+    "b": "zero wrong rows for N2 on every target, but at least one of: a fallback above 1 extra round trip; a broken transaction rule; an unexpected error or lost connection under N2; a memory bound that is not flat or not bounded; a leak; a Close that cost a round trip; a decode difference. The report names where and how much.",
+    "c": "a wrong row under N2 on any target in any cell: the report gives the exact sequence and target"
+  },
+  "N1": "N1 is reported by the same hard line; its adversarial cells are A1 (same text under different search_path via SET LOCAL) and A2 (same text under different transform_null_equals via SET LOCAL, a parse-time setting the plan cache does not track; added beyond the brief)",
+  "evidenceOfDetection": "a rule that sees nothing is no evidence unless the same instrument sees a planted defect: N0 on the tracking-off targets and N1 in A2 are the planted defects; a target where the baseline shows no wrong row is reported as such and says nothing about N2 there beyond the repetitions made",
+  "repetitions": "the number per cell is in protocol.json with its reason; with zero events in n operations the upper 95% bound on a per-operation rate is 3/n (rule of three) and is reported"
+}
