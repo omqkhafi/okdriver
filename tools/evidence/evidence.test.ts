@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { formatIssue, validate, checkSchema, type Json } from "../schema/validate.ts";
-import { ADR_PATH, checkEvidence, evidencePath, findTags, inScope, maskCode, type EvidenceInput, type EvidenceReason, type LoadedDocument, type LoadedEvidence } from "./check.ts";
+import { ADR_PATH, CITATION, checkEvidence, evidencePath, findTags, inScope, maskCode, type EvidenceInput, type EvidenceReason, type LoadedDocument, type LoadedEvidence } from "./check.ts";
 import { loadEvidence } from "./load.ts";
 
 type Obj = { [key: string]: Json };
@@ -28,7 +28,7 @@ describe("the Evidence Registry of this repository", () => {
     expect(adrs.length).toBeGreaterThan(50);
     const tagged = adrs.filter((d) => findTags(d.text).length > 0).map((d) => d.path);
     expect(tagged.length).toBeGreaterThan(0);
-    for (const adr of adrs) for (const tag of findTags(adr.text)) expect(tag.text).toMatch(/^\[V EV-\d{4}\]$/);
+    for (const adr of adrs) for (const tag of findTags(adr.text)) expect(tag.text).toMatch(CITATION);
   });
 
   test("records that nothing cites are reported and do not fail (ADR 055)", () => {

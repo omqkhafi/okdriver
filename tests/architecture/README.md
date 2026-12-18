@@ -22,7 +22,7 @@ Failures print `file:line: rule: message`. Rules: `illegal-edge`, `relative-esca
 
 The scanner is a small tokenizer, not a parser (ADR 026 keeps the TypeScript compiler API out
 of the toolchain). It does not follow triple-slash `reference` directives or decode string
-escapes, so `"postgres"` passes the literal lint. The lint is a guard, not a proof.
+escapes, so `"\u0070ostgres"` passes the literal lint. The lint is a guard, not a proof.
 
 ## Deferred rules
 

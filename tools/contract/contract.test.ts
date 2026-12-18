@@ -216,7 +216,7 @@ describe("the versioning rules are written once and read the same everywhere", (
     expect(block(adr())).toBe(readme);
   });
 
-  test("the ADR is Proposed", () => {
-    expect(adr()).toMatch(/^## Status\n\nProposed\b/m);
+  test("the ADR is Accepted", () => {
+    expect(adr()).toMatch(/^## Status\n\nAccepted\b/m);
   });
 });
