@@ -1,0 +1,22 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0008",
+  "claim": "The generated variant of FS-16 passes the time, memory and ratio gates at 500 and 1000 tables and reads 374 ms (500) and 800 ms (1000) for its largest single expression, while the inferred variant does not compile at 1000 tables.",
+  "subject": "TypeScript native compiler type-check cost of generated query-builder types",
+  "observed": {
+    "version": "7.0.2"
+  },
+  "source": {
+    "text": "FS-16 study, findings 1, 2, 4, 5 and 6 (research/fs-16/README.md)",
+    "repo_path": "research/fs-16/README.md"
+  },
+  "how_checked": "Not checked in this change. The FS-16 README states these results; the numbers are the study's and this record does not re-run them. The 800 ms reading is the study's call site 04 figure at 1000 tables, quoted with the study's rounding.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "TypeScript"
+  }
+}

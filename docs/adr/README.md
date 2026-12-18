@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not part of this repository. The files in this folder are the record of decisions from PR #6 on, and roadmap section 19 is a snapshot as of Revision 2. The next ADR is 056. Name files `NNN-short-title.md`.
+ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not part of this repository. The files in this folder are the record of decisions from PR #6 on, and roadmap section 19 is a snapshot as of Revision 2. The next ADR is 057. Name files `NNN-short-title.md`.
 
 ## Index
 
@@ -61,6 +61,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [053](053-driver-contract-format.md) | Driver Contract format: JSON Schema documents of behaviours with ids, one contract version and a deprecation path | Proposed |
 | [054](054-feature-record-format.md) | Feature records: one JSON file per feature and engine, status-driven required fields, an inventory, and generated matrix tables | Accepted |
 | [055](055-evidence-registry-format-and-citation-check.md) | Evidence Registry: one JSON record per decision-bearing claim, a `[V EV-NNNN]` citation, and a check under `bun test` | Accepted |
+| [056](056-type-budget-for-generated-query-types.md) | Type budget for the generated query types: a steady-state gate and a first-use gate, formulation B, TypeScript 7 as the measured and supported line | Accepted |
 
 ## Template
 

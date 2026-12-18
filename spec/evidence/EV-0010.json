@@ -1,0 +1,22 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0010",
+  "claim": "Formulation B of FS-16b, which keeps operators as generated per-column metadata and looks joins up from a generated table keyed by left column and joined table, reads 29 ms (500 tables) and 70 ms (1000) for the 4-join chain, passes all 40 assertions, 25 negatives and 11 planted faults, and differs from the baseline on none of 40,069 differential probes.",
+  "subject": "TypeScript native compiler type-check cost of generated query-builder types",
+  "observed": {
+    "version": "7.0.2"
+  },
+  "source": {
+    "text": "FS-16b study, \"Collapse check, planted faults and the differential check\" and the B site-15 rows (research/fs-16b/README.md)",
+    "repo_path": "research/fs-16b/README.md"
+  },
+  "how_checked": "Not checked in this change. The FS-16b README states these results. It also states two instrument demonstrations in which a deliberately looser formulation differs from the baseline (258 lines for A with like allowed on ordered columns, 2177 for B with the ON column typed string), which show that the differential check can fire. This record does not re-run any of it.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "TypeScript"
+  }
+}

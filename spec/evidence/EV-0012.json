@@ -1,0 +1,22 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0012",
+  "claim": "Formulation C of FS-16b, which removes relation work from the public surface as far as the 40 call sites allow, still reads 184 ms (500 tables) and 385 ms (1000) for its largest expression, with 7 to 12 structuredTypeRelatedTo events in a trace, and agrees with the baseline on all 40,069 differential probes.",
+  "subject": "TypeScript native compiler type-check cost of generated query-builder types",
+  "observed": {
+    "version": "7.0.2"
+  },
+  "source": {
+    "text": "FS-16b study, finding 5 and the C rows of its tables (research/fs-16b/README.md)",
+    "repo_path": "research/fs-16b/README.md"
+  },
+  "how_checked": "Not checked in this change. The FS-16b README states these results; this record does not re-run them.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "TypeScript"
+  }
+}

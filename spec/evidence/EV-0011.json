@@ -1,0 +1,22 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0011",
+  "claim": "In the FS-16b supplementary single-checker traced run, B's largest expression is 38 ms at 500 tables and 79 ms at 1000, and 1 and 4 ms when the same 40 call sites are checked a second time; the default four-checker trace reads 143 and 344 ms for the same program.",
+  "subject": "TypeScript native compiler type-check cost of generated query-builder types",
+  "observed": {
+    "version": "7.0.2"
+  },
+  "source": {
+    "text": "FS-16b study, \"Supplementary rows\" and findings 4 and 6 (research/fs-16b/README.md)",
+    "repo_path": "research/fs-16b/README.md"
+  },
+  "how_checked": "Not checked in this change. The FS-16b README states these results from one traced run each and says the reason for the difference between the two readings is not established.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "TypeScript"
+  }
+}
