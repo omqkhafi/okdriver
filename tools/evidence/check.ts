@@ -65,7 +65,7 @@ export const ADR_PATH = /^docs\/adr\/\d{3}-[^/]+\.md$/;
 export const inScope = (path: string): boolean => path.endsWith(".md") && !path.startsWith("research/") && !path.startsWith(".claude/");
 
 const ID = /^EV-\d{4}$/;
-const CITATION = /^\[V EV-\d{4}(, EV-\d{4})*\]$/;
+export const CITATION = /^\[V EV-\d{4}(, EV-\d{4})*\]$/;
 /** A `[V` tag: `[V]`, or `[V` then a space or colon. `[V1]` and `[Value]` are not tags. */
 const TAG = /\[V(?:\](?!\()|[ :][^\]\n]*\])/g;
 

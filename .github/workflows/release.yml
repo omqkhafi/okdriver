@@ -1,7 +1,7 @@
 # Release pipeline for OKDriver (ADR 043). Read docs/RELEASING.md before touching this file.
 #
 # build    Two independent builds on two runners: frozen install, typecheck, typecheck:tests,
-#          bun test, then `bun pm pack`. Each leg uploads its tarball and the tarball's sha256.
+#          typecheck:tools, bun test, then `bun pm pack`. Each leg uploads its tarball and the tarball's sha256.
 # verify   Fails unless the two tarballs are byte-identical, runs the shared pack check, makes an
 #          SPDX SBOM (kept as a workflow artifact) and prints the tarball sha256.
 # dry-run  workflow_dispatch only. Repacks the verified tarball as 0.0.0-dryrun.0 and runs
@@ -55,6 +55,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run typecheck:tests
+      - run: bun run typecheck:tools
       - run: bun test
       - name: Pack
         run: |

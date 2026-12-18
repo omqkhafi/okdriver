@@ -2,9 +2,9 @@
 
 ## Status
 
-Proposed
+Accepted
 
-Written in P2-T01. It waits for review and is accepted by a later pull request. It decides the format only. It does not adopt a contract, and it states no engine behaviour.
+Written in P2-T01. Accepted on 2026-12-18 by the planner under the owner's delegation, with no change to the decision. It decides the format only. It does not adopt a contract, and it states no engine behaviour.
 
 ## Context
 

@@ -58,7 +58,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [050](050-bun-socket-api-net-with-onread.md) | Socket API on Bun: `net` with `onread`, one shared implementation for Node and Bun | Accepted |
 | [051](051-pooler-sequence-unnamed-one-flush-default.md) | Pooler sequence: the unnamed one-flush form is the default behind any pooler, login evidence may only restrict | Accepted |
 | [052](052-no-client-side-interpolation-opt-in-in-0-x.md) | No client-side parameter interpolation opt-in in 0.x | Accepted |
-| [053](053-driver-contract-format.md) | Driver Contract format: JSON Schema documents of behaviours with ids, one contract version and a deprecation path | Proposed |
+| [053](053-driver-contract-format.md) | Driver Contract format: JSON Schema documents of behaviours with ids, one contract version and a deprecation path | Accepted |
 | [054](054-feature-record-format.md) | Feature records: one JSON file per feature and engine, status-driven required fields, an inventory, and generated matrix tables | Accepted |
 | [055](055-evidence-registry-format-and-citation-check.md) | Evidence Registry: one JSON record per decision-bearing claim, a `[V EV-NNNN]` citation, and a check under `bun test` | Accepted |
 | [056](056-type-budget-for-generated-query-types.md) | Type budget for the generated query types: a steady-state gate and a first-use gate, formulation B, TypeScript 7 as the measured and supported line | Accepted |
