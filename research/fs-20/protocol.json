@@ -1,0 +1,220 @@
+{
+ "version": 1,
+ "study": "FS-20",
+ "rules": {
+  "file": "rules.json",
+  "sha256": "c048c254f835b6937f7fe3ae447b835802318425c51633d7be01fe484b97d261"
+ },
+ "status": "frozen before the first recorded run (results/freeze.json holds both hashes and the time)",
+ "base": "origin/main 8f555cb29e8087036cfc7be491242fdb059fdfdb",
+ "targets": [
+  "direct",
+  "pgbouncer-off",
+  "pgbouncer-on",
+  "pgdog-extended",
+  "pgdog-extended_anonymous",
+  "pgdog-disabled",
+  "odyssey-on",
+  "odyssey-off",
+  "supavisor-default",
+  "supavisor-on"
+ ],
+ "slots": {
+  "note": "two targets run at the same time, one per FS20_SLOT (own Docker network, container names and ports)",
+  "0": [
+   "direct",
+   "pgbouncer-off",
+   "pgbouncer-on",
+   "pgdog-extended",
+   "pgdog-extended_anonymous"
+  ],
+  "1": [
+   "pgdog-disabled",
+   "odyssey-on",
+   "odyssey-off",
+   "supavisor-default",
+   "supavisor-on"
+  ]
+ },
+ "layout": "harness workers -> (client-side recording proxy, only in rt cells, 20 ms one way) -> pooler container -> server-side recording proxy -> PostgreSQL 19.0 container; direct: workers -> PostgreSQL",
+ "pooler": {
+  "mode": "transaction",
+  "serverPool": 2,
+  "note": "Supavisor opens a third backend for pool_size 2 (FS-06)"
+ },
+ "workload": {
+  "processes": 2,
+  "connectionsPerProcess": 3,
+  "clients": 6,
+  "statements": "six shapes r1 r2 r3 r4 (reads, three column layouts, r1 and r4 differ only in the tag literal) d1 (DELETE) d2 (DELETE ... RETURNING), each with one int4 parameter (OID 23 sent in Parse)",
+  "mix": "30% deletes (each delete key used once, 300 per client) and 70% reads of keys 1..400; seed = 1000 + repetition; both processes start at one shared instant",
+  "perRepetition": "TRUNCATE and re-seed the table through the control connection; for pooler targets terminate every backend and wait before the repetition so each starts on fresh backends (the first repetition of a cell too)",
+  "oracle": "after the repetition: read keys 1..400 must all be present; a delete-space key missing without a delete aimed at it counts as lost; a delete answered correctly whose row is still present is ackedButPresent",
+  "errorHandling": "26000: drop the cache entry (the next use sends Parse again); 42P05: keep the entry; without fallback the error is the operation's result and is counted, with fallback see rules.json",
+  "adversarialA1": "BEGIN; SET LOCAL search_path = sp_a (process 0) or sp_b (process 1); SELECT id, v FROM items WHERE id = $1; ROLLBACK. items in sp_a holds 'a-<id>', in sp_b 'b-<id>'.",
+  "adversarialA2": "BEGIN; SET LOCAL transform_null_equals = on (process 0, expects 5) or off (process 1, expects 0); SELECT count(*)::int FROM adv_gt WHERE v = NULL; ROLLBACK. adv_gt holds 5 NULL and 10 non-NULL rows."
+ },
+ "cells": [
+  {
+   "name": "W-N0",
+   "mode": "wrong",
+   "scheme": "N0",
+   "fallback": false,
+   "maxStmts": null,
+   "maxBytes": null,
+   "reps": 10,
+   "opsPerClient": 300,
+   "rt": false
+  },
+  {
+   "name": "W-N1",
+   "mode": "wrong",
+   "scheme": "N1",
+   "fallback": false,
+   "maxStmts": null,
+   "maxBytes": null,
+   "reps": 30,
+   "opsPerClient": 300,
+   "rt": false
+  },
+  {
+   "name": "W-N2",
+   "mode": "wrong",
+   "scheme": "N2",
+   "fallback": false,
+   "maxStmts": null,
+   "maxBytes": null,
+   "reps": 30,
+   "opsPerClient": 300,
+   "rt": false
+  },
+  {
+   "name": "W-N3",
+   "mode": "wrong",
+   "scheme": "N3",
+   "fallback": false,
+   "maxStmts": null,
+   "maxBytes": null,
+   "reps": 30,
+   "opsPerClient": 300,
+   "rt": false
+  },
+  {
+   "name": "W-N2fb",
+   "mode": "wrong",
+   "scheme": "N2",
+   "fallback": true,
+   "maxStmts": null,
+   "maxBytes": null,
+   "reps": 30,
+   "opsPerClient": 300,
+   "rt": false
+  },
+  {
+   "name": "W-N2full",
+   "mode": "wrong",
+   "scheme": "N2",
+   "fallback": true,
+   "maxStmts": 3,
+   "maxBytes": null,
+   "reps": 30,
+   "opsPerClient": 300,
+   "rt": false
+  },
+  {
+   "name": "A1-N1",
+   "mode": "adv1",
+   "scheme": "N1",
+   "fallback": false,
+   "maxStmts": null,
+   "maxBytes": null,
+   "reps": 20,
+   "opsPerClient": 200,
+   "rt": false
+  },
+  {
+   "name": "A1-N2",
+   "mode": "adv1",
+   "scheme": "N2",
+   "fallback": false,
+   "maxStmts": null,
+   "maxBytes": null,
+   "reps": 30,
+   "opsPerClient": 200,
+   "rt": false
+  },
+  {
+   "name": "A2-N1",
+   "mode": "adv2",
+   "scheme": "N1",
+   "fallback": false,
+   "maxStmts": null,
+   "maxBytes": null,
+   "reps": 20,
+   "opsPerClient": 200,
+   "rt": false
+  },
+  {
+   "name": "A2-N2",
+   "mode": "adv2",
+   "scheme": "N2",
+   "fallback": false,
+   "maxStmts": null,
+   "maxBytes": null,
+   "reps": 30,
+   "opsPerClient": 200,
+   "rt": false
+  },
+  {
+   "name": "RT-N2fb",
+   "mode": "wrong",
+   "scheme": "N2",
+   "fallback": true,
+   "maxStmts": null,
+   "maxBytes": null,
+   "reps": 8,
+   "opsPerClient": 100,
+   "rt": true
+  },
+  {
+   "name": "RT-N2full",
+   "mode": "wrong",
+   "scheme": "N2",
+   "fallback": true,
+   "maxStmts": 3,
+   "maxBytes": null,
+   "reps": 8,
+   "opsPerClient": 100,
+   "rt": true
+  }
+ ],
+ "repetitionsReason": "Each repetition is 2 fresh processes, 6 fresh connections and 1,800 operations (1,200 in A cells) on fresh backends. 30 repetitions give 54,000 operations in a W cell and 36,000 in an A cell with 30 repetitions (24,000 with 20), so zero events bound the per-operation rate of a wrong row below 3/n = 5.6e-5 (W cell, 30 repetitions) at 95%. The baseline and the planted N1/A2 defect show hundreds to thousands of events per repetition, so a repetition is far more than enough to see the defect when it exists; the 30 are there for rare interleavings under the schemes expected to be clean. W-N0 has 10 because it only has to show the defect. RT cells have 8 repetitions of 600 operations because each operation costs a 40 ms round trip; they exist for round-trip counts, not for rare events (the W cells with fallback carry those).",
+ "aux": {
+  "txn": "200 transaction blocks per target, probe client N2 with fallback, 2 clients keeping the backends busy",
+  "decode": "3 clients x 40 repetitions x {text, binary} x {named, unnamed}, 18 columns",
+  "bound": [
+   {
+    "shapes": "std",
+    "cap": "unb"
+   },
+   {
+    "shapes": "std",
+    "cap": "count"
+   },
+   {
+    "shapes": "long",
+    "cap": "unb"
+   },
+   {
+    "shapes": "long",
+    "cap": "bytes"
+   }
+  ],
+  "closeRt": "3 clients, count cap 8, 40 new shapes each, every shape twice, 20 ms one-way delay proxy"
+ },
+ "results": {
+  "runs": "results/runs/<target>.jsonl (one row per repetition, terse)",
+  "aux": "results/runs/<target>.aux.jsonl"
+ },
+ "machine": "one machine; every container, proxy and worker on it; no speed claim is made"
+}
