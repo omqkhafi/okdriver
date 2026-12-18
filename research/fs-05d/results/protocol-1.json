@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "study": "FS-05d",
+  "status": "frozen before any measured run (plan mc included). scripts/freeze.ts writes results/freeze.json with the sha256 of rules.json and of this file and the time; the runner checks both before every plan and each raw attempt carries the rules hash; scripts/verdict.ts refuses to judge when a plan starts before its freeze. A second freeze (version 2, only if the machine check fails) re-measures the four floors and nothing else.",
+  "question": "Is rtt-aware with DMAX 256 and a depth floor of 16 (rtt-aware:256:floor16: limit = clamp(ceil(rtt / svc) + 1, 16, 256)) a confirmed default candidate: does the floor cost anything in the 15 direct units against rtt-aware:256, and does it pass the absolute pooler line behind PgBouncer 1.26.1 (pool 2, transaction mode)?",
+  "baseCommit": "259dda9 (origin/main at the start; the PR body names the SHA)",
+  "rules": {
+    "file": "rules.json",
+    "sha256": "99b0efb4580f89ac2600e791f8e1a6293ad50304634ef0f90ecfe1e913eb1423",
+    "note": "FS-05c's rules.json, byte for byte (cmp against research/fs-05c/rules.json at the base commit); floors thr 9%, p99.9 141%, slow p99 16%, cpu 16%. Nothing in it changes. Everything this protocol adds (the pooler line, the outcomes, the configs) lives here."
+  },
+  "configs": {
+    "candidate": "rtt-aware:256:floor16",
+    "reference": "rtt-aware:256",
+    "s2": ["rtt-aware:256:floor16", "rtt-aware:256", "fixed:256", "control"],
+    "s2Why": "rtt-aware:256 and fixed:256 are the references of the brief. control is added because the best of a unit is taken over the run's configs: in FS-05c control was the best of loop|m2-sleep50-1 open 0.5 and 0.8 (slow p99 and p99.9) and of nothing else needed to judge those; without it a miss there could not appear. latency-aware, aimd, fixed 16/64/128 and rtt-aware (128) and :512 are not run; the rule's D* is fixed:256 by construction (the only fixed depth run) and T* of a cell is the largest median closed-loop throughput among these four configs, so open rates can differ from FS-05c's.",
+    "s3": ["rtt-aware:256:floor16", "rtt-aware:256"],
+    "s3q": ["rtt-aware:256:floor16", "rtt-aware:256"],
+    "correct": ["rtt-aware:256:floor16"],
+    "floorSemantics": "the floor applies at all times, including before the round-trip and service-time estimates exist (the limit then is max(16, INIT = 2) = 16)"
+  },
+  "plans": {
+    "s2": "FS-05c's plan s2 for the four configs: cells loop|m0-fast, d4|m0-fast, d20|m0-fast, loop|m2-sleep50-1, d20|m2-sleep50-1 (standalone, sharing on), 8 connections, PostgreSQL 19.0 by FS-05's digest, closed loop at 2048 callers and open loop at 0.5 and 0.8 of the cell's T*, 5 runs per point, interleaved. 15 units, 300 runs.",
+    "s3": "FS-05c's plan s3 for the two configs: PgBouncer 1.26.1 (sha256 00886a29...3f42d9), transaction mode, server pool 2; cells loop (no proxy), loopT (zero-delay proxy, depth trace), d20 (19.64 ms proxy, depth trace); closed loop at 2048 callers and open loop at 0.5 and 0.8 of the plan's T* (largest median closed-loop throughput of its two configs), 5 runs per point, interleaved. 90 runs.",
+    "s3q": "FS-05c's count check, two configs: closed loop, loopT and d20, 3 runs, against PostgreSQL's commit counter. 12 runs.",
+    "correct": "FS-05c's error-injection pass (1% of fast statements divide by zero), the floor config only: loopback and 19.64 ms, standalone and pipeline of 8, one run each. 4 runs.",
+    "step": "A step is one cell of a plan (scripts/real/run-plan.sh <plan> <cell>), the s3q and correct plans as one step each. A step that runs past 15 minutes is stopped and the PR says where it stopped. No run is repeated to get a better result: a run that fails is retried once with the same seed (rules.json didNotFinish) and that is all.",
+    "notRun": "FS-05c's plans mc (unless the machine check below), null (unless it fails), s3x (attribution) are not part of this study's measured plans beyond what is stated here; nothing is added to the plans above."
+  },
+  "machine": {
+    "why": "FS-05c measured its floors on one container; this one may differ (the kernel build number differs).",
+    "test": "after the freeze and before plan s2: (1) scripts/real/rtt-loaded.ts: loaded round trips d4 and d20 each within 5% of FS-05c's (results/fs05c-rtt.json: 4.95 and 19.75 ms); (2) plan mc (rtt-aware:256 and fixed:256, closed loop at 2048 callers, 3 runs, the five cells of s2): the median throughput of each of the 10 rows within the throughput floor of rules.json (max/min - 1 <= 0.09) of FS-05c's median for the same row (results/fs05c-s2-runs.jsonl, label s2). scripts/machine-check.ts applies it.",
+    "ifItFails": "re-measure the floors first, as FS-05c did: plan null (300 runs, rtt-aware and fixed:128, each twice), scripts/floors.ts, a new rules.json (version 4, the four floors only) and protocol.json version 2, freeze again, and only then run s2 and s3. The first freeze is kept as results/freeze-1.json."
+  },
+  "poolerLine": {
+    "p999Ms": 400,
+    "definition": "behind PgBouncer, in plan s3, an open-loop unit (cell loop, loopT or d20 at 0.5 or 0.8 of T*: 6 units per config) is a miss when the median over its 5 runs of the p99.9 of fast statements (from the scheduled send time) is above 400 ms, whatever the rule's p99.9 floor (141%) says. The number of runs above the line and the largest run are reported next to it. FS-05c's own recommendation (README, Proposed decision, 'the rule for later studies')."
+  },
+  "outcomes": {
+    "units": "the candidate is judged on the valid units of plan s2 (15 expected; fewer are named). 'Within noise of the best' is rules.json's test with the best taken over the usable configs of the unit (control, fixed:256, rtt-aware:256, rtt-aware:256:floor16). A new direct miss of the candidate is a (unit, metric) where the candidate is outside noise of the best and rtt-aware:256, in the same run of the plan, is within it.",
+    "a": "the candidate is within noise of the best in all 15 direct units AND has no pooler-line miss AND the pooler checks of FS-05b are clean -> default candidate confirmed",
+    "b": "the candidate has no new direct miss against rtt-aware:256 (it may keep misses rtt-aware:256 has) AND no pooler-line miss AND the pooler checks are clean -> acceptable default; its misses are listed",
+    "c": "otherwise: the candidate adds a direct miss, or has a pooler-line miss, or a pooler check fails -> the verdict says where (units, metrics, gaps)",
+    "reference": "rtt-aware:256 is also reported against the pooler line; it is expected to fail it (FS-05c finding 6) and that is a result of this run, not a premise."
+  },
+  "poolerChecks": {
+    "asFS05b": "rules.json poolerMisbehaviour, per config: a delivery defect; a did-not-finish run; a client error or an unexpected disconnect in the pooler log; more server connections than the pool of 2; a mid-run server-connection close; PostgreSQL's commit counter over plan s3q between the results delivered and the statements sent (+10).",
+    "report": "per config: the longest client queue wait of the pooler per run (SHOW POOLS maxwait, every 250 ms; median of runs and maximum, and in the closed loop per cell); in the closed loop of loopT and d20, the starved connection of each run from the proxy's 20 ms trace: the longest stretch with statements waiting and no ReadyForQuery, and the statements it holds in it (depth: Syncs seen minus ReadyForQuery delivered, median and maximum over the stretch). The cell loop has no proxy, so only the pooler's longest wait is available there."
+  },
+  "reported": [
+    "outcome a, b or c with the units, metrics and gaps",
+    "the rule's verdict on plan s2 (D*, default, units outside noise per config) and on plan s3 (two configs)",
+    "the pooler line table (median, maximum, runs over the line) for both configs",
+    "the pooler checks of FS-05b and the longest queue waits and starved-connection numbers",
+    "the machine check",
+    "the error-injection pass"
+  ]
+}
