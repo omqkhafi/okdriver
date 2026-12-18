@@ -27,8 +27,8 @@
     "d20": 8.73
   },
   "loaded": {
-    "d4": 4.89,
-    "d20": 19.64
+    "d4": 4.95,
+    "d20": 19.75
   },
   "loadedNote": "ms, 8 connections at depth 1 under load: 8000 / median throughput of 3 runs"
 }
