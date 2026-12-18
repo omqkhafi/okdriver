@@ -1,0 +1,22 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0013",
+  "claim": "In FS-16b the generated schema.ts of B is 4.59 MB at 500 tables and 9.9 MB at 1000, against 2.53 and 5.4 MB for the baseline.",
+  "subject": "TypeScript native compiler type-check cost of generated query-builder types",
+  "observed": {
+    "version": "7.0.2"
+  },
+  "source": {
+    "text": "FS-16b study, finding 7 and the cells table (research/fs-16b/README.md)",
+    "repo_path": "research/fs-16b/README.md"
+  },
+  "how_checked": "Not checked in this change. The FS-16b README states these sizes; shipping or editing a file of that size was not measured.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "TypeScript"
+  }
+}

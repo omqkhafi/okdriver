@@ -1,0 +1,22 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0009",
+  "claim": "Under the frozen FS-16b reading (four configs, median of 3 traced cold-default runs, largest checkExpression of any file), formulations A, B and C pass the time, memory and ratio gates and fail the 100 ms expression gate: A reads 257 and 447 ms, B 143 and 344 ms, C 184 and 385 ms at 500 and 1000 tables, against 332 and 638 ms for the FS-16 baseline.",
+  "subject": "TypeScript native compiler type-check cost of generated query-builder types",
+  "observed": {
+    "version": "7.0.2"
+  },
+  "source": {
+    "text": "FS-16b study, \"What the rule says\" and \"Largest single expression (trace)\" (research/fs-16b/README.md, results/verdict.json)",
+    "repo_path": "research/fs-16b/README.md"
+  },
+  "how_checked": "Not checked in this change. The FS-16b README and its verdict file state these results under a rule frozen before the runs; this record does not re-run them.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "TypeScript"
+  }
+}
