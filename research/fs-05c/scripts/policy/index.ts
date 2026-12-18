@@ -11,7 +11,7 @@ export function makePolicy(id: string, clock: Clock, n: number): Policy {
   if (id === 'control') return control(clock, n);
   if (id.startsWith('fixed:')) return fixed(clock, n, { D: Number(id.slice(6)) });
   if (id === 'rtt-aware') return rttAware(clock, n);
-  if (id.startsWith('rtt-aware:')) return rttAware(clock, n, { DMAX: Number(id.slice(10)) });
+  if (id.startsWith('rtt-aware:')) { const [, dmax, min] = id.split(':'); return rttAware(clock, n, { DMAX: Number(dmax), ...(min ? { MINCAP: Number(min.replace('min', '')) } : {}) }); } // rtt-aware:<DMAX>[:min<N>]
   if (id === 'latency-aware') return latencyAware(clock, n);
   if (id === 'aimd') return aimd(clock, n);
   throw new Error(`unknown policy ${id}`);

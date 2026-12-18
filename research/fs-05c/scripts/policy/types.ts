@@ -31,4 +31,4 @@ export interface Policy {
   /** Optional read-only view of the policy's estimates, for traces. Never read by the pool. */
   probe?(): Record<string, number>;
 }
-export type PolicyFactory = (clock: Clock, nConns: number, opts?: { D?: number; DMAX?: number }) => Policy;
+export type PolicyFactory = (clock: Clock, nConns: number, opts?: { D?: number; DMAX?: number; MINCAP?: number }) => Policy;

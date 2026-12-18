@@ -5,13 +5,14 @@
 import type { Policy, PolicyFactory } from './types.ts';
 export const CONSTANTS = { ALPHA: 0.05, DMAX: 128, INIT: 2, WINDOW: 64 } as const;
 export const create: PolicyFactory = (_clock, _n, opts): Policy => {
-  const dmax = opts?.DMAX ?? CONSTANTS.DMAX; // FS-05c: rtt-aware:<DMAX> runs the same policy with another depth limit; the default is the constant
+  const dmax = opts?.DMAX ?? CONSTANTS.DMAX;
+  const minCap = opts?.MINCAP ?? 1; // FS-05c attribution (plan s3x only): a floor under the depth limit; 1 is the policy as it was // FS-05c: rtt-aware:<DMAX> runs the same policy with another depth limit; the default is the constant
   const ring = new Float64Array(CONSTANTS.WINDOW).fill(Infinity);
   let at = 0;
   let svc = NaN;
-  let cap: number = CONSTANTS.INIT;
+  let cap: number = Math.max(minCap, CONSTANTS.INIT);
   return {
-    name: dmax === CONSTANTS.DMAX ? 'rtt-aware' : `rtt-aware:${dmax}`,
+    name: dmax === CONSTANTS.DMAX && minCap === 1 ? 'rtt-aware' : `rtt-aware:${dmax}${minCap > 1 ? `:min${minCap}` : ''}`,
     cap: () => cap,
     probe: () => ({ cap, rtt: (() => { let r = Infinity; for (let i = 0; i < CONSTANTS.WINDOW; i++) if (ring[i]! < r) r = ring[i]!; return r; })(), svc }),
     pick(eligible) {
@@ -27,7 +28,7 @@ export const create: PolicyFactory = (_clock, _n, opts): Policy => {
       }
       let rtt = Infinity;
       for (let i = 0; i < CONSTANTS.WINDOW; i++) if (ring[i]! < rtt) rtt = ring[i]!;
-      if (Number.isFinite(rtt) && svc > 0) cap = Math.max(1, Math.min(dmax, Math.ceil(rtt / svc) + 1));
+      if (Number.isFinite(rtt) && svc > 0) cap = Math.max(minCap, 1, Math.min(dmax, Math.ceil(rtt / svc) + 1));
     },
   };
 };

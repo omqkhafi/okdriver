@@ -20,7 +20,7 @@ export function chosenVariant(): string {
   return JSON.parse(readFileSync(f, 'utf8')).variant as string;
 }
 interface Arm { label: string; config: string }
-interface PlanCell { cell: Cell; arms: Arm[]; fracs: number[]; fastTarget?: number; runs?: number; pauseMs?: number; tstarFrom?: string }
+interface PlanCell { noClosed?: boolean; cell: Cell; arms: Arm[]; fracs: number[]; fastTarget?: number; runs?: number; pauseMs?: number; tstarFrom?: string }
 const arms = (label: string, configs: string[]): Arm[] => configs.map((config) => ({ label, config }));
 export const PLANS: Record<string, PlanCell[]> = {
   // machine check (protocol.json "machine"): the two reference configs, closed loop only, 3 runs, on the five cells of s2
@@ -37,6 +37,11 @@ export const planCells = (plan: string): PlanCell[] | undefined => {
   if (plan === 's3') return poolerCells.map((cell) => ({ cell, arms: arms('s3', ['rtt-aware', chosenVariant()]), fracs: [0.5, 0.8] }));
   // count check (as FS-05b s3q): closed loop only, the proxy's Sync and ReadyForQuery counts against PostgreSQL's commit counter; pauses so that the 250 ms samples bracket each run
   if (plan === 's3q') return (['loopT', 'd20'] as const).map((rtt) => ({ cell: c(rtt, 'm0-fast', 'standalone', true), arms: arms('s3q', ['rtt-aware', chosenVariant()]), fracs: [], runs: 3, pauseMs: 2500 }));
+  // attribution after the s3 traces were read (post hoc, outside protocol.json and the rule; predictions in results/s3x-predictions.json, committed before the first run): the cells and load points
+  // where rtt-aware showed p99.9 above 400 ms behind PgBouncer, at the open rates of plan s3 (T* from s3), no closed-loop runs. fixed:3 imposes the depth rtt-aware settled at, fixed:16 and the
+  // floored policy lift it.
+  if (plan === 's3x') return [{ cell: c('loop', 'm0-fast', 'standalone', true), arms: arms('s3x', ['rtt-aware', 'fixed:3', 'fixed:16', 'rtt-aware:128:min16']), fracs: [0.8], tstarFrom: 's3', noClosed: true },
+    { cell: c('loopT', 'm0-fast', 'standalone', true), arms: arms('s3x', ['rtt-aware', 'fixed:3', 'fixed:16', 'rtt-aware:128:min16']), fracs: [0.5, 0.8], tstarFrom: 's3', noClosed: true }];
   return PLANS[plan];
 };
 
@@ -61,13 +66,13 @@ function limitMs(spec: RunSpec): number {
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export async function runPlan(plan: string, filter?: string): Promise<void> {
-  const cells = plan === 'correct' ? [] : planCells(plan); if (!cells) throw new Error(`plans: ${Object.keys(PLANS).join(', ')}, s3, s3q, correct`);
+  const cells = plan === 'correct' ? [] : planCells(plan); if (!cells) throw new Error(`plans: ${Object.keys(PLANS).join(', ')}, s3, s3x, s3q, correct`);
   const frozen = checkFreeze(); console.log(`freeze ok: rules ${frozen.rulesSha256.slice(0, 12)}, protocol ${frozen.protocolSha256.slice(0, 12)}, frozen at ${frozen.frozenAt}`);
   const file = RAW + `${plan}.jsonl`;
   const lines = loadLines(file);
   loadProxyConfig();
   const need = new Set(plan === 'correct' ? ['d20'] : cells.filter((p) => p.cell.rtt !== 'loop').map((p) => p.cell.rtt as string));
-  const traced = plan === 's3'; // the depth trace of the proxy, plans behind PgBouncer only (s2 runs the proxy as FS-05b did)
+  const traced = plan === 's3' || plan === 's3x'; // the depth trace of the proxy, plans behind PgBouncer only (s2 runs the proxy as FS-05b did)
   startProxies([...need], traced);
   process.on('exit', stopProxies);
   await sleep(1500);
@@ -100,7 +105,7 @@ export async function runPlan(plan: string, filter?: string): Promise<void> {
     const med: number[] = [];
     pause = pc.pauseMs ?? 0;
     const N = pc.runs ?? 5;
-    for (let run = 0; run < N; run++) for (const a of pc.arms) await exec({ cell: pc.cell, config: a.config, label: a.label, load: { kind: 'closed', n: 2048 }, run, trace: traced });
+    if (!pc.noClosed) for (let run = 0; run < N; run++) for (const a of pc.arms) await exec({ cell: pc.cell, config: a.config, label: a.label, load: { kind: 'closed', n: 2048 }, run, trace: traced });
     for (const a of pc.arms) { const t = agg(Array.from({ length: N }, (_, i) => lines.get(runKey({ cell: pc.cell, config: a.config, label: a.label, load: { kind: 'closed', n: 2048 }, run: i }))?.find((x) => x.ok)?.thr ?? NaN)).med; if (Number.isFinite(t)) med.push(t); }
     let tstar = Math.max(...med);
     if (pc.tstarFrom) { const ls = loadLines(RAW + `${pc.tstarFrom}.jsonl`); const m = new Map<string, number[]>(); for (const [, att] of ls) { const r = att.find((x) => x.ok); if (r && cellId(r.spec.cell) === cellId(pc.cell) && r.spec.load.kind === 'closed') (m.get(r.spec.config) ?? m.set(r.spec.config, []).get(r.spec.config)!).push(r.thr); } tstar = Math.max(...[...m.values()].map((v) => agg(v).med)); }
