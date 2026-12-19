@@ -136,3 +136,6 @@ containers pinned by digest. Nothing was re-run for this ADR.
 
 ## Basis
 FS-17 "Proposed decision" table, `research/fs-17/README.md`; ADR 014 and 034; constitution principle 6.
+
+## Note (2026-12-19)
+ADR 057 defines the API that this ADR leaves to the contract tasks (`CommitOutcomeUnknownError` with a resolver token, and `pool.resolveOutcome`) and adds HTTP and WebSocket transport rows to the FS-17 follow-up. The decisions above are not rewritten.

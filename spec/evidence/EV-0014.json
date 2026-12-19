@@ -1,0 +1,17 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0014",
+  "claim": "A consumer report states that, with two processes behind PgBouncer, a wrong DELETE removed 7 of 8 rows.",
+  "subject": "Two processes behind PgBouncer, statements named from per-process counters (consumer report)",
+  "observed": {},
+  "source": {
+    "text": "Consumer report of the sibling projects OKE and OKModel, December 2026 (spec/needs/2026-12-sibling-backlog.md)"
+  },
+  "how_checked": "Not checked in this repository. The figure is the reporter's; no reproduction was run for ADR 057.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
