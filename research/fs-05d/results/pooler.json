@@ -1,0 +1,585 @@
+{
+ "poolSize": 2,
+ "s3": {
+  "loop|m0-fast|standalone|on rtt-aware:256:floor16 closed2048": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 7,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    3929,
+    3841,
+    4003,
+    3897,
+    3810
+   ],
+   "p999PerRunMs": [
+    18.9,
+    2375.8,
+    3890.6,
+    2159,
+    1599.1
+   ],
+   "maxwaitMedianMs": 3897,
+   "maxwaitMaxMs": 4003,
+   "p999MedianMs": 2159
+  },
+  "loop|m0-fast|standalone|on rtt-aware:256 closed2048": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 6,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    3883,
+    3795,
+    3945,
+    3853,
+    3762
+   ],
+   "p999PerRunMs": [
+    11.6,
+    3061.7,
+    15.9,
+    3438.6,
+    1400.6
+   ],
+   "maxwaitMedianMs": 3853,
+   "maxwaitMaxMs": 3945,
+   "p999MedianMs": 1400.6
+  },
+  "loop|m0-fast|standalone|on rtt-aware:256:floor16 open0.5": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 6,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    2,
+    1,
+    3,
+    26,
+    14
+   ],
+   "p999PerRunMs": [
+    11.8,
+    5.2,
+    7.9,
+    74.3,
+    10.7
+   ],
+   "maxwaitMedianMs": 3,
+   "maxwaitMaxMs": 26,
+   "p999MedianMs": 10.7
+  },
+  "loop|m0-fast|standalone|on rtt-aware:256 open0.5": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 6,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    1,
+    1,
+    1,
+    2,
+    2
+   ],
+   "p999PerRunMs": [
+    553.6,
+    443.7,
+    562.5,
+    538.1,
+    450.5
+   ],
+   "maxwaitMedianMs": 1,
+   "maxwaitMaxMs": 2,
+   "p999MedianMs": 538.1
+  },
+  "loop|m0-fast|standalone|on rtt-aware:256:floor16 open0.8": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 6,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    1718,
+    234,
+    316,
+    217,
+    133
+   ],
+   "p999PerRunMs": [
+    619.7,
+    88.2,
+    381.4,
+    221.5,
+    59.3
+   ],
+   "maxwaitMedianMs": 234,
+   "maxwaitMaxMs": 1718,
+   "p999MedianMs": 221.5
+  },
+  "loop|m0-fast|standalone|on rtt-aware:256 open0.8": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 6,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    183,
+    56,
+    100,
+    42,
+    36
+   ],
+   "p999PerRunMs": [
+    1246.8,
+    109.7,
+    129.1,
+    135.3,
+    77.2
+   ],
+   "maxwaitMedianMs": 56,
+   "maxwaitMaxMs": 183,
+   "p999MedianMs": 129.1
+  },
+  "loopT|m0-fast|standalone|on rtt-aware:256:floor16 closed2048": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 7,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    3457,
+    1971,
+    3854,
+    4004,
+    3896
+   ],
+   "p999PerRunMs": [
+    11.3,
+    2029.9,
+    3347.4,
+    3211,
+    8.5
+   ],
+   "maxwaitMedianMs": 3854,
+   "maxwaitMaxMs": 4004,
+   "p999MedianMs": 2029.9
+  },
+  "loopT|m0-fast|standalone|on rtt-aware:256 closed2048": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 6,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    2263,
+    3909,
+    2052,
+    3952,
+    3842
+   ],
+   "p999PerRunMs": [
+    516.6,
+    3832,
+    1797.9,
+    8.6,
+    2619.6
+   ],
+   "maxwaitMedianMs": 3842,
+   "maxwaitMaxMs": 3952,
+   "p999MedianMs": 1797.9
+  },
+  "loopT|m0-fast|standalone|on rtt-aware:256:floor16 open0.5": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 6,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    3,
+    1,
+    1,
+    1,
+    1
+   ],
+   "p999PerRunMs": [
+    9,
+    13.4,
+    7.3,
+    6.5,
+    8
+   ],
+   "maxwaitMedianMs": 1,
+   "maxwaitMaxMs": 3,
+   "p999MedianMs": 8
+  },
+  "loopT|m0-fast|standalone|on rtt-aware:256 open0.5": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 6,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    1,
+    1,
+    1,
+    0,
+    1
+   ],
+   "p999PerRunMs": [
+    767.9,
+    517.1,
+    590.4,
+    587.8,
+    371.7
+   ],
+   "maxwaitMedianMs": 1,
+   "maxwaitMaxMs": 1,
+   "p999MedianMs": 587.8
+  },
+  "loopT|m0-fast|standalone|on rtt-aware:256:floor16 open0.8": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 6,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    14,
+    1121,
+    92,
+    6,
+    8
+   ],
+   "p999PerRunMs": [
+    16.7,
+    928.5,
+    134.3,
+    19.8,
+    37.5
+   ],
+   "maxwaitMedianMs": 14,
+   "maxwaitMaxMs": 1121,
+   "p999MedianMs": 37.5
+  },
+  "loopT|m0-fast|standalone|on rtt-aware:256 open0.8": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 6,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    29,
+    1,
+    35,
+    1,
+    2
+   ],
+   "p999PerRunMs": [
+    330.1,
+    1076.6,
+    412.4,
+    1307.4,
+    351
+   ],
+   "maxwaitMedianMs": 2,
+   "maxwaitMaxMs": 35,
+   "p999MedianMs": 412.4
+  },
+  "d20|m0-fast|standalone|on rtt-aware:256:floor16 closed2048": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 3,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    8,
+    6,
+    6,
+    8,
+    8
+   ],
+   "p999PerRunMs": [
+    43.8,
+    35.1,
+    32.6,
+    35.3,
+    32.7
+   ],
+   "maxwaitMedianMs": 8,
+   "maxwaitMaxMs": 8,
+   "p999MedianMs": 35.1
+  },
+  "d20|m0-fast|standalone|on rtt-aware:256 closed2048": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 4,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    9,
+    7,
+    8,
+    8,
+    7
+   ],
+   "p999PerRunMs": [
+    37.8,
+    29.6,
+    38.9,
+    35.5,
+    40
+   ],
+   "maxwaitMedianMs": 8,
+   "maxwaitMaxMs": 9,
+   "p999MedianMs": 37.8
+  },
+  "d20|m0-fast|standalone|on rtt-aware:256:floor16 open0.5": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 6,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    1,
+    1,
+    6,
+    4,
+    2
+   ],
+   "p999PerRunMs": [
+    28.5,
+    30.5,
+    34,
+    31,
+    28.3
+   ],
+   "maxwaitMedianMs": 2,
+   "maxwaitMaxMs": 6,
+   "p999MedianMs": 30.5
+  },
+  "d20|m0-fast|standalone|on rtt-aware:256 open0.5": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 6,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    2,
+    3,
+    2,
+    3,
+    3
+   ],
+   "p999PerRunMs": [
+    29.9,
+    33.8,
+    31.3,
+    34.3,
+    33.1
+   ],
+   "maxwaitMedianMs": 3,
+   "maxwaitMaxMs": 3,
+   "p999MedianMs": 33.1
+  },
+  "d20|m0-fast|standalone|on rtt-aware:256:floor16 open0.8": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 6,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    13,
+    5,
+    10,
+    6,
+    4
+   ],
+   "p999PerRunMs": [
+    39.5,
+    32.2,
+    30.9,
+    30.4,
+    44.6
+   ],
+   "maxwaitMedianMs": 6,
+   "maxwaitMaxMs": 13,
+   "p999MedianMs": 32.2
+  },
+  "d20|m0-fast|standalone|on rtt-aware:256 open0.8": {
+   "runs": 5,
+   "finished": 5,
+   "serverConnsMax": 2,
+   "clWaitingMax": 6,
+   "defects": 0,
+   "maxwaitPerRunMs": [
+    8,
+    5,
+    7,
+    5,
+    6
+   ],
+   "p999PerRunMs": [
+    50.2,
+    32.3,
+    31.6,
+    34,
+    35.8
+   ],
+   "maxwaitMedianMs": 6,
+   "maxwaitMaxMs": 8,
+   "p999MedianMs": 34
+  }
+ },
+ "logs": {
+  "lines": 3568,
+  "byLevel": {
+   "LOG": 3568
+  },
+  "serverConnectionsClosed": 1778,
+  "closedWithinOneSecondOfARunEnd": 1778,
+  "closedMidRun": 0,
+  "midRunByConfig": {},
+  "midRunExamples": [],
+  "serverConnectionsOpened": 340,
+  "nonLogLines": []
+ },
+ "queryCount": [
+  {
+   "run": "loopT|m0-fast|standalone|on rtt-aware:256:floor16 #0",
+   "sent": 313716,
+   "delivered": 311686,
+   "inFlightAtEnd": 2030,
+   "poolerQueryCounter": 40,
+   "poolerXactCounter": 40
+  },
+  {
+   "run": "loopT|m0-fast|standalone|on rtt-aware:256 #0",
+   "sent": 317400,
+   "delivered": 315466,
+   "inFlightAtEnd": 1934,
+   "poolerQueryCounter": 32,
+   "poolerXactCounter": 32
+  },
+  {
+   "run": "loopT|m0-fast|standalone|on rtt-aware:256:floor16 #1",
+   "sent": 347298,
+   "delivered": 345374,
+   "inFlightAtEnd": 1924,
+   "poolerQueryCounter": 10,
+   "poolerXactCounter": 10
+  },
+  {
+   "run": "loopT|m0-fast|standalone|on rtt-aware:256 #1",
+   "sent": 330857,
+   "delivered": 329008,
+   "inFlightAtEnd": 1849,
+   "poolerQueryCounter": 13,
+   "poolerXactCounter": 13
+  },
+  {
+   "run": "loopT|m0-fast|standalone|on rtt-aware:256:floor16 #2",
+   "sent": 333182,
+   "delivered": 331204,
+   "inFlightAtEnd": 1978,
+   "poolerQueryCounter": 8,
+   "poolerXactCounter": 8
+  },
+  {
+   "run": "loopT|m0-fast|standalone|on rtt-aware:256 #2",
+   "sent": 330834,
+   "delivered": 328964,
+   "inFlightAtEnd": 1870,
+   "poolerQueryCounter": 17,
+   "poolerXactCounter": 17
+  },
+  {
+   "run": "d20|m0-fast|standalone|on rtt-aware:256:floor16 #0",
+   "sent": 322304,
+   "delivered": 320256,
+   "inFlightAtEnd": 2048,
+   "poolerQueryCounter": 1343,
+   "poolerXactCounter": 1343
+  },
+  {
+   "run": "d20|m0-fast|standalone|on rtt-aware:256 #0",
+   "sent": 315041,
+   "delivered": 312993,
+   "inFlightAtEnd": 2048,
+   "poolerQueryCounter": 1286,
+   "poolerXactCounter": 1286
+  },
+  {
+   "run": "d20|m0-fast|standalone|on rtt-aware:256:floor16 #1",
+   "sent": 299159,
+   "delivered": 297115,
+   "inFlightAtEnd": 2044,
+   "poolerQueryCounter": 1179,
+   "poolerXactCounter": 1179
+  },
+  {
+   "run": "d20|m0-fast|standalone|on rtt-aware:256 #1",
+   "sent": 327591,
+   "delivered": 325543,
+   "inFlightAtEnd": 2048,
+   "poolerQueryCounter": 1304,
+   "poolerXactCounter": 1304
+  },
+  {
+   "run": "d20|m0-fast|standalone|on rtt-aware:256:floor16 #2",
+   "sent": 320270,
+   "delivered": 318222,
+   "inFlightAtEnd": 2048,
+   "poolerQueryCounter": 1300,
+   "poolerXactCounter": 1300
+  },
+  {
+   "run": "d20|m0-fast|standalone|on rtt-aware:256 #2",
+   "sent": 313982,
+   "delivered": 311934,
+   "inFlightAtEnd": 2048,
+   "poolerQueryCounter": 1258,
+   "poolerXactCounter": 1258
+  }
+ ],
+ "samplerErrors": 0,
+ "samples": 1765,
+ "serverCount": {
+  "sent": 3871634,
+  "delivered": 3847765,
+  "postgresCommits": 3861816,
+  "slack": 10,
+  "ok": true
+ },
+ "perConfig": {
+  "rtt-aware:256:floor16": {
+   "runs": 45,
+   "finished": 45,
+   "deliveryDefects": 0,
+   "serverConnectionsMax": 2,
+   "midRunServerConnectionCloses": 0,
+   "longestClientQueueWaitMs": {
+    "medianOfRuns": 8,
+    "max": 4004
+   }
+  },
+  "rtt-aware:256": {
+   "runs": 45,
+   "finished": 45,
+   "deliveryDefects": 0,
+   "serverConnectionsMax": 2,
+   "midRunServerConnectionCloses": 0,
+   "longestClientQueueWaitMs": {
+    "medianOfRuns": 7,
+    "max": 3952
+   }
+  }
+ },
+ "logErrors": {
+  "nonLogLines": 0,
+  "samplerErrors": 0
+ }
+}
