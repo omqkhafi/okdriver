@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not part of this repository. The files in this folder are the record of decisions from PR #6 on, and roadmap section 19 is a snapshot as of Revision 2. The next ADR is 058. Name files `NNN-short-title.md`.
+ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not part of this repository. The files in this folder are the record of decisions from PR #6 on, and roadmap section 19 is a snapshot as of Revision 2. The next ADR is 059. Name files `NNN-short-title.md`.
 
 ## Index
 
@@ -63,6 +63,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [055](055-evidence-registry-format-and-citation-check.md) | Evidence Registry: one JSON record per decision-bearing claim, a `[V EV-NNNN]` citation, and a check under `bun test` | Accepted |
 | [056](056-type-budget-for-generated-query-types.md) | Type budget for the generated query types: a steady-state gate and a first-use gate, formulation B, TypeScript 7 as the measured and supported line | Accepted |
 | [057](057-sibling-project-needs-enter-scope.md) | Sibling project needs (OKE, OKModel) enter scope: no wrong result or silent data loss behind any pooler or transport | Accepted |
+| [058](058-cross-caller-sharing-depth-policy-named-statements.md) | Cross-caller sharing on by default, the depth policy per endpoint kind, and named statements as a direct-connection opt-in | Accepted |
 
 ## Template
 

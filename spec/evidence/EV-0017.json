@@ -1,0 +1,18 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0017",
+  "claim": "In FS-05d, rtt-aware:256 with a depth floor of 16 is outcome (b) under the frozen rule: no new direct miss against rtt-aware:256, and the 400 ms pooler line passes in all 6 open-loop units behind PgBouncer 1.26.1 (rtt-aware:256 fails it in 3 of 6). Its misses are closed-loop throughput at 4.89 ms (12.7% below fixed:256, run ranges overlapping) and, at loopback next to sleepers, p99.9 and slow p99. Under FS-05c's floors the same data read outcome (c).",
+  "subject": "FS-05d frozen verdict for rtt-aware:256:floor16, direct and behind PgBouncer",
+  "observed": {},
+  "source": {
+    "text": "FS-05d frozen verdict for rtt-aware:256:floor16, direct and behind PgBouncer (research/fs-05d/README.md)",
+    "repo_path": "research/fs-05d/README.md"
+  },
+  "how_checked": "Not re-run here. The FS-05d README (findings 1 to 5) states the result, computed from the rule and protocol it froze before any recorded run, on this study's re-measured noise floors.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

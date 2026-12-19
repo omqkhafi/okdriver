@@ -1,0 +1,18 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0021",
+  "claim": "In FS-20, a driver-owned name made of a random per-connection prefix and a hash of the SQL text and parameter OIDs gave 0 wrong rows in the reads-and-DELETE workload (243,600 operations in the W, A and RT cells on 10 targets), where the per-process counter gave wrong rows on PgBouncer with tracking off, PgDog disabled and Supavisor default.",
+  "subject": "FS-20 statement naming schemes on a direct connection and behind poolers",
+  "observed": {},
+  "source": {
+    "text": "FS-20 statement naming schemes on a direct connection and behind poolers (research/fs-20/README.md)",
+    "repo_path": "research/fs-20/README.md"
+  },
+  "how_checked": "Not re-run here. The FS-20 README (findings 3 and 4) states the result.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

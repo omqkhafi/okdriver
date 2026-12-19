@@ -1,0 +1,18 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0018",
+  "claim": "In FS-05d, behind PgBouncer 1.26.1 in transaction mode with a pool of 2, a depth floor does not change closed-loop starvation: one connection waits 2.0 to 4.0 s holding 256 statements in every closed-loop run, with the floor and without it.",
+  "subject": "FS-05d closed-loop starvation behind PgBouncer",
+  "observed": {},
+  "source": {
+    "text": "FS-05d closed-loop starvation behind PgBouncer (research/fs-05d/README.md)",
+    "repo_path": "research/fs-05d/README.md"
+  },
+  "how_checked": "Not re-run here. The FS-05d README (finding 6) states the result for 10 closed-loop runs.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

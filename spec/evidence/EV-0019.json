@@ -1,0 +1,18 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0019",
+  "claim": "In FS-05b, behind PgBouncer 1.26.1 at loopback, the longest wait of a client in the pooler's queue grows with depth: 1 ms for control, 218 ms for fixed:16 and 3.3 s (median per closed-loop run) for fixed:128.",
+  "subject": "FS-05b client wait behind PgBouncer by depth limit",
+  "observed": {},
+  "source": {
+    "text": "FS-05b client wait behind PgBouncer by depth limit (research/fs-05b/README.md)",
+    "repo_path": "research/fs-05b/README.md"
+  },
+  "how_checked": "Not re-run here. The FS-05b README (finding 5) states the result.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
