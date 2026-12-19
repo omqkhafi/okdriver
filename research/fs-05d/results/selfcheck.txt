@@ -1,0 +1,13 @@
+ok   encoder bytes equal FS-06 wire.ts for kind 0 uid 7 arg 42
+ok   encoder bytes equal FS-06 wire.ts for kind 0 uid 123456 arg 99999
+ok   encoder bytes equal FS-06 wire.ts for kind 1 uid 1 arg 5
+ok   encoder bytes equal FS-06 wire.ts for kind 2 uid 99 arg 275000
+ok   encoder bytes equal FS-06 wire.ts for kind 3 uid 10 arg 0
+ok   5 results for 5 statements in one write (got 5)
+ok   kind 0 uid 1: uid 1 v 16 expected 16
+ok   kind 1 uid 2: uid 2 v 5 expected 5
+ok   kind 2 uid 3: uid 3 v 1000 expected 1000
+ok   error statement returns 22012 (got 22012)
+ok   kind 0 uid 5: uid 5 v 232 expected 232
+ok   the statement after the failed one is unaffected (its own Sync)
+ok   delivery check counts a swapped pair (mismatches 2)

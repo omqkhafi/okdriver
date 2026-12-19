@@ -1,0 +1,10 @@
+{
+ "note": "what this machine is; FS-05c recorded the same fields; the kernel build differs from FS-05c (6.18.44-fc-v2836) and the machine check failed",
+ "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+ "vcpus": 4,
+ "memKiB": 16473124,
+ "kernel": "6.18.44-fc-v3140",
+ "bun": "1.4.4",
+ "docker": "Docker version 29.9.3, build 5457199",
+ "date": "2026-12-19T00:37:24.992Z"
+}
