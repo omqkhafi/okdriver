@@ -1,0 +1,17 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0016",
+  "claim": "A consumer report states that a late cancel request returned SQLSTATE 57014 on the next statement of the same connection.",
+  "subject": "PostgreSQL cancel request that arrives after its statement finished (consumer report)",
+  "observed": {},
+  "source": {
+    "text": "Consumer report of the sibling projects OKE and OKModel, December 2026 (spec/needs/2026-12-sibling-backlog.md)"
+  },
+  "how_checked": "Not checked in this repository. The figure is the reporter's; no reproduction was run for ADR 057.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

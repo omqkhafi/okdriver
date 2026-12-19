@@ -1,0 +1,17 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0015",
+  "claim": "A consumer report states that a PostgreSQL backend grew from 75 MB to 281 MB at 1,600 statement shapes.",
+  "subject": "PostgreSQL backend memory with a growing set of statement shapes (consumer report)",
+  "observed": {},
+  "source": {
+    "text": "Consumer report of the sibling projects OKE and OKModel, December 2026 (spec/needs/2026-12-sibling-backlog.md)"
+  },
+  "how_checked": "Not checked in this repository. The figure is the reporter's; no reproduction was run for ADR 057.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

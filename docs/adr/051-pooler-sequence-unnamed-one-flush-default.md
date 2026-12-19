@@ -129,3 +129,6 @@ is about 40 ms. Nothing was re-run for this ADR.
 
 ## Basis
 FS-06 "Proposed decision" table, `research/fs-06/README.md`; ADR 014, ADR 048 and ADR 049; constitution principles 1 and 5.
+
+## Note (2026-12-19)
+ADR 057 tightens decision 3: an opted-in named statement must fail loudly (26000) and never return another client's rows, with driver-owned names (a random per-connection prefix and a hash of the SQL text) and no name sent to a connection that did not prepare it. Protocol-level prepared statements on PgBouncer 1.21 and later fit as an opt-in. Naming and sharing on poolers that deduplicate by SQL text are decided in ADR 058. The decisions above are not rewritten.
