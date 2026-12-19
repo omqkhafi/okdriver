@@ -1,0 +1,18 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0022",
+  "claim": "In FS-20, PgBouncer 1.26.1 with max_prepared_statements above 0 and PgDog prepared_statements=extended keep one server statement per SQL text, so a client that names the same SQL text under a different setting at parse time can run another client's statement (A2: 18,113 of 36,000 operations wrong on PgBouncer, 18,034 of 36,000 on PgDog), whatever the name scheme; a client Close is not forwarded to the server on those poolers and statements leak behind pass-through poolers.",
+  "subject": "FS-20 pooler deduplication of statements by SQL text, and Close behind poolers",
+  "observed": {},
+  "source": {
+    "text": "FS-20 pooler deduplication of statements by SQL text, and Close behind poolers (research/fs-20/README.md)",
+    "repo_path": "research/fs-20/README.md"
+  },
+  "how_checked": "Not re-run here. The FS-20 README (findings 1, 2 and 10) states the result.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

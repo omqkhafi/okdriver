@@ -1,0 +1,18 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0020",
+  "claim": "In the FS-05d error pass, 1,534 injected statement errors in shared pipelines (loopback and 19.64 ms, standalone and pipeline of 8) were each delivered to their own caller, with 0 defects.",
+  "subject": "FS-05d error-injection pass for rtt-aware:256:floor16",
+  "observed": {},
+  "source": {
+    "text": "FS-05d error-injection pass for rtt-aware:256:floor16 (research/fs-05d/README.md)",
+    "repo_path": "research/fs-05d/README.md"
+  },
+  "how_checked": "Not re-run here. The FS-05d README (finding 9) states the result, which covers statement-level outcomes on plaintext connections only.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
