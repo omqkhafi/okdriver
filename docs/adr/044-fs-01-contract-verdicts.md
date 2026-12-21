@@ -83,3 +83,6 @@ and FS-08 have reported, so this is the study's ADR.
 
 ## Basis
 FS-01 verdict table; roadmap section 4 admission rule; ADR 003, 005, 031, 032, 042.
+
+## Note (2026-12-21)
+Timing results from the overhead ladder and from later benchmarks are report-only; they never block a merge. Contracts stay blocking: correctness, the ADR 056 type budget, package validity and size caps. See `PERF.md`. FS-01b will change the ladder gate from "direct-rung spread at or below 15%" to the width of the confidence interval of the paired difference. Decision 2 and its acceptance condition for P2-T04 are not rewritten here and stay as written until FS-01b reports.
