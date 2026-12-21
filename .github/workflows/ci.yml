@@ -10,6 +10,11 @@
 #          with the fixed compatibilityDate in tests/runtime/workerd.capnp.
 # pack     Packs twice from two copies of the checkout with different file mtimes, requires
 #          byte-identical tarballs, and runs the shared pack check. No install step.
+# perf-report
+#          Report-only (PERF.md). Writes the package size and the runtime dependency count to the
+#          job summary. Never fails on a number. It runs its own single `bun pm pack` because the
+#          pack job's tarballs live on that runner; sharing them would need an artifact step in
+#          the pack job.
 #
 # Every job passes the runtime it asked for in EXPECT_RUNTIME, so a job that landed on the
 # wrong runtime fails instead of passing.
@@ -137,3 +142,20 @@ jobs:
           cmp "$RUNNER_TEMP/pack-a/okdriver.tgz" "$RUNNER_TEMP/pack-b/okdriver.tgz"
       - name: Check the pack
         run: bun .github/scripts/check-pack.mjs "$RUNNER_TEMP/pack-a/okdriver.tgz"
+
+  perf-report:
+    name: perf-report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun --version
+      - name: Write the report to the job summary
+        run: bun tools/perf-report/index.ts
