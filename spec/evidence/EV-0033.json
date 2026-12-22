@@ -1,0 +1,24 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0033",
+  "claim": "Supavisor closes the client's cancel socket before the cancel has reached PostgreSQL, so no client-side fence keeps a late cancel from a later statement or from another client's statement on the shared backend.",
+  "subject": "Supavisor cancel forwarding",
+  "observed": {
+    "version": "2.10.1",
+    "date": "2026-12-22"
+  },
+  "source": {
+    "text": "Supavisor source, lib/supavisor/client_handler.ex and client_handler/cancel.ex (v2.10.1)",
+    "url": "https://github.com/supabase/supavisor/blob/v2.10.1/lib/supavisor/client_handler/cancel.ex",
+    "repo_path": "research/fs-19/README.md"
+  },
+  "how_checked": "The source was read; FS-19 ran it in transaction mode with pool size 1 and default flags: late hits under every variant (F1 1,744 late hits in 3,742 cancels over the deciding cells) and hits on a second client's statements.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "Supavisor"
+  }
+}

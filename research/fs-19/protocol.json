@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "study": "FS-19",
+  "question": "Does a fence after a CancelRequest keep a late cancel from reaching a later statement, per server version and pooler?",
+  "baseCommit": "bc05d16 (origin/main)",
+  "targets": ["direct-pg14", "direct-pg19", "pgbouncer", "supavisor", "pgdog", "odyssey"],
+  "requiredTargets": ["direct-pg14", "direct-pg19", "pgbouncer", "supavisor"],
+  "pooled": "transaction mode, pool size 1, PostgreSQL 19.0 behind, pooler defaults otherwise",
+  "variants": {
+    "F0": "baseline: the next statement is sent as soon as the target's ReadyForQuery arrives",
+    "F1": "wait for the other side to close the cancel socket, then send the next statement",
+    "F2": "F1, then a bare Sync, wait for its ReadyForQuery, then the next statement",
+    "F3": "F1, then an empty simple query, wait for its ReadyForQuery, then the next statement"
+  },
+  "seed": 19,
+  "workers": { "direct": 4, "pooled": 1 },
+  "nextSeconds": 0.03,
+  "cancelDelaysMs": [0, 5, 20],
+  "cancelDelayHop": "client to server when direct, pooler to server when pooled; only CancelRequest connections are delayed",
+  "durationsMs": [0, 2, 10],
+  "offsetBeforeMs": 4,
+  "offsetAfterMs": 0.5,
+  "settleMs": 5,
+  "examplesPerRun": 6,
+  "reach": { "n": 50, "atMs": 100 },
+  "sweep": { "natural": 700, "delayed": 100 },
+  "cross": { "durationMs": 2, "otherSeconds": 0.02, "natural": 500, "delayed": 100 },
+  "tx": { "durationsMs": [2, 10], "n": 60 },
+  "pipeline": { "durationsMs": [2, 10], "n": 150 },
+  "freeze": { "n": 20 },
+  "cost": { "oneWayMs": 10, "durationMs": 30, "midMs": 5, "n": 60 },
+  "cells": {
+    "direct": ["reach", "sweep", "tx", "pipeline", "freeze", "cost"],
+    "pooled": ["reach", "sweep", "cross", "tx", "pipeline", "cost"]
+  },
+  "stepCapMinutes": 15,
+  "repeats": "Each sweep combination sends up to 700 cancels at natural timing and 100 at each forced delay: 2,100 natural and 600 forced per variant and target. The forced delays make the late ordering happen on purpose (the baseline's late count shows how often), so a variant is not judged on chance alone. For the natural runs, 0 late hits in n sent cancels bounds the rate below 3/n at 95% (rule of three): about 0.14% per target and variant for n near 2,100."
+}

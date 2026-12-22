@@ -1,0 +1,24 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0032",
+  "claim": "PgBouncer keeps the client's cancel socket open until the server has closed the forwarded cancel connection, and does not hand the canceled server connection to another client while a cancel for it is outstanding.",
+  "subject": "PgBouncer cancel forwarding",
+  "observed": {
+    "version": "1.26.1",
+    "date": "2026-12-22"
+  },
+  "source": {
+    "text": "PgBouncer source, src/objects.c (accept_cancel_request, forward_cancel_request, release_server)",
+    "url": "https://github.com/pgbouncer/pgbouncer/blob/pgbouncer_1_26_1/src/objects.c",
+    "repo_path": "research/fs-19/README.md"
+  },
+  "how_checked": "The source of the release tarball was read; FS-19 ran it in transaction mode with pool size 1.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "PgBouncer"
+  }
+}

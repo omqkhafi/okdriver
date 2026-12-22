@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "study": "FS-19",
+  "status": "frozen before any recorded run (results/freeze.json). Smoke runs of the harness (--smoke, scaled-down counts, written to the ignored work/) preceded it.",
+  "lateHit": "57014 on any statement after the canceled one (the next statement, the sentinel after it, a ROLLBACK, an unsolicited ErrorResponse, a later trial's target that sent no cancel), or on another client's statement",
+  "notLate": "57014 on the target; 57014 on the fence (counted as absorbed)",
+  "hardLine": "one late hit fails that variant on that target. No noise allowance.",
+  "decidingCells": ["sweep", "cross", "tx", "freeze"],
+  "descriptiveCells": {
+    "reach": "whether a cancel reaches the statement at all",
+    "cost": "latency per cancel",
+    "pipeline": "boundary probe: the next statement is already on the wire, so it is outside every variant, whose precondition is that nothing is dispatched behind the canceled statement. Its result sets that precondition in the proposed decision; it does not fail a variant."
+  },
+  "precondition": "F1, F2 and F3 apply when the canceled statement is the only one dispatched and unanswered on the connection",
+  "passes": "a variant passes a target when every deciding cell run on that target has 0 late hits",
+  "outcomes": {
+    "a": "some variant with at most one fence round trip passes every required target: candidate confirmed",
+    "b": "not (a), and some variant passes both direct targets and fails or cannot hold on named other targets (or passes everywhere only at a higher cost): say where",
+    "c": "every variant has a late hit on a direct target: give the exact sequence"
+  },
+  "preference": "among variants with the same result, the fewest round trips: F1, then F2 and F3"
+}

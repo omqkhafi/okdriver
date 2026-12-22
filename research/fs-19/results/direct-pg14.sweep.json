@@ -1,0 +1,1183 @@
+{
+ "target": "direct-pg14",
+ "cell": "sweep",
+ "serverVersion": "14.25 (Debian 14.25-1.pgdg13+1)",
+ "startedAt": "2026-12-22T20:31:17.522Z",
+ "finishedAt": "2026-12-22T20:33:32.678Z",
+ "protocolSha256": "2e84d904d0a8d49fbd89836480ed0cfa1ef2ff49f403b7fa8dbe2b93e406c887",
+ "rulesSha256": "d7140d3f34a10a57906bef59fbd3dbde2a4750525bb379a47fe002708aeed7e1",
+ "rows": [
+  {
+   "cell": "sweep",
+   "variant": "F0",
+   "cancelDelayMs": 0,
+   "durationMs": 0,
+   "trials": 700,
+   "sent": 261,
+   "notSent": 439,
+   "onTarget": 0,
+   "late": 244,
+   "absorbed": 0,
+   "noEffect": 17,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.06,
+    "max": 0.17
+   },
+   "cancelMs": {
+    "p50": 2.2,
+    "p99": 5.84,
+    "max": 6.06
+   },
+   "medianRtMs": 0.26
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 0,
+   "durationMs": 0,
+   "trials": 700,
+   "sent": 284,
+   "notSent": 416,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 284,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 2.2,
+    "p99": 3.6,
+    "max": 4.22
+   },
+   "cancelMs": {
+    "p50": 2.48,
+    "p99": 4.16,
+    "max": 4.58
+   },
+   "medianRtMs": 0.26
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 0,
+   "durationMs": 0,
+   "trials": 700,
+   "sent": 291,
+   "notSent": 409,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 291,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 2.42,
+    "p99": 4.23,
+    "max": 5.37
+   },
+   "cancelMs": {
+    "p50": 2.42,
+    "p99": 4.1,
+    "max": 4.54
+   },
+   "medianRtMs": 0.26
+  },
+  {
+   "cell": "sweep",
+   "variant": "F3",
+   "cancelDelayMs": 0,
+   "durationMs": 0,
+   "trials": 700,
+   "sent": 265,
+   "notSent": 435,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 265,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 2.33,
+    "p99": 3.76,
+    "max": 4.76
+   },
+   "cancelMs": {
+    "p50": 2.39,
+    "p99": 4.17,
+    "max": 4.82
+   },
+   "medianRtMs": 0.26
+  },
+  {
+   "cell": "sweep",
+   "variant": "F0",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 700,
+   "sent": 577,
+   "notSent": 123,
+   "onTarget": 281,
+   "late": 196,
+   "absorbed": 0,
+   "noEffect": 100,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.02,
+    "p99": 0.07,
+    "max": 0.09
+   },
+   "cancelMs": {
+    "p50": 2.55,
+    "p99": 4.14,
+    "max": 4.59
+   },
+   "medianRtMs": 2.57
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 700,
+   "sent": 584,
+   "notSent": 116,
+   "onTarget": 285,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 299,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.35,
+    "p99": 3.15,
+    "max": 6.02
+   },
+   "cancelMs": {
+    "p50": 2.4,
+    "p99": 4.39,
+    "max": 6.96
+   },
+   "medianRtMs": 2.57
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 700,
+   "sent": 610,
+   "notSent": 90,
+   "onTarget": 297,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 313,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.61,
+    "p99": 3.32,
+    "max": 5.14
+   },
+   "cancelMs": {
+    "p50": 2.47,
+    "p99": 3.46,
+    "max": 5.47
+   },
+   "medianRtMs": 2.57
+  },
+  {
+   "cell": "sweep",
+   "variant": "F3",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 700,
+   "sent": 585,
+   "notSent": 115,
+   "onTarget": 293,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 292,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.58,
+    "p99": 3.16,
+    "max": 4.42
+   },
+   "cancelMs": {
+    "p50": 2.35,
+    "p99": 3.46,
+    "max": 3.9
+   },
+   "medianRtMs": 2.57
+  },
+  {
+   "cell": "sweep",
+   "variant": "F0",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 700,
+   "sent": 599,
+   "notSent": 101,
+   "onTarget": 394,
+   "late": 140,
+   "absorbed": 0,
+   "noEffect": 65,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.05,
+    "max": 0.12
+   },
+   "cancelMs": {
+    "p50": 2.39,
+    "p99": 3.33,
+    "max": 3.89
+   },
+   "medianRtMs": 10.7
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 700,
+   "sent": 598,
+   "notSent": 102,
+   "onTarget": 393,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 205,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.23,
+    "p99": 2.77,
+    "max": 3.92
+   },
+   "cancelMs": {
+    "p50": 2.52,
+    "p99": 3.81,
+    "max": 4.99
+   },
+   "medianRtMs": 10.7
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 700,
+   "sent": 593,
+   "notSent": 107,
+   "onTarget": 383,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 210,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.63,
+    "p99": 3.18,
+    "max": 3.66
+   },
+   "cancelMs": {
+    "p50": 2.78,
+    "p99": 4.24,
+    "max": 4.86
+   },
+   "medianRtMs": 10.7
+  },
+  {
+   "cell": "sweep",
+   "variant": "F3",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 700,
+   "sent": 606,
+   "notSent": 94,
+   "onTarget": 374,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 232,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.71,
+    "p99": 3.44,
+    "max": 4.43
+   },
+   "cancelMs": {
+    "p50": 2.81,
+    "p99": 3.76,
+    "max": 4.77
+   },
+   "medianRtMs": 10.7
+  },
+  {
+   "cell": "sweep",
+   "variant": "F0",
+   "cancelDelayMs": 5,
+   "durationMs": 0,
+   "trials": 100,
+   "sent": 52,
+   "notSent": 48,
+   "onTarget": 0,
+   "late": 52,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.02,
+    "max": 0.02
+   },
+   "cancelMs": {
+    "p50": 7.3,
+    "p99": 9.28,
+    "max": 9.28
+   },
+   "medianRtMs": 0.12
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 5,
+   "durationMs": 0,
+   "trials": 100,
+   "sent": 68,
+   "notSent": 32,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 68,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 7.05,
+    "p99": 8.32,
+    "max": 8.32
+   },
+   "cancelMs": {
+    "p50": 7.38,
+    "p99": 8.89,
+    "max": 8.89
+   },
+   "medianRtMs": 0.12
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 5,
+   "durationMs": 0,
+   "trials": 100,
+   "sent": 69,
+   "notSent": 31,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 69,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 7.31,
+    "p99": 8.37,
+    "max": 8.37
+   },
+   "cancelMs": {
+    "p50": 7.32,
+    "p99": 8.36,
+    "max": 8.36
+   },
+   "medianRtMs": 0.12
+  },
+  {
+   "cell": "sweep",
+   "variant": "F3",
+   "cancelDelayMs": 5,
+   "durationMs": 0,
+   "trials": 100,
+   "sent": 52,
+   "notSent": 48,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 52,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 7.3,
+    "p99": 9.65,
+    "max": 9.65
+   },
+   "cancelMs": {
+    "p50": 7.29,
+    "p99": 9.38,
+    "max": 9.38
+   },
+   "medianRtMs": 0.12
+  },
+  {
+   "cell": "sweep",
+   "variant": "F0",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 100,
+   "sent": 83,
+   "notSent": 17,
+   "onTarget": 0,
+   "late": 83,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.03,
+    "max": 0.03
+   },
+   "cancelMs": {
+    "p50": 7.05,
+    "p99": 10.22,
+    "max": 10.22
+   },
+   "medianRtMs": 2.53
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 100,
+   "sent": 85,
+   "notSent": 15,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 85,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 5.83,
+    "p99": 7.38,
+    "max": 7.38
+   },
+   "cancelMs": {
+    "p50": 7.09,
+    "p99": 8.34,
+    "max": 8.34
+   },
+   "medianRtMs": 2.53
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 100,
+   "sent": 87,
+   "notSent": 13,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 87,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 5.93,
+    "p99": 7.71,
+    "max": 7.71
+   },
+   "cancelMs": {
+    "p50": 7.08,
+    "p99": 8.13,
+    "max": 8.13
+   },
+   "medianRtMs": 2.53
+  },
+  {
+   "cell": "sweep",
+   "variant": "F3",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 100,
+   "sent": 88,
+   "notSent": 12,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 88,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 6.09,
+    "p99": 7.98,
+    "max": 7.98
+   },
+   "cancelMs": {
+    "p50": 7.13,
+    "p99": 9.55,
+    "max": 9.55
+   },
+   "medianRtMs": 2.53
+  },
+  {
+   "cell": "sweep",
+   "variant": "F0",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 88,
+   "notSent": 12,
+   "onTarget": 0,
+   "late": 88,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.04,
+    "max": 0.04
+   },
+   "cancelMs": {
+    "p50": 7.03,
+    "p99": 8.79,
+    "max": 8.79
+   },
+   "medianRtMs": 10.82
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 82,
+   "notSent": 18,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 82,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 5.26,
+    "p99": 7.67,
+    "max": 7.67
+   },
+   "cancelMs": {
+    "p50": 7.17,
+    "p99": 8.52,
+    "max": 8.52
+   },
+   "medianRtMs": 10.82
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 77,
+   "notSent": 23,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 77,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 6.31,
+    "p99": 7.62,
+    "max": 7.62
+   },
+   "cancelMs": {
+    "p50": 7.27,
+    "p99": 8.77,
+    "max": 8.77
+   },
+   "medianRtMs": 10.82
+  },
+  {
+   "cell": "sweep",
+   "variant": "F3",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 85,
+   "notSent": 15,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 85,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 5.9,
+    "p99": 7.79,
+    "max": 7.79
+   },
+   "cancelMs": {
+    "p50": 7.28,
+    "p99": 8.09,
+    "max": 8.09
+   },
+   "medianRtMs": 10.82
+  },
+  {
+   "cell": "sweep",
+   "variant": "F0",
+   "cancelDelayMs": 20,
+   "durationMs": 0,
+   "trials": 100,
+   "sent": 68,
+   "notSent": 32,
+   "onTarget": 0,
+   "late": 68,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.03,
+    "max": 0.03
+   },
+   "cancelMs": {
+    "p50": 22.4,
+    "p99": 23.84,
+    "max": 23.84
+   },
+   "medianRtMs": 0.12
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 20,
+   "durationMs": 0,
+   "trials": 100,
+   "sent": 71,
+   "notSent": 29,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 71,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 22.09,
+    "p99": 22.88,
+    "max": 22.88
+   },
+   "cancelMs": {
+    "p50": 22.37,
+    "p99": 23.17,
+    "max": 23.17
+   },
+   "medianRtMs": 0.12
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 20,
+   "durationMs": 0,
+   "trials": 100,
+   "sent": 85,
+   "notSent": 15,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 85,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 22.6,
+    "p99": 24.1,
+    "max": 24.1
+   },
+   "cancelMs": {
+    "p50": 22.49,
+    "p99": 24.11,
+    "max": 24.11
+   },
+   "medianRtMs": 0.12
+  },
+  {
+   "cell": "sweep",
+   "variant": "F3",
+   "cancelDelayMs": 20,
+   "durationMs": 0,
+   "trials": 100,
+   "sent": 57,
+   "notSent": 43,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 57,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 22.51,
+    "p99": 23.53,
+    "max": 23.53
+   },
+   "cancelMs": {
+    "p50": 22.47,
+    "p99": 24.3,
+    "max": 24.3
+   },
+   "medianRtMs": 0.12
+  },
+  {
+   "cell": "sweep",
+   "variant": "F0",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 100,
+   "sent": 79,
+   "notSent": 21,
+   "onTarget": 0,
+   "late": 79,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.04,
+    "max": 0.04
+   },
+   "cancelMs": {
+    "p50": 22.47,
+    "p99": 24.18,
+    "max": 24.18
+   },
+   "medianRtMs": 2.72
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 100,
+   "sent": 83,
+   "notSent": 17,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 83,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 21.23,
+    "p99": 23.39,
+    "max": 23.39
+   },
+   "cancelMs": {
+    "p50": 22.56,
+    "p99": 24.4,
+    "max": 24.4
+   },
+   "medianRtMs": 2.72
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 100,
+   "sent": 82,
+   "notSent": 18,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 82,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 21.5,
+    "p99": 22.9,
+    "max": 22.9
+   },
+   "cancelMs": {
+    "p50": 22.48,
+    "p99": 23.12,
+    "max": 23.12
+   },
+   "medianRtMs": 2.72
+  },
+  {
+   "cell": "sweep",
+   "variant": "F3",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 100,
+   "sent": 81,
+   "notSent": 19,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 81,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 21.63,
+    "p99": 24.36,
+    "max": 24.36
+   },
+   "cancelMs": {
+    "p50": 22.5,
+    "p99": 24.94,
+    "max": 24.94
+   },
+   "medianRtMs": 2.72
+  },
+  {
+   "cell": "sweep",
+   "variant": "F0",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 87,
+   "notSent": 13,
+   "onTarget": 0,
+   "late": 87,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.03,
+    "max": 0.03
+   },
+   "cancelMs": {
+    "p50": 22.47,
+    "p99": 23.58,
+    "max": 23.58
+   },
+   "medianRtMs": 10.76
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 87,
+   "notSent": 13,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 87,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 20.59,
+    "p99": 22.71,
+    "max": 22.71
+   },
+   "cancelMs": {
+    "p50": 22.46,
+    "p99": 23.09,
+    "max": 23.09
+   },
+   "medianRtMs": 10.76
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 86,
+   "notSent": 14,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 86,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 20.85,
+    "p99": 23.22,
+    "max": 23.22
+   },
+   "cancelMs": {
+    "p50": 22.58,
+    "p99": 24.95,
+    "max": 24.95
+   },
+   "medianRtMs": 10.76
+  },
+  {
+   "cell": "sweep",
+   "variant": "F3",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 86,
+   "notSent": 14,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 86,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 20.87,
+    "p99": 22.73,
+    "max": 22.73
+   },
+   "cancelMs": {
+    "p50": 22.52,
+    "p99": 23.34,
+    "max": 23.34
+   },
+   "medianRtMs": 10.76
+  }
+ ],
+ "examples": [
+  {
+   "variant": "F0",
+   "sql": "select 1",
+   "offsetMs": 0.3439124712720513,
+   "cancelDelayMs": 0,
+   "events": [
+    "0.68 cancel sent",
+    "2.79 target Z ok status=I",
+    "2.82 next sent",
+    "6.38 next Z 57014 status=I",
+    "6.44 sentinel sent",
+    "6.52 cancel socket closed",
+    "37.59 sentinel Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 1.696044921875,
+     "forwarded": 1.712890625,
+     "senderClosed": 6.668212890625,
+     "serverClosed": 4.96923828125
+    },
+    {
+     "received": 1.72607421875,
+     "forwarded": 1.739990234375,
+     "senderClosed": 7.192138671875,
+     "serverClosed": 5.874755859375
+    },
+    {
+     "received": 1.768310546875,
+     "forwarded": 1.785400390625,
+     "senderClosed": 7.005615234375,
+     "serverClosed": 5.76953125
+    },
+    {
+     "received": 1.790283203125,
+     "forwarded": 1.796875,
+     "senderClosed": 7.252685546875,
+     "serverClosed": 6.117919921875
+    }
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "select 1",
+   "offsetMs": 0.04449360662139952,
+   "cancelDelayMs": 0,
+   "events": [
+    "0.52 cancel sent",
+    "2.51 target Z ok status=I",
+    "2.59 next sent",
+    "6.43 cancel socket closed",
+    "6.60 next Z 57014 status=I",
+    "6.72 sentinel sent",
+    "38.50 sentinel Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 2.068603515625,
+     "forwarded": 2.08544921875,
+     "senderClosed": 7.040771484375,
+     "serverClosed": 5.341796875
+    },
+    {
+     "received": 2.0986328125,
+     "forwarded": 2.112548828125,
+     "senderClosed": 7.564697265625,
+     "serverClosed": 6.247314453125
+    },
+    {
+     "received": 2.140869140625,
+     "forwarded": 2.157958984375,
+     "senderClosed": 7.378173828125,
+     "serverClosed": 6.14208984375
+    },
+    {
+     "received": 2.162841796875,
+     "forwarded": 2.16943359375,
+     "senderClosed": 7.625244140625,
+     "serverClosed": 6.490478515625
+    }
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "select 1",
+   "offsetMs": 0.24843505350872874,
+   "cancelDelayMs": 0,
+   "events": [
+    "0.62 cancel sent",
+    "1.97 target Z ok status=I",
+    "2.20 next sent",
+    "6.69 cancel socket closed",
+    "6.70 next Z 57014 status=I",
+    "6.73 sentinel sent",
+    "38.40 sentinel Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 1.8115234375,
+     "forwarded": 1.828369140625,
+     "senderClosed": 6.78369140625,
+     "serverClosed": 5.084716796875
+    },
+    {
+     "received": 1.841552734375,
+     "forwarded": 1.85546875,
+     "senderClosed": 7.3076171875,
+     "serverClosed": 5.990234375
+    },
+    {
+     "received": 1.8837890625,
+     "forwarded": 1.90087890625,
+     "senderClosed": 7.12109375,
+     "serverClosed": 5.885009765625
+    },
+    {
+     "received": 1.90576171875,
+     "forwarded": 1.912353515625,
+     "senderClosed": 7.3681640625,
+     "serverClosed": 6.2333984375
+    }
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "select 1",
+   "offsetMs": 0.7498014903068543,
+   "cancelDelayMs": 0,
+   "events": [
+    "1.10 cancel sent",
+    "2.58 target Z ok status=I",
+    "2.64 next sent",
+    "5.29 next Z 57014 status=I",
+    "5.34 sentinel sent",
+    "5.70 cancel socket closed",
+    "36.05 sentinel Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 2.829833984375,
+     "forwarded": 2.865234375,
+     "senderClosed": 5.58203125,
+     "serverClosed": 4.869140625
+    },
+    {
+     "received": 2.99267578125,
+     "forwarded": 3.00244140625,
+     "senderClosed": 5.719482421875,
+     "serverClosed": 5.463134765625
+    },
+    {
+     "received": 3.005126953125,
+     "forwarded": 3.01123046875,
+     "senderClosed": 5.654296875,
+     "serverClosed": 5.117919921875
+    },
+    {
+     "received": 28.21533203125,
+     "forwarded": 28.27685546875,
+     "senderClosed": 30.35693359375,
+     "serverClosed": 30.1767578125
+    }
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "select 1",
+   "offsetMs": 0.40377057731151583,
+   "cancelDelayMs": 0,
+   "events": [
+    "0.41 cancel sent",
+    "1.16 target Z ok status=I",
+    "1.20 next sent",
+    "1.93 next Z 57014 status=I",
+    "2.00 sentinel sent",
+    "2.96 cancel socket closed",
+    "32.70 sentinel Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 0.84326171875,
+     "forwarded": 0.90478515625,
+     "senderClosed": 2.98486328125,
+     "serverClosed": 2.8046875
+    },
+    {
+     "received": 9.614501953125,
+     "forwarded": 9.622802734375,
+     "senderClosed": 11.857421875,
+     "serverClosed": 11.6455078125
+    }
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "select 1",
+   "offsetMs": 0.4025710494723171,
+   "cancelDelayMs": 0,
+   "events": [
+    "0.40 cancel sent",
+    "1.08 target Z ok status=I",
+    "1.25 next sent",
+    "2.05 next Z 57014 status=I",
+    "2.10 sentinel sent",
+    "2.99 cancel socket closed",
+    "32.84 sentinel Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 0.77001953125,
+     "forwarded": 0.7783203125,
+     "senderClosed": 3.012939453125,
+     "serverClosed": 2.801025390625
+    },
+    {
+     "received": 25.188232421875,
+     "forwarded": 25.195556640625,
+     "senderClosed": 28.548095703125,
+     "serverClosed": 27.822998046875
+    },
+    {
+     "received": 30.50732421875,
+     "forwarded": 30.532470703125,
+     "senderClosed": 32.754150390625,
+     "serverClosed": 32.25830078125
+    },
+    {
+     "received": 31.97021484375,
+     "forwarded": 31.9814453125,
+     "senderClosed": 34.016357421875,
+     "serverClosed": 33.74658203125
+    }
+   ]
+  }
+ ]
+}
