@@ -1,0 +1,22 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0025",
+  "claim": "In SQLite a busy handler is set per connection (PRAGMA busy_timeout sets it), a connection without one gets SQLITE_BUSY immediately on meeting a lock, and a handler is not guaranteed to be invoked.",
+  "subject": "SQLite busy handler",
+  "observed": {
+    "date": "2026-12-22"
+  },
+  "source": {
+    "text": "SQLite C API, sqlite3_busy_handler, and PRAGMA busy_timeout",
+    "url": "https://www.sqlite.org/c3ref/busy_handler.html"
+  },
+  "how_checked": "The busy-handler and pragma pages were fetched and read. Neither they nor the WAL page says that busy_timeout must precede other pragmas. Nothing was run.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "SQLite"
+  }
+}
