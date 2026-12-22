@@ -1,0 +1,31 @@
+{
+  "study": "FS-21",
+  "reference": "SQL arithmetic run by the server on a direct connection (date minus date, extract fields, encode(..,'hex')); integers and hex only, so no session setting shapes it. It is not one of the decoders under test.",
+  "settings": {
+    "DateStyle": ["ISO, MDY", "ISO, DMY", "SQL, DMY", "SQL, MDY", "Postgres, DMY", "Postgres, MDY", "German, DMY", "German, MDY"],
+    "IntervalStyle": ["postgres", "iso_8601", "sql_standard", "postgres_verbose"],
+    "TimeZone": ["UTC", "Asia/Riyadh", "America/New_York", "Asia/Kathmandu"],
+    "bytea_output": ["hex", "escape"]
+  },
+  "profiles": {
+    "selected_19": "baseline (first value of each), each other value alone over the baseline (14), and four mixed profiles",
+    "full_256": "cross product of all values; direct targets, mechanism set only"
+  },
+  "mechanisms": {
+    "set": "the client runs SET after login",
+    "role": "ALTER ROLE SET, fresh pooler, then connect",
+    "database": "ALTER DATABASE SET, fresh pooler, then connect",
+    "handover": "pooled targets only: client A logs in, client B runs SET on the single shared backend, A queries",
+    "recycle": "pooled targets only: A logs in under defaults, ALTER ROLE SET, backends terminated, A queries"
+  },
+  "targets": {
+    "pg19": "PostgreSQL 19.0 direct",
+    "pg14": "PostgreSQL 14 direct",
+    "pgbouncer": "PgBouncer 1.26.1 transaction mode, server pool 1, defaults",
+    "pgbouncer-ignore": "same, ignore_startup_parameters = extra_float_digits,options,bytea_output,datestyle,intervalstyle,timezone and track_extra_parameters empty",
+    "supavisor": "Supavisor 2.10.1 transaction mode, server pool 1, defaults (PostgreSQL 19.0 behind)"
+  },
+  "per_scenario": "One flush with one Sync carries: current_setting of the four GUCs, then the six corpus queries in text, then the six in binary. One backend, one transaction.",
+  "rows_compared": "every corpus row of every type, by id",
+  "cost": "1000-row result per type, captured once from PostgreSQL 19.0 under baseline; decode only; text (strict parser) against binary; 2 warm-up and 15 measured rounds, order alternating; Bun and Node."
+}

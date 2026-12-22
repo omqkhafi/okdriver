@@ -1,0 +1,21 @@
+{
+  "study": "FS-21",
+  "types": { "date": 1082, "timestamp": 1114, "timestamptz": 1184, "interval": 1186, "timetz": 1266, "bytea": 17 },
+  "rules": {
+    "R1": "Bind asks result format 1 (binary) for the six types. No session state is read.",
+    "R2": "Result format 0 (text). Gate = latest ParameterStatus value seen (login and later messages). date, timestamp, timestamptz need DateStyle starting 'ISO, '; interval needs IntervalStyle 'postgres'; a value not reported refuses. timetz and bytea have no reported setting to gate on. A gate miss is a typed refusal. Text that passes goes to a strict parser (ISO date/time, postgres interval, hex bytea) that throws a typed error on any other shape.",
+    "R3": "Startup parameters DateStyle=ISO, IntervalStyle=postgres, bytea_output=hex. Result format 0. Same strict parser, no gate."
+  },
+  "variants_reported_not_candidates": {
+    "R2-login": "R2 with the gate fixed at the login values.",
+    "T0": "Control: text, lenient parser, no gate. It shows the comparator sees wrong values."
+  },
+  "outcomes_per_value": ["ok", "wrong", "refused_gate", "parse_failure", "connection_refused", "server_error"],
+  "hard_line": "Any wrong value under a rule fails that rule on that target and setting. A typed refusal or failure is not a wrong value and is counted separately.",
+  "named_outcomes": {
+    "a": "R1 has zero wrong values, parse failures, refused connections and server errors on every target and setting: propose the six OIDs for ADR 016's list, reason session independence.",
+    "b": "R1 needs named exceptions, or some type needs R2: name each.",
+    "c": "Neither R1 nor R2 reaches zero wrong values somewhere: name the exact case."
+  },
+  "cost": "Decode cost is reported and does not change the outcome."
+}
