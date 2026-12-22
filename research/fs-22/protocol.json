@@ -1,0 +1,50 @@
+{
+  "study": "fs-22",
+  "runtimes": [
+    "bun",
+    "node"
+  ],
+  "engines": [
+    "postgres",
+    "mysql",
+    "mariadb"
+  ],
+  "images": {
+    "postgres": "postgres:19.0",
+    "mysql": "mysql:latest",
+    "mariadb": "mariadb:latest"
+  },
+  "states": {
+    "connect": "fault first, then 3 callers make the pool connect",
+    "idle": "connection idle at the fault; 3 callers arrive 25 s after it",
+    "idle-then-call": "connection idle at the fault; 3 callers arrive 1 s after it",
+    "in-flight": "1 slow statement in flight, 2 waiters",
+    "in-flight-then-call": "1 slow statement in flight at the fault (depth 4); 3 callers arrive 1 s after it and are pipelined onto the same connection",
+    "pipeline": "4 statements in flight (the first slow), 2 waiters (ADR 058)"
+  },
+  "faults": {
+    "drop": "nftables drops every packet of the client-proxy connection in both directions (peer lost, NAT or load-balancer state gone)",
+    "stall": "the proxy keeps the TCP connection open and ACKing and forwards nothing (silent middlebox or hung peer)",
+    "rst": "the proxy resets the client connection",
+    "fin": "the proxy closes the client connection",
+    "kill": "docker kill -s KILL of the server container; the client is connected to the container address, no proxy",
+    "pause": "docker pause of the server container (processes frozen, its kernel still answers TCP); no proxy",
+    "none": "healthy control: no fault, slow statement of 10 s, states idle, in-flight, in-flight-then-call and pipeline"
+  },
+  "slowStatementSeconds": {
+    "fault": 60,
+    "healthy": 10
+  },
+  "mechanisms": {
+    "none": "OS defaults; 'error', 'end' and 'close' listeners only",
+    "keepalive": "socket.setKeepAlive(true, 5000) after connect",
+    "deadline": "read deadline of 3000 ms while connecting or while a reply is awaited, restarted by every read and never by a write",
+    "idle-ping": "every 5000 ms of idleness a protocol ping with a 3000 ms timeout (PostgreSQL Sync, MySQL COM_PING)",
+    "acquire-ping": "a protocol ping with a 3000 ms timeout before a statement is sent on an idle connection",
+    "liveness": "keepalive + idle-ping + acquire-ping + a 3000 ms connect deadline",
+    "liveness+deadline": "liveness + deadline"
+  },
+  "pool": "one connection per case, FIFO; in-flight depth 1 (4 in state pipeline); a dead connection rejects every in-flight caller and every waiter with DeadPeerError; the pool never reconnects",
+  "concurrency": "all cases of one fault run together, in two halves; one process per case",
+  "planted": "no 'error' listener: rst in flight; drop in flight with keepalive; connect to a closed port"
+}

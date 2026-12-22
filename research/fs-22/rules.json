@@ -1,0 +1,21 @@
+{
+  "study": "fs-22",
+  "frozen": "before any recorded run; results/rules.sha256 holds the hashes of this file and protocol.json",
+  "boundMs": 30000,
+  "boundFrom": "the later of the fault and the caller's arrival",
+  "hardLines": [
+    "Any unhandled 'error' event, uncaughtException, unhandledRejection or process crash in a case fails that mechanism on that runtime and engine.",
+    "Any caller (in flight or waiting) not settled within boundMs fails that mechanism on that runtime and engine.",
+    "A rejection that is not the harness's typed DeadPeerError, in a fault case, fails the case."
+  ],
+  "falsePositive": "In a healthy control (no fault) every caller must be fulfilled. A rejected caller is a false positive of that mechanism. A mechanism set with a false positive is not a default.",
+  "idleNotice": "In state idle the time the connection was marked dead is recorded. A dead peer that is only found when the callers arrive is not a failure of the case if those callers settle within the bound.",
+  "outcomes": {
+    "a": "One mechanism set passes every fault case on every runtime and engine, with zero unhandled errors and zero false positives. The bound is its largest measured settle time.",
+    "b": "A set passes every fault case with no false positive on some runtime/engine targets and not on others; the targets are named.",
+    "c": "At least one fault case is passed by no set without a false positive; the exact sequence is named. Sets that pass every fault case only by also rejecting a healthy caller are listed as such."
+  },
+  "controls": "Planted: a socket with no 'error' listener on a closed port must record at least one unhandled error on both runtimes, or the unhandled counter is not trusted and no verdict is given. What rst and a keepalive timeout do with no listener is recorded per runtime and is a finding, not a control.",
+  "repetitions": "Two recorded runs of the whole matrix. A case passes a set only if it passes in both.",
+  "changedBeforeFreeze": "From unrecorded smoke runs: the control moved from rst to connect-refused (Bun 1.5.0 reports a reset as a clean end when nobody listens); the state in-flight-then-call was added; the liveness sets got their own connect deadline; a write no longer restarts the read deadline."
+}
