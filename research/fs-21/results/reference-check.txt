@@ -1,0 +1,21 @@
+pg19 date row 0: ok 0
+pg19 date row 1: ok -1
+pg19 date row 2: ok 8825
+pg19 date row 7: ok -746117
+pg19 timestamp row 1: ok -1
+pg19 timestamp row 8: ok 9223371331199999999
+pg19 timestamptz row 12: ok 9223371331199999999
+pg19 timestamptz row 2: ok 762915906000001
+pg19 timetz row 7: ok 45296000001,20730
+pg19 interval row 13: ok -10,-3,14706700000
+pg14 date row 0: ok 0
+pg14 date row 1: ok -1
+pg14 date row 2: ok 8825
+pg14 date row 7: ok -746117
+pg14 timestamp row 1: ok -1
+pg14 timestamp row 8: ok 9223371331199999999
+pg14 timestamptz row 12: ok 9223371331199999999
+pg14 timestamptz row 2: ok 762915906000001
+pg14 timetz row 7: ok 45296000001,20730
+pg14 interval row 13: ok -10,-3,14706700000
+failed: 0

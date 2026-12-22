@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0043",
+  "claim": "In transaction mode Supavisor with default settings does not apply DateStyle, IntervalStyle or bytea_output startup parameters, and serves a client a backend whose DateStyle and IntervalStyle differ from the last ParameterStatus it sent that client.",
+  "subject": "Supavisor transaction pooling",
+  "observed": {
+    "version": "2.10.1",
+    "date": "2026-12-22"
+  },
+  "source": {
+    "text": "Study FS-21, research/fs-21",
+    "repo_path": "research/fs-21/README.md"
+  },
+  "how_checked": "Run: role-default scenarios with forced startup parameters, and handover and backend-replacement scenarios with a server pool of 1, reading current_setting in the same Sync as the values.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "Supavisor"
+  }
+}

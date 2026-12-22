@@ -1,0 +1,3455 @@
+{
+ "target": "supavisor",
+ "server": "PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+ "corpus_rows": {
+  "date": 14,
+  "timestamp": 12,
+  "timestamptz": 16,
+  "interval": 29,
+  "timetz": 10,
+  "bytea": 7
+ },
+ "counts": {
+  "R1|set|date": {
+   "ok": 266
+  },
+  "R2|set|date": {
+   "ok": 126,
+   "refused_gate": 140
+  },
+  "R2-login|set|date": {
+   "ok": 146,
+   "parse_failure": 120
+  },
+  "R2-gate-only|set|date": {
+   "ok": 126,
+   "refused_gate": 140
+  },
+  "T0|set|date": {
+   "ok": 156,
+   "wrong": 110
+  },
+  "R1|set|timestamp": {
+   "ok": 228
+  },
+  "R2|set|timestamp": {
+   "ok": 108,
+   "refused_gate": 120
+  },
+  "R2-login|set|timestamp": {
+   "ok": 128,
+   "parse_failure": 100
+  },
+  "R2-gate-only|set|timestamp": {
+   "ok": 108,
+   "refused_gate": 120
+  },
+  "T0|set|timestamp": {
+   "ok": 135,
+   "wrong": 93
+  },
+  "R1|set|timestamptz": {
+   "ok": 304
+  },
+  "R2|set|timestamptz": {
+   "ok": 144,
+   "refused_gate": 160
+  },
+  "R2-login|set|timestamptz": {
+   "ok": 164,
+   "parse_failure": 140
+  },
+  "R2-gate-only|set|timestamptz": {
+   "ok": 144,
+   "refused_gate": 160
+  },
+  "T0|set|timestamptz": {
+   "ok": 168,
+   "wrong": 136
+  },
+  "R1|set|interval": {
+   "ok": 551
+  },
+  "R2|set|interval": {
+   "ok": 348,
+   "refused_gate": 203
+  },
+  "R2-login|set|interval": {
+   "ok": 368,
+   "parse_failure": 183
+  },
+  "R2-gate-only|set|interval": {
+   "ok": 348,
+   "refused_gate": 203
+  },
+  "T0|set|interval": {
+   "ok": 408,
+   "wrong": 143
+  },
+  "R1|set|timetz": {
+   "ok": 190
+  },
+  "R2|set|timetz": {
+   "ok": 190
+  },
+  "R2-login|set|timetz": {
+   "ok": 190
+  },
+  "R2-gate-only|set|timetz": {
+   "ok": 190
+  },
+  "T0|set|timetz": {
+   "ok": 190
+  },
+  "R1|set|bytea": {
+   "ok": 133
+  },
+  "R2|set|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  },
+  "R2-login|set|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  },
+  "R2-gate-only|set|bytea": {
+   "ok": 113,
+   "wrong": 20
+  },
+  "T0|set|bytea": {
+   "ok": 113,
+   "wrong": 20
+  },
+  "R3|set|date": {
+   "ok": 146,
+   "parse_failure": 120
+  },
+  "R3|set|timestamp": {
+   "ok": 128,
+   "parse_failure": 100
+  },
+  "R3|set|timestamptz": {
+   "ok": 164,
+   "parse_failure": 140
+  },
+  "R3|set|interval": {
+   "ok": 368,
+   "parse_failure": 183
+  },
+  "R3|set|timetz": {
+   "ok": 190
+  },
+  "R3|set|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  },
+  "R1|role|date": {
+   "ok": 266
+  },
+  "R2|role|date": {
+   "ok": 126,
+   "refused_gate": 140
+  },
+  "R2-login|role|date": {
+   "ok": 126,
+   "refused_gate": 140
+  },
+  "R2-gate-only|role|date": {
+   "ok": 126,
+   "refused_gate": 140
+  },
+  "T0|role|date": {
+   "ok": 156,
+   "wrong": 110
+  },
+  "R1|role|timestamp": {
+   "ok": 228
+  },
+  "R2|role|timestamp": {
+   "ok": 108,
+   "refused_gate": 120
+  },
+  "R2-login|role|timestamp": {
+   "ok": 108,
+   "refused_gate": 120
+  },
+  "R2-gate-only|role|timestamp": {
+   "ok": 108,
+   "refused_gate": 120
+  },
+  "T0|role|timestamp": {
+   "ok": 135,
+   "wrong": 93
+  },
+  "R1|role|timestamptz": {
+   "ok": 304
+  },
+  "R2|role|timestamptz": {
+   "ok": 144,
+   "refused_gate": 160
+  },
+  "R2-login|role|timestamptz": {
+   "ok": 144,
+   "refused_gate": 160
+  },
+  "R2-gate-only|role|timestamptz": {
+   "ok": 144,
+   "refused_gate": 160
+  },
+  "T0|role|timestamptz": {
+   "ok": 168,
+   "wrong": 136
+  },
+  "R1|role|interval": {
+   "ok": 551
+  },
+  "R2|role|interval": {
+   "ok": 348,
+   "refused_gate": 203
+  },
+  "R2-login|role|interval": {
+   "ok": 348,
+   "refused_gate": 203
+  },
+  "R2-gate-only|role|interval": {
+   "ok": 348,
+   "refused_gate": 203
+  },
+  "T0|role|interval": {
+   "ok": 408,
+   "wrong": 143
+  },
+  "R1|role|timetz": {
+   "ok": 190
+  },
+  "R2|role|timetz": {
+   "ok": 190
+  },
+  "R2-login|role|timetz": {
+   "ok": 190
+  },
+  "R2-gate-only|role|timetz": {
+   "ok": 190
+  },
+  "T0|role|timetz": {
+   "ok": 190
+  },
+  "R1|role|bytea": {
+   "ok": 133
+  },
+  "R2|role|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  },
+  "R2-login|role|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  },
+  "R2-gate-only|role|bytea": {
+   "ok": 113,
+   "wrong": 20
+  },
+  "T0|role|bytea": {
+   "ok": 113,
+   "wrong": 20
+  },
+  "R3|role|date": {
+   "ok": 146,
+   "parse_failure": 120
+  },
+  "R3|role|timestamp": {
+   "ok": 128,
+   "parse_failure": 100
+  },
+  "R3|role|timestamptz": {
+   "ok": 164,
+   "parse_failure": 140
+  },
+  "R3|role|interval": {
+   "ok": 368,
+   "parse_failure": 183
+  },
+  "R3|role|timetz": {
+   "ok": 190
+  },
+  "R3|role|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  },
+  "R1|database|date": {
+   "ok": 266
+  },
+  "R2|database|date": {
+   "ok": 126,
+   "refused_gate": 140
+  },
+  "R2-login|database|date": {
+   "ok": 126,
+   "refused_gate": 140
+  },
+  "R2-gate-only|database|date": {
+   "ok": 126,
+   "refused_gate": 140
+  },
+  "T0|database|date": {
+   "ok": 156,
+   "wrong": 110
+  },
+  "R1|database|timestamp": {
+   "ok": 228
+  },
+  "R2|database|timestamp": {
+   "ok": 108,
+   "refused_gate": 120
+  },
+  "R2-login|database|timestamp": {
+   "ok": 108,
+   "refused_gate": 120
+  },
+  "R2-gate-only|database|timestamp": {
+   "ok": 108,
+   "refused_gate": 120
+  },
+  "T0|database|timestamp": {
+   "ok": 135,
+   "wrong": 93
+  },
+  "R1|database|timestamptz": {
+   "ok": 304
+  },
+  "R2|database|timestamptz": {
+   "ok": 144,
+   "refused_gate": 160
+  },
+  "R2-login|database|timestamptz": {
+   "ok": 144,
+   "refused_gate": 160
+  },
+  "R2-gate-only|database|timestamptz": {
+   "ok": 144,
+   "refused_gate": 160
+  },
+  "T0|database|timestamptz": {
+   "ok": 168,
+   "wrong": 136
+  },
+  "R1|database|interval": {
+   "ok": 551
+  },
+  "R2|database|interval": {
+   "ok": 348,
+   "refused_gate": 203
+  },
+  "R2-login|database|interval": {
+   "ok": 348,
+   "refused_gate": 203
+  },
+  "R2-gate-only|database|interval": {
+   "ok": 348,
+   "refused_gate": 203
+  },
+  "T0|database|interval": {
+   "ok": 408,
+   "wrong": 143
+  },
+  "R1|database|timetz": {
+   "ok": 190
+  },
+  "R2|database|timetz": {
+   "ok": 190
+  },
+  "R2-login|database|timetz": {
+   "ok": 190
+  },
+  "R2-gate-only|database|timetz": {
+   "ok": 190
+  },
+  "T0|database|timetz": {
+   "ok": 190
+  },
+  "R1|database|bytea": {
+   "ok": 133
+  },
+  "R2|database|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  },
+  "R2-login|database|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  },
+  "R2-gate-only|database|bytea": {
+   "ok": 113,
+   "wrong": 20
+  },
+  "T0|database|bytea": {
+   "ok": 113,
+   "wrong": 20
+  },
+  "R3|database|date": {
+   "ok": 146,
+   "parse_failure": 120
+  },
+  "R3|database|timestamp": {
+   "ok": 128,
+   "parse_failure": 100
+  },
+  "R3|database|timestamptz": {
+   "ok": 164,
+   "parse_failure": 140
+  },
+  "R3|database|interval": {
+   "ok": 368,
+   "parse_failure": 183
+  },
+  "R3|database|timetz": {
+   "ok": 190
+  },
+  "R3|database|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  },
+  "R1|handover|date": {
+   "ok": 266
+  },
+  "R2|handover|date": {
+   "ok": 146,
+   "parse_failure": 120
+  },
+  "R2-login|handover|date": {
+   "ok": 146,
+   "parse_failure": 120
+  },
+  "R2-gate-only|handover|date": {
+   "ok": 156,
+   "wrong": 110
+  },
+  "T0|handover|date": {
+   "ok": 156,
+   "wrong": 110
+  },
+  "R1|handover|timestamp": {
+   "ok": 228
+  },
+  "R2|handover|timestamp": {
+   "ok": 128,
+   "parse_failure": 100
+  },
+  "R2-login|handover|timestamp": {
+   "ok": 128,
+   "parse_failure": 100
+  },
+  "R2-gate-only|handover|timestamp": {
+   "ok": 135,
+   "wrong": 93
+  },
+  "T0|handover|timestamp": {
+   "ok": 135,
+   "wrong": 93
+  },
+  "R1|handover|timestamptz": {
+   "ok": 304
+  },
+  "R2|handover|timestamptz": {
+   "ok": 164,
+   "parse_failure": 140
+  },
+  "R2-login|handover|timestamptz": {
+   "ok": 164,
+   "parse_failure": 140
+  },
+  "R2-gate-only|handover|timestamptz": {
+   "ok": 168,
+   "wrong": 136
+  },
+  "T0|handover|timestamptz": {
+   "ok": 168,
+   "wrong": 136
+  },
+  "R1|handover|interval": {
+   "ok": 551
+  },
+  "R2|handover|interval": {
+   "ok": 368,
+   "parse_failure": 183
+  },
+  "R2-login|handover|interval": {
+   "ok": 368,
+   "parse_failure": 183
+  },
+  "R2-gate-only|handover|interval": {
+   "ok": 408,
+   "wrong": 143
+  },
+  "T0|handover|interval": {
+   "ok": 408,
+   "wrong": 143
+  },
+  "R1|handover|timetz": {
+   "ok": 190
+  },
+  "R2|handover|timetz": {
+   "ok": 190
+  },
+  "R2-login|handover|timetz": {
+   "ok": 190
+  },
+  "R2-gate-only|handover|timetz": {
+   "ok": 190
+  },
+  "T0|handover|timetz": {
+   "ok": 190
+  },
+  "R1|handover|bytea": {
+   "ok": 133
+  },
+  "R2|handover|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  },
+  "R2-login|handover|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  },
+  "R2-gate-only|handover|bytea": {
+   "ok": 113,
+   "wrong": 20
+  },
+  "T0|handover|bytea": {
+   "ok": 113,
+   "wrong": 20
+  },
+  "R3|handover|date": {
+   "ok": 146,
+   "parse_failure": 120
+  },
+  "R3|handover|timestamp": {
+   "ok": 128,
+   "parse_failure": 100
+  },
+  "R3|handover|timestamptz": {
+   "ok": 164,
+   "parse_failure": 140
+  },
+  "R3|handover|interval": {
+   "ok": 368,
+   "parse_failure": 183
+  },
+  "R3|handover|timetz": {
+   "ok": 190
+  },
+  "R3|handover|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  },
+  "R1|recycle|date": {
+   "ok": 266
+  },
+  "R2|recycle|date": {
+   "ok": 146,
+   "parse_failure": 120
+  },
+  "R2-login|recycle|date": {
+   "ok": 146,
+   "parse_failure": 120
+  },
+  "R2-gate-only|recycle|date": {
+   "ok": 156,
+   "wrong": 110
+  },
+  "T0|recycle|date": {
+   "ok": 156,
+   "wrong": 110
+  },
+  "R1|recycle|timestamp": {
+   "ok": 228
+  },
+  "R2|recycle|timestamp": {
+   "ok": 128,
+   "parse_failure": 100
+  },
+  "R2-login|recycle|timestamp": {
+   "ok": 128,
+   "parse_failure": 100
+  },
+  "R2-gate-only|recycle|timestamp": {
+   "ok": 135,
+   "wrong": 93
+  },
+  "T0|recycle|timestamp": {
+   "ok": 135,
+   "wrong": 93
+  },
+  "R1|recycle|timestamptz": {
+   "ok": 304
+  },
+  "R2|recycle|timestamptz": {
+   "ok": 164,
+   "parse_failure": 140
+  },
+  "R2-login|recycle|timestamptz": {
+   "ok": 164,
+   "parse_failure": 140
+  },
+  "R2-gate-only|recycle|timestamptz": {
+   "ok": 168,
+   "wrong": 136
+  },
+  "T0|recycle|timestamptz": {
+   "ok": 168,
+   "wrong": 136
+  },
+  "R1|recycle|interval": {
+   "ok": 551
+  },
+  "R2|recycle|interval": {
+   "ok": 368,
+   "parse_failure": 183
+  },
+  "R2-login|recycle|interval": {
+   "ok": 368,
+   "parse_failure": 183
+  },
+  "R2-gate-only|recycle|interval": {
+   "ok": 408,
+   "wrong": 143
+  },
+  "T0|recycle|interval": {
+   "ok": 408,
+   "wrong": 143
+  },
+  "R1|recycle|timetz": {
+   "ok": 190
+  },
+  "R2|recycle|timetz": {
+   "ok": 190
+  },
+  "R2-login|recycle|timetz": {
+   "ok": 190
+  },
+  "R2-gate-only|recycle|timetz": {
+   "ok": 190
+  },
+  "T0|recycle|timetz": {
+   "ok": 190
+  },
+  "R1|recycle|bytea": {
+   "ok": 133
+  },
+  "R2|recycle|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  },
+  "R2-login|recycle|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  },
+  "R2-gate-only|recycle|bytea": {
+   "ok": 113,
+   "wrong": 20
+  },
+  "T0|recycle|bytea": {
+   "ok": 113,
+   "wrong": 20
+  },
+  "R3|recycle|date": {
+   "ok": 146,
+   "parse_failure": 120
+  },
+  "R3|recycle|timestamp": {
+   "ok": 128,
+   "parse_failure": 100
+  },
+  "R3|recycle|timestamptz": {
+   "ok": 164,
+   "parse_failure": 140
+  },
+  "R3|recycle|interval": {
+   "ok": 368,
+   "parse_failure": 183
+  },
+  "R3|recycle|timetz": {
+   "ok": 190
+  },
+  "R3|recycle|bytea": {
+   "ok": 105,
+   "parse_failure": 28
+  }
+ },
+ "settings": {
+  "set|plain": {
+   "scenarios": 19,
+   "fetched": 19,
+   "backend_had_profile": {
+    "DateStyle": 19,
+    "IntervalStyle": 19,
+    "TimeZone": 19,
+    "bytea_output": 19
+   },
+   "non_baseline_profile": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "backend_had_non_baseline": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "client_view_differs_from_backend": {
+    "DateStyle": {
+     "latest": 0,
+     "login": 11
+    },
+    "IntervalStyle": {
+     "latest": 0,
+     "login": 7
+    },
+    "TimeZone": {
+     "latest": 0,
+     "login": 19
+    }
+   },
+   "bytea_output_reported": 0
+  },
+  "set|forced": {
+   "scenarios": 19,
+   "fetched": 19,
+   "backend_had_profile": {
+    "DateStyle": 19,
+    "IntervalStyle": 19,
+    "TimeZone": 19,
+    "bytea_output": 19
+   },
+   "non_baseline_profile": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "backend_had_non_baseline": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "client_view_differs_from_backend": {
+    "DateStyle": {
+     "latest": 0,
+     "login": 11
+    },
+    "IntervalStyle": {
+     "latest": 0,
+     "login": 7
+    },
+    "TimeZone": {
+     "latest": 0,
+     "login": 19
+    }
+   },
+   "bytea_output_reported": 0
+  },
+  "role|plain": {
+   "scenarios": 19,
+   "fetched": 19,
+   "backend_had_profile": {
+    "DateStyle": 19,
+    "IntervalStyle": 19,
+    "TimeZone": 19,
+    "bytea_output": 19
+   },
+   "non_baseline_profile": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "backend_had_non_baseline": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "client_view_differs_from_backend": {
+    "DateStyle": {
+     "latest": 0,
+     "login": 0
+    },
+    "IntervalStyle": {
+     "latest": 0,
+     "login": 0
+    },
+    "TimeZone": {
+     "latest": 0,
+     "login": 0
+    }
+   },
+   "bytea_output_reported": 0
+  },
+  "role|forced": {
+   "scenarios": 19,
+   "fetched": 19,
+   "backend_had_profile": {
+    "DateStyle": 19,
+    "IntervalStyle": 19,
+    "TimeZone": 19,
+    "bytea_output": 19
+   },
+   "non_baseline_profile": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "backend_had_non_baseline": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "client_view_differs_from_backend": {
+    "DateStyle": {
+     "latest": 0,
+     "login": 0
+    },
+    "IntervalStyle": {
+     "latest": 0,
+     "login": 0
+    },
+    "TimeZone": {
+     "latest": 0,
+     "login": 0
+    }
+   },
+   "bytea_output_reported": 0
+  },
+  "database|plain": {
+   "scenarios": 19,
+   "fetched": 19,
+   "backend_had_profile": {
+    "DateStyle": 19,
+    "IntervalStyle": 19,
+    "TimeZone": 19,
+    "bytea_output": 19
+   },
+   "non_baseline_profile": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "backend_had_non_baseline": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "client_view_differs_from_backend": {
+    "DateStyle": {
+     "latest": 0,
+     "login": 0
+    },
+    "IntervalStyle": {
+     "latest": 0,
+     "login": 0
+    },
+    "TimeZone": {
+     "latest": 0,
+     "login": 0
+    }
+   },
+   "bytea_output_reported": 0
+  },
+  "database|forced": {
+   "scenarios": 19,
+   "fetched": 19,
+   "backend_had_profile": {
+    "DateStyle": 19,
+    "IntervalStyle": 19,
+    "TimeZone": 19,
+    "bytea_output": 19
+   },
+   "non_baseline_profile": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "backend_had_non_baseline": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "client_view_differs_from_backend": {
+    "DateStyle": {
+     "latest": 0,
+     "login": 0
+    },
+    "IntervalStyle": {
+     "latest": 0,
+     "login": 0
+    },
+    "TimeZone": {
+     "latest": 0,
+     "login": 0
+    }
+   },
+   "bytea_output_reported": 0
+  },
+  "handover|plain": {
+   "scenarios": 19,
+   "fetched": 19,
+   "backend_had_profile": {
+    "DateStyle": 19,
+    "IntervalStyle": 19,
+    "TimeZone": 19,
+    "bytea_output": 19
+   },
+   "non_baseline_profile": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "backend_had_non_baseline": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "client_view_differs_from_backend": {
+    "DateStyle": {
+     "latest": 11,
+     "login": 11
+    },
+    "IntervalStyle": {
+     "latest": 7,
+     "login": 7
+    },
+    "TimeZone": {
+     "latest": 19,
+     "login": 19
+    }
+   },
+   "bytea_output_reported": 0,
+   "shared_backend": 19
+  },
+  "handover|forced": {
+   "scenarios": 19,
+   "fetched": 19,
+   "backend_had_profile": {
+    "DateStyle": 19,
+    "IntervalStyle": 19,
+    "TimeZone": 19,
+    "bytea_output": 19
+   },
+   "non_baseline_profile": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "backend_had_non_baseline": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "client_view_differs_from_backend": {
+    "DateStyle": {
+     "latest": 11,
+     "login": 11
+    },
+    "IntervalStyle": {
+     "latest": 7,
+     "login": 7
+    },
+    "TimeZone": {
+     "latest": 19,
+     "login": 19
+    }
+   },
+   "bytea_output_reported": 0,
+   "shared_backend": 19
+  },
+  "recycle|plain": {
+   "scenarios": 19,
+   "fetched": 19,
+   "backend_had_profile": {
+    "DateStyle": 19,
+    "IntervalStyle": 19,
+    "TimeZone": 19,
+    "bytea_output": 19
+   },
+   "non_baseline_profile": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "backend_had_non_baseline": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "client_view_differs_from_backend": {
+    "DateStyle": {
+     "latest": 11,
+     "login": 11
+    },
+    "IntervalStyle": {
+     "latest": 7,
+     "login": 7
+    },
+    "TimeZone": {
+     "latest": 19,
+     "login": 19
+    }
+   },
+   "bytea_output_reported": 0
+  },
+  "recycle|forced": {
+   "scenarios": 19,
+   "fetched": 19,
+   "backend_had_profile": {
+    "DateStyle": 19,
+    "IntervalStyle": 19,
+    "TimeZone": 19,
+    "bytea_output": 19
+   },
+   "non_baseline_profile": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "backend_had_non_baseline": {
+    "DateStyle": 11,
+    "IntervalStyle": 7,
+    "TimeZone": 7,
+    "bytea_output": 4
+   },
+   "client_view_differs_from_backend": {
+    "DateStyle": {
+     "latest": 11,
+     "login": 11
+    },
+    "IntervalStyle": {
+     "latest": 7,
+     "login": 7
+    },
+    "TimeZone": {
+     "latest": 19,
+     "login": 19
+    }
+   },
+   "bytea_output_reported": 0
+  }
+ },
+ "examples": {
+  "R2|date|refused_gate|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|date|parse_failure|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|date|refused_gate|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|date|wrong|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|timestamp|refused_gate|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|timestamp|parse_failure|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|timestamp|refused_gate|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|timestamp|wrong|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|timestamptz|refused_gate|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|timestamptz|parse_failure|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|timestamptz|refused_gate|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|timestamptz|wrong|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|interval|refused_gate|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|interval|parse_failure|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|interval|refused_gate|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|interval|wrong|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 1,
+   "want": "0,0,1",
+   "text": "PT0.000001S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|bytea|parse_failure|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R2-login|bytea|parse_failure|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R2-gate-only|bytea|wrong|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 2,
+   "want": "5c78",
+   "text": "\\\\x",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "T0|bytea|wrong|set": {
+   "mech": "set",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 2,
+   "want": "5c78",
+   "text": "\\\\x",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R3|date|parse_failure|set": {
+   "mech": "set",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|timestamp|parse_failure|set": {
+   "mech": "set",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|timestamptz|parse_failure|set": {
+   "mech": "set",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|interval|parse_failure|set": {
+   "mech": "set",
+   "forced": true,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|bytea|parse_failure|set": {
+   "mech": "set",
+   "forced": true,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R2|date|refused_gate|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|date|refused_gate|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|date|refused_gate|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|date|wrong|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|timestamp|refused_gate|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|timestamp|refused_gate|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|timestamp|refused_gate|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|timestamp|wrong|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|timestamptz|refused_gate|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|timestamptz|refused_gate|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|timestamptz|refused_gate|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|timestamptz|wrong|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|interval|refused_gate|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|interval|refused_gate|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|interval|refused_gate|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|interval|wrong|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 1,
+   "want": "0,0,1",
+   "text": "PT0.000001S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|bytea|parse_failure|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R2-login|bytea|parse_failure|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R2-gate-only|bytea|wrong|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 2,
+   "want": "5c78",
+   "text": "\\\\x",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "T0|bytea|wrong|role": {
+   "mech": "role",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 2,
+   "want": "5c78",
+   "text": "\\\\x",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R3|date|parse_failure|role": {
+   "mech": "role",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|timestamp|parse_failure|role": {
+   "mech": "role",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|timestamptz|parse_failure|role": {
+   "mech": "role",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|interval|parse_failure|role": {
+   "mech": "role",
+   "forced": true,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|bytea|parse_failure|role": {
+   "mech": "role",
+   "forced": true,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R2|date|refused_gate|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|date|refused_gate|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|date|refused_gate|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|date|wrong|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|timestamp|refused_gate|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|timestamp|refused_gate|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|timestamp|refused_gate|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|timestamp|wrong|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|timestamptz|refused_gate|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|timestamptz|refused_gate|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|timestamptz|refused_gate|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|timestamptz|wrong|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|interval|refused_gate|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|interval|refused_gate|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|interval|refused_gate|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|interval|wrong|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 1,
+   "want": "0,0,1",
+   "text": "PT0.000001S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|bytea|parse_failure|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R2-login|bytea|parse_failure|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R2-gate-only|bytea|wrong|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 2,
+   "want": "5c78",
+   "text": "\\\\x",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "T0|bytea|wrong|database": {
+   "mech": "database",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 2,
+   "want": "5c78",
+   "text": "\\\\x",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R3|date|parse_failure|database": {
+   "mech": "database",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|timestamp|parse_failure|database": {
+   "mech": "database",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|timestamptz|parse_failure|database": {
+   "mech": "database",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|interval|parse_failure|database": {
+   "mech": "database",
+   "forced": true,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|bytea|parse_failure|database": {
+   "mech": "database",
+   "forced": true,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R2|date|parse_failure|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25933",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|date|parse_failure|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25933",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|date|wrong|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25933",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|date|wrong|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25933",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|timestamp|parse_failure|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25933",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|timestamp|parse_failure|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25933",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|timestamp|wrong|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25933",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|timestamp|wrong|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25933",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|timestamptz|parse_failure|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25933",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|timestamptz|parse_failure|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25933",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|timestamptz|wrong|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25933",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|timestamptz|wrong|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25933",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|interval|parse_failure|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25987",
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|interval|parse_failure|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25987",
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|interval|wrong|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25987",
+   "row": 1,
+   "want": "0,0,1",
+   "text": "PT0.000001S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|interval|wrong|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "25987",
+   "row": 1,
+   "want": "0,0,1",
+   "text": "PT0.000001S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|bytea|parse_failure|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "otherPid": "26041",
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R2-login|bytea|parse_failure|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "otherPid": "26041",
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R2-gate-only|bytea|wrong|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "otherPid": "26041",
+   "row": 2,
+   "want": "5c78",
+   "text": "\\\\x",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "T0|bytea|wrong|handover": {
+   "mech": "handover",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "otherPid": "26041",
+   "row": 2,
+   "want": "5c78",
+   "text": "\\\\x",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R3|date|parse_failure|handover": {
+   "mech": "handover",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "26104",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|timestamp|parse_failure|handover": {
+   "mech": "handover",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "26104",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|timestamptz|parse_failure|handover": {
+   "mech": "handover",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "26104",
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|interval|parse_failure|handover": {
+   "mech": "handover",
+   "forced": true,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "otherPid": "26158",
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|bytea|parse_failure|handover": {
+   "mech": "handover",
+   "forced": true,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "otherPid": "26212",
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R2|date|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|date|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|date|wrong|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|date|wrong|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|timestamp|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|timestamp|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|timestamp|wrong|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|timestamp|wrong|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|timestamptz|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|timestamptz|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|timestamptz|wrong|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|timestamptz|wrong|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|interval|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-login|interval|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2-gate-only|interval|wrong|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 1,
+   "want": "0,0,1",
+   "text": "PT0.000001S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "T0|interval|wrong|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 1,
+   "want": "0,0,1",
+   "text": "PT0.000001S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R2|bytea|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R2-login|bytea|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R2-gate-only|bytea|wrong|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 2,
+   "want": "5c78",
+   "text": "\\\\x",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "T0|bytea|wrong|recycle": {
+   "mech": "recycle",
+   "forced": false,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 2,
+   "want": "5c78",
+   "text": "\\\\x",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  },
+  "R3|date|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|timestamp|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|timestamptz|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": true,
+   "profile": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0",
+   "text": "01/01/2000 00:00:00 UTC",
+   "actual": {
+    "DateStyle": "SQL, DMY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|interval|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": true,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   },
+   "row": 0,
+   "want": "0,0,0",
+   "text": "PT0S",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "iso_8601",
+    "TimeZone": "UTC",
+    "bytea_output": "hex"
+   }
+  },
+  "R3|bytea|parse_failure|recycle": {
+   "mech": "recycle",
+   "forced": true,
+   "profile": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   },
+   "row": 0,
+   "want": "",
+   "text": "",
+   "actual": {
+    "DateStyle": "ISO, MDY",
+    "IntervalStyle": "postgres",
+    "TimeZone": "UTC",
+    "bytea_output": "escape"
+   }
+  }
+ }
+}
