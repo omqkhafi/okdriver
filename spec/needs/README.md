@@ -7,6 +7,7 @@ A need is not a requirement. It becomes one only through the ADR or task named i
 | Path | What it is |
 | --- | --- |
 | `2026-12-sibling-backlog.md` | 70 driver-layer problems reported by the sibling projects OKE and OKModel (OKM), checked against commit `8f555cb`. |
+| `2026-12-weekly-research.md` | 5 driver-layer problems found by the weekly research (WR), checked against commit `c9eb8d6`. |
 
 ## Rules
 

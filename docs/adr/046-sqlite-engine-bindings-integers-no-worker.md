@@ -46,8 +46,9 @@ on local workerd 1.20261118.1.
     collation API; `serialize` of a WAL database cannot be deserialized; Durable Objects does not fit embedded), the FS-08
     table wins.
 12. **Library floor and open order (added 2026-12-22).** For the embedded engine of decisions 1 to 9:
-    - The minimum SQLite library version is 3.51.3 [V EV-0024]. The engine reads `sqlite_version()` at open and refuses
-      an older library with a typed error that names the version.
+    - The engine accepts only a SQLite library that has the WAL-reset fix [V EV-0024]: version 3.51.3 or later, 3.50.x
+      with x >= 7, or 3.44.x with x >= 6. It reads `sqlite_version()` at open and refuses any other version with a typed
+      error that names the version and the fixed releases.
     - At open the engine sets the pragmas of decision 6 in this order: `busy_timeout` first, then `journal_mode`,
       `synchronous`, `foreign_keys` [V EV-0025].
 
@@ -79,9 +80,9 @@ FS-08 findings; ADR 029, 039, 044, 005; the roadmap's FS-08 decision rule.
 ## Note (2026-12-22)
 Decision 12 is new. Decisions 1 to 11 are not rewritten.
 
-**Why the floor.** SQLite documents a WAL-reset database corruption bug that is likely present from 3.7.0 through 3.51.2 and fixed in 3.51.3 (2026-03-13) and later [V EV-0024]. It needs a database in WAL mode, two or more connections on one file, and writes or checkpoints at the same instant. The bindings that FS-08 ran bundle 3.54.1, so the floor bites only a system or older library. The bindings were not re-run for this note.
+**Why these versions.** SQLite documents a WAL-reset database corruption bug that is likely present from 3.7.0 through 3.51.2 and fixed in 3.51.3 (2026-03-13) and later [V EV-0024]. It needs a database in WAL mode, two or more connections on one file, and writes or checkpoints at the same instant. The bindings that FS-08 ran bundle 3.54.1, so the rule refuses only a system or older library. The bindings were not re-run for this note.
 
-**Consequence of one floor.** SQLite also backported the fix to 3.44.6 and 3.50.7. A library at one of those versions is older than 3.51.3 and is refused all the same.
+**Backports.** SQLite also backported the fix to 3.44.6 and 3.50.7, so later patch releases of those two lines are accepted. The WAL page names the backports; the changes page lists the fix under 3.51.3 and later releases and has no entry for either backport.
 
 **Why the order.** A busy handler is set per connection, and `PRAGMA busy_timeout` sets it. Without one, `SQLITE_BUSY` is returned at once on meeting a lock [V EV-0025]. Setting it first means that no later statement of the open runs without one. SQLite's documentation does not say that `busy_timeout` must come before the other pragmas, and a busy handler is not guaranteed to be invoked, so the order promises no successful open.
 
@@ -89,6 +90,6 @@ Decision 12 is new. Decisions 1 to 11 are not rewritten.
 
 **Not verified.** Whether `PRAGMA journal_mode=WAL` waits on the busy handler, and which lock it takes. None of the pages read says either.
 
-**Sources.** <https://www.sqlite.org/wal.html>, <https://www.sqlite.org/releaselog/3_51_3.html>, <https://www.sqlite.org/c3ref/busy_handler.html>, <https://www.sqlite.org/pragma.html#pragma_busy_timeout>.
+**Sources.** <https://www.sqlite.org/wal.html>, <https://www.sqlite.org/changes.html>, <https://www.sqlite.org/releaselog/3_51_3.html>, <https://www.sqlite.org/c3ref/busy_handler.html>, <https://www.sqlite.org/pragma.html#pragma_busy_timeout>.
 
-**Basis of decision 12.** The owner's task brief, which names the backlog item WR-02. No row with that id is in `spec/needs/` at commit `c9eb8d6`.
+**Basis of decision 12.** The owner's task brief and the backlog item WR-02 (`spec/needs/2026-12-weekly-research.md`).

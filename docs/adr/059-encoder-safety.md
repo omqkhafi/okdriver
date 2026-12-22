@@ -27,4 +27,4 @@ OKDriver has no codec code yet. The rule is set before the first one is written.
 - Not verified: the connector was not run and the bug was not reproduced here.
 
 ## Basis
-The owner's task brief, which names the backlog item WR-01. No row with that id is in `spec/needs/` at commit `c9eb8d6`. Constitution principles 1 and 6; AGENTS.md (no mocks of the thing under test).
+The owner's task brief and the backlog item WR-01 (`spec/needs/2026-12-weekly-research.md`). Constitution principles 1 and 6; AGENTS.md (no mocks of the thing under test).
