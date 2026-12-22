@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { readJson } from "../schema/meta.ts";
 import type { Json } from "../schema/validate.ts";
@@ -28,12 +28,12 @@ export function loadFeatures(root: string = REPO_ROOT): { input: FeatureInput; i
   const inventory = readStrict(root, INVENTORY_PATH, issues);
   const records: LoadedRecord[] = [];
   const base = join(root, "spec/features");
-  for (const dir of readdirSync(base).sort()) {
-    if (!statSync(join(base, dir)).isDirectory()) continue;
-    for (const file of readdirSync(join(base, dir)).sort()) {
-      const path = `spec/features/${dir}/${file}`;
-      if (file.endsWith(".json")) records.push({ path, value: readStrict(root, path, issues) });
-    }
+  // Dot files and symlinked folders are listed, as a plain directory read would.
+  const found = new Bun.Glob("*/*.json").scanSync({ cwd: base, dot: true, onlyFiles: false, followSymlinks: true });
+  // NUL sorts before any name character, so the order is by folder, then by file.
+  for (const name of [...found].map((p) => p.replace("/", "\0")).sort()) {
+    const path = `spec/features/${name.replace("\0", "/")}`;
+    records.push({ path, value: readStrict(root, path, issues) });
   }
   return { input: { recordSchema, inventorySchema, inventory, records }, issues };
 }
