@@ -104,7 +104,10 @@ async function batch(label: string, fault: string, cases: Omit<CaseSpec, 'host' 
   for (const r of running) {
     const res = await r.result;
     const { host: _h, port: _p, boundMs: _b, ...spec } = r.spec;
-    appendFileSync(out, JSON.stringify({ run: label, ...spec, faultAppliedMs, ...res }) + '\n');
+    // Compact, to keep the recorded results small: callers are [role, ok, typed, reason, ms].
+    const callers = (res.callers as Record<string, unknown>[] | undefined)?.map((c) => [c.role === 'waiter' ? 'w' : 'c', c.ok, c.typed, c.reason, c.ms]);
+    const events = (res.events as string[] | undefined)?.join(',');
+    appendFileSync(out, JSON.stringify({ ...spec, faultAppliedMs, ...res, callers, events }) + '\n');
   }
   if (fault === 'drop') sh('nft flush set inet fs22 dead');
   if (fault === 'pause') sh(`docker unpause ${ENGINES.map((e) => SERVER[e].name).join(' ')}`);
