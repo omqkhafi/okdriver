@@ -1,0 +1,338 @@
+{
+ "target": "direct-pg14",
+ "cell": "pipeline",
+ "serverVersion": "14.25 (Debian 14.25-1.pgdg13+1)",
+ "startedAt": "2026-12-22T20:34:21.124Z",
+ "finishedAt": "2026-12-22T20:34:28.227Z",
+ "protocolSha256": "2e84d904d0a8d49fbd89836480ed0cfa1ef2ff49f403b7fa8dbe2b93e406c887",
+ "rulesSha256": "d7140d3f34a10a57906bef59fbd3dbde2a4750525bb379a47fe002708aeed7e1",
+ "rows": [
+  {
+   "cell": "pipeline",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 150,
+   "sent": 125,
+   "notSent": 25,
+   "onTarget": 59,
+   "late": 63,
+   "absorbed": 0,
+   "noEffect": 3,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": {
+    "p50": 2.81,
+    "p99": 6.34,
+    "max": 6.59
+   },
+   "medianRtMs": 2.81
+  },
+  {
+   "cell": "pipeline",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 150,
+   "sent": 129,
+   "notSent": 21,
+   "onTarget": 79,
+   "late": 47,
+   "absorbed": 0,
+   "noEffect": 4,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": {
+    "p50": 2.88,
+    "p99": 4.86,
+    "max": 5.08
+   },
+   "medianRtMs": 10.72
+  },
+  {
+   "cell": "pipeline",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 150,
+   "sent": 122,
+   "notSent": 28,
+   "onTarget": 0,
+   "late": 122,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": {
+    "p50": 7.35,
+    "p99": 8.68,
+    "max": 8.83
+   },
+   "medianRtMs": 2.65
+  },
+  {
+   "cell": "pipeline",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 150,
+   "sent": 135,
+   "notSent": 15,
+   "onTarget": 0,
+   "late": 135,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": {
+    "p50": 7.31,
+    "p99": 9.03,
+    "max": 10.05
+   },
+   "medianRtMs": 10.74
+  },
+  {
+   "cell": "pipeline",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 150,
+   "sent": 131,
+   "notSent": 19,
+   "onTarget": 0,
+   "late": 131,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": {
+    "p50": 22.54,
+    "p99": 24.01,
+    "max": 24.26
+   },
+   "medianRtMs": 2.74
+  },
+  {
+   "cell": "pipeline",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 150,
+   "sent": 133,
+   "notSent": 17,
+   "onTarget": 0,
+   "late": 133,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": {
+    "p50": 22.54,
+    "p99": 24.05,
+    "max": 24.2
+   },
+   "medianRtMs": 10.76
+  }
+ ],
+ "examples": [
+  {
+   "variant": "F1",
+   "sql": "select pg_sleep(0.002)",
+   "pipelined": true,
+   "offsetMs": 1.4978293156716973,
+   "cancelDelayMs": 0,
+   "events": [
+    "1.77 cancel sent",
+    "4.52 target Z ok status=I",
+    "7.33 pipelined next Z 57014"
+   ],
+   "cancelHop": [
+    {
+     "received": 1.669189453125,
+     "forwarded": 1.698486328125,
+     "senderClosed": 7.777587890625,
+     "serverClosed": 6.251953125
+    },
+    {
+     "received": 2.025634765625,
+     "forwarded": 2.04736328125,
+     "senderClosed": 7.4453125,
+     "serverClosed": 5.494140625
+    },
+    {
+     "received": 2.10791015625,
+     "forwarded": 2.11474609375,
+     "serverClosed": 7.817626953125
+    },
+    {
+     "received": 3.9404296875,
+     "forwarded": 4.019287109375,
+     "senderClosed": 8.008544921875,
+     "serverClosed": 6.69482421875
+    }
+   ]
+  },
+  {
+   "variant": "F1",
+   "sql": "select pg_sleep(0.002)",
+   "pipelined": true,
+   "offsetMs": 0.19378136568004264,
+   "cancelDelayMs": 0,
+   "events": [
+    "0.76 cancel sent",
+    "4.59 target Z ok status=I",
+    "4.59 pipelined next Z 57014"
+   ],
+   "cancelHop": [
+    {
+     "received": 2.2119140625,
+     "forwarded": 2.2412109375,
+     "senderClosed": 8.3203125,
+     "serverClosed": 6.794677734375
+    },
+    {
+     "received": 2.568359375,
+     "forwarded": 2.590087890625,
+     "senderClosed": 7.988037109375,
+     "serverClosed": 6.036865234375
+    },
+    {
+     "received": 2.650634765625,
+     "forwarded": 2.657470703125,
+     "serverClosed": 8.3603515625
+    },
+    {
+     "received": 4.483154296875,
+     "forwarded": 4.56201171875,
+     "senderClosed": 8.55126953125,
+     "serverClosed": 7.237548828125
+    }
+   ]
+  },
+  {
+   "variant": "F1",
+   "sql": "select pg_sleep(0.002)",
+   "pipelined": true,
+   "offsetMs": 2.5054589459556156,
+   "cancelDelayMs": 0,
+   "events": [
+    "2.51 cancel sent",
+    "4.63 target Z ok status=I",
+    "7.07 pipelined next Z 57014"
+   ],
+   "cancelHop": [
+    {
+     "received": 1.4970703125,
+     "forwarded": 1.5263671875,
+     "senderClosed": 7.60546875,
+     "serverClosed": 6.079833984375
+    },
+    {
+     "received": 1.853515625,
+     "forwarded": 1.875244140625,
+     "senderClosed": 7.273193359375,
+     "serverClosed": 5.322021484375
+    },
+    {
+     "received": 1.935791015625,
+     "forwarded": 1.942626953125,
+     "senderClosed": 8.640869140625,
+     "serverClosed": 7.6455078125
+    },
+    {
+     "received": 3.768310546875,
+     "forwarded": 3.84716796875,
+     "senderClosed": 7.83642578125,
+     "serverClosed": 6.522705078125
+    }
+   ]
+  },
+  {
+   "variant": "F1",
+   "sql": "select pg_sleep(0.002)",
+   "pipelined": true,
+   "offsetMs": 3.26558280646801,
+   "cancelDelayMs": 0,
+   "events": [
+    "4.39 cancel sent",
+    "5.29 target Z ok status=I",
+    "6.38 pipelined next Z 57014"
+   ],
+   "cancelHop": [
+    {
+     "received": 1.811767578125,
+     "forwarded": 1.824462890625,
+     "senderClosed": 5.458984375,
+     "serverClosed": 5.126220703125
+    },
+    {
+     "received": 5.20361328125,
+     "forwarded": 5.21630859375,
+     "senderClosed": 7.296142578125,
+     "serverClosed": 6.926025390625
+    },
+    {
+     "received": 5.40380859375,
+     "forwarded": 5.42724609375,
+     "serverClosed": 7.349853515625
+    }
+   ]
+  },
+  {
+   "variant": "F1",
+   "sql": "select pg_sleep(0.002)",
+   "pipelined": true,
+   "offsetMs": 2.1632779093971477,
+   "cancelDelayMs": 0,
+   "events": [
+    "2.17 cancel sent",
+    "4.74 target Z ok status=I",
+    "5.21 pipelined next Z 57014"
+   ],
+   "cancelHop": [
+    {
+     "received": 1.2431640625,
+     "forwarded": 1.255859375,
+     "senderClosed": 4.890380859375,
+     "serverClosed": 4.5576171875
+    },
+    {
+     "received": 4.635009765625,
+     "forwarded": 4.647705078125,
+     "senderClosed": 6.7275390625,
+     "serverClosed": 6.357421875
+    },
+    {
+     "received": 4.835205078125,
+     "forwarded": 4.858642578125,
+     "senderClosed": 7.054931640625,
+     "serverClosed": 6.78125
+    }
+   ]
+  },
+  {
+   "variant": "F1",
+   "sql": "select pg_sleep(0.002)",
+   "pipelined": true,
+   "offsetMs": 1.7533028602018021,
+   "cancelDelayMs": 0,
+   "events": [
+    "1.76 cancel sent",
+    "2.85 target Z ok status=I",
+    "4.75 pipelined next Z 57014"
+   ],
+   "cancelHop": [
+    {
+     "received": 1.32421875,
+     "forwarded": 1.332763671875,
+     "serverClosed": 4.631103515625
+    },
+    {
+     "received": 2.1748046875,
+     "forwarded": 2.19384765625,
+     "serverClosed": 4.518798828125
+    }
+   ]
+  }
+ ]
+}

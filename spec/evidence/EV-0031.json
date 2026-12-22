@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0031",
+  "claim": "A client that waits for the server to close the cancel socket before it sends its next statement gets no late cancel on PostgreSQL direct or behind PgBouncer in transaction mode, when the canceled statement is the only one dispatched and unanswered on the connection.",
+  "subject": "CancelRequest ordering",
+  "observed": {
+    "version": "PostgreSQL 14.25 and 19.0; PgBouncer 1.26.1",
+    "date": "2026-12-22"
+  },
+  "source": {
+    "text": "FS-19, variant F1",
+    "repo_path": "research/fs-19/README.md"
+  },
+  "how_checked": "FS-19 under a frozen rule: 0 late hits in the deciding cells (2,647 cancels sent on 14.25, 2,729 on 19.0, 3,122 behind PgBouncer, over all deciding cells), against 1,505, 1,688 and 897 late hits for the baseline that does not wait.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "PostgreSQL"
+  }
+}

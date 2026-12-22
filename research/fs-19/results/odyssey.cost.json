@@ -1,0 +1,244 @@
+{
+ "target": "odyssey",
+ "cell": "cost",
+ "serverVersion": "19.0 (Debian 19.0-1.pgdg13+1)",
+ "startedAt": "2026-12-22T21:54:43.220Z",
+ "finishedAt": "2026-12-22T21:56:01.131Z",
+ "protocolSha256": "2e84d904d0a8d49fbd89836480ed0cfa1ef2ff49f403b7fa8dbe2b93e406c887",
+ "rulesSha256": "d7140d3f34a10a57906bef59fbd3dbde2a4750525bb379a47fe002708aeed7e1",
+ "rows": [
+  {
+   "cell": "cost",
+   "point": "mid",
+   "variant": "F0",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 60,
+   "notSent": 0,
+   "onTarget": 60,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.05,
+    "p99": 0.3,
+    "max": 0.3
+   },
+   "cancelMs": {
+    "p50": 25.02,
+    "p99": 27.17,
+    "max": 27.17
+   },
+   "medianRtMs": 52.61
+  },
+  {
+   "cell": "cost",
+   "point": "mid",
+   "variant": "F1",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 60,
+   "notSent": 0,
+   "onTarget": 60,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.14,
+    "p99": 1.67,
+    "max": 1.67
+   },
+   "cancelMs": {
+    "p50": 24.11,
+    "p99": 25.24,
+    "max": 25.24
+   },
+   "medianRtMs": 52.61
+  },
+  {
+   "cell": "cost",
+   "point": "mid",
+   "variant": "F2",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 60,
+   "notSent": 0,
+   "onTarget": 60,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 22.54,
+    "p99": 23.59,
+    "max": 23.59
+   },
+   "cancelMs": {
+    "p50": 24.2,
+    "p99": 25.41,
+    "max": 25.41
+   },
+   "medianRtMs": 52.61
+  },
+  {
+   "cell": "cost",
+   "point": "mid",
+   "variant": "F3",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 60,
+   "notSent": 0,
+   "onTarget": 60,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 22.79,
+    "p99": 23.73,
+    "max": 23.73
+   },
+   "cancelMs": {
+    "p50": 24.55,
+    "p99": 25.51,
+    "max": 25.51
+   },
+   "medianRtMs": 52.61
+  },
+  {
+   "cell": "cost",
+   "point": "end",
+   "variant": "F0",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 48,
+   "notSent": 12,
+   "onTarget": 0,
+   "late": 1,
+   "absorbed": 0,
+   "noEffect": 47,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.02,
+    "p99": 0.07,
+    "max": 0.07
+   },
+   "cancelMs": {
+    "p50": 21.56,
+    "p99": 24.53,
+    "max": 24.53
+   },
+   "medianRtMs": 52.48
+  },
+  {
+   "cell": "cost",
+   "point": "end",
+   "variant": "F1",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 50,
+   "notSent": 10,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 50,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 19.69,
+    "p99": 21.33,
+    "max": 21.33
+   },
+   "cancelMs": {
+    "p50": 21.53,
+    "p99": 21.84,
+    "max": 21.84
+   },
+   "medianRtMs": 52.48
+  },
+  {
+   "cell": "cost",
+   "point": "end",
+   "variant": "F2",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 50,
+   "notSent": 10,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 50,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 41.44,
+    "p99": 43.87,
+    "max": 43.87
+   },
+   "cancelMs": {
+    "p50": 21.53,
+    "p99": 23,
+    "max": 23
+   },
+   "medianRtMs": 52.48
+  },
+  {
+   "cell": "cost",
+   "point": "end",
+   "variant": "F3",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 46,
+   "notSent": 14,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 46,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 40.96,
+    "p99": 43.49,
+    "max": 43.49
+   },
+   "cancelMs": {
+    "p50": 21.45,
+    "p99": 21.85,
+    "max": 21.85
+   },
+   "medianRtMs": 52.48
+  }
+ ],
+ "examples": [
+  {
+   "variant": "F0",
+   "sql": "select pg_sleep(0.03)",
+   "offsetMs": 51.886213068519716,
+   "cancelDelayMs": 0,
+   "events": [
+    "51.89 cancel sent",
+    "52.43 target Z ok status=I",
+    "52.48 next sent",
+    "75.78 next Z 57014 status=I",
+    "75.86 sentinel sent",
+    "76.43 cancel socket closed",
+    "128.18 sentinel Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 63.505859375,
+     "forwarded": 63.509765625,
+     "senderClosed": 66.0654296875,
+     "serverClosed": 65.943359375
+    }
+   ]
+  }
+ ]
+}

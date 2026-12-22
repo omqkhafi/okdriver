@@ -1,0 +1,1639 @@
+{
+ "target": "pgbouncer",
+ "cell": "tx",
+ "serverVersion": "19.0 (Debian 19.0-1.pgdg13+1)",
+ "startedAt": "2026-12-22T20:55:38.429Z",
+ "finishedAt": "2026-12-22T20:58:26.681Z",
+ "protocolSha256": "2e84d904d0a8d49fbd89836480ed0cfa1ef2ff49f403b7fa8dbe2b93e406c887",
+ "rulesSha256": "d7140d3f34a10a57906bef59fbd3dbde2a4750525bb379a47fe002708aeed7e1",
+ "rows": [
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F0",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 55,
+   "notSent": 5,
+   "onTarget": 21,
+   "late": 23,
+   "absorbed": 0,
+   "noEffect": 11,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.02,
+    "p99": 0.16,
+    "max": 0.16
+   },
+   "cancelMs": {
+    "p50": 2.78,
+    "p99": 4.72,
+    "max": 4.72
+   },
+   "statuses": {
+    "target 57014: E>E>E>I": 21,
+    "target ok: T>T>T>I": 11,
+    "target ok: T>E>E>I": 23
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F0",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 58,
+   "notSent": 2,
+   "onTarget": 41,
+   "late": 11,
+   "absorbed": 0,
+   "noEffect": 6,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.02,
+    "p99": 0.07,
+    "max": 0.07
+   },
+   "cancelMs": {
+    "p50": 2.65,
+    "p99": 4.69,
+    "max": 4.69
+   },
+   "statuses": {
+    "target 57014: E>E>E>I": 41,
+    "target ok: T>E>E>I": 11,
+    "target ok: T>T>T>I": 6
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F1",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 55,
+   "notSent": 5,
+   "onTarget": 20,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 35,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.56,
+    "p99": 2.88,
+    "max": 2.88
+   },
+   "cancelMs": {
+    "p50": 2.83,
+    "p99": 4.02,
+    "max": 4.02
+   },
+   "statuses": {
+    "target 57014: E>E>E>I": 20,
+    "target ok: T>T>T>I": 35
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F1",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 55,
+   "notSent": 5,
+   "onTarget": 43,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 12,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.02,
+    "p99": 2.53,
+    "max": 2.53
+   },
+   "cancelMs": {
+    "p50": 2.62,
+    "p99": 3.37,
+    "max": 3.37
+   },
+   "statuses": {
+    "target 57014: E>E>E>I": 43,
+    "target ok: T>T>T>I": 12
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F2",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 53,
+   "notSent": 7,
+   "onTarget": 27,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 26,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.58,
+    "p99": 3.16,
+    "max": 3.16
+   },
+   "cancelMs": {
+    "p50": 2.6,
+    "p99": 4.3,
+    "max": 4.3
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 26,
+    "target 57014: E>E>E>E>I": 27
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F2",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 53,
+   "notSent": 7,
+   "onTarget": 35,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 18,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.49,
+    "p99": 3.66,
+    "max": 3.66
+   },
+   "cancelMs": {
+    "p50": 2.63,
+    "p99": 3.37,
+    "max": 3.37
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 18,
+    "target 57014: E>E>E>E>I": 35
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F3",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 56,
+   "notSent": 4,
+   "onTarget": 21,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 35,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.68,
+    "p99": 3.11,
+    "max": 3.11
+   },
+   "cancelMs": {
+    "p50": 2.67,
+    "p99": 3.06,
+    "max": 3.06
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 35,
+    "target 57014: E>E>E>E>I": 21
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F3",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 57,
+   "notSent": 3,
+   "onTarget": 44,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 13,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.42,
+    "p99": 2.78,
+    "max": 2.78
+   },
+   "cancelMs": {
+    "p50": 2.62,
+    "p99": 3.36,
+    "max": 3.36
+   },
+   "statuses": {
+    "target 57014: E>E>E>E>I": 44,
+    "target ok: T>T>T>T>I": 13
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F0",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 56,
+   "notSent": 4,
+   "onTarget": 0,
+   "late": 56,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.1,
+    "max": 0.1
+   },
+   "cancelMs": {
+    "p50": 7.05,
+    "p99": 8.3,
+    "max": 8.3
+   },
+   "statuses": {
+    "target ok: T>E>E>I": 56
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F0",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 56,
+   "notSent": 4,
+   "onTarget": 12,
+   "late": 43,
+   "absorbed": 0,
+   "noEffect": 1,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.03,
+    "max": 0.03
+   },
+   "cancelMs": {
+    "p50": 7.2,
+    "p99": 8.12,
+    "max": 8.12
+   },
+   "statuses": {
+    "target ok: T>E>E>I": 43,
+    "target 57014: E>E>E>I": 12,
+    "target ok: T>T>T>I": 1
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F1",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 55,
+   "notSent": 5,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 55,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 6.13,
+    "p99": 8.01,
+    "max": 8.01
+   },
+   "cancelMs": {
+    "p50": 7.41,
+    "p99": 8.25,
+    "max": 8.25
+   },
+   "statuses": {
+    "target ok: T>T>T>I": 55
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F1",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 55,
+   "notSent": 5,
+   "onTarget": 17,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 38,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 3.9,
+    "p99": 7.56,
+    "max": 7.56
+   },
+   "cancelMs": {
+    "p50": 7.51,
+    "p99": 8.57,
+    "max": 8.57
+   },
+   "statuses": {
+    "target 57014: E>E>E>I": 17,
+    "target ok: T>T>T>I": 38
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F2",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 55,
+   "notSent": 5,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 55,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 6.62,
+    "p99": 8.54,
+    "max": 8.54
+   },
+   "cancelMs": {
+    "p50": 7.45,
+    "p99": 8.62,
+    "max": 8.62
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 55
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F2",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 56,
+   "notSent": 4,
+   "onTarget": 14,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 42,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 4.32,
+    "p99": 7.68,
+    "max": 7.68
+   },
+   "cancelMs": {
+    "p50": 7.53,
+    "p99": 8.47,
+    "max": 8.47
+   },
+   "statuses": {
+    "target 57014: E>E>E>E>I": 14,
+    "target ok: T>T>T>T>I": 42
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F3",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 58,
+   "notSent": 2,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 58,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 6.61,
+    "p99": 7.87,
+    "max": 7.87
+   },
+   "cancelMs": {
+    "p50": 7.43,
+    "p99": 8.08,
+    "max": 8.08
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 58
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F3",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 55,
+   "notSent": 5,
+   "onTarget": 15,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 40,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 4.77,
+    "p99": 7.96,
+    "max": 7.96
+   },
+   "cancelMs": {
+    "p50": 7.5,
+    "p99": 8.03,
+    "max": 8.03
+   },
+   "statuses": {
+    "target 57014: E>E>E>E>I": 15,
+    "target ok: T>T>T>T>I": 40
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F0",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 54,
+   "notSent": 6,
+   "onTarget": 0,
+   "late": 54,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.01,
+    "max": 0.01
+   },
+   "cancelMs": {
+    "p50": 22.22,
+    "p99": 22.93,
+    "max": 22.93
+   },
+   "statuses": {
+    "target ok: T>E>E>I": 54
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F0",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 60,
+   "notSent": 0,
+   "onTarget": 0,
+   "late": 60,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.02,
+    "max": 0.02
+   },
+   "cancelMs": {
+    "p50": 22.42,
+    "p99": 23.24,
+    "max": 23.24
+   },
+   "statuses": {
+    "target ok: T>E>E>I": 60
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F1",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 60,
+   "notSent": 0,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 60,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 21.41,
+    "p99": 22.74,
+    "max": 22.74
+   },
+   "cancelMs": {
+    "p50": 22.61,
+    "p99": 23.51,
+    "max": 23.51
+   },
+   "statuses": {
+    "target ok: T>T>T>I": 60
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F1",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 58,
+   "notSent": 2,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 58,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 20.16,
+    "p99": 22.85,
+    "max": 22.85
+   },
+   "cancelMs": {
+    "p50": 22.72,
+    "p99": 23.68,
+    "max": 23.68
+   },
+   "statuses": {
+    "target ok: T>T>T>I": 58
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F2",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 52,
+   "notSent": 8,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 52,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 21.56,
+    "p99": 23.32,
+    "max": 23.32
+   },
+   "cancelMs": {
+    "p50": 22.51,
+    "p99": 23.56,
+    "max": 23.56
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 52
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F2",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 59,
+   "notSent": 1,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 59,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 20.15,
+    "p99": 23.19,
+    "max": 23.19
+   },
+   "cancelMs": {
+    "p50": 22.65,
+    "p99": 23.45,
+    "max": 23.45
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 59
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F3",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 58,
+   "notSent": 2,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 58,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 21.58,
+    "p99": 23.03,
+    "max": 23.03
+   },
+   "cancelMs": {
+    "p50": 22.57,
+    "p99": 23.42,
+    "max": 23.42
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 58
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "one-sync",
+   "variant": "F3",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 57,
+   "notSent": 3,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 57,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 19.32,
+    "p99": 23.31,
+    "max": 23.31
+   },
+   "cancelMs": {
+    "p50": 22.66,
+    "p99": 23.22,
+    "max": 23.22
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 57
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F0",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 54,
+   "notSent": 6,
+   "onTarget": 32,
+   "late": 17,
+   "absorbed": 0,
+   "noEffect": 5,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.05,
+    "max": 0.05
+   },
+   "cancelMs": {
+    "p50": 2.3,
+    "p99": 2.98,
+    "max": 2.98
+   },
+   "statuses": {
+    "target 57014: E>E>E>I": 32,
+    "target ok: T>E>E>I": 17,
+    "target ok: T>T>T>I": 5
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F0",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 60,
+   "notSent": 0,
+   "onTarget": 45,
+   "late": 10,
+   "absorbed": 0,
+   "noEffect": 5,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.1,
+    "max": 0.1
+   },
+   "cancelMs": {
+    "p50": 2.87,
+    "p99": 4.36,
+    "max": 4.36
+   },
+   "statuses": {
+    "target ok: T>E>E>I": 10,
+    "target 57014: E>E>E>I": 45,
+    "target ok: T>T>T>I": 5
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F1",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 59,
+   "notSent": 1,
+   "onTarget": 27,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 32,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.33,
+    "p99": 2.66,
+    "max": 2.66
+   },
+   "cancelMs": {
+    "p50": 2.91,
+    "p99": 4,
+    "max": 4
+   },
+   "statuses": {
+    "target ok: T>T>T>I": 32,
+    "target 57014: E>E>E>I": 27
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F1",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 58,
+   "notSent": 2,
+   "onTarget": 38,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 20,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.06,
+    "p99": 2.83,
+    "max": 2.83
+   },
+   "cancelMs": {
+    "p50": 2.58,
+    "p99": 3.48,
+    "max": 3.48
+   },
+   "statuses": {
+    "target ok: T>T>T>I": 20,
+    "target 57014: E>E>E>I": 38
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F2",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 55,
+   "notSent": 5,
+   "onTarget": 27,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 28,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.59,
+    "p99": 2.75,
+    "max": 2.75
+   },
+   "cancelMs": {
+    "p50": 2.45,
+    "p99": 3.48,
+    "max": 3.48
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 28,
+    "target 57014: E>E>E>E>I": 27
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F2",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 56,
+   "notSent": 4,
+   "onTarget": 36,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 20,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.45,
+    "p99": 3.36,
+    "max": 3.36
+   },
+   "cancelMs": {
+    "p50": 2.84,
+    "p99": 3.26,
+    "max": 3.26
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 20,
+    "target 57014: E>E>E>E>I": 36
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F3",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 58,
+   "notSent": 2,
+   "onTarget": 24,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 34,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.77,
+    "p99": 3.52,
+    "max": 3.52
+   },
+   "cancelMs": {
+    "p50": 2.81,
+    "p99": 3.7,
+    "max": 3.7
+   },
+   "statuses": {
+    "target 57014: E>E>E>E>I": 24,
+    "target ok: T>T>T>T>I": 34
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F3",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 58,
+   "notSent": 2,
+   "onTarget": 42,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 16,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.54,
+    "p99": 4.57,
+    "max": 4.57
+   },
+   "cancelMs": {
+    "p50": 2.83,
+    "p99": 4.61,
+    "max": 4.61
+   },
+   "statuses": {
+    "target 57014: E>E>E>E>I": 42,
+    "target ok: T>T>T>T>I": 16
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F0",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 58,
+   "notSent": 2,
+   "onTarget": 0,
+   "late": 58,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.02,
+    "max": 0.02
+   },
+   "cancelMs": {
+    "p50": 7.13,
+    "p99": 8.25,
+    "max": 8.25
+   },
+   "statuses": {
+    "target ok: T>E>E>I": 58
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F0",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 56,
+   "notSent": 4,
+   "onTarget": 11,
+   "late": 44,
+   "absorbed": 0,
+   "noEffect": 1,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.06,
+    "max": 0.06
+   },
+   "cancelMs": {
+    "p50": 7.51,
+    "p99": 8.47,
+    "max": 8.47
+   },
+   "statuses": {
+    "target ok: T>E>E>I": 44,
+    "target 57014: E>E>E>I": 11,
+    "target ok: T>T>T>I": 1
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F1",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 54,
+   "notSent": 6,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 54,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 6.32,
+    "p99": 7.86,
+    "max": 7.86
+   },
+   "cancelMs": {
+    "p50": 7.63,
+    "p99": 8.73,
+    "max": 8.73
+   },
+   "statuses": {
+    "target ok: T>T>T>I": 54
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F1",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 57,
+   "notSent": 3,
+   "onTarget": 10,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 47,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 5.02,
+    "p99": 7.7,
+    "max": 7.7
+   },
+   "cancelMs": {
+    "p50": 7.77,
+    "p99": 8.62,
+    "max": 8.62
+   },
+   "statuses": {
+    "target ok: T>T>T>I": 47,
+    "target 57014: E>E>E>I": 10
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F2",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 59,
+   "notSent": 1,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 59,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 6.6,
+    "p99": 8.91,
+    "max": 8.91
+   },
+   "cancelMs": {
+    "p50": 7.6,
+    "p99": 9.47,
+    "max": 9.47
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 59
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F2",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 59,
+   "notSent": 1,
+   "onTarget": 14,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 45,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 5.29,
+    "p99": 8.35,
+    "max": 8.35
+   },
+   "cancelMs": {
+    "p50": 7.7,
+    "p99": 8.57,
+    "max": 8.57
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 45,
+    "target 57014: E>E>E>E>I": 14
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F3",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 58,
+   "notSent": 2,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 58,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 6.59,
+    "p99": 8.14,
+    "max": 8.14
+   },
+   "cancelMs": {
+    "p50": 7.58,
+    "p99": 8.66,
+    "max": 8.66
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 58
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F3",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 56,
+   "notSent": 4,
+   "onTarget": 12,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 44,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 5.12,
+    "p99": 8.36,
+    "max": 8.36
+   },
+   "cancelMs": {
+    "p50": 7.57,
+    "p99": 8.49,
+    "max": 8.49
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 44,
+    "target 57014: E>E>E>E>I": 12
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F0",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 52,
+   "notSent": 8,
+   "onTarget": 0,
+   "late": 52,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.03,
+    "max": 0.03
+   },
+   "cancelMs": {
+    "p50": 22.27,
+    "p99": 22.9,
+    "max": 22.9
+   },
+   "statuses": {
+    "target ok: T>E>E>I": 52
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F0",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 56,
+   "notSent": 4,
+   "onTarget": 0,
+   "late": 56,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.03,
+    "max": 0.03
+   },
+   "cancelMs": {
+    "p50": 22.41,
+    "p99": 22.96,
+    "max": 22.96
+   },
+   "statuses": {
+    "target ok: T>E>E>I": 56
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F1",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 57,
+   "notSent": 3,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 57,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 21.2,
+    "p99": 22.7,
+    "max": 22.7
+   },
+   "cancelMs": {
+    "p50": 22.71,
+    "p99": 23.49,
+    "max": 23.49
+   },
+   "statuses": {
+    "target ok: T>T>T>I": 57
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F1",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 56,
+   "notSent": 4,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 56,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 19.99,
+    "p99": 22.97,
+    "max": 22.97
+   },
+   "cancelMs": {
+    "p50": 22.69,
+    "p99": 23.86,
+    "max": 23.86
+   },
+   "statuses": {
+    "target ok: T>T>T>I": 56
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F2",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 56,
+   "notSent": 4,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 56,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 21.94,
+    "p99": 23.35,
+    "max": 23.35
+   },
+   "cancelMs": {
+    "p50": 22.73,
+    "p99": 23.32,
+    "max": 23.32
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 56
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F2",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 58,
+   "notSent": 2,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 58,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 20.62,
+    "p99": 23.4,
+    "max": 23.4
+   },
+   "cancelMs": {
+    "p50": 22.9,
+    "p99": 23.73,
+    "max": 23.73
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 58
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F3",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 60,
+   "sent": 56,
+   "notSent": 4,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 56,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 21.72,
+    "p99": 23.35,
+    "max": 23.35
+   },
+   "cancelMs": {
+    "p50": 22.66,
+    "p99": 23.44,
+    "max": 23.44
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 56
+   },
+   "rowsPersisted": 0
+  },
+  {
+   "cell": "tx",
+   "shape": "two-syncs",
+   "variant": "F3",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 60,
+   "sent": 59,
+   "notSent": 1,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 59,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 20.01,
+    "p99": 22.98,
+    "max": 22.98
+   },
+   "cancelMs": {
+    "p50": 22.64,
+    "p99": 23.77,
+    "max": 23.77
+   },
+   "statuses": {
+    "target ok: T>T>T>T>I": 59
+   },
+   "rowsPersisted": 0
+  }
+ ],
+ "examples": [
+  {
+   "variant": "F0",
+   "sql": "insert into fs19_t select 'tx0-2' from pg_sleep(0.002)",
+   "tx": "one-sync",
+   "offsetMs": 1.2625207826960831,
+   "cancelDelayMs": 0,
+   "events": [
+    "1.26 cancel sent",
+    "2.71 target Z ok status=T",
+    "2.75 next sent",
+    "3.48 next Z 57014 status=E",
+    "3.54 sentinel sent",
+    "3.96 sentinel Z 25P02 status=E",
+    "4.66 cancel socket closed",
+    "9.85 ROLLBACK sent",
+    "10.69 ROLLBACK Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 2.304443359375,
+     "forwarded": 2.309814453125,
+     "senderClosed": 4.50732421875,
+     "serverClosed": 4.35302734375
+    }
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "insert into fs19_t select 'tx0-3' from pg_sleep(0.002)",
+   "tx": "one-sync",
+   "offsetMs": 2.490320221206639,
+   "cancelDelayMs": 0,
+   "events": [
+    "3.56 cancel sent",
+    "4.03 target Z ok status=T",
+    "4.07 next sent",
+    "5.49 next Z 57014 status=E",
+    "5.56 sentinel sent",
+    "5.93 sentinel Z 25P02 status=E",
+    "6.67 cancel socket closed",
+    "11.88 ROLLBACK sent",
+    "12.47 ROLLBACK Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 4.368896484375,
+     "forwarded": 4.372314453125,
+     "senderClosed": 6.501220703125,
+     "serverClosed": 6.338134765625
+    }
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "insert into fs19_t select 'tx0-4' from pg_sleep(0.002)",
+   "tx": "one-sync",
+   "offsetMs": 2.752560734152794,
+   "cancelDelayMs": 0,
+   "events": [
+    "2.78 cancel sent",
+    "3.78 target Z ok status=T",
+    "3.82 next sent",
+    "5.58 next Z 57014 status=E",
+    "5.65 sentinel sent",
+    "6.03 sentinel Z 25P02 status=E",
+    "6.56 cancel socket closed",
+    "11.70 ROLLBACK sent",
+    "12.34 ROLLBACK Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 4.3681640625,
+     "forwarded": 4.372802734375,
+     "senderClosed": 6.344482421875,
+     "serverClosed": 6.19921875
+    }
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "insert into fs19_t select 'tx0-6' from pg_sleep(0.002)",
+   "tx": "one-sync",
+   "offsetMs": 1.8234276033891366,
+   "cancelDelayMs": 0,
+   "events": [
+    "1.83 cancel sent",
+    "3.06 target Z ok status=T",
+    "3.11 next sent",
+    "4.02 next Z 57014 status=E",
+    "4.08 sentinel sent",
+    "4.51 sentinel Z 25P02 status=E",
+    "5.42 cancel socket closed",
+    "10.57 ROLLBACK sent",
+    "11.20 ROLLBACK Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 2.850830078125,
+     "forwarded": 2.85595703125,
+     "senderClosed": 5.33056640625,
+     "serverClosed": 4.746337890625
+    }
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "insert into fs19_t select 'tx0-7' from pg_sleep(0.002)",
+   "tx": "one-sync",
+   "offsetMs": 1.7479015780985356,
+   "cancelDelayMs": 0,
+   "events": [
+    "1.75 cancel sent",
+    "2.99 target Z ok status=T",
+    "3.02 next sent",
+    "3.76 next Z 57014 status=E",
+    "3.80 sentinel sent",
+    "4.21 sentinel Z 25P02 status=E",
+    "5.16 cancel socket closed",
+    "10.32 ROLLBACK sent",
+    "10.95 ROLLBACK Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 2.677734375,
+     "forwarded": 2.685791015625,
+     "senderClosed": 4.722412109375,
+     "serverClosed": 4.605712890625
+    }
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "insert into fs19_t select 'tx0-11' from pg_sleep(0.002)",
+   "tx": "one-sync",
+   "offsetMs": 1.6034529431769624,
+   "cancelDelayMs": 0,
+   "events": [
+    "1.60 cancel sent",
+    "2.60 target Z ok status=T",
+    "2.66 next sent",
+    "3.17 next Z 57014 status=E",
+    "3.21 sentinel sent",
+    "3.73 sentinel Z 25P02 status=E",
+    "4.30 cancel socket closed",
+    "9.47 ROLLBACK sent",
+    "10.26 ROLLBACK Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 2.16796875,
+     "forwarded": 2.186279296875,
+     "senderClosed": 4.1005859375,
+     "serverClosed": 3.918701171875
+    }
+   ]
+  }
+ ]
+}

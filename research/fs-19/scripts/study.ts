@@ -15,7 +15,7 @@ const smoke = process.argv.includes('--smoke');
 const only = process.argv.find((a) => a.startsWith('--variant='))?.slice(10) as Variant | undefined;
 const chosen = only ? VARIANTS.filter((v) => v === only) : VARIANTS;
 const id = targetArg as TargetId;
-if (!TARGETS.includes(id) || !cell) { console.error(`usage: bun scripts/study.ts <${TARGETS.join('|')}> <reach|sweep|cross|tx|pipeline|freeze|cost> [--smoke]`); process.exit(2); }
+if (!TARGETS.includes(id) || !cell) { console.error(`usage: bun scripts/study.ts <${TARGETS.join('|')}> <reach|sweep|cross|crossshort|tx|pipeline|freeze|cost> [--smoke]`); process.exit(2); }
 const P = JSON.parse(readFileSync(ROOT + 'protocol.json', 'utf8'));
 const freeze = smoke ? null : checkFreeze();
 const scale = (n: number) => (smoke ? Math.max(2, Math.ceil(n / 50)) : n);
@@ -211,6 +211,35 @@ const cells: Record<string, () => Promise<void>> = {
         stop = true;
         await other;
         emit({ cell: 'cross', variant: v, cancelDelayMs: delay, durationMs: d }, trials, { medianRtMs: rt, otherStatements: bStatements, otherClientHits: bHits, otherLost: bLost });
+      }
+    }
+    a!.close(); b!.close();
+  },
+
+  /**
+   * POST HOC, outside the frozen rule's cells: the `cross` cell sent few cancels, because the canceled client queued behind a
+   * 20 ms statement and the drawn offset often fell after its answer. Here the other client runs 2 ms statements and the
+   * canceled statement takes 10 ms, so most trials send one. Parameters are fixed here, not in protocol.json.
+   */
+  async crossshort() {
+    const [a, b] = await open(2);
+    for (const delay of [0, 5, 20]) {
+      for (const v of VARIANTS) {
+        let stop = false, bStatements = 0, bHits = 0, bLost = 0;
+        up.cancelHop.cancelDelayMs = delay;
+        const other = (async () => {
+          while (!stop) {
+            const o = await roundTrip(b!.c, stmt('select pg_sleep(0.002)'));
+            bStatements++;
+            if (hit(o)) bHits++;
+            if (o.end !== 'ok') { bLost++; await b!.replace(); }
+          }
+        })();
+        const rt = await medianRt(a!, sqlFor(10));
+        const trials = await spread(scale(delay === 0 ? 500 : 150), [a!], (s) => trial(s, { v, sql: () => sqlFor(10), offsetMs: offsetAround(rt) }, ''));
+        stop = true;
+        await other;
+        emit({ cell: 'crossshort', variant: v, cancelDelayMs: delay, durationMs: 10 }, trials, { medianRtMs: rt, otherStatements: bStatements, otherClientHits: bHits, otherLost: bLost });
       }
     }
     a!.close(); b!.close();

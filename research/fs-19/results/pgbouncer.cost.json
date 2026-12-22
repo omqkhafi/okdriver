@@ -1,0 +1,313 @@
+{
+ "target": "pgbouncer",
+ "cell": "cost",
+ "serverVersion": "19.0 (Debian 19.0-1.pgdg13+1)",
+ "startedAt": "2026-12-22T20:58:53.960Z",
+ "finishedAt": "2026-12-22T21:00:13.313Z",
+ "protocolSha256": "2e84d904d0a8d49fbd89836480ed0cfa1ef2ff49f403b7fa8dbe2b93e406c887",
+ "rulesSha256": "d7140d3f34a10a57906bef59fbd3dbde2a4750525bb379a47fe002708aeed7e1",
+ "rows": [
+  {
+   "cell": "cost",
+   "point": "mid",
+   "variant": "F0",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 60,
+   "notSent": 0,
+   "onTarget": 60,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.04,
+    "p99": 0.17,
+    "max": 0.17
+   },
+   "cancelMs": {
+    "p50": 24.05,
+    "p99": 24.83,
+    "max": 24.83
+   },
+   "medianRtMs": 52.02
+  },
+  {
+   "cell": "cost",
+   "point": "mid",
+   "variant": "F1",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 60,
+   "notSent": 0,
+   "onTarget": 60,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 1.15,
+    "p99": 1.74,
+    "max": 1.74
+   },
+   "cancelMs": {
+    "p50": 23.93,
+    "p99": 25.05,
+    "max": 25.05
+   },
+   "medianRtMs": 52.02
+  },
+  {
+   "cell": "cost",
+   "point": "mid",
+   "variant": "F2",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 60,
+   "notSent": 0,
+   "onTarget": 60,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 22.32,
+    "p99": 23.58,
+    "max": 23.58
+   },
+   "cancelMs": {
+    "p50": 23.78,
+    "p99": 25.21,
+    "max": 25.21
+   },
+   "medianRtMs": 52.02
+  },
+  {
+   "cell": "cost",
+   "point": "mid",
+   "variant": "F3",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 60,
+   "notSent": 0,
+   "onTarget": 60,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 22.3,
+    "p99": 22.98,
+    "max": 22.98
+   },
+   "cancelMs": {
+    "p50": 23.65,
+    "p99": 24.47,
+    "max": 24.47
+   },
+   "medianRtMs": 52.02
+  },
+  {
+   "cell": "cost",
+   "point": "end",
+   "variant": "F0",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 51,
+   "notSent": 9,
+   "onTarget": 0,
+   "late": 4,
+   "absorbed": 0,
+   "noEffect": 47,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.02,
+    "p99": 0.05,
+    "max": 0.05
+   },
+   "cancelMs": {
+    "p50": 21.2,
+    "p99": 24.15,
+    "max": 24.15
+   },
+   "medianRtMs": 51.67
+  },
+  {
+   "cell": "cost",
+   "point": "end",
+   "variant": "F1",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 56,
+   "notSent": 4,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 56,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 19.39,
+    "p99": 21.15,
+    "max": 21.15
+   },
+   "cancelMs": {
+    "p50": 21.24,
+    "p99": 21.69,
+    "max": 21.69
+   },
+   "medianRtMs": 51.67
+  },
+  {
+   "cell": "cost",
+   "point": "end",
+   "variant": "F2",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 52,
+   "notSent": 8,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 52,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 40.54,
+    "p99": 42.32,
+    "max": 42.32
+   },
+   "cancelMs": {
+    "p50": 21.13,
+    "p99": 21.95,
+    "max": 21.95
+   },
+   "medianRtMs": 51.67
+  },
+  {
+   "cell": "cost",
+   "point": "end",
+   "variant": "F3",
+   "rttMs": 20,
+   "trials": 60,
+   "sent": 53,
+   "notSent": 7,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 53,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 40.2,
+    "p99": 42.5,
+    "max": 42.5
+   },
+   "cancelMs": {
+    "p50": 21.15,
+    "p99": 21.57,
+    "max": 21.57
+   },
+   "medianRtMs": 51.67
+  }
+ ],
+ "examples": [
+  {
+   "variant": "F0",
+   "sql": "select pg_sleep(0.03)",
+   "offsetMs": 50.88269736788236,
+   "cancelDelayMs": 0,
+   "events": [
+    "50.89 cancel sent",
+    "51.63 target Z ok status=I",
+    "51.68 next sent",
+    "74.22 next Z 57014 status=I",
+    "74.29 sentinel sent",
+    "75.04 cancel socket closed",
+    "125.78 sentinel Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 62.60693359375,
+     "forwarded": 62.60986328125,
+     "senderClosed": 64.810546875,
+     "serverClosed": 64.645263671875
+    }
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "select pg_sleep(0.03)",
+   "offsetMs": 51.564227576209234,
+   "cancelDelayMs": 0,
+   "events": [
+    "51.57 cancel sent",
+    "51.85 target Z ok status=I",
+    "51.88 next sent",
+    "73.80 next Z 57014 status=I",
+    "73.86 sentinel sent",
+    "74.92 cancel socket closed",
+    "125.64 sentinel Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 62.439697265625,
+     "forwarded": 62.445556640625,
+     "senderClosed": 64.6240234375,
+     "serverClosed": 64.394287109375
+    }
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "select pg_sleep(0.03)",
+   "offsetMs": 51.85489527201746,
+   "cancelDelayMs": 0,
+   "events": [
+    "52.08 cancel sent",
+    "52.27 target Z ok status=I",
+    "52.30 next sent",
+    "74.77 next Z 57014 status=I",
+    "74.82 sentinel sent",
+    "75.88 cancel socket closed",
+    "126.28 sentinel Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 63.25146484375,
+     "forwarded": 63.25390625,
+     "senderClosed": 65.654296875,
+     "serverClosed": 65.453369140625
+    }
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "select pg_sleep(0.03)",
+   "offsetMs": 51.668054159455934,
+   "cancelDelayMs": 0,
+   "events": [
+    "51.67 cancel sent",
+    "52.06 target Z ok status=I",
+    "52.10 next sent",
+    "74.39 next Z 57014 status=I",
+    "74.44 sentinel sent",
+    "75.48 cancel socket closed",
+    "126.09 sentinel Z ok status=I"
+   ],
+   "cancelHop": [
+    {
+     "received": 62.75634765625,
+     "forwarded": 62.7587890625,
+     "senderClosed": 65.218505859375,
+     "serverClosed": 64.957275390625
+    }
+   ]
+  }
+ ]
+}
