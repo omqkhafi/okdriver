@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0052",
+  "claim": "When a peer stops answering while its TCP stack still ACKs, TCP keepalive and a protocol ping do not settle a statement in flight within 30 s; a read deadline does, and also rejects a healthy statement longer than itself.",
+  "subject": "Dead-peer detection for PostgreSQL, MySQL and MariaDB clients",
+  "observed": {
+    "version": "PostgreSQL 19.0, MySQL 26.10.0, MariaDB 13.1.2",
+    "date": "2026-12-22"
+  },
+  "source": {
+    "text": "FS-22, research/fs-22",
+    "repo_path": "research/fs-22/README.md"
+  },
+  "how_checked": "Fault injection with a stalling proxy and a paused server container, on Bun 1.5.0 and Node 22.24.0, two runs; research/fs-22/results/tables.md.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "PostgreSQL"
+  }
+}

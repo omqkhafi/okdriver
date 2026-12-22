@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0053",
+  "claim": "When a statement is written to a connection whose packets are already dropped, TCP keepalive with a 5 s delay does not end the connection within 30 s, while the same drop with no further write ends it in under 15 s.",
+  "subject": "Linux TCP keepalive with unacknowledged data",
+  "observed": {
+    "version": "Linux 6.18",
+    "date": "2026-12-22"
+  },
+  "source": {
+    "text": "FS-22, research/fs-22",
+    "repo_path": "research/fs-22/README.md"
+  },
+  "how_checked": "nftables drop with and without a later pipelined statement, on Bun 1.5.0 and Node 22.24.0, two runs; research/fs-22/results/tables.md.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "Linux"
+  }
+}
