@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0042",
+  "claim": "In transaction mode PgBouncer restores a client's DateStyle, IntervalStyle and TimeZone on a shared backend but leaves another client's bytea_output in force, and with default settings refuses a bytea_output startup parameter.",
+  "subject": "PgBouncer transaction pooling",
+  "observed": {
+    "version": "1.26.1",
+    "date": "2026-12-22"
+  },
+  "source": {
+    "text": "Study FS-21, research/fs-21",
+    "repo_path": "research/fs-21/README.md"
+  },
+  "how_checked": "Run: handover and backend-replacement scenarios with a server pool of 1, reading current_setting in the same Sync as the values; the refused login was 08P01.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "PgBouncer"
+  }
+}

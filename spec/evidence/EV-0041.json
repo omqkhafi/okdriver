@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0041",
+  "claim": "PostgreSQL sends no ParameterStatus for bytea_output, so a client is not told its value at login or after a change.",
+  "subject": "PostgreSQL ParameterStatus",
+  "observed": {
+    "version": "19.0 and 14.25",
+    "date": "2026-12-22"
+  },
+  "source": {
+    "text": "Study FS-21, research/fs-21",
+    "repo_path": "research/fs-21/README.md"
+  },
+  "how_checked": "Run: no ParameterStatus named bytea_output arrived in any scenario, at login or after SET, role default or database default.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "PostgreSQL"
+  }
+}
