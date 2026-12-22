@@ -2,7 +2,6 @@
 //   bun run gen:matrix            check the records, then write the two generated files
 //   bun run gen:matrix -- stubs   write a planned stub for each inventory record cell with no file
 // Stubs are created once. A record is hand-owned afterwards and this command never rewrites one.
-import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Json } from "../schema/validate.ts";
 import { checkFeatures } from "./check.ts";
@@ -39,14 +38,9 @@ if (import.meta.main) {
   } else if (command === undefined) {
     const files = generate();
     for (const [path, content] of Object.entries(files)) {
-      const before = (() => {
-        try {
-          return readFileSync(join(REPO_ROOT, path), "utf8");
-        } catch {
-          return undefined;
-        }
-      })();
-      writeFileSync(join(REPO_ROOT, path), content);
+      const file = Bun.file(join(REPO_ROOT, path));
+      const before = await file.text().catch(() => undefined);
+      await Bun.write(file, content, { createPath: false });
       console.log(`${before === content ? "unchanged" : "wrote"} ${path}`);
     }
   } else {

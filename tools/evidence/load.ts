@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { readStrict } from "../gen-matrix/load.ts";
 import type { FeatureIssue } from "../gen-matrix/check.ts";
@@ -17,8 +17,8 @@ export function trackedFiles(root: string = REPO_ROOT): string[] {
 export function loadEvidence(root: string = REPO_ROOT, tracked: string[] = trackedFiles(root)): { input: EvidenceInput; issues: EvidenceIssue[] } {
   const issues: FeatureIssue[] = [];
   const schema = readJson(join(root, `${EVIDENCE_DIR}/evidence.schema.json`));
-  const records = readdirSync(join(root, EVIDENCE_DIR))
-    .filter((name) => name.endsWith(".json") && !name.endsWith(".schema.json"))
+  const records = [...new Bun.Glob("*.json").scanSync({ cwd: join(root, EVIDENCE_DIR), dot: true, onlyFiles: false })]
+    .filter((name) => !name.endsWith(".schema.json"))
     .sort()
     .map((name) => ({ path: `${EVIDENCE_DIR}/${name}`, value: readStrict(root, `${EVIDENCE_DIR}/${name}`, issues) }));
   const documents = tracked.filter(inScope).map((path) => ({ path, text: readFileSync(join(root, path), "utf8") }));
