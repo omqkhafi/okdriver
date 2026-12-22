@@ -10,6 +10,11 @@ How to read the table:
 - **Problem** is the reporter's text as received.
 - **Closing task** is the ADR or task that closes the item, or the part of it that is not closed yet. The task ids come from the roadmap plan table, which lives outside this repository; the mapping is proposed by ADR 057 and the roadmap owner confirmed the mapping on Dec 19. `to assign` means no task is named yet. `ADR n` names an accepted ADR that already settles the item, or that ADR 057 tightens. `(done)` marks a finished study.
 
+Notes on tasks (2026-12-22):
+
+- **P2-T04:** its exit gate adds a fifth-engine skeleton that passes the same contracts with zero platform changes ([ADR 060](../../docs/adr/060-platform-open-to-more-engines.md)).
+- **P2-T07:** its type contract cites the encoder safety rules ([ADR 059](../../docs/adr/059-encoder-safety.md)).
+
 | id | priority | coverage | problem | closing task |
 | --- | --- | --- | --- | --- |
 | CP-01 | P1 | Partial | A waiter in the pool queue can hang forever | P2-T04 |

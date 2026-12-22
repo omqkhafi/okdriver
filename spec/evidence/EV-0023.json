@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0023",
+  "claim": "CVE-2026-107383: in MariaDB Connector/Node.js before 3.2.5, 3.3.4, 3.4.7 and 3.5.4, the GeoJSON Polygon and MultiPolygon binary encoders sized a Buffer.allocUnsafe() allocation before checking that each ring was an array, so uninitialized heap data could be sent into a database value.",
+  "subject": "MariaDB Connector/Node.js GeoJSON encoders",
+  "observed": {
+    "version": "< 3.2.5, 3.3.0 to 3.3.3, 3.4.0 to 3.4.6, 3.5.0-rc.0 to 3.5.3",
+    "date": "2026-12-22"
+  },
+  "source": {
+    "text": "CVE record CVE-2026-107383 (published), advisory GHSA-48qf-xh34-q73r",
+    "url": "https://cveawg.mitre.org/api/cve/CVE-2026-107383"
+  },
+  "how_checked": "The CVE record was fetched and its state, description and affected ranges read. The connector was not run.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MariaDB Connector/Node.js"
+  }
+}

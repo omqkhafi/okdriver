@@ -62,3 +62,11 @@ FS-20 (PR #45) is merged. It tested statement naming and a bounded statement cac
 
 ## Basis
 The consumer report above; ADR 010, 014, 016, 017, 034, 049, 051 and 053; FS-17, FS-20 and FS-21; constitution principles 1, 5 and 6.
+
+## Note (2026-12-22)
+Two studies are added to the task list of decision 5. The decisions above are not rewritten.
+
+- **FS-22** (new): dead-peer liveness. It decides how each engine detects half-open and dead connections (keepalive, read deadlines, protocol ping), and proves that no failure path leaves an `error` event unhandled (WR-04). Before P2-T04.
+- **FS-23** (new): SQLite-family service class. It covers D1 (Workers binding and HTTP API), libSQL and Turso Cloud over Hrana, Turso Database local, and Durable Objects SQLite; ServiceCore is fixed from the results. It is a contract test, not support. Before P2-T04 (ADR 060, ADR 046).
+
+WR ids are rows of `spec/needs/2026-12-weekly-research.md`. Neither study is run.
