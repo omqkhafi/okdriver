@@ -70,3 +70,6 @@ Two studies are added to the task list of decision 5. The decisions above are no
 - **FS-23** (new): SQLite-family service class. It covers D1 (Workers binding and HTTP API), libSQL and Turso Cloud over Hrana, Turso Database local, and Durable Objects SQLite; ServiceCore is fixed from the results. It is a contract test, not support. Before P2-T04 (ADR 060, ADR 046).
 
 WR ids are rows of `spec/needs/2026-12-weekly-research.md`. Neither study is run.
+
+## Note (2026-12-22, weekly research)
+The five items of `spec/needs/2026-12-weekly-research.md` (WR-01 to WR-05) enter scope the same way as the sibling backlog, each with its closing task as listed there. The decisions above are not rewritten.

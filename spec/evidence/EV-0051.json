@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0051",
+  "claim": "A node:net socket with no 'error' listener reports a peer reset or a keepalive timeout as a clean 'end' on Bun 1.5.0 and throws an uncaughtException on Node 22.24.0; a refused connect throws on both.",
+  "subject": "node:net error events on Bun and Node",
+  "observed": {
+    "version": "Bun 1.5.0, Node 22.24.0",
+    "date": "2026-12-22"
+  },
+  "source": {
+    "text": "FS-22, research/fs-22",
+    "repo_path": "research/fs-22/README.md"
+  },
+  "how_checked": "Planted cases without a listener, six per fault and runtime over two runs; research/fs-22/results/tables.md.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "Bun"
+  }
+}

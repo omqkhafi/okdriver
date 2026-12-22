@@ -1,0 +1,81 @@
+{
+ "bun": "1.5.0",
+ "statementSeconds": 3,
+ "cases": [
+  {
+   "engine": "postgres",
+   "option": {},
+   "outcome": "fulfilled",
+   "ms": 3005,
+   "connectionReplaced": false
+  },
+  {
+   "engine": "postgres",
+   "option": {
+    "maxLifetime": 1
+   },
+   "outcome": "fulfilled",
+   "ms": 3004,
+   "connectionReplaced": true
+  },
+  {
+   "engine": "postgres",
+   "option": {
+    "idleTimeout": 1
+   },
+   "outcome": "fulfilled",
+   "ms": 3002,
+   "connectionReplaced": false
+  },
+  {
+   "engine": "mysql",
+   "option": {},
+   "outcome": "fulfilled",
+   "ms": 3001,
+   "connectionReplaced": false
+  },
+  {
+   "engine": "mysql",
+   "option": {
+    "maxLifetime": 1
+   },
+   "outcome": "fulfilled",
+   "ms": 3001,
+   "connectionReplaced": true
+  },
+  {
+   "engine": "mysql",
+   "option": {
+    "idleTimeout": 1
+   },
+   "outcome": "fulfilled",
+   "ms": 3001,
+   "connectionReplaced": false
+  },
+  {
+   "engine": "mariadb",
+   "option": {},
+   "outcome": "fulfilled",
+   "ms": 3000,
+   "connectionReplaced": false
+  },
+  {
+   "engine": "mariadb",
+   "option": {
+    "maxLifetime": 1
+   },
+   "outcome": "fulfilled",
+   "ms": 3001,
+   "connectionReplaced": true
+  },
+  {
+   "engine": "mariadb",
+   "option": {
+    "idleTimeout": 1
+   },
+   "outcome": "fulfilled",
+   "ms": 3001,
+   "connectionReplaced": false
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+== node connect-options
+SO_KEEPALIVE=1
+TCP_KEEPIDLE=5
+TCP_KEEPINTVL=1
+TCP_KEEPCNT=10
+METHODS setUserTimeout=undefined setKeepAliveInterval=undefined
+== node before-connect
+SO_KEEPALIVE=1
+TCP_KEEPIDLE=60
+TCP_KEEPINTVL=1
+TCP_KEEPCNT=10
+SO_KEEPALIVE=1
+TCP_KEEPIDLE=5
+TCP_KEEPINTVL=1
+TCP_KEEPCNT=10
+METHODS setUserTimeout=undefined setKeepAliveInterval=undefined
+== node after-connect
+SO_KEEPALIVE=1
+TCP_KEEPIDLE=5
+TCP_KEEPINTVL=1
+TCP_KEEPCNT=10
+METHODS setUserTimeout=undefined setKeepAliveInterval=undefined
+== node four-arguments
+SO_KEEPALIVE=1
+TCP_KEEPIDLE=5
+TCP_KEEPINTVL=1
+TCP_KEEPCNT=10
+METHODS setUserTimeout=undefined setKeepAliveInterval=undefined
+== node no-delay-argument
+SO_KEEPALIVE=1
+METHODS setUserTimeout=undefined setKeepAliveInterval=undefined
+== bun connect-options
+SO_KEEPALIVE=1
+TCP_KEEPIDLE=5
+TCP_KEEPINTVL=1
+TCP_KEEPCNT=10
+METHODS setUserTimeout=undefined setKeepAliveInterval=undefined
+== bun before-connect
+SO_KEEPALIVE=1
+TCP_KEEPIDLE=5
+TCP_KEEPINTVL=1
+TCP_KEEPCNT=10
+METHODS setUserTimeout=undefined setKeepAliveInterval=undefined
+== bun after-connect
+SO_KEEPALIVE=1
+TCP_KEEPIDLE=5
+TCP_KEEPINTVL=1
+TCP_KEEPCNT=10
+METHODS setUserTimeout=undefined setKeepAliveInterval=undefined
+== bun four-arguments
+SO_KEEPALIVE=1
+TCP_KEEPIDLE=5
+TCP_KEEPINTVL=1
+TCP_KEEPCNT=10
+METHODS setUserTimeout=undefined setKeepAliveInterval=undefined
+== bun no-delay-argument
+SO_KEEPALIVE=1
+METHODS setUserTimeout=undefined setKeepAliveInterval=undefined

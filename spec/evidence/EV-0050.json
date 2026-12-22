@@ -1,0 +1,22 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0050",
+  "claim": "On Node 22.24.0 and Bun 1.5.0, socket.setKeepAlive(true, delay) on a node:net socket sets TCP_KEEPIDLE to the delay with TCP_KEEPINTVL 1 and TCP_KEEPCNT 10, and neither runtime has a method for the interval, the count or TCP_USER_TIMEOUT.",
+  "subject": "node:net keepalive on Node and Bun",
+  "observed": {
+    "date": "2026-12-22"
+  },
+  "source": {
+    "text": "FS-22, research/fs-22",
+    "repo_path": "research/fs-22/README.md"
+  },
+  "how_checked": "The system calls were traced with strace on Linux 6.18 for five ways of calling it; research/fs-22/results/sockopts.txt.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "Bun"
+  }
+}
