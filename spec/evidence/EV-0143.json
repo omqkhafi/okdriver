@@ -1,0 +1,18 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0143",
+  "claim": "PostgreSQL: a transaction that a failure or a hand-written COMMIT or ROLLBACK ended inside transaction() is seen; COMMIT AND CHAIN is not.",
+  "subject": "OKDriver PostgreSQL engine",
+  "observed": {},
+  "source": {
+    "text": "ADR 067 decisions 12, 13 and Not done",
+    "repo_path": "docs/adr/067-failure-semantics-on-the-platform-contracts.md"
+  },
+  "how_checked": "Not re-checked in P2-T05. CI has no database server and skips the server suites.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

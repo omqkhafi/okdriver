@@ -9,5 +9,19 @@
     "detail": "locking modes"
   },
   "verified": [],
-  "evidence": []
+  "evidence": [],
+  "capabilities": {
+    "interactiveTransactions": {
+      "value": true,
+      "evidence": [
+        "EV-0139"
+      ]
+    },
+    "implicitCommitDetection": {
+      "value": "full",
+      "evidence": [
+        "EV-0145"
+      ]
+    }
+  }
 }

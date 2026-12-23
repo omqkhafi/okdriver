@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0145",
+  "claim": "SQLite: a COMMIT or ROLLBACK written by hand inside transaction() is seen, transaction() rejects and later statements are refused.",
+  "subject": "OKDriver SQLite engine",
+  "observed": {
+    "version": "Bun 1.5.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T05",
+    "repo_path": "tests/contract/capabilities.test.ts"
+  },
+  "how_checked": "Ran the test under Bun with bun:sqlite.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

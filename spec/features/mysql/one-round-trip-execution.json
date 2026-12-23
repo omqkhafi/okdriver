@@ -9,5 +9,13 @@
     "tag": "E"
   },
   "verified": [],
-  "evidence": []
+  "evidence": [],
+  "capabilities": {
+    "pipelining": {
+      "value": true,
+      "evidence": [
+        "EV-0142"
+      ]
+    }
+  }
 }

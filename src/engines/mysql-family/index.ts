@@ -1,4 +1,4 @@
-import type { CancelRequest, CapabilitySet, EndpointProfile, ErrorClass, ErrorFields, LoginFacts, Phase, TransactionState, TxStatus, WireEngine, WireSink } from "../../platform/contracts/index.ts";
+import { endpointRestrictions, narrow, NO_CAPABILITIES, type CancelRequest, type CapabilitySet, type EndpointProfile, type ErrorClass, type ErrorFields, type LoginFacts, type Phase, type TransactionState, type TxStatus, type WireEngine, type WireSink } from "../../platform/contracts/index.ts";
 import { inFlight, refusedOnPooled, transactionEnd } from "./failures.ts";
 import { MysqlFamilyCore, type PinMismatch, type Profile, type ServerError, type Unsupported } from "./core.ts";
 
@@ -62,6 +62,9 @@ async function kill(request: CancelRequest, profile: Profile): Promise<void> {
   }
 }
 
+/** What the family does on a direct server. A connection only narrows it (ADR 066). */
+const IMPLEMENTED: CapabilitySet = Object.freeze({ ...NO_CAPABILITIES, cancel: "server-request", cancelOutcome: "reported", interactiveTransactions: true, pipelining: true, rawCells: true, int64: "bigint", implicitCommitDetection: "partial", queryResult: "combined" });
+
 export interface FamilyEngine {
   readonly id: "mysql" | "mariadb";
   readonly profile: Profile;
@@ -81,7 +84,7 @@ export function familyEngine({ id, profile }: FamilyEngine): WireEngine {
     capabilities(_facts: LoginFacts, endpoint: EndpointProfile): CapabilitySet {
       // FS-24: direct, and MaxScale without connection sharing. A login or a declaration only restricts.
       const fenced = endpoint.pooler === undefined || (endpoint.pooler === "maxscale" && (endpoint.mode === "session" || endpoint.mode === "direct"));
-      return { cancel: fenced ? "server-request" : "server-timeout-only", interactiveTransactions: true, rawCells: true, pipelining: true, int64: "bigint" };
+      return narrow(IMPLEMENTED, { ...endpointRestrictions(endpoint), cancel: fenced ? "server-request" : "server-timeout-only" });
     },
     // ProxySQL greets with 5.5.30 unless configured otherwise. A CONNECTION_ID() that is not the
     // greeting's id means something sits between us and the server, whatever it calls itself.

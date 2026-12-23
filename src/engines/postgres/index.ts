@@ -1,4 +1,4 @@
-import type { CancelRequest, CapabilitySet, EndpointProfile, LoginFacts, PoolerMode, WireEngine } from "../../platform/contracts/index.ts";
+import { endpointRestrictions, narrow, NO_CAPABILITIES, type CancelRequest, type CapabilitySet, type EndpointProfile, type LoginFacts, type PoolerMode, type WireEngine } from "../../platform/contracts/index.ts";
 import { codecs } from "./codecs.ts";
 import { cancelRequest, PostgresCore, type CancelKey, type ServerError } from "./core.ts";
 import { mapError } from "./errors.ts";
@@ -8,6 +8,9 @@ import { commitProbe, inFlight, refusedOnPooled, transactionEnd } from "./failur
 const FENCE_VERIFIED = new Set(["pgbouncer"]);
 
 const MODES: readonly string[] = ["session", "transaction", "statement"];
+
+/** What this engine does on a direct server. A connection only narrows it (ADR 066). */
+const IMPLEMENTED: CapabilitySet = Object.freeze({ ...NO_CAPABILITIES, cancel: "server-request", cancelOutcome: "reported", interactiveTransactions: true, pipelining: true, pipeliningInTransaction: true, rawCells: true, int64: "bigint", verifiableCommit: true, implicitCommitDetection: "partial", queryResult: "combined" });
 
 export const postgres: WireEngine = {
   id: "postgres",
@@ -21,7 +24,7 @@ export const postgres: WireEngine = {
   newCore: (sink, bytes, credentials) => new PostgresCore(sink, bytes, credentials, codecs),
   capabilities(_facts: LoginFacts, endpoint: EndpointProfile): CapabilitySet {
     const fenced = endpoint.pooler === undefined || FENCE_VERIFIED.has(endpoint.pooler);
-    return { cancel: fenced ? "server-request" : "server-timeout-only", interactiveTransactions: true, rawCells: true, pipelining: true, int64: "bigint" };
+    return narrow(IMPLEMENTED, { ...endpointRestrictions(endpoint), cancel: fenced ? "server-request" : "server-timeout-only" });
   },
   pooler(facts: LoginFacts) {
     if (facts.params["pgbouncer.version"] !== undefined) {

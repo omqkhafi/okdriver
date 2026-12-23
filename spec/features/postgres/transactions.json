@@ -8,5 +8,31 @@
     "level": "full"
   },
   "verified": [],
-  "evidence": []
+  "evidence": [],
+  "capabilities": {
+    "interactiveTransactions": {
+      "value": true,
+      "evidence": [
+        "EV-0141"
+      ]
+    },
+    "implicitCommitDetection": {
+      "value": "partial",
+      "evidence": [
+        "EV-0143"
+      ]
+    },
+    "pipeliningInTransaction": {
+      "value": true,
+      "evidence": [
+        "EV-0142"
+      ]
+    },
+    "verifiableCommit": {
+      "value": true,
+      "evidence": [
+        "EV-0151"
+      ]
+    }
+  }
 }

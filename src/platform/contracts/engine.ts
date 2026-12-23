@@ -1,6 +1,7 @@
 // What an engine gives the platform: its wire or embedded core and a descriptor.
 import type { ByteAllocator, Bytes } from "./bytes.ts";
-import type { CancelCapability, CapabilitySet, EndpointProfile, InFlightState, PoolerMode, ResetMode, TxStatus } from "./connection.ts";
+import type { CancelCapability, CapabilitySet } from "./capabilities.ts";
+import type { EndpointProfile, InFlightState, PoolerMode, ResetMode, TxStatus } from "./connection.ts";
 import type { CommitOutcome, DriverError, ErrorFields, Phase, TransactionState } from "./errors.ts";
 import type { Endpoint, TransportFactory } from "./transport.ts";
 import type { CodecRegistry, Param, Result, RowMode } from "./values.ts";
@@ -101,7 +102,7 @@ export interface EngineDescriptor {
   /** A plain string: the platform does not know the engine names (ADR 044 decision 5). */
   readonly id: string;
   readonly contractVersion: string;
-  /** Once per connection; the session freezes the result. */
+  /** Once per connection. It narrows the entry's declared set and never widens it (ADR 066). */
   capabilities(facts: LoginFacts, endpoint: EndpointProfile): CapabilitySet;
   /** What the login says about a pooler. It can only restrict (ADR 051). */
   pooler(facts: LoginFacts): { readonly pooler: string; readonly mode: PoolerMode } | null;

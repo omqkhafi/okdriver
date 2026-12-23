@@ -2,6 +2,7 @@
 // results behind `EmbeddedCore`. It is not under src/, not published, and imports the platform through
 // its contracts only; `createEmbeddedPool` is the one composition call, as an entry project makes it.
 import { DuckDBInstance, DuckDBTypeId, StatementType, type DuckDBConnection, type DuckDBResult } from "@duckdb/node-api";
+import { NO_CAPABILITIES } from "../../src/platform/contracts/index.ts";
 import type { CapabilitySet, EmbeddedCore, EmbeddedEngine, ErrorFields, Field, LoginFacts, Param, ResetMode, Result, RowMode, TxStatus } from "../../src/platform/contracts/index.ts";
 
 class DuckDbCore implements EmbeddedCore {
@@ -80,7 +81,7 @@ export function duckdbEngine(): EmbeddedEngine {
     contractVersion: "0.1.0",
     transactions: { begin: "BEGIN", commit: "COMMIT", rollback: "ROLLBACK" },
     newCore: () => new DuckDbCore(),
-    capabilities: (): CapabilitySet => ({ cancel: "local-only", interactiveTransactions: true, rawCells: true, pipelining: false, int64: "bigint" }),
+    capabilities: (): CapabilitySet => ({ ...NO_CAPABILITIES, cancel: "local-only", interactiveTransactions: true, rawCells: true, int64: "bigint", queryResult: "combined" }),
     pooler: () => null,
     mapError(raw, context): ErrorFields {
       const message = raw instanceof Error ? raw.message : "";
