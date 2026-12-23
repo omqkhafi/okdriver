@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { DEFAULT_POLICY, type Policy } from "./edges.ts";
-import { scanSource } from "./scan.ts";
+import { scanSource, tokenize } from "./scan.ts";
 
 export type Rule =
   | "illegal-edge"
@@ -10,7 +10,9 @@ export type Rule =
   | "unresolvable-import"
   | "unowned-file"
   | "engine-literal"
-  | "bundle-isolation";
+  | "bundle-isolation"
+  | "engine-platform-deep-import"
+  | "forbidden-global";
 
 export interface Violation {
   /** Path relative to the scanned root, with `/` separators. */
@@ -148,6 +150,52 @@ export function checkEngineLiterals(root: string): Violation[] {
           rule: "engine-literal",
           message: `string literal contains the engine name "${hit[0]}"`,
         });
+      }
+    }
+  }
+  return violations;
+}
+
+/**
+ * Engines import the platform only through `platform/contracts` (ADR 044 decision 8). Every relative
+ * import from `<root>/engines` that lands in `platform` outside `platform/contracts` fails.
+ */
+export function checkEngineDeepImports(root: string): Violation[] {
+  const dir = join(root, "engines");
+  if (!existsSync(dir)) return [];
+  const violations: Violation[] = [];
+  for (const abs of listSourceFiles(dir)) {
+    const file = toPosix(relative(root, abs));
+    for (const ref of scanSource(readFileSync(abs, "utf8")).imports) {
+      if (!isRelative(ref.specifier)) continue;
+      const target = toPosix(relative(root, resolve(dirname(abs), ref.specifier)));
+      if (!`${target}/`.startsWith("platform/") || target.startsWith("platform/contracts/")) continue;
+      violations.push({ file, line: ref.line, rule: "engine-platform-deep-import", message: `"${ref.specifier}" reaches into the platform; engines import platform/contracts only` });
+    }
+  }
+  return violations;
+}
+
+/**
+ * Globals that an edge runtime does not have (backlog RT-02): the platform and the engines take their
+ * bytes and sockets from a transport instead. A member name (`x.process`) and a property key are not
+ * uses of a global. A guard, not a proof: it reads tokens, not scopes.
+ */
+export const FORBIDDEN_GLOBALS = ["Buffer", "process", "require", "__dirname", "__filename", "global", "setImmediate", "clearImmediate", "Bun", "Deno", "window", "document", "navigator"] as const;
+
+export function checkGlobals(root: string): Violation[] {
+  const violations: Violation[] = [];
+  for (const folder of ["platform", "engines"]) {
+    const dir = join(root, folder);
+    if (!existsSync(dir)) continue;
+    for (const abs of listSourceFiles(dir)) {
+      const file = toPosix(relative(root, abs));
+      const tokens = tokenize(readFileSync(abs, "utf8"));
+      for (let k = 0; k < tokens.length; k++) {
+        const t = tokens[k]!;
+        if (t.kind !== "ident" || !(FORBIDDEN_GLOBALS as readonly string[]).includes(t.value)) continue;
+        if (tokens[k - 1]?.value === "." || tokens[k + 1]?.value === ":") continue;
+        violations.push({ file, line: t.line, rule: "forbidden-global", message: `"${t.value}" is not available on every runtime; ${folder} may not use it` });
       }
     }
   }

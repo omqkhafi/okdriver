@@ -16,10 +16,11 @@ PostgreSQL, MySQL, MariaDB and SQLite. It is under active development and not us
 
 One published package, `okdriver` (ADR 042). Source is plain folders under `src/`: `platform`,
 `transports`, `engines/{postgres,mysql-family,mysql,mariadb,sqlite}`, `verify`, `compile`,
-`adapters`. Each folder is a composite TypeScript project; references follow the roadmap
+`adapters`, and `entry/{postgres,mysql,mariadb,sqlite}`, which compose one engine with its transport
+and the platform (ADR 047). Each folder is a composite TypeScript project; references follow the roadmap
 section 4 boundary rules. No internal workspace packages. `bun run typecheck` runs `tsc -b`,
 which writes to the gitignored `.build/`; `bun run typecheck:tests` typechecks `tests/architecture`
-separately. `spec/` holds the specification; `tools/` holds repository tooling (the schema checker),
+and `tests/contract` separately. `spec/` holds the specification; `tools/` holds repository tooling (the schema checker),
 typechecked by `bun run typecheck:tools`.
 
 ## Spec first

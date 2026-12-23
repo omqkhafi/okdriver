@@ -1,0 +1,16 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM"],
+    "types": ["bun"],
+    "rootDir": ".",
+    "outDir": "../../../.build/entry/postgres",
+    "tsBuildInfoFile": "../../../.build/entry/postgres/tsconfig.tsbuildinfo"
+  },
+  "include": ["./**/*.ts"],
+  "references": [
+    { "path": "../../engines/postgres" },
+    { "path": "../../platform" },
+    { "path": "../../transports" }
+  ]
+}

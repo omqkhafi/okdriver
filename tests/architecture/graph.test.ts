@@ -1,8 +1,8 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { checkEngineLiterals, checkImportGraph, formatViolation, type Rule, type Violation } from "./check.ts";
+import { checkEngineDeepImports, checkEngineLiterals, checkGlobals, checkImportGraph, formatViolation, type Rule, type Violation } from "./check.ts";
 import { DEFAULT_POLICY } from "./edges.ts";
 
 const SRC = resolve(import.meta.dir, "../../src");
@@ -20,6 +20,14 @@ describe("real tree", () => {
     expect(format(checkEngineLiterals(SRC), "src/")).toEqual([]);
   });
 
+  test("engines import the platform through its contracts only", () => {
+    expect(format(checkEngineDeepImports(SRC), "src/")).toEqual([]);
+  });
+
+  test("platform and engines use no runtime-specific global", () => {
+    expect(format(checkGlobals(SRC), "src/")).toEqual([]);
+  });
+
   describe("copy of src with one illegal import added", () => {
     const copy = mkdtempSync(join(tmpdir(), "okdriver-boundary-"));
     afterAll(() => rmSync(copy, { recursive: true, force: true }));
@@ -27,10 +35,12 @@ describe("real tree", () => {
     test("the checker fails on it", () => {
       cpSync(SRC, copy, { recursive: true });
       expect(checkImportGraph(copy)).toEqual([]);
+      // The appended import is the line after the file's last one.
+      const added = readFileSync(join(copy, "platform", "index.ts"), "utf8").split("\n").length;
       appendFileSync(join(copy, "platform", "index.ts"), 'import "../engines/postgres/index.ts";\n');
       const violations = checkImportGraph(copy);
       expect(violations).toHaveLength(1);
-      expect(violations[0]).toMatchObject({ file: "platform/index.ts", line: 2, rule: "illegal-edge" });
+      expect(violations[0]).toMatchObject({ file: "platform/index.ts", line: added, rule: "illegal-edge" });
     });
   });
 });
@@ -64,6 +74,20 @@ describe("negative fixtures", () => {
     expect(violations[0]).toMatchObject({ file: "platform/index.ts", line: 2, rule: "engine-literal" });
     expect(violations[0]!.message).toContain("postgres");
     expect(checkImportGraph(fixture("engine-literal"))).toEqual([]);
+  });
+});
+
+describe("platform boundary for engines", () => {
+  test("engine-deep-import: one violation at engines/postgres/index.ts:2, and the contracts import passes", () => {
+    const violations = checkEngineDeepImports(fixture("engine-deep-import"));
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toMatchObject({ file: "engines/postgres/index.ts", line: 2, rule: "engine-platform-deep-import" });
+    expect(checkImportGraph(fixture("engine-deep-import"))).toEqual([]);
+  });
+
+  test("forbidden-global: a global is reported, a member name and a property key are not", () => {
+    const violations = checkGlobals(fixture("forbidden-global"));
+    expect(violations.map((v) => `${v.file}:${v.line}:${v.rule}`)).toEqual(["platform/index.ts:2:forbidden-global"]);
   });
 });
 

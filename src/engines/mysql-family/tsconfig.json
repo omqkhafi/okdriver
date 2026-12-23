@@ -1,6 +1,7 @@
 {
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
+    "lib": ["ESNext", "DOM"],
     "rootDir": ".",
     "outDir": "../../../.build/engines/mysql-family",
     "tsBuildInfoFile": "../../../.build/engines/mysql-family/tsconfig.tsbuildinfo"

@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "types": ["bun"],
     "rootDir": ".",
     "outDir": "../../.build/transports",
     "tsBuildInfoFile": "../../.build/transports/tsconfig.tsbuildinfo"

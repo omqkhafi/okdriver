@@ -30,6 +30,7 @@
     "typecheck:tools": "tsc -p tools/tsconfig.json"
   },
   "devDependencies": {
+    "@duckdb/node-api": "2.0.1-r.2",
     "@types/bun": "^1.5.0",
     "typescript": "^7.0.2",
     "workerd": "1.20261118.1"

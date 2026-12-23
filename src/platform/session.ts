@@ -1,0 +1,39 @@
+// What the pool and the client need from a session, wire or embedded.
+import type { CancelOutcome, CapabilitySet, ConnectionState, Param, ResetMode, Result, RowMode, ServerInfo, TxStatus, Bytes } from "./contracts/index.ts";
+
+/** One statement on its way. The session calls exactly one of `done` and `fail`. */
+export interface Request {
+  readonly sql: string;
+  readonly params: readonly Param[];
+  readonly mode: RowMode;
+  readonly signal: AbortSignal | undefined;
+  /** The wire form. Absent for a statement: the session asks the core for `query`. */
+  readonly bytes?: Bytes | undefined;
+  done(result: Result): void;
+  fail(error: unknown): void;
+  /** Releases the caller now; the answer, when it comes, is discarded (`done` or `fail` still follow). */
+  detach(error: unknown): void;
+}
+
+export interface Session {
+  readonly state: ConnectionState;
+  readonly txStatus: TxStatus;
+  readonly serverInfo: ServerInfo;
+  readonly capabilities: CapabilitySet;
+  /** Raised by each release. A handle keeps the number it was given (ADR 064). */
+  generation: number;
+  /** When the session last became idle, on the pool's monotonic millisecond clock. */
+  idleSince: number;
+  /** Set by the pool. Called once, when the session breaks. */
+  onBroken: (() => void) | undefined;
+  send(request: Request): void;
+  /** `target` absent: the oldest unanswered statement. */
+  cancel(target?: Request): Promise<CancelOutcome>;
+  /**
+   * The release flight, written behind every statement already sent. `ending`: the caller has just
+   * written COMMIT or ROLLBACK. `done(false)` means that the session must not be pooled.
+   */
+  settle(reset: ResetMode, ending: boolean, done: (reusable: boolean) => void): void;
+  ping(timeoutMs: number, done: (alive: boolean) => void): void;
+  close(): void;
+}

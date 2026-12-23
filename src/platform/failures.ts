@@ -1,0 +1,45 @@
+// The errors the platform raises itself. Each row copies a condition of spec/errors/taxonomy.json
+// (tests/contract/vocabulary.test.ts compares them). Errors are built on the failure path only.
+import { AbortError, DriverError, type ErrorClass, type ErrorFields, type Phase, type Retry, type StatementOutcome, type TransactionState } from "./contracts/index.ts";
+
+interface Row {
+  readonly class: ErrorClass;
+  readonly phase: Phase;
+  readonly statementOutcome: StatementOutcome;
+  readonly transactionState: TransactionState;
+  readonly retry: Retry;
+  readonly message: string;
+}
+
+const row = (c: ErrorClass, phase: Phase, statementOutcome: StatementOutcome, retry: Retry, message: string): Row => ({
+  class: c,
+  phase,
+  statementOutcome,
+  transactionState: statementOutcome === "unknown" ? "unknown" : "none",
+  retry,
+  message,
+});
+
+export const CONDITIONS = {
+  "abort-while-queued": row("cancelled", "queue", "not-sent", "caller-decides", "aborted while waiting for admission"),
+  "abort-before-send": row("cancelled", "execute", "not-sent", "caller-decides", "aborted before send"),
+  "abort-after-send": row("cancelled", "execute", "unknown", "never", "aborted after send; the caller is detached and the outcome is unknown"),
+  "admission-timeout": row("timeout", "queue", "not-sent", "safe", "no session was admitted before the deadline"),
+  "connect-failed": row("connection", "connect", "not-sent", "safe", "every connect attempt failed"),
+  "dead-peer-in-flight": row("connection", "execute", "unknown", "never", "the peer is dead; the outcome of the statement is unknown"),
+  "dead-peer-waiter": row("connection", "queue", "not-sent", "safe", "the connection died before the statement was sent"),
+  "protocol-violation": row("protocol", "execute", "unknown", "never", "the peer sent bytes that break the protocol"),
+  "unsupported-capability": row("capability", "execute", "not-sent", "never", "this target does not support the operation"),
+  "handle-released": row("internal", "execute", "not-sent", "never", "the handle was already released (generation counter mismatch)"),
+} as const satisfies Record<string, Row>;
+
+export type ConditionName = keyof typeof CONDITIONS;
+
+export function fail(condition: ConditionName, override?: Partial<ErrorFields>): DriverError {
+  const fields: ErrorFields = { ...CONDITIONS[condition], redacted: false, condition, ...override };
+  return fields.class === "cancelled" ? new AbortError(fields) : new DriverError(fields);
+}
+
+export function closed(): DriverError {
+  return new DriverError({ class: "cancelled", phase: "queue", statementOutcome: "not-sent", transactionState: "none", retry: "never", redacted: false, message: "the pool is closed" });
+}

@@ -38,8 +38,13 @@ describe("edge table", () => {
     });
   }
 
-  test("the external allowlist covers exactly the same projects, and is empty", () => {
+  test("the external allowlist covers exactly the same projects, and lists only what an ADR names", () => {
     expect(Object.keys(EXTERNAL_ALLOWLIST).sort()).toEqual(Object.keys(ALLOWED_EDGES).sort());
-    for (const list of Object.values(EXTERNAL_ALLOWLIST)) expect(list).toEqual([]);
+    // ADR 050 (the transport's socket API) and ADR 046 decision 2 (the SQLite bindings).
+    const named: Record<string, readonly string[]> = {
+      transports: ["node:net"],
+      "engines/sqlite": ["bun:sqlite", "node:sqlite", "better-sqlite3"],
+    };
+    for (const [project, list] of Object.entries(EXTERNAL_ALLOWLIST)) expect([...list] as string[]).toEqual([...(named[project] ?? [])]);
   });
 });

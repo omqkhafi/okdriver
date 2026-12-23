@@ -1,0 +1,16 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM"],
+    "types": ["bun"],
+    "rootDir": ".",
+    "outDir": "../../../.build/entry/mysql",
+    "tsBuildInfoFile": "../../../.build/entry/mysql/tsconfig.tsbuildinfo"
+  },
+  "include": ["./**/*.ts"],
+  "references": [
+    { "path": "../../engines/mysql" },
+    { "path": "../../platform" },
+    { "path": "../../transports" }
+  ]
+}
