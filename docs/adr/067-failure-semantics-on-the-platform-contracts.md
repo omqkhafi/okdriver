@@ -44,7 +44,29 @@ The backlog rows CX-03, CP-01 to CP-03, TX-01, TX-03, ST-01 and PF-03 are failur
 9. **`TCP_USER_TIMEOUT` is not set**: no supported runtime exposes it [V EV-0150].
 10. There is still no default statement timeout.
 
+### A transaction the server ended
+
+11. **The status is the server's, after an error too.** MySQL and MariaDB put `SERVER_STATUS_IN_TRANS` on OK packets and on the packet that ends a result set. **An ERR packet has no status flags.** So the core sends `COM_PING` behind every server error and reports the error when the OK, with its flags, has answered. The earlier rule that read 1213 as "rolled back" is removed. With commands already written behind the failed one the ping cannot be asked in order: the status is `unknown` until the next of them answers. PostgreSQL states it in `ReadyForQuery`.
+12. **The handle is finished.** When the status after a reply inside `transaction()` is `idle` and the driver did not end the transaction, every later `tx.query` fails with the condition `transaction-ended` before anything is sent, neither `COMMIT` nor `ROLLBACK` is written, and `transaction()` rejects. A callback that caught the error, or threw one of its own, does not change that; its own error is the `cause`.
+13. **What became of it** is `transactionState`. The engine states it (`transactionEnd`); whether the transaction ended is never decided from SQL text.
+
+    | Reply that ended it | `transactionState` |
+    | --- | --- |
+    | 1213, or 1205 with `innodb_rollback_on_timeout` | `rolled-back`, the server's error class kept |
+    | A statement that commits implicitly (DDL), succeeded or failed | `implicitly-committed`: what came before it is committed |
+    | `ROLLBACK` or `COMMIT` written by hand | `rolled-back` or `committed` |
+    | A failure that ends a PostgreSQL or SQLite transaction | `rolled-back` |
+    | Anything else, such as `CALL` | `unknown` |
+
+    The first words of the statement name the row, because the flags do not tell a commit from a rollback. The DDL row comes first: a metadata lock timeout behind the implicit commit is also 1205, and `rolled-back` would invite a second run of committed writes. The retry class stays only with `rolled-back`.
+14. **MySQL and MariaDB do not pipeline inside `transaction()`** (`serialTransactions`): a statement is written when the one before it is answered. Without that, a statement asked next to the victim is already on the wire and runs as autocommit. An abort while it waits fails it with `abort-before-send`.
+15. **A held connection with a hand-written `BEGIN`** has no transaction handle. `txStatus` is right (`idle` after the server ended it) and nothing is refused; later statements run as autocommit.
+
 ## Consequences
+
+- On MySQL and MariaDB, statements of one `transaction()` asked together take one round trip each.
+- On MySQL and MariaDB, every server error costs one more round trip. The success path is unchanged.
+- A connection that the server closes behind its ERR can now report the lost connection instead of that error.
 
 - A call that sat in the queue without limit now fails after 30 seconds.
 - A statement silent for 30 seconds costs a second connection per check, against the server's connection limit.
@@ -55,7 +77,10 @@ The backlog rows CX-03, CP-01 to CP-03, TX-01, TX-03, ST-01 and PF-03 are failur
 
 ## Not done
 
-- **A server-ended transaction is not noticed.** When MySQL or MariaDB roll a `transaction()` back as deadlock victim and the callback catches the error, later statements run as autocommit and `transaction()` resolves. Seen by hand on MySQL 8.4.13. The fix has to say what a DDL implicit commit inside `transaction()` does, and belongs to a decision of its own.
+- **`BEGIN` or `START TRANSACTION` inside `transaction()` on MySQL and MariaDB** commits and opens a new transaction, and the flag stays set: it is not seen. Session state tracking would show it. PostgreSQL's `COMMIT AND CHAIN` is the same.
+- A `CALL` that runs DDL and then deadlocks reads `rolled-back`. A statement behind a `/*!` comment is not read and gets `unknown`, or `rolled-back` for a deadlock or timeout.
+- On PostgreSQL, a statement written next to a hand-written `COMMIT` or `ROLLBACK` inside `transaction()` runs outside it. `transaction()` still rejects.
+- On a held connection, the error of a rolled-back statement reads `transactionState: "none"`; `txStatus` is what says that the transaction is over.
 - A stream surface: there is none, so ST-01 is shown on a buffered result. P5-T08 inherits the behaviour.
 - A lookup for a lost COMMIT written by hand on a held connection, or on MySQL and MariaDB.
 - `SET` and `LISTEN` refused on `tx` and held connections behind a transaction pooler (ADR 064 decision 6, third point).
@@ -63,6 +88,7 @@ The backlog rows CX-03, CP-01 to CP-03, TX-01, TX-03, ST-01 and PF-03 are failur
 ## Evidence
 
 - `research/p2-t09/README.md`, EV-0150 to EV-0154.
+- `tests/contract/transaction-ended.test.ts`: decisions 11 to 15 on real MySQL 8.4.13 and MariaDB 11.4.14, and the status flag on packets given to the real core.
 - `tests/contract/failures.test.ts`: real PostgreSQL 19.0, MySQL 8.4.13 and MariaDB 11.4.14 under Bun. CI skips it. Poolers, TLS, Node as the test runtime and real network faults were not run; faults are injected on the client's transport or done by the server.
 
 ## Basis

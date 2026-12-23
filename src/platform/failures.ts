@@ -33,6 +33,7 @@ export const CONDITIONS = {
   "listen-on-pooled-statement": row("capability", "execute", "not-sent", "never", "LISTEN on a pooled statement loses notifications; use a dedicated listen connection"),
   "protocol-violation": row("protocol", "execute", "unknown", "never", "the peer sent bytes that break the protocol"),
   "unsupported-capability": row("capability", "execute", "not-sent", "never", "this target does not support the operation"),
+  "transaction-ended": row("internal", "execute", "not-sent", "never", "the server ended the transaction; nothing more is sent in it"),
   "handle-released": row("internal", "execute", "not-sent", "never", "the handle was already released (generation counter mismatch)"),
 } as const satisfies Record<string, Row>;
 

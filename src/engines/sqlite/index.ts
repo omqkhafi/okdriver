@@ -1,6 +1,6 @@
 // The embedded SQLite skeleton: ADR 046 (bindings, integer rule, library floor) and ADR 063/064 (open
 // pragmas, reset).
-import type { CapabilitySet, EmbeddedCore, EmbeddedEngine, ErrorClass, ErrorFields, LoginFacts, Param, Phase, ResetMode, Result, RowMode, TxStatus, Field } from "../../platform/contracts/index.ts";
+import type { CapabilitySet, EmbeddedCore, EmbeddedEngine, ErrorClass, ErrorFields, LoginFacts, Param, Phase, ResetMode, Result, RowMode, TransactionState, TxStatus, Field } from "../../platform/contracts/index.ts";
 import type { Binding, Executed } from "./binding.ts";
 
 const SAFE = BigInt(Number.MAX_SAFE_INTEGER);
@@ -119,6 +119,13 @@ function mapError(raw: unknown, context: { readonly phase: Phase; readonly tx: T
   };
 }
 
+/** DDL is transactional here: a failure that ends a transaction rolled it back (ON CONFLICT ROLLBACK, a full disk). */
+function transactionEnd(sql: string, failure: unknown): TransactionState {
+  if (failure !== undefined) return "rolled-back";
+  const word = /^\s*(\w+)/.exec(sql)?.[1]?.toLowerCase();
+  return word === "rollback" ? "rolled-back" : word === "commit" || word === "end" ? "committed" : "unknown";
+}
+
 export function sqliteEngine(options: SqliteOptions = {}): EmbeddedEngine {
   return {
     id: "sqlite",
@@ -129,5 +136,6 @@ export function sqliteEngine(options: SqliteOptions = {}): EmbeddedEngine {
     capabilities: (): CapabilitySet => ({ cancel: "none", interactiveTransactions: true, rawCells: true, pipelining: false, int64: "bigint" }),
     pooler: () => null,
     mapError,
+    transactionEnd,
   };
 }

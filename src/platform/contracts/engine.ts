@@ -1,7 +1,7 @@
 // What an engine gives the platform: its wire or embedded core and a descriptor.
 import type { ByteAllocator, Bytes } from "./bytes.ts";
 import type { CancelCapability, CapabilitySet, EndpointProfile, InFlightState, PoolerMode, ResetMode, TxStatus } from "./connection.ts";
-import type { CommitOutcome, ErrorFields, Phase } from "./errors.ts";
+import type { CommitOutcome, DriverError, ErrorFields, Phase, TransactionState } from "./errors.ts";
 import type { Endpoint, TransportFactory } from "./transport.ts";
 import type { CodecRegistry, Param, Result, RowMode } from "./values.ts";
 
@@ -85,6 +85,17 @@ export interface EngineDescriptor {
    * on the same connection (ADR 064). First words only: a best-effort guard.
    */
   refusedOnPooled?(sql: string): "session-statement-on-pooled-query" | "listen-on-pooled-statement" | undefined;
+  /**
+   * The server's status said that `sql` ended a transaction the driver did not end (ADR 067). This says
+   * what became of it: `failure` is the statement's error, absent when it succeeded. Whether it ended is
+   * never decided here. `unknown` where the engine cannot tell, and where this is absent.
+   */
+  transactionEnd?(sql: string, failure: DriverError | undefined): TransactionState;
+  /**
+   * An error reply carries no transaction status, so `transaction()` writes a statement only when the
+   * one before it is answered: nothing is on its way when the server ends the transaction.
+   */
+  readonly serialTransactions?: boolean;
   /** Absent where no lookup was shown to be correct. */
   readonly commitProbe?: CommitProbe;
   /** A plain string: the platform does not know the engine names (ADR 044 decision 5). */

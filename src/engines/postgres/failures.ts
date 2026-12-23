@@ -1,5 +1,5 @@
 // What the engine states for the platform's failure semantics (ADR 064 decision 6, ADR 067).
-import type { CommitProbe, InFlightProbe } from "../../platform/contracts/index.ts";
+import type { CommitProbe, InFlightProbe, TransactionState } from "../../platform/contracts/index.ts";
 import type { CancelKey } from "./core.ts";
 
 /** White space and comments before the first word. A nested comment is not followed: a best-effort guard. */
@@ -33,3 +33,13 @@ export const inFlight: InFlightProbe = {
     return state === "active" ? "running" : state.startsWith("idle") ? "gone" : "unknown";
   },
 };
+
+/**
+ * DDL is transactional here, so only a statement that names the end, or a COMMIT that the server
+ * rejected, ends a transaction. The first word only: whether it ended is the server's status.
+ */
+export function transactionEnd(sql: string, failure: unknown): TransactionState {
+  if (failure !== undefined) return "rolled-back";
+  const word = /^\s*(\w+)/.exec(sql)?.[1]?.toLowerCase();
+  return word === "rollback" || word === "abort" ? "rolled-back" : word === "commit" || word === "end" ? "committed" : "unknown";
+}

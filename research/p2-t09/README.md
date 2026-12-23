@@ -14,6 +14,14 @@ The failure suite is `tests/contract/failures.test.ts`. CI has no database serve
 
 Run against `src` at the base (with the one import that does not exist there stubbed), 20 of its 37 tests fail. The ones that pass there cover what already held: ROLLBACK ordering, a reset failure after COMMIT, a cut result, affected rows, the kill storm and the MySQL cancel inside a transaction. Some of the 20 fail only because the API they call is new.
 
+## A transaction the server ended (ADR 067 decisions 11 to 15)
+
+The suite is `tests/contract/transaction-ended.test.ts`. Against the `src` before this change its 5 tests fail.
+
+Run by hand, not in the suite: with `innodb_rollback_on_timeout=ON`, a row lock wait timeout inside `transaction()` rejects with `rolled-back`; with it off, the statement fails and `transaction()` resolves. A metadata lock timeout on `ALTER TABLE` rejects with `implicitly-committed` in both, and the earlier insert is there. SQLite `INSERT OR ROLLBACK` and a hand-written `ROLLBACK` or `COMMIT` on PostgreSQL refuse the next statement and reject.
+
+The allocation gate was run again: added bytes 228, -114, 252 and -646 in the order of the table below.
+
 ## TCP_USER_TIMEOUT
 
 `Object.getOwnPropertyNames(require("node:net").Socket.prototype)` on Bun 1.5.0, Node 22.24.0 and Node 24.24.0 lists `setKeepAlive`, `setNoDelay` and `setTimeout`, and no method for the user timeout.

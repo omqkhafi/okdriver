@@ -307,7 +307,7 @@
         ]
       },
       "observable": {
-        "statement": "txStatus reports what the server or the engine said last, never what the driver guessed from SQL text."
+        "statement": "txStatus reports what the server or the engine said last, never what the driver guessed from SQL text. This holds for a transaction begun by hand on a held connection: when the server ended it, txStatus is idle and later statements run as autocommit."
       },
       "checks": [
         {
@@ -1041,6 +1041,60 @@
       ],
       "adrs": [
         "065"
+      ]
+    },
+    {
+      "id": "transaction.ended-by-server",
+      "area": "transaction",
+      "title": "A transaction the server ended never reports success",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "When a reply inside transaction(fn) shows that the transaction is no longer open and the driver did not end it, every later statement of tx fails with the condition transaction-ended and is not sent, neither COMMIT nor ROLLBACK is sent, and transaction() rejects. A deadlock or lock wait timeout victim keeps the server's error class with transaction state rolled-back."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "067"
+      ]
+    },
+    {
+      "id": "transaction.implicit-commit",
+      "area": "transaction",
+      "title": "An implicit commit is reported as one",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A statement inside transaction(fn) that commits implicitly (DDL) makes transaction() reject with transaction state implicitly-committed, also when the statement failed: what came before it is committed."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "067"
       ]
     },
     {

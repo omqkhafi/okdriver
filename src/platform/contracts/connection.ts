@@ -70,6 +70,11 @@ export type InFlightState = "running" | "gone" | "unknown";
  */
 export interface Connection extends Queryable {
   readonly state: ConnectionState;
+  /**
+   * The server's status, never a guess. It holds also after a transaction begun by hand with BEGIN: when
+   * the server ended it (a deadlock victim, a DDL statement of MySQL or MariaDB) it reads `idle`, and
+   * later statements run as autocommit. Only `transaction()` refuses them.
+   */
   readonly txStatus: TxStatus;
   readonly serverInfo: ServerInfo;
   readonly capabilities: CapabilitySet;
