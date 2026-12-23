@@ -65,6 +65,8 @@ The optional fields `schema`, `table`, `column`, `constraint` and `dataType` hol
 | commit-outcome-unknown | connection | commit | unknown | never | ADR 049; TX-01 |
 | protocol-violation | protocol | from context | unknown | never | roadmap section 5 |
 | unsupported-capability | capability | from context | not-sent | never | research/fs-23 |
+| copy-in-refused | capability | execute | rejected-no-effects | never | ADR 067; EV-0184 |
+| copy-out-refused | capability | execute | applied | never | ADR 067 |
 | encode-refused | data | bind | not-sent | never | ADR 059; research/fs-23 |
 | charset-refused-bind | data | bind | not-sent | never | research/fs-09b |
 | decode-refused | data | fetch | applied | never | research/fs-23; research/fs-09b; ADR 046 |

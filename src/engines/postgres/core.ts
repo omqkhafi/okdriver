@@ -8,6 +8,11 @@ export interface ServerError {
   readonly code: string;
   readonly message: string;
 }
+/** COPY has no API yet: the copy is refused. `out` ran on the server, so its effects stand. */
+export interface UnsupportedCopy {
+  readonly kind: "copy";
+  readonly direction: "in" | "out";
+}
 export interface UnsupportedAuth {
   readonly kind: "unsupported-auth";
 }
@@ -70,7 +75,14 @@ export class PostgresCore implements WireCore {
   private description: Bytes | null = null;
   #rows: unknown[] | null = null;
   private affected: number | null = null;
-  #error: ServerError | CodecFailure | undefined;
+  #error: ServerError | CodecFailure | UnsupportedCopy | undefined;
+  /** Ends by the server's command tags (ADR 067): `transaction()` compares the count with its own. */
+  restarts = 0;
+  endedAs: "committed" | "rolled-back" | undefined;
+  /** The tag of the reply being read: 1 COMMIT, 2 ROLLBACK. */
+  private tag = 0;
+  /** A SAVEPOINT tag in this transaction: then `ROLLBACK` may be `ROLLBACK TO SAVEPOINT`. */
+  private savepoint = false;
   /** Row modes of the commands in flight, oldest in its own field (rule 7). */
   private mode: RowMode | undefined;
   private readonly modes: RowMode[] = [];
@@ -235,7 +247,12 @@ export class PostgresCore implements WireCore {
         if (this.same(b, s, e)) this.fields = this.cachedFields;
         else this.describe(b, s, e);
         return;
-      case 0x43: { // CommandComplete: the trailing number of the tag, read in place
+      case 0x43: { // CommandComplete: the tag's words and trailing number, read in place
+        // "COMMIT\0" (not "COPY n\0"), "ROLLBACK\0" and "SAVEPOINT\0" (not "SELECT n\0"), by length first.
+        const size = e - s;
+        if (size === 7 && b[s + 2] === 0x4d) this.tag = 1;
+        else if (size === 9 && b[s] === 0x52) this.tag = 2;
+        else if (size === 10 && b[s] === 0x53 && b[s + 1] === 0x41) this.savepoint = true;
         let p = e - 2;
         let value = 0;
         let scale = 1;
@@ -252,9 +269,13 @@ export class PostgresCore implements WireCore {
       case 0x45: { // ErrorResponse
         const f = errorFields(b, s, e);
         const error: ServerError = { kind: "server", severity: f.V ?? f.S ?? "", code: f.C ?? "", message: f.M ?? "" };
+        const fatal = error.severity === "FATAL" || error.severity === "PANIC";
+        // The answer to CopyFail: the refusal is what the caller is told.
+        const held = this.#error;
+        if (!fatal && held !== undefined && held.kind === "copy" && held.direction === "in") return;
         this.#error = error;
         // After FATAL the server closes and no ReadyForQuery follows.
-        if (this.starting || error.severity === "FATAL" || error.severity === "PANIC") this.sink.failure(error, "unknown", true);
+        if (this.starting || fatal) this.sink.failure(error, "unknown", true);
         return;
       }
       case 0x52: // Authentication: trust only in this skeleton
@@ -268,17 +289,47 @@ export class PostgresCore implements WireCore {
         this.params[b.toString("utf8", s, z)] = b.toString("utf8", z + 1, e - 1);
         return;
       }
-      case 0x47: { // CopyInResponse: not supported, so the copy is failed
-        const out = this.bytes.alloc(6);
-        out[0] = 0x66;
-        put32(out, 1, 5);
-        out[5] = 0;
-        this.sink.reply(out);
+      case 0x47: // CopyInResponse
+        return this.refuseCopyIn();
+      case 0x48: // CopyOutResponse: the data is read and dropped, and the statement is refused
+        this.#error = { kind: "copy", direction: "out" };
         return;
-      }
       default:
         return;
     }
+  }
+
+  /**
+   * The server reads the copy stream now and ignores the Sync already sent, so CopyFail needs a Sync
+   * behind it. A command written behind the COPY was read as part of that stream: the server drops it
+   * and answers are no longer in step, so the connection is discarded.
+   */
+  private refuseCopyIn(): void {
+    const refused: UnsupportedCopy = { kind: "copy", direction: "in" };
+    this.#error = refused;
+    if (this.modes.length > 0) return this.sink.failure(refused, "unknown", true);
+    const out = this.bytes.alloc(11);
+    out[0] = 0x66; // CopyFail with an empty reason
+    put32(out, 1, 5);
+    out[5] = 0;
+    out[6] = 0x53; // Sync
+    put32(out, 7, 4);
+    this.sink.reply(out);
+  }
+
+  /**
+   * A COMMIT tag is an end of the transaction, also when the server says one is open again (AND CHAIN).
+   * ROLLBACK is also the tag of ROLLBACK TO SAVEPOINT, which ends nothing: with a savepoint in the
+   * transaction and one still open, it is not counted.
+   */
+  private countEnd(tx: TxStatus): void {
+    const tag = this.tag;
+    this.tag = 0;
+    if (tag === 1 || (tag === 2 && (tx === "idle" || !this.savepoint))) {
+      this.restarts++;
+      this.endedAs = tag === 1 ? "committed" : "rolled-back";
+      this.savepoint = false;
+    } else if (tx === "idle") this.savepoint = false;
   }
 
   private ready(tx: TxStatus): void {
@@ -287,6 +338,7 @@ export class PostgresCore implements WireCore {
       this.sink.loggedIn({ version: this.params.server_version ?? "", params: this.params }, tx);
       return;
     }
+    this.countEnd(tx);
     const error = this.#error;
     const rows = this.#rows ?? [];
     const fields = this.fields;

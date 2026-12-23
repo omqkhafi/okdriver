@@ -52,10 +52,15 @@ const synthetic: Buffer = Buffer.concat([
   message("C", z("BEGIN")),
   message("C", z("INSERT 0 12")),
   ready("?"),
+  message("H", Buffer.from([0]), int(0, 2)),
+  message("c"),
+  ready(),
+  // The last command, with nothing behind it: this COPY is answered.
+  message("G", Buffer.from([0]), int(0, 2)),
   message("R", int(5, 4), Buffer.from("salt")),
   failure("FATAL", "57P01"),
 ]);
-const syntheticModes: RowMode[] = ["object", "array", "object", "raw", "array"];
+const syntheticModes: RowMode[] = ["object", "array", "object", "raw", "array", "array"];
 
 const same = (modes: RowMode[], chunks: Buffer[], label: string): void => {
   expect(trace(generated, modes, chunks), label).toEqual(trace(hand, modes, chunks));
@@ -199,7 +204,7 @@ describe("frontend tables against what the hand-written core sends", () => {
       ["Bind", "", "", 3], ["format", 0], ["format", 0], ["format", 1],
       ["parameters", 3], ["value", "c3a9"], ["value", null], ["value", "00ff"],
       ["results", 1], ["format", 0],
-      ["Describe", "P", ""], ["Execute", "", 0], ["Sync"], ["CopyFail", ""], ["Terminate"],
+      ["Describe", "P", ""], ["Execute", "", 0], ["Sync"], ["CopyFail", ""], ["Sync"], ["Terminate"],
     ]);
   });
 });

@@ -17,7 +17,7 @@ export type Verification = "observed" | "documented" | "expected";
 export type ObjectName = "schema" | "table" | "column" | "constraint" | "dataType";
 export type ObjectSource = "server-field" | "message-text";
 export type TargetId = "d1" | "durable-objects" | "libsql" | "mariadb" | "mysql" | "postgres" | "sqlite" | "turso";
-export type ConditionId = "abort-while-queued" | "abort-before-send" | "abort-after-send" | "deadline-after-send" | "admission-timeout" | "queue-full" | "connect-failed" | "tls-failed" | "auth-method-unsupported" | "dead-peer-in-flight" | "dead-peer-waiter" | "commit-outcome-unknown" | "protocol-violation" | "unsupported-capability" | "encode-refused" | "charset-refused-bind" | "decode-refused" | "transaction-ended" | "handle-released" | "session-default-not-applied" | "timezone-not-supported-by-pooler" | "listen-on-pooled-statement" | "session-statement-on-pooled-query" | "position-not-available" | "slot-past-stored-position" | "transaction-too-large" | "reader-behind-retention";
+export type ConditionId = "abort-while-queued" | "abort-before-send" | "abort-after-send" | "deadline-after-send" | "admission-timeout" | "queue-full" | "connect-failed" | "tls-failed" | "auth-method-unsupported" | "dead-peer-in-flight" | "dead-peer-waiter" | "commit-outcome-unknown" | "protocol-violation" | "unsupported-capability" | "copy-in-refused" | "copy-out-refused" | "encode-refused" | "charset-refused-bind" | "decode-refused" | "transaction-ended" | "handle-released" | "session-default-not-applied" | "timezone-not-supported-by-pooler" | "listen-on-pooled-statement" | "session-statement-on-pooled-query" | "position-not-available" | "slot-past-stored-position" | "transaction-too-large" | "reader-behind-retention";
 
 export interface VendorInfo {
   readonly code: string | number;
@@ -160,6 +160,8 @@ export const CONDITIONS: Readonly<Record<ConditionId, Condition>> = {
   "commit-outcome-unknown": {"id":"commit-outcome-unknown","class":"connection","phase":"commit","statementOutcome":"unknown","transactionState":"unknown","retry":"never","message":"the connection was lost around COMMIT; the outcome is unknown"},
   "protocol-violation": {"id":"protocol-violation","class":"protocol","statementOutcome":"unknown","transactionState":"unknown","retry":"never","message":"the peer sent bytes that break the protocol"},
   "unsupported-capability": {"id":"unsupported-capability","class":"capability","statementOutcome":"not-sent","retry":"never","message":"this target does not support the operation"},
+  "copy-in-refused": {"id":"copy-in-refused","class":"capability","phase":"execute","statementOutcome":"rejected-no-effects","retry":"never","message":"COPY FROM STDIN is not supported; the copy was failed"},
+  "copy-out-refused": {"id":"copy-out-refused","class":"capability","phase":"execute","statementOutcome":"applied","retry":"never","message":"COPY TO STDOUT is not supported; the data was read and dropped"},
   "encode-refused": {"id":"encode-refused","class":"data","phase":"bind","statementOutcome":"not-sent","retry":"never","message":"a parameter value cannot be encoded exactly"},
   "charset-refused-bind": {"id":"charset-refused-bind","class":"data","phase":"bind","statementOutcome":"not-sent","retry":"never","message":"a parameter cannot be sent in the connection character set"},
   "decode-refused": {"id":"decode-refused","class":"data","phase":"fetch","statementOutcome":"applied","retry":"never","message":"a result value cannot be returned exactly, such as an integer beyond 2^53-1 or a non-UTF-8 string"},

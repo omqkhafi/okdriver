@@ -4,7 +4,7 @@
 
 Proposed
 
-Written in P2-T09. It adds to ADR 065 and closes two items of its "Not done": refusing session statements on a pooled query, and the in-flight check that was design only. It takes up what ADR 064 left to this task (a release with a statement unanswered) and the API that ADR 057 gave to ADR 049. Spec area: Driver Contract.
+Written in P2-T09; decisions 20 to 22 added later. It adds to ADR 065 and closes two items of its "Not done": refusing session statements on a pooled query, and the in-flight check that was design only. It takes up what ADR 064 left to this task (a release with a statement unanswered) and the API that ADR 057 gave to ADR 049. Spec area: Driver Contract.
 
 ## Context
 
@@ -71,7 +71,20 @@ The backlog rows CX-03, CP-01 to CP-03, TX-01, TX-03, ST-01 and PF-03 are failur
 18. **The server sends the state only when it changed** [V EV-0156]. A new transaction with the same flags as the old one is not seen.
 19. **Where the greeting lacks the capability or the server refuses the variable**, as a server or a proxy may, decisions 11 to 15 are all there is: a `BEGIN` goes unseen. **`capabilities.implicitCommitDetection` is `partial`** for MySQL and MariaDB (ADR 066), with the tracker or without: it does not read `full`, because of decision 18. It does not say which of the two a connection has.
 
+### PostgreSQL: the command tag (decisions 20 to 22)
+
+20. **A `COMMIT` or `ROLLBACK` command tag ends the transaction**, also when `ReadyForQuery` still says one is open, as behind `COMMIT AND CHAIN` and `ROLLBACK AND CHAIN` [V EV-0200]. Inside `transaction()` the driver writes neither, so the end is the server's: decisions 12 and 13 apply, and the tag says `committed` or `rolled-back`. No PostgreSQL state is read from the SQL text any more. The transaction opened in its place is rolled back, also when a statement written behind already failed in it.
+21. **`ROLLBACK TO SAVEPOINT` has the tag `ROLLBACK` too.** A `ROLLBACK` with a transaction still open is counted only where no `SAVEPOINT` tag was seen in the transaction. So `ROLLBACK AND CHAIN`, or a `COMMIT AND CHAIN` of a failed transaction, behind a savepoint is not seen, and **`implicitCommitDetection` stays `partial`** (ADR 066).
+    - **Rejected: every `ROLLBACK` tag ends it.** It refuses every transaction that uses a savepoint.
+    - **Rejected: a marker in every transaction** (`SET LOCAL`, or the transaction's start time, read back). It adds a statement to every transaction for one case.
+
+### PostgreSQL: COPY until it has an API
+
+22. **COPY is refused and every waiter settles** [V EV-0201]. On `CopyInResponse` the core writes `CopyFail` and the `Sync` the server then waits for (the one already sent is ignored in copy mode), and the statement rejects with `copy-in-refused`. `COPY TO STDOUT` is read, dropped and rejected with `copy-out-refused`: it ran, so its outcome is `applied`. A statement written behind a `COPY FROM STDIN` is consumed by the server as part of the copy stream and never answered, so the connection is discarded and they reject with outcome `unknown`. Rejected: reading `COPY` in the SQL text to keep statements from being written behind it.
+
 ## Consequences
+
+- A `COPY` through `query()` on PostgreSQL now rejects. `COPY TO STDOUT` used to resolve with no rows.
 
 - A MySQL or MariaDB connection, the cancel and probe side connections too, sends one more statement at login.
 - A `BEGIN` inside `transaction()` that used to resolve now rejects.
@@ -92,7 +105,8 @@ The backlog rows CX-03, CP-01 to CP-03, TX-01, TX-03, ST-01 and PF-03 are failur
 
 - **A new transaction whose flags equal the old one's** is not seen (decision 18): a `CALL` that commits, starts a transaction and writes what the caller had written. Where nothing was done before a `BEGIN`, nothing was lost.
 - Without the tracker (decision 19), `BEGIN` inside `transaction()` is not seen.
-- PostgreSQL's `COMMIT AND CHAIN` inside `transaction()` is not seen.
+- PostgreSQL's `ROLLBACK AND CHAIN` behind a savepoint inside `transaction()` is not seen (decision 21).
+- A COPY API. A COPY that fills or drains a table is the work of the task that builds it.
 - A statement behind a `/*!` comment is not read and gets `unknown`.
 - A proxy that advertises the tracker, accepts the variable and drops the entries behaves as without the tracker, and nothing says so. No proxy was run.
 - On PostgreSQL, a statement written next to a hand-written `COMMIT` or `ROLLBACK` inside `transaction()` runs outside it. `transaction()` still rejects.
@@ -104,6 +118,7 @@ The backlog rows CX-03, CP-01 to CP-03, TX-01, TX-03, ST-01 and PF-03 are failur
 ## Evidence
 
 - `research/p2-t09/README.md`, EV-0150 to EV-0159. The allocation gate with the tracker is EV-0159.
+- `tests/contract/postgres-reply.test.ts`: decisions 20 to 22 on real PostgreSQL 19.0; EV-0200, EV-0201.
 - `tests/contract/transaction-ended.test.ts`: decisions 11 to 15 on real MySQL 8.4.13 and MariaDB 11.4.14, and the status flag on packets given to the real core.
 - `tests/contract/failures.test.ts`: real PostgreSQL 19.0, MySQL 8.4.13 and MariaDB 11.4.14 under Bun. CI skips it. Poolers, TLS, Node as the test runtime and real network faults were not run; faults are injected on the client's transport or done by the server.
 

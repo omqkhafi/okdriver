@@ -190,8 +190,8 @@ const ENDED: Record<string, string> = {
 };
 
 /** The server's error, or one of the driver's own for a statement that succeeded, with what became of the transaction. */
-function endedBy(engine: EngineDescriptor, sql: string, error: DriverError | undefined): DriverError {
-  const state: TransactionState = engine.transactionEnd?.(sql, error) ?? "unknown";
+function endedBy(engine: EngineDescriptor, sql: string, error: DriverError | undefined, said?: TransactionState): DriverError {
+  const state: TransactionState = said ?? engine.transactionEnd?.(sql, error) ?? "unknown";
   const message = ENDED[state] as string;
   if (error === undefined) return new DriverError({ class: "internal", phase: "execute", statementOutcome: "applied", transactionState: state, retry: "never", redacted: false, message });
   const fields = { class: error.class, phase: error.phase, statementOutcome: error.statementOutcome, transactionState: state, retry: state === "rolled-back" ? error.retry : ("never" as const), redacted: error.redacted, vendor: error.vendor, condition: error.condition, message: `${error.message}; ${message}` };
@@ -252,6 +252,11 @@ class TransactionRun implements Queryable {
     return this.session.txStatus === "idle" || this.session.restarts !== this.began;
   }
 
+  /** The server's own word for how it ended, where it has one for an end since BEGIN. */
+  get endedAs(): TransactionState | undefined {
+    return this.session.restarts === this.began ? undefined : this.session.endedAs;
+  }
+
   query(sql: string, params: readonly Param[] = NONE, options?: QueryOptions): Promise<Result> {
     if (!this.open || this.released()) return Promise.reject(fail("handle-released"));
     if (this.engine.serialTransactions !== true) return this.send(sql, params, options);
@@ -287,7 +292,7 @@ class TransactionRun implements Queryable {
 
   private send(sql: string, params: readonly Param[], options: QueryOptions | undefined, free?: () => void): Promise<Result> {
     // The server's status, also where the reply that changed it was not one of these statements.
-    if (this.ended === undefined && this.over) this.ended = endedBy(this.engine, "", undefined);
+    if (this.ended === undefined && this.over) this.ended = endedBy(this.engine, "", undefined, this.endedAs);
     if (this.ended !== undefined) {
       free?.();
       return Promise.reject(fail("transaction-ended", { transactionState: this.ended.transactionState, message: this.ended.message }));
@@ -295,7 +300,7 @@ class TransactionRun implements Queryable {
     return run(this.session, sql, params, options, (error) => {
       free?.();
       if (this.ended !== undefined || !this.over) return error;
-      const ended = (this.ended = endedBy(this.engine, sql, error as DriverError | undefined));
+      const ended = (this.ended = endedBy(this.engine, sql, error as DriverError | undefined, this.endedAs));
       return error === undefined ? error : ended;
     });
   }
@@ -399,7 +404,9 @@ class Handle implements Connection {
     };
     // A transaction that the server opened in place of this one is rolled back, never committed.
     const endReplacement = async (): Promise<void> => {
-      if (!this.released && this.session.txStatus === "in-transaction") await end(rollback).catch(() => {});
+      const tx = this.session.txStatus;
+      // `failed`: a statement written behind the end failed in the new transaction.
+      if (!this.released && (tx === "in-transaction" || tx === "failed")) await end(rollback).catch(() => {});
     };
     let value: T;
     try {
@@ -427,7 +434,7 @@ class Handle implements Connection {
     await drain();
     this.check();
     // No statement of the callback ended it and it is over: nothing can be committed.
-    const over = statements.ended ?? (statements.over ? endedBy(this.pool.engine, "", undefined) : undefined);
+    const over = statements.ended ?? (statements.over ? endedBy(this.pool.engine, "", undefined, statements.endedAs) : undefined);
     if (over !== undefined) {
       await endReplacement();
       throw over;

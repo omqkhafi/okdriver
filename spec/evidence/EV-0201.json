@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0201",
+  "claim": "PostgreSQL: COPY FROM STDIN and COPY TO STDOUT sent through query() reject with a capability error and the connection stays usable; with statements written behind a COPY FROM STDIN the connection is discarded and every statement settles.",
+  "subject": "OKDriver PostgreSQL engine",
+  "observed": {
+    "version": "Bun 1.5.0, PostgreSQL 19.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "tests/contract/postgres-reply.test.ts",
+    "repo_path": "tests/contract/postgres-reply.test.ts"
+  },
+  "how_checked": "The query.copy-refused tests against PostgreSQL 19.0 on loopback; CI has no server and skips them.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 // Vendor code to fields. The full table is spec/errors/tables/postgres.json; this skeleton reads the
 // class from the SQLSTATE and never copies server text (ADR 061 decision 3).
 import { codecErrorFields, type CodecFailure, type ErrorClass, type ErrorFields, type Phase, type TransactionState, type TxStatus } from "../../platform/contracts/index.ts";
-import type { ServerError, UnsupportedAuth } from "./core.ts";
+import type { ServerError, UnsupportedAuth, UnsupportedCopy } from "./core.ts";
 
 const BY_PREFIX: Record<string, ErrorClass> = {
   "08": "connection", "0A": "capability", "22": "data", "23": "constraint", "28": "auth", "42": "syntax", "53": "resource",
@@ -26,6 +26,18 @@ export function mapError(raw: unknown, context: { readonly phase: Phase; readonl
   if ((raw as CodecFailure).kind === "codec") return codecErrorFields("postgres", raw as CodecFailure, context.phase, at.transactionState);
   if ((raw as UnsupportedAuth).kind === "unsupported-auth") {
     return { ...at, class: "auth", phase: "auth", statementOutcome: "not-sent", retry: "never", redacted: false, message: "the server asked for an unsupported authentication method" };
+  }
+  if ((raw as UnsupportedCopy).kind === "copy") {
+    const into = (raw as UnsupportedCopy).direction === "in";
+    return {
+      ...at,
+      class: "capability",
+      statementOutcome: into ? "rejected-no-effects" : "applied",
+      retry: "never",
+      redacted: false,
+      condition: into ? "copy-in-refused" : "copy-out-refused",
+      message: into ? "COPY FROM STDIN is not supported; the copy was failed" : "COPY TO STDOUT is not supported; the data was read and dropped",
+    };
   }
   const { code } = raw as ServerError;
   const cls = BY_CODE[code] ?? BY_PREFIX[code.slice(0, 2)] ?? "internal";
