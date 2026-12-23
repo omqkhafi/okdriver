@@ -1,0 +1,51 @@
+# PROPOSAL (FS-15). Not installed: copy to .github/workflows/ only through a reviewed PR.
+# It has not run on GitHub Actions.
+name: oracles
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oracles-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  oracles:
+    name: oracles ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [postgres, mysql, mariadb, sqlite]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - run: bun install --frozen-lockfile
+        working-directory: research/fs-15/refclients
+      # The runner image ships sqlite3; fail if its version moves.
+      - if: matrix.engine == 'sqlite'
+        run: sqlite3 --version | grep -q '^3\.45\.1 '
+      # The server images are pinned by digest in scripts/lib/env.ts.
+      - if: matrix.engine != 'sqlite'
+        run: bun scripts/run.ts up ${{ matrix.engine }}
+        working-directory: research/fs-15
+      # Three sets: any difference, unstable result or oracle error fails the job. No retry.
+      - run: bun scripts/run.ts set ${{ matrix.engine }} 3 ci
+        working-directory: research/fs-15
+      # The harness must still catch planted faults.
+      - run: bun scripts/plant.ts ${{ matrix.engine }}
+        working-directory: research/fs-15

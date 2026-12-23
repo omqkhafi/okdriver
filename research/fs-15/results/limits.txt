@@ -1,0 +1,22 @@
+== text NUL: sqlite3 3.45.1
+'a'
+== text NUL: bun:sqlite, Bun 1.5.0
+{"a":"a\u0000b"}
+== text NUL: node:sqlite, Node v22.24.0
+{"a":"a"}
+== -0.0: sqlite3
+0.0,0.0
+== empty result with .headers on: sqlite3 (nothing is printed between the lines)
+== end
+== text NUL: mysql CLI, --xml then batch (od -c)
+0000000  \t   <   f   i   e   l   d       n   a   m   e   =   "   a   "
+0000020   >   a       b   <   /   f   i   e   l   d   >  \n
+0000035
+0000000   a  \n   a   \   0   b  \n
+0000007
+== text NUL: mariadb CLI, --xml then batch (od -c)
+0000000  \t   <   f   i   e   l   d       n   a   m   e   =   "   a   "
+0000020   >   a       b   <   /   f   i   e   l   d   >  \n
+0000035
+0000000   a  \n   a   \   0   b  \n
+0000007

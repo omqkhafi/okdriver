@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0081",
+  "claim": "The sqlite3 CLI in .mode quote prints the REAL value -0.0 as 0.0, and prints no header line for an empty result with headers on.",
+  "subject": "sqlite3 CLI output as a differential oracle",
+  "observed": {
+    "version": "sqlite3 CLI 3.45.1",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-15, research/fs-15",
+    "repo_path": "research/fs-15/README.md"
+  },
+  "how_checked": "sh scripts/limits.sh in research/fs-15; results/limits.txt.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "SQLite"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0082",
+  "claim": "The --xml output of the mysql and mariadb command-line clients prints a NUL byte inside a value as a space, while --batch output escapes it as \\0.",
+  "subject": "mysql and mariadb CLI output as a differential oracle",
+  "observed": {
+    "version": "mysql 8.4.13, mariadb 11.8.10",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-15, research/fs-15",
+    "repo_path": "research/fs-15/README.md"
+  },
+  "how_checked": "od -c on both output forms, sh scripts/limits.sh in research/fs-15; results/limits.txt.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MySQL"
+  }
+}
