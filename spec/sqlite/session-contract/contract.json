@@ -395,7 +395,8 @@
       {
         "id": "handle-released",
         "when": "release is called again, or a statement is run, on a handle that was released",
-        "phase": "before-send"
+        "phase": "before-send",
+        "condition": "handle-released"
       },
       {
         "id": "session-state-refused",
@@ -406,7 +407,8 @@
       {
         "id": "session-default-not-applied",
         "when": "a pragma read back differs from the value set",
-        "phase": "connect"
+        "phase": "connect",
+        "condition": "session-default-not-applied"
       },
       {
         "id": "transaction-settings-unsupported",

@@ -33,6 +33,10 @@
     { "id": "unsupported-capability", "class": "capability", "statementOutcome": "not-sent", "retry": "never", "message": "this target does not support the operation", "source": "research/fs-23" },
     { "id": "encode-refused", "class": "data", "phase": "bind", "statementOutcome": "not-sent", "retry": "never", "message": "a parameter value cannot be encoded exactly", "source": "ADR 059; research/fs-23" },
     { "id": "charset-refused-bind", "class": "data", "phase": "bind", "statementOutcome": "not-sent", "retry": "never", "message": "a parameter cannot be sent in the connection character set", "source": "research/fs-09b" },
-    { "id": "decode-refused", "class": "data", "phase": "fetch", "statementOutcome": "applied", "retry": "never", "message": "a result value cannot be returned exactly, such as an integer beyond 2^53-1 or a non-UTF-8 string", "source": "research/fs-23; research/fs-09b; ADR 046" }
+    { "id": "decode-refused", "class": "data", "phase": "fetch", "statementOutcome": "applied", "retry": "never", "message": "a result value cannot be returned exactly, such as an integer beyond 2^53-1 or a non-UTF-8 string", "source": "research/fs-23; research/fs-09b; ADR 046" },
+    { "id": "handle-released", "class": "internal", "statementOutcome": "not-sent", "retry": "never", "message": "the handle was already released (generation counter mismatch)", "source": "ADR 064 decision 2" },
+    { "id": "session-default-not-applied", "class": "capability", "statementOutcome": "not-sent", "retry": "never", "message": "the server or pooler did not apply a session value the driver sent", "source": "ADR 064 decision 4; research/p2-t13" },
+    { "id": "timezone-not-supported-by-pooler", "class": "capability", "phase": "connect", "statementOutcome": "not-sent", "retry": "never", "message": "Supavisor drops the timezone startup parameter; set it per transaction with tx({ settings: { TimeZone } })", "source": "ADR 064 decision 4; research/p2-t13" },
+    { "id": "listen-on-pooled-statement", "class": "capability", "statementOutcome": "not-sent", "retry": "never", "message": "LISTEN on a pooled statement loses notifications; use a dedicated listen connection", "source": "ADR 064 decision 6" }
   ]
 }

@@ -28,6 +28,7 @@ export type SessionReason =
   | "unknown-error"
   | "unknown-condition"
   | "unknown-holder"
+  | "unknown-default"
   | "release-sample-mismatch";
 
 type Aspect = "startup" | "report" | "handover";
@@ -71,7 +72,7 @@ interface Step {
   id: string;
   runs: "transaction-open" | "always" | "reset-all";
   statement?: string;
-  forEach?: "session-default";
+  with?: "connect-database";
 }
 interface ReleaseSample {
   id: string;
@@ -80,13 +81,16 @@ interface ReleaseSample {
   transaction?: "commit" | "rollback" | "none";
   defaults?: { key: string; input: string[] }[];
   settings?: [string, string][];
+  database?: string;
+  statement?: string;
   error?: string;
   sends: { statement: string; parameters?: string[] }[];
 }
 interface Release {
   ownership: { id: string }[];
   guard: { secondRelease: string; useAfterRelease: string };
-  startupValues: { verify: string[]; onMismatch: string };
+  startupValues: { verify: string[]; onMismatch: string; refused?: { key: string; endpoints: string[]; error: string }[] };
+  statementReset?: { holders: string[]; endpoints: string[]; words: string[]; except: string[] };
   procedures: { id: string; endpoints: string[]; meets: string[]; steps: Step[] }[];
   refusals: { id: string; holders: string[]; endpoints: string[]; error: string }[];
   transactionSettings: { supported: boolean; statement?: string; meets?: string[]; error?: string };
@@ -106,29 +110,28 @@ export function releaseStatements(contract: Contract, sample: ReleaseSample): Re
     return [{ statement: "BEGIN" }, ...sample.settings.map(([name, value]) => ({ statement, parameters: [name, value] }))];
   }
   const procedure = release.procedures.find((p) => p.endpoints.includes(sample.endpoint));
-  if (procedure === undefined || sample.reset === undefined || sample.transaction === undefined) return undefined;
-  const sends: ReleaseSample["sends"] = [];
-  for (const step of procedure.steps) {
-    if (step.runs === "transaction-open") {
-      if (sample.transaction !== "none") sends.push({ statement: sample.transaction.toUpperCase() });
-      continue;
-    }
-    // A step without a statement is driver-side work or runs only on a condition a sample does not state.
-    if (step.statement === undefined || (step.runs === "reset-all" && sample.reset === "none")) continue;
-    if (step.forEach === undefined) {
-      sends.push({ statement: step.statement });
-      continue;
-    }
-    for (const chosen of contract.sessionDefaults) {
-      const value = sample.defaults?.find((d) => d.key === chosen.key);
-      if (value === undefined) continue;
-      const encoded = encodeExample(chosen.encoding, value.input);
-      const name = contract.variables.find((v) => v.id === chosen.variable)?.name;
-      if (encoded === undefined || name === undefined) return undefined;
-      sends.push({ statement: step.statement, parameters: [name, encoded] });
-    }
+  if (procedure === undefined) return undefined;
+  // Driver-side steps and steps that run only on a condition have no statement a sample can state.
+  const resets = (): ReleaseSample["sends"] =>
+    procedure.steps.flatMap((step) => {
+      if (step.runs !== "reset-all" || step.statement === undefined) return [];
+      if (step.with === undefined) return [{ statement: step.statement }];
+      return sample.database === undefined ? [] : [{ statement: step.statement, parameters: [sample.database] }];
+    });
+  if (sample.statement !== undefined) {
+    const rule = release.statementReset;
+    const followed = rule !== undefined && rule.endpoints.includes(sample.endpoint) && startsWith(sample.statement, rule.words) && !startsWith(sample.statement, rule.except);
+    return [{ statement: sample.statement }, ...(followed ? resets() : [])];
   }
-  return sends;
+  if (sample.reset === undefined || sample.transaction === undefined) return undefined;
+  const end = sample.transaction === "none" ? [] : [{ statement: sample.transaction.toUpperCase() }];
+  return [...end, ...(sample.reset === "all" ? resets() : [])];
+}
+
+/** Whether the leading words of a statement are one of `words`. Comments and functions are not read. */
+function startsWith(statement: string, words: string[]): boolean {
+  const leading = statement.trim().toUpperCase().split(/\s+/);
+  return words.some((entry) => entry.split(" ").every((word, i) => leading[i] === word));
 }
 
 /** The reference for `encoding`: it exists to check the examples in the data, not to be shipped. */
@@ -174,6 +177,23 @@ function checkRelease(contract: Contract, conditions: ReadonlySet<string>, add: 
     if (!variables.has(id)) add(`/release/startupValues/verify/${i}`, "unknown-variable", `${id} is not a variable`);
   });
 
+  const defaults = new Set(contract.sessionDefaults.map((d) => d.key));
+  const refused = release.startupValues.refused ?? [];
+  refused.forEach((r, i) => {
+    const at = `/release/startupValues/refused/${i}`;
+    if (!defaults.has(r.key)) add(`${at}/key`, "unknown-default", `${r.key} is not a session default`);
+    r.endpoints.forEach((id, j) => endpoint(`${at}/endpoints/${j}`, id));
+    error(`${at}/error`, r.error);
+  });
+  release.statementReset?.holders.forEach((id, i) => {
+    if (!holders.has(id)) add(`/release/statementReset/holders/${i}`, "unknown-holder", `${id} is not under ownership`);
+  });
+  release.statementReset?.endpoints.forEach((id, i) => {
+    endpoint(`/release/statementReset/endpoints/${i}`, id);
+    const mode = endpoints.get(id)?.mode;
+    if (mode === "transaction" || mode === "statement") add("/release/statementReset", "state-behind-pooler", `${id} is shared per transaction, so no session reset follows a statement`);
+  });
+
   // Every endpoint has exactly one procedure, and behind a pooler that shares backends it only ends the transaction.
   for (const e of contract.endpoints) {
     const count = release.procedures.filter((p) => p.endpoints.includes(e.id)).length;
@@ -203,6 +223,8 @@ function checkRelease(contract: Contract, conditions: ReadonlySet<string>, add: 
   release.samples.forEach((sample, i) => {
     const at = `/release/samples/${i}`;
     endpoint(`${at}/endpoint`, sample.endpoint);
+    const dropped = refused.find((r) => r.endpoints.includes(sample.endpoint) && sample.defaults?.some((d) => d.key === r.key) === true);
+    if (dropped !== undefined && sample.error !== dropped.error) add(`${at}/error`, "release-sample-mismatch", `${sample.endpoint} refuses ${dropped.key} with ${dropped.error}`);
     if (sample.error !== undefined) {
       error(`${at}/error`, sample.error);
       if (sample.sends.length > 0) add(`${at}/sends`, "release-sample-mismatch", "a refused call sends nothing");

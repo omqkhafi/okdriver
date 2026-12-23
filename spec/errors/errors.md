@@ -68,6 +68,10 @@ The optional fields `schema`, `table`, `column`, `constraint` and `dataType` hol
 | encode-refused | data | bind | not-sent | never | ADR 059; research/fs-23 |
 | charset-refused-bind | data | bind | not-sent | never | research/fs-09b |
 | decode-refused | data | fetch | applied | never | research/fs-23; research/fs-09b; ADR 046 |
+| handle-released | internal | from context | not-sent | never | ADR 064 decision 2 |
+| session-default-not-applied | capability | from context | not-sent | never | ADR 064 decision 4; research/p2-t13 |
+| timezone-not-supported-by-pooler | capability | connect | not-sent | never | ADR 064 decision 4; research/p2-t13 |
+| listen-on-pooled-statement | capability | from context | not-sent | never | ADR 064 decision 6 |
 
 ## d1
 

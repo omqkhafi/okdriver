@@ -70,19 +70,30 @@ describe("decided values", () => {
     expect(endpoints.map((e: Doc) => [e.pooler, e.mode])).toEqual([["none", "direct"]]);
   });
 
-  test("a PostgreSQL release is DISCARD ALL and the startup values, and only COMMIT behind a transaction pooler", () => {
+  test("a PostgreSQL release is DISCARD ALL only, and only COMMIT behind a transaction pooler", () => {
     const { release } = load("postgres");
     const sends = (id: string): string[] => byId(release.samples, id).sends.map((s: Doc) => s.statement);
-    expect(sends("commit-resets-in-one-flight")).toEqual(["COMMIT", "DISCARD ALL", "SELECT set_config($1, $2, false)", "SELECT set_config($1, $2, false)"]);
+    expect(sends("commit-resets-in-one-flight")).toEqual(["COMMIT", "DISCARD ALL"]);
     expect(sends("pooled-commit-is-only-commit")).toEqual(["COMMIT"]);
     expect(byId(release.procedures, "own-backend").flights).toBe("one");
     expect(release.transactionSettings).toMatchObject({ statement: "SELECT set_config($1, $2, true)", flight: "with-begin", errorField: "batchIndex" });
   });
 
+  test("direct PostgreSQL takes SET through pool.query and discards it, and refuses LISTEN", () => {
+    const { release } = load("postgres");
+    const refusedDirect = release.refusals.filter((r: Doc) => r.endpoints.includes("direct")).flatMap((r: Doc) => r.words);
+    expect(refusedDirect).toEqual(["LISTEN"]);
+    expect(byId(release.samples, "set-on-pool-query").sends.at(-1)).toEqual({ statement: "DISCARD ALL" });
+    expect(byId(release.samples, "listen-on-pool-query")).toMatchObject({ error: "listen-on-pooled-statement", sends: [] });
+    expect(byId(release.samples, "dropped-timezone")).toMatchObject({ error: "timezone-not-supported-by-pooler", sends: [] });
+  });
+
   for (const engine of ["mysql", "mariadb"]) {
-    test(`${engine} resets with COM_RESET_CONNECTION, then pins and reads back`, () => {
+    test(`${engine} resets with COM_RESET_CONNECTION, selects the connect database, then pins and reads back`, () => {
       const { release } = load(engine);
-      expect(byId(release.samples, "commit-resets-and-repins").sends.map((s: Doc) => s.statement.split(" @@")[0])).toEqual(["COMMIT", "COM_RESET_CONNECTION", "SET NAMES utf8mb4", "SET time_zone='+00:00'", "SELECT"]);
+      const sends = (id: string): string[] => byId(release.samples, id).sends.map((s: Doc) => s.statement.split(" @@")[0]);
+      expect(sends("commit-resets-and-repins")).toEqual(["COMMIT", "COM_RESET_CONNECTION", "COM_INIT_DB", "SET NAMES utf8mb4", "SET time_zone='+00:00'", "SELECT"]);
+      expect(sends("no-connect-database")).not.toContain("COM_INIT_DB");
     });
   }
 
@@ -136,7 +147,12 @@ describe("planted faults fail by name", () => {
     ["an endpoint with no release procedure", "postgres", (d) => d.release.procedures[0].endpoints.shift(), "release-coverage"],
     ["a reset behind a transaction pooler", "postgres", (d) => d.release.procedures[1].steps.push({ id: "x", runs: "reset-all", statement: "DISCARD ALL" }), "state-behind-pooler"],
     ["a release need nothing meets", "mysql", (d) => (d.release.procedures[0].meets = []), "need-unmet"],
-    ["a sample that skips the re-apply", "postgres", (d) => byId(d.release.samples, "commit-resets-in-one-flight").sends.pop(), "release-sample-mismatch"],
+    ["a sample that skips the reset", "postgres", (d) => byId(d.release.samples, "commit-resets-in-one-flight").sends.pop(), "release-sample-mismatch"],
+    ["a release that forgets the database", "mysql", (d) => byId(d.release.samples, "commit-resets-and-repins").sends.splice(2, 1), "release-sample-mismatch"],
+    ["a pooled SET with nothing behind it", "postgres", (d) => byId(d.release.samples, "set-on-pool-query").sends.pop(), "release-sample-mismatch"],
+    ["a statement reset behind a transaction pooler", "postgres", (d) => d.release.statementReset.endpoints.push("pgbouncer-transaction"), "state-behind-pooler"],
+    ["a refused default that is no default", "postgres", (d) => (d.release.startupValues.refused[0].key = "role"), "unknown-default"],
+    ["a refused default that connects", "postgres", (d) => delete byId(d.release.samples, "dropped-timezone").error, "release-sample-mismatch"],
     ["a refused call that sends", "mariadb", (d) => byId(d.release.samples, "second-release").sends.push({ statement: "ROLLBACK" }), "release-sample-mismatch"],
     ["an error nothing declares", "sqlite", (d) => (d.release.guard.secondRelease = "nope"), "unknown-error"],
     ["a condition outside the taxonomy", "postgres", (d) => (d.release.errors[1].condition = "nope"), "unknown-condition"],

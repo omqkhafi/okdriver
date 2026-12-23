@@ -891,6 +891,10 @@
         "table": "users",
         "constraint": "users_email_key"
       }
-    }
+    },
+    {"id": "handle-released", "condition": "handle-released", "context": {"phase": "execute", "sent": false, "tx": "idle"}, "expected": {"class": "internal", "phase": "execute", "statementOutcome": "not-sent", "transactionState": "none", "retry": "never", "redacted": false, "message": "the handle was already released (generation counter mismatch)"}},
+    {"id": "session-default-not-applied", "condition": "session-default-not-applied", "context": {"phase": "connect", "sent": false, "tx": "idle"}, "expected": {"class": "capability", "phase": "connect", "statementOutcome": "not-sent", "transactionState": "none", "retry": "never", "redacted": false, "message": "the server or pooler did not apply a session value the driver sent"}},
+    {"id": "timezone-not-supported-by-pooler", "condition": "timezone-not-supported-by-pooler", "context": {"phase": "connect", "sent": false, "tx": "idle"}, "expected": {"class": "capability", "phase": "connect", "statementOutcome": "not-sent", "transactionState": "none", "retry": "never", "redacted": false, "message": "Supavisor drops the timezone startup parameter; set it per transaction with tx({ settings: { TimeZone } })"}},
+    {"id": "listen-on-pooled-statement", "condition": "listen-on-pooled-statement", "context": {"phase": "execute", "sent": false, "tx": "idle"}, "expected": {"class": "capability", "phase": "execute", "statementOutcome": "not-sent", "transactionState": "none", "retry": "never", "redacted": false, "message": "LISTEN on a pooled statement loses notifications; use a dedicated listen connection"}}
   ]
 }

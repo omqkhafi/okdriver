@@ -53,6 +53,21 @@ The reset target is applied as **startup parameters**, never as `SET` after logi
 can be dropped without an error, a value the caller chose is read back once per connection, and a difference fails the
 connect. ADR 064 writes this as a contract.
 
+## Follow-up: does `COM_RESET_CONNECTION` keep the database?
+
+Run date 2026-12-23, base `7da2c9f`. MySQL 8.4.13 (`mysql:8.4`) and MariaDB 11.4.14 (`mariadb:11.4`), a direct connection
+with FS-18's wire client. 5 runs per case, all the same. `db_a` is the database given at connect.
+
+| case | chosen | after `COM_RESET_CONNECTION` | after `COM_INIT_DB db_a` |
+| --- | --- | --- | --- |
+| `USE db_b` | `db_b` | **`db_b`** | `db_a` |
+| `COM_INIT_DB db_b` | `db_b` | **`db_b`** | `db_a` |
+| no database at connect, `USE db_b` | `db_b` | **`db_b`** | none to send |
+
+Both servers gave these answers. A user variable set before the reset was `NULL` after it, so the reset ran. So the release
+sends `COM_INIT_DB` with the connect-time database (ADR 064 decision 7). Not run: any pooler, other versions, the two
+commands pipelined. `results/reset-database.json` has the rows; `bun scripts/reset-database.ts` reproduces them.
+
 ## Reproduce
 
 ```sh

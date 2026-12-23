@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0134",
+  "claim": "On MySQL 8.4.13 and MariaDB 11.4.14, COM_RESET_CONNECTION keeps the database chosen by USE or COM_INIT_DB, and a COM_INIT_DB after it selects the connect-time database again.",
+  "subject": "COM_RESET_CONNECTION and the current database",
+  "observed": {
+    "version": "MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T13 follow-up, research/p2-t13",
+    "repo_path": "research/p2-t13/README.md"
+  },
+  "how_checked": "5 runs per case on a direct connection; research/p2-t13/results/reset-database.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

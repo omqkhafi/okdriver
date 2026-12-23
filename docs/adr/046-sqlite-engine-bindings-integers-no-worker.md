@@ -33,6 +33,8 @@ on local workerd 1.20261118.1.
 6. **Explicit configuration.** The engine sets `journal_mode`, `synchronous`, `foreign_keys` and `busy_timeout` at open and
    never relies on a binding's defaults (they differ: `foreign_keys` is 0 on `bun:sqlite`, `busy_timeout` is 5000 on
    `better-sqlite3`). The values are fixed in the engine specification.
+   *Note (2026-12-23): `journal_mode` is no longer set by default; WAL stays an explicit opt-in (ADR 063 decision 5,
+   ADR 064 decision 8).*
 7. **Extensions.** The engine never calls a binding's extension loader without an explicit caller opt-in. `bun:sqlite` and
    `better-sqlite3` load an extension with no opt-in of their own.
 8. **Closing.** The engine closes `bun:sqlite` with `close(true)`; plain `close()` leaves the connection open while
@@ -51,6 +53,8 @@ on local workerd 1.20261118.1.
       error that names the version and the fixed releases.
     - At open the engine sets the pragmas of decision 6 in this order: `busy_timeout` first, then `journal_mode`,
       `synchronous`, `foreign_keys` [V EV-0025].
+      *Note (2026-12-23): `journal_mode` is no longer set by default (ADR 063 decision 5, ADR 064 decision 8). On an
+      opt-in to WAL it keeps this place in the order.*
 
 ## Consequences
 - The integer rule costs x1.06 to x1.27 on a point select, x1.16 to x2.03 on 100 rows and x1.23 to x2.00 on 10,000 rows
