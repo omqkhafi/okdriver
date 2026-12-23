@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0235",
+  "claim": "With both cores on the generated readers the per-query allocation gate passes in every cell: with one caller PostgreSQL adds 228 B on Bun and 249 B on Node, MySQL and MariaDB 229 B on Bun and 253 B on Node.",
+  "subject": "The per-query allocation gate on the generated readers",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, PostgreSQL 19.0, MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03d",
+    "repo_path": "tools/gen-protocol/bench/gate-p2-t03d-after.json"
+  },
+  "how_checked": "research/p2-t04/scripts/run.ts with the servers in Docker, after the hand-written readers were replaced.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

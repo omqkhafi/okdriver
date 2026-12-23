@@ -10,6 +10,7 @@ From the repository root, with the server at `OKDRIVER_PG` (default `127.0.0.1:5
 
 ```
 bun research/p2-t04/scripts/run.ts /path/to/node24    # the gate; exits non-zero over the margin
+# also needs MySQL 8.4 at OKDRIVER_MYSQL (127.0.0.1:55306/root/okd) and MariaDB 11.4 at OKDRIVER_MARIADB (127.0.0.1:55307/root/okd)
 bun research/p2-t04/scripts/time.ts /path/to/node24   # timing, report only
 ```
 
@@ -34,6 +35,19 @@ The first runs failed (Bun +457 B, Node +399 B). The margin was not changed. Wha
 - Bun: `BUN_JSC_useGC=false`, `heapUsed` delta, plus the bytes asked of `Buffer.alloc`, `allocUnsafe` and `from`, which `heapUsed` does not include. A buffer made any other way is not counted, on either side.
 - Figures of one runtime are not comparable with the other's.
 
+## MySQL-family cells (P2-T03d)
+
+`rules-mysql.json` (hash in `results/rules-mysql.sha256`), committed before the first run: the same 256 B over a direct client (`scripts/direct-mysql.ts`), with `SELECT CAST(<n> AS SIGNED) AS v` in the text protocol. MySQL 8.4.13 and MariaDB 11.4.14. The CI job `alloc-gate` runs the whole gate. With the hand-written cores (`tools/gen-protocol/bench/gate-p2-t03d-before.json`) and with the generated readers that replaced their parsers (`…-after.json`):
+
+| runtime | engine, callers / connections | added B, hand-written | added B, generated |
+| --- | --- | --- | --- |
+| Bun 1.5.0 | MySQL 1 / 1 | 229 | 229 |
+| Bun 1.5.0 | MariaDB 1 / 1 | 228 | 229 |
+| Node 24.24.0 | MySQL 1 / 1 | 253 | 253 |
+| Node 24.24.0 | MariaDB 1 / 1 | 253 | 253 |
+
+With 64 callers on 8 connections every cell adds less than nothing, for the reason given above.
+
 ## Timing (report only, PS-STD-01)
 
 Direct client against the whole path, back to back in segments of 30 000 queries, order alternating per pair, 24 pairs per cell over 4 processes; client on CPUs 0-1, server on 2-3. Ratio is whole path over direct: median of the pairs with a bootstrap 95% interval. `A/A` is the direct client on both sides. Raw: `results/timing.json`.
@@ -49,4 +63,4 @@ Read with the A/A column: on Bun with 64 callers the null check itself is off by
 
 ## Not measured
 
-Allocation on MySQL, MariaDB and SQLite; `pool.transaction`, `connect()` and a held connection's `query`; calls with options; more than one row or column; TLS; any remote link.
+Allocation on SQLite; `pool.transaction`, `connect()` and a held connection's `query`; calls with options; more than one row or column; TLS; any remote link.

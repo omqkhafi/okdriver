@@ -1081,11 +1081,13 @@
       "applies": {
         "variance": "identical",
         "engines": [
-          "postgres"
+          "postgres",
+          "mysql",
+          "mariadb"
         ]
       },
       "observable": {
-        "statement": "On PostgreSQL, the heap bytes per query of pool.query exceed those of a direct client by no more than the margin frozen in research/p2-t04/rules.json."
+        "statement": "On PostgreSQL, MySQL and MariaDB, the heap bytes per query of pool.query exceed those of a direct client by no more than the margin frozen in research/p2-t04/rules.json (PostgreSQL) and research/p2-t04/rules-mysql.json (MySQL and MariaDB)."
       },
       "checks": [
         {
@@ -1096,10 +1098,13 @@
       "evidence": [
         "research/p2-t04/README.md",
         "spec/evidence/EV-0154.json",
-        "spec/evidence/EV-0159.json"
+        "spec/evidence/EV-0159.json",
+        "spec/evidence/EV-0234.json",
+        "spec/evidence/EV-0235.json"
       ],
       "adrs": [
-        "065"
+        "065",
+        "070"
       ]
     },
     {

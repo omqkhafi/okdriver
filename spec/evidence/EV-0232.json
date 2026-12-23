@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0232",
+  "claim": "The PostgreSQL run under rules-5.json, one reader per process, is valid and passes: every A/A spread is at most 0.041 B, the planted allocation shows as at least 2.003 B in all 8 cells, and generated minus hand-written is between -0.041 and +0.177 B per message.",
+  "subject": "Allocation of the generated PostgreSQL reader",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, one 4 vCPU VM",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03d",
+    "repo_path": "tools/gen-protocol/bench/results-5-postgres.json"
+  },
+  "how_checked": "tools/gen-protocol/bench/run-5.ts once, under rules-5.json as committed in 46a8a18, before its first run. The script was removed with the hand-written readers; it is in commit 33a3019.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

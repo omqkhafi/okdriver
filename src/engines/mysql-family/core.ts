@@ -1,6 +1,9 @@
 // The MySQL-protocol wire skeleton both engines use (ADR 045): handshake v10, empty-password login,
-// text protocol. Parameters need COM_STMT_EXECUTE (ADR 035), which this skeleton does not have.
+// text protocol. Parameters need COM_STMT_EXECUTE (ADR 035), which this skeleton does not have. Packets
+// are framed and read by the reader generated from spec/protocol/mysql-family.json (ADR 070). Here is
+// what they mean.
 import type { ByteAllocator, Bytes, CodecFailure, Decoder, Field, Param, ResetMode, RowMode, SealedCredentials, TxStatus, WireCore, WireSink } from "../../platform/contracts/index.ts";
+import { at, lenenc, MysqlFamilyBackendReader } from "./reader.ts";
 
 export interface ServerError {
   readonly kind: "server";
@@ -45,23 +48,6 @@ const PINNED = [
   ["time_zone", "+00:00"],
 ] as const;
 
-const u16 = (b: Uint8Array, o: number): number => (b[o] as number) | ((b[o + 1] as number) << 8);
-
-/** A length-encoded integer. Returns the value and leaves the position behind it in `at`. */
-let at = 0;
-function lenenc(b: Uint8Array, o: number): number {
-  const first = b[o] as number;
-  if (first < 0xfb) {
-    at = o + 1;
-    return first;
-  }
-  const width = first === 0xfc ? 2 : first === 0xfd ? 3 : 8;
-  let value = 0;
-  for (let i = width; i > 0; i--) value = value * 256 + (b[o + i] as number);
-  at = o + 1 + width;
-  return value;
-}
-
 const text: Decoder = (b, s, e) => b.toString("utf8", s, e);
 const number: Decoder = (b, s, e) => Number(b.toString("latin1", s, e));
 const bigint: Decoder = (b, s, e) => BigInt(b.toString("latin1", s, e));
@@ -73,10 +59,17 @@ const STRINGS = new Set([15, 249, 250, 251, 252, 253, 254, 255]);
 
 type Step = "greeting" | "auth" | "pins" | "track" | "head" | "columns" | "rows" | "status";
 
-export class MysqlFamilyCore implements WireCore {
+type Row = unknown[] | Record<string, unknown>;
+
+export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements WireCore {
   private step: Step = "greeting";
-  // `#` below: bytes, rows and server errors of a statement in flight stay out of inspection output.
-  #carry: Bytes | null = null;
+  // `#` below: rows and server errors of a statement in flight stay out of inspection output.
+  /** The sequence number of the packet being read. */
+  private sequence = 0;
+  /** The last OK packet's affected rows. */
+  private affected = 0;
+  /** The last ERR packet. */
+  #fault: ServerError | undefined;
   private threadId: number | null = null;
   private version = "";
   private tx: TxStatus = "unknown";
@@ -105,17 +98,19 @@ export class MysqlFamilyCore implements WireCore {
 
   constructor(
     private readonly sink: WireSink,
-    private readonly bytes: ByteAllocator,
+    bytes: ByteAllocator,
     private readonly credentials: SealedCredentials,
     private readonly profile: Profile,
-  ) {}
+  ) {
+    super(bytes);
+  }
 
   /** The server speaks first. */
   start(): null {
     return null;
   }
 
-  private packet(sequence: number, length: number): Bytes {
+  private frame(sequence: number, length: number): Bytes {
     if (length >= MAX_PACKET) throw { kind: "codec", direction: "encode", reason: "a packet of 16 MiB or more is not supported" } satisfies CodecFailure;
     const out = this.bytes.alloc(4 + length);
     out[0] = length;
@@ -126,7 +121,7 @@ export class MysqlFamilyCore implements WireCore {
   }
 
   private command(code: number, argument = ""): Bytes {
-    const out = this.packet(0, 1 + this.bytes.byteLength(argument));
+    const out = this.frame(0, 1 + this.bytes.byteLength(argument));
     out[4] = code;
     if (argument !== "") out.write(argument, 5);
     return out;
@@ -175,52 +170,34 @@ export class MysqlFamilyCore implements WireCore {
     return this.threadId;
   }
 
-  receive(buf: Bytes, start: number, end: number): void {
-    const carried = this.#carry;
-    if (carried !== null) {
-      const joined = this.bytes.alloc(carried.length + end - start);
-      joined.set(carried, 0);
-      joined.set(buf.subarray(start, end), carried.length);
-      this.#carry = null;
-      buf = joined;
-      start = 0;
-      end = joined.length;
-    }
-    let off = start;
-    while (end - off >= 4) {
-      const length = (buf[off] as number) | ((buf[off + 1] as number) << 8) | ((buf[off + 2] as number) << 16);
-      if (length >= MAX_PACKET) throw new Error("a split packet is not supported");
-      const next = off + 4 + length;
-      if (next > end) break;
-      this.read(buf, off + 4, next, buf[off + 3] as number);
-      off = next;
-    }
-    if (off < end) {
-      const rest = this.bytes.alloc(end - off);
-      rest.set(buf.subarray(off, end), 0);
-      this.#carry = rest;
-    }
-  }
-
   private serverError(b: Bytes, s: number, e: number): ServerError {
-    const marked = b[s + 3] === 0x23; // '#'
-    return { kind: "server", errno: u16(b, s + 1), sqlState: marked ? b.toString("latin1", s + 4, s + 9) : "", message: b.toString("utf8", s + (marked ? 9 : 3), e) };
+    this.readErr(b, s, e);
+    const error = this.#fault as ServerError;
+    this.#fault = undefined;
+    return error;
   }
 
-  private read(b: Bytes, s: number, e: number, sequence: number): void {
+  protected onErr(b: Bytes, errno: number, stateStart: number, stateEnd: number, messageStart: number, messageEnd: number): void {
+    this.#fault = { kind: "server", errno, sqlState: stateEnd === 0 ? "" : b.toString("latin1", stateStart, stateEnd), message: b.toString("utf8", messageStart, messageEnd) };
+  }
+
+  protected packet(b: Bytes, s: number, e: number, sequence: number): void {
+    this.sequence = sequence;
     switch (this.step) {
       case "greeting":
-        return this.greeting(b, s, e, sequence);
+        if (b[s] === 0xff) return this.sink.failure(this.serverError(b, s, e), "unknown", true);
+        if (b[s] !== 10) throw new Error("unknown handshake version");
+        return this.readGreeting(b, s, e);
       case "auth":
-        return this.auth(b, s, e, sequence);
+        return this.auth(b, s, e);
       case "pins":
         if (b[s] === 0xff) return this.sink.failure(this.serverError(b, s, e), "unknown", true);
-        this.status(b, s, e);
+        this.readOk(b, s, e);
         return this.nextPin();
       case "track":
         // A server or a proxy that refuses it leaves the status flags: detection is as without it.
         if (b[s] === 0xff) this.tracking = false;
-        else this.status(b, s, e);
+        else this.readOk(b, s, e);
         return this.ask();
       case "head":
         return this.head(b, s, e);
@@ -233,21 +210,17 @@ export class MysqlFamilyCore implements WireCore {
     }
   }
 
-  private greeting(b: Bytes, s: number, e: number, sequence: number): void {
-    if (b[s] === 0xff) return this.sink.failure(this.serverError(b, s, e), "unknown", true);
-    if (b[s] !== 10) throw new Error("unknown handshake version");
-    const z = b.indexOf(0, s + 1);
-    this.version = b.toString("latin1", s + 1, z);
-    this.threadId = ((b[z + 1] as number) | ((b[z + 2] as number) << 8) | ((b[z + 3] as number) << 16) | ((b[z + 4] as number) << 24)) >>> 0;
-    // The capability flags: the low half behind the first challenge, the high half behind the status.
-    this.tracking = z + 21 <= e && (u16(b, z + 19) & (SESSION_TRACK >>> 16)) !== 0;
+  protected onGreeting(b: Bytes, _version: number, versionStart: number, versionEnd: number, connectionId: number, capabilitiesHigh: number): void {
+    this.version = b.toString("latin1", versionStart, versionEnd);
+    this.threadId = connectionId;
+    this.tracking = (capabilitiesHigh & (SESSION_TRACK >>> 16)) !== 0;
     const { user, database } = this.credentials;
     const password = this.credentials.password();
     if (password !== undefined && password !== "") return this.sink.failure({ kind: "unsupported-auth" } satisfies Unsupported, "unknown", true);
     const flags = LONG_PASSWORD | PROTOCOL_41 | TRANSACTIONS | SECURE_CONNECTION | PLUGIN_AUTH | DEPRECATE_EOF | (database === undefined ? 0 : CONNECT_WITH_DB) | (this.tracking ? SESSION_TRACK : 0);
     const plugin = "mysql_native_password";
     const names = this.bytes.byteLength(user) + 1 + (database === undefined ? 0 : this.bytes.byteLength(database) + 1);
-    const out = this.packet(sequence + 1, 32 + names + 1 + plugin.length + 1);
+    const out = this.frame(this.sequence + 1, 32 + names + 1 + plugin.length + 1);
     out.fill(0, 4);
     for (let i = 0; i < 4; i++) out[4 + i] = flags >>> (8 * i);
     out[11] = 1; // max packet 16 MiB
@@ -261,17 +234,26 @@ export class MysqlFamilyCore implements WireCore {
     this.sink.reply(out);
   }
 
-  private auth(b: Bytes, s: number, e: number, sequence: number): void {
+  private auth(b: Bytes, s: number, e: number): void {
     const kind = b[s] as number;
     if (kind === 0x00) {
-      this.status(b, s, e);
+      this.readOk(b, s, e);
       this.step = "pins";
       return this.nextPin();
     }
     if (kind === 0xff) return this.sink.failure(this.serverError(b, s, e), "unknown", true);
-    // AuthSwitchRequest: the empty answer for an empty password. AuthMoreData 3: OK follows.
-    if (kind === 0xfe) return this.sink.reply(this.packet(sequence + 1, 0));
-    if (kind === 0x01 && b[s + 1] === 3) return;
+    // AuthSwitchRequest: the empty answer for an empty password.
+    if (kind === 0xfe) return this.sink.reply(this.frame(this.sequence + 1, 0));
+    if (kind === 0x01) return this.readAuthMoreData(b, s, e);
+    this.refuseAuth();
+  }
+
+  /** AuthMoreData 3: OK follows. */
+  protected onAuthMoreData(b: Bytes, _header: number, dataStart: number): void {
+    if (b[dataStart] !== 3) this.refuseAuth();
+  }
+
+  private refuseAuth(): void {
     this.sink.failure({ kind: "unsupported-auth" } satisfies Unsupported, "unknown", true);
   }
 
@@ -301,15 +283,15 @@ export class MysqlFamilyCore implements WireCore {
     this.sink.loggedIn({ version: this.version, params }, this.tx);
   }
 
-  /** The status flags of an OK packet: affected rows, last insert id, then the flags. */
-  private status(b: Uint8Array, s: number, e: number): number {
-    const affected = lenenc(b, s + 1);
-    lenenc(b, at);
-    const flags = u16(b, at);
-    this.tx = flags & 1 ? "in-transaction" : "idle";
+  protected onOk(b: Bytes, affectedRows: number, status: number, infoStart: number, infoEnd: number): void {
+    this.affected = affectedRows;
+    this.tx = status & 1 ? "in-transaction" : "idle";
     // Behind the flags: the warning count, then the message and the state changes.
-    if (this.tracking && flags & STATE_CHANGED) this.track(b, at + 4, e);
-    return affected;
+    if (this.tracking && status & STATE_CHANGED) this.track(b, infoStart, infoEnd);
+  }
+
+  protected onEndOfRows(b: Bytes, affectedRows: number, status: number, infoStart: number, infoEnd: number): void {
+    this.onOk(b, affectedRows, status, infoStart, infoEnd);
   }
 
   /**
@@ -318,7 +300,7 @@ export class MysqlFamilyCore implements WireCore {
    * still open means a new one. The server sends the state only when it differs from the last one sent:
    * a new transaction with the same flags is not seen (ADR 067).
    */
-  private track(b: Uint8Array, o: number, e: number): void {
+  private track(b: Bytes, o: number, e: number): void {
     const message = lenenc(b, o);
     o = at + message;
     if (o >= e) return;
@@ -341,9 +323,16 @@ export class MysqlFamilyCore implements WireCore {
 
   private head(b: Bytes, s: number, e: number): void {
     const kind = b[s] as number;
-    if (kind === 0x00) return this.answer(NO_FIELDS, NO_ROWS.slice(), this.status(b, s, e));
+    if (kind === 0x00) {
+      this.readOk(b, s, e);
+      return this.answer(NO_FIELDS, NO_ROWS.slice(), this.affected);
+    }
     if (kind === 0xff) return this.refused(this.serverError(b, s, e));
-    this.columns = lenenc(b, s);
+    this.readColumnCount(b, s, e);
+  }
+
+  protected onColumnCount(columnCount: number): void {
+    this.columns = columnCount;
     this.column = 0;
     this.unchanged = this.definitions.length === this.columns;
     this.step = "columns";
@@ -360,18 +349,7 @@ export class MysqlFamilyCore implements WireCore {
       const copy = this.bytes.alloc(e - s);
       copy.set(b.subarray(s, e), 0);
       this.definitions[i] = copy;
-      let p = s;
-      let name = "";
-      for (let k = 0; k < 6; k++) {
-        const length = lenenc(b, p);
-        if (k === 4) name = b.toString("utf8", at, at + length);
-        p = at + length;
-      }
-      const charset = u16(b, p + 1);
-      const type = b[p + 7] as number;
-      const field: Field = Object.freeze({ name, typeId: type, format: "text", flags: u16(b, p + 8) });
-      this.fields[i] = field;
-      this.decoders[i] = BY_TYPE[type] ?? (charset === 63 && STRINGS.has(type) ? binary : text);
+      this.readColumnDefinition41(b, s, e);
     }
     if (this.column === this.columns) {
       this.definitions.length = this.columns;
@@ -383,37 +361,47 @@ export class MysqlFamilyCore implements WireCore {
     }
   }
 
+  /** The column just counted by `definition` is the one this packet describes. */
+  protected onColumnDefinition41(b: Bytes, nameStart: number, nameEnd: number, charset: number, type: number, flags: number): void {
+    const i = this.column - 1;
+    const field: Field = Object.freeze({ name: b.toString("utf8", nameStart, nameEnd), typeId: type, format: "text", flags });
+    this.fields[i] = field;
+    this.decoders[i] = BY_TYPE[type] ?? (charset === 63 && STRINGS.has(type) ? binary : text);
+  }
+
   private row(b: Bytes, s: number, e: number): void {
     const kind = b[s] as number;
     if (kind === 0xfe && e - s < MAX_PACKET) {
-      this.status(b, s, e);
+      this.readEndOfRows(b, s, e);
       return this.decodeError === undefined ? this.answer(this.cached, this.#rows ?? [], null) : this.failed(this.decodeError);
     }
     if (kind === 0xff) return this.refused(this.serverError(b, s, e));
+    this.readTextRow(b, s, e, this.columns);
+  }
+
+  protected beginTextRowValues(n: number): Row {
+    return this.mode === "object" ? {} : new Array<unknown>(n);
+  }
+
+  protected itemTextRowValues(row: Row, i: number, b: Bytes, from: number, length: number): void {
+    let value: unknown = null;
     const mode = this.mode as RowMode;
-    const n = this.columns;
-    let row: unknown[] | Record<string, unknown>;
-    row = mode === "object" ? {} : new Array<unknown>(n);
-    let p = s;
-    for (let i = 0; i < n; i++) {
-      let value: unknown = null;
-      if (b[p] === 0xfb) p++;
-      else {
-        const length = lenenc(b, p);
-        const from = at;
-        p = from + length;
-        try {
-          value = mode === "raw" ? (this.decoders[i] === binary ? binary(b, from, p) : b.toString("utf8", from, p)) : (this.decoders[i] as Decoder)(b, from, p);
-        } catch {
-          this.decodeError = undecodable(i, this.cached[i]);
-        }
+    if (length >= 0) {
+      const to = from + length;
+      try {
+        value = mode === "raw" ? (this.decoders[i] === binary ? binary(b, from, to) : b.toString("utf8", from, to)) : (this.decoders[i] as Decoder)(b, from, to);
+      } catch {
+        this.decodeError = undecodable(i, this.cached[i]);
       }
-      if (mode === "object") {
-        const name = (this.cached[i] as Field).name;
-        if (name === "__proto__") Object.defineProperty(row, name, { value, enumerable: true, writable: true, configurable: true });
-        else (row as Record<string, unknown>)[name] = value;
-      } else (row as unknown[])[i] = value;
     }
+    if (mode === "object") {
+      const name = (this.cached[i] as Field).name;
+      if (name === "__proto__") Object.defineProperty(row, name, { value, enumerable: true, writable: true, configurable: true });
+      else (row as Record<string, unknown>)[name] = value;
+    } else (row as unknown[])[i] = value;
+  }
+
+  protected endTextRowValues(row: Row): void {
     if (this.#rows === null) this.#rows = [row];
     else this.#rows.push(row);
   }
@@ -448,7 +436,7 @@ export class MysqlFamilyCore implements WireCore {
   }
 
   private asked(b: Bytes, s: number, e: number): void {
-    if (b[s] === 0x00) this.status(b, s, e);
+    if (b[s] === 0x00) this.readOk(b, s, e);
     else this.tx = "unknown";
     const refusal = this.#refusal;
     this.#refusal = undefined;

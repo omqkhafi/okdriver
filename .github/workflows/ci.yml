@@ -12,6 +12,10 @@
 #          with the fixed compatibilityDate in tests/runtime/workerd.capnp.
 # pack     Packs twice from two copies of the checkout with different file mtimes, requires
 #          byte-identical tarballs, and runs the shared pack check. No install step.
+# alloc-gate
+#          The blocking per-query allocation gate (research/p2-t04, ADR 065) on Bun and Node, against
+#          PostgreSQL 19, MySQL 8.4 and MariaDB 11.4. Node is pinned to the version the budget's figures
+#          come from: the closest cell has 3 bytes of room.
 # perf-report
 #          Report-only (PERF.md). Writes the package size and the runtime dependency count to the
 #          job summary. Never fails on a number. It runs its own single `bun pm pack` because the
@@ -174,6 +178,52 @@ jobs:
           cmp "$RUNNER_TEMP/pack-a/okdriver.tgz" "$RUNNER_TEMP/pack-b/okdriver.tgz"
       - name: Check the pack
         run: bun .github/scripts/check-pack.mjs "$RUNNER_TEMP/pack-a/okdriver.tgz"
+
+  alloc-gate:
+    name: alloc-gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:19@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: okd
+        ports: ["55440:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d okd" --health-interval 2s --health-retries 60
+      mysql:
+        image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: okd
+          MYSQL_ROOT_HOST: "%"
+        ports: ["55306:3306"]
+        options: >-
+          --health-cmd "mysql -h 127.0.0.1 -e 'select 1'" --health-interval 2s --health-retries 90
+      mariadb:
+        image: mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
+          MARIADB_DATABASE: okd
+          MARIADB_ROOT_HOST: "%"
+        ports: ["55307:3306"]
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 2s --health-retries 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.24.0"
+          package-manager-cache: false
+      - run: bun --version && node --version
+      - run: bun install --frozen-lockfile
+      - run: bun research/p2-t04/scripts/run.ts node
 
   perf-report:
     name: perf-report

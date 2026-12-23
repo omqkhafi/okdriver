@@ -1,4 +1,5 @@
-// The generated MySQL-family reader tells the sink exactly what the hand-written core tells it (ADR 070).
+// The MySQL-family core on the generated reader tells the sink exactly what the hand-written core told it
+// before it was deleted (ADR 070): fixtures/golden.json holds the hashes, recorded from that core.
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,7 +10,10 @@ import { MariadbFrontendReader } from "./generated/mariadb-frontend.ts";
 import { MysqlFrontendReader } from "./generated/mysql-frontend.ts";
 import { fixed, small } from "./harness/chunks.ts";
 import { allocator } from "./harness/drive.ts";
-import { generated, generatedWith, hand, replay, trace, type Make, type Session, type Step } from "./harness/mysql-drive.ts";
+import { golden, hashed } from "./harness/golden.ts";
+import { core as make, replay, trace, type Make, type Session, type Step } from "./harness/mysql-drive.ts";
+import type { MysqlFamilyCore } from "../../src/engines/mysql-family/core.ts";
+import { seal } from "../../src/platform/credentials.ts";
 import { MYSQL_BACKEND } from "./targets.ts";
 
 const ENGINES = ["mysql", "mariadb"] as const;
@@ -18,16 +22,22 @@ const recorded = (name: string): { stream: Buffer; session: Session } => ({
   session: JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8")) as Session,
 });
 
-const same = (session: Session, chunks: Buffer[], label: string, make: Make = generated): void => {
-  expect(trace(make, session, chunks), label).toEqual(trace(hand, session, chunks));
+/** The core's whole-stream trace, which must be the recorded one; every other chunking is compared with it. */
+const checked = (session: Session, stream: Buffer, name: string): string[] => {
+  const whole = trace(make, session, [stream]);
+  expect(hashed(whole), name).toBe(golden[name]!);
+  return whole;
 };
-const everySplit = (session: Session, stream: Buffer): void => {
-  const whole = trace(hand, session, [stream]).join("\n");
+const same = (whole: string[], session: Session, chunks: Buffer[], label: string): void => {
+  expect(trace(make, session, chunks), label).toEqual(whole);
+};
+const everySplit = (whole: string[], session: Session, stream: Buffer): void => {
+  const joined = whole.join("\n");
   for (let i = 0; i <= stream.length; i++) {
     const chunks = [stream.subarray(0, i), stream.subarray(i)];
-    const got = trace(generated, session, chunks).join("\n");
+    const got = trace(make, session, chunks).join("\n");
     // Compared as strings first: a matcher per split is what makes this slow.
-    if (got !== whole) expect(got, `split at ${i}`).toBe(whole);
+    if (got !== joined) expect(got, `split at ${i}`).toBe(joined);
   }
 };
 
@@ -36,21 +46,20 @@ describe("equal to the hand-written core", () => {
     for (const name of ["data", "mixed", "splits", "no-database"]) {
       test(`${engine} ${name}: whole, 16 KB, 1 to 127 bytes, 1 byte`, () => {
         const { stream, session } = recorded(`${engine}-${name}`);
-        const whole = trace(hand, session, [stream]);
+        const whole = checked(session, stream, `${engine} ${name}`);
         // The recording was read to its end: the login and one answer for each statement, more for a reset.
         const answers = whole.filter((e) => /^(loggedIn|result|failure)/.test(e)).length;
         expect(answers).toBeGreaterThanOrEqual(session.steps.length + 1);
         expect(whole.join("\n")).not.toContain("thrown");
-        same(session, [stream], "whole");
-        same(session, fixed(stream, 16 * 1024), "16 KB");
-        for (const seed of [1, 2, 3]) same(session, small(stream, seed), `small, seed ${seed}`);
-        same(session, fixed(stream, 1), "1 byte");
+        same(whole, session, fixed(stream, 16 * 1024), "16 KB");
+        for (const seed of [1, 2, 3]) same(whole, session, small(stream, seed), `small, seed ${seed}`);
+        same(whole, session, fixed(stream, 1), "1 byte");
       });
     }
     for (const name of ["splits", "no-database", "mixed"]) {
       test(`${engine} ${name}: every split in two`, () => {
         const { stream, session } = recorded(`${engine}-${name}`);
-        everySplit(session, stream);
+        everySplit(checked(session, stream, `${engine} ${name}`), session, stream);
       }, 300_000);
     }
   }
@@ -119,26 +128,25 @@ const synthetic: { [name: string]: { session: Session; stream: Buffer; seen: str
 describe("synthetic streams", () => {
   for (const [name, { session, stream, seen }] of Object.entries(synthetic)) {
     test(`${name}: every split in two, one byte at a time, small chunks`, () => {
-      const whole = trace(hand, session, [stream]).join("\n");
-      for (const s of seen) expect(whole).toContain(s);
-      expect(whole).not.toContain("thrown");
-      same(session, [stream], "whole");
-      everySplit(session, stream);
-      same(session, fixed(stream, 1), "1 byte");
-      for (let seed = 1; seed <= 20; seed++) same(session, small(stream, seed, 17), `seed ${seed}`);
+      const whole = checked(session, stream, `mysql-family synthetic ${name}`);
+      for (const s of seen) expect(whole.join("\n")).toContain(s);
+      expect(whole.join("\n")).not.toContain("thrown");
+      everySplit(whole, session, stream);
+      same(whole, session, fixed(stream, 1), "1 byte");
+      for (let seed = 1; seed <= 20; seed++) same(whole, session, small(stream, seed, 17), `seed ${seed}`);
     }, 60_000);
   }
 
-  test("an unknown handshake version and a split packet are refused by both", () => {
+  test("an unknown handshake version and a split packet are refused", () => {
     for (const bad of [packet(0, [9], z("3.23")), Buffer.from([0xff, 0xff, 0xff, 0])]) {
-      expect(trace(generated, of([]), [bad]).join()).toContain("thrown");
-      same(of([]), [bad], "bad");
+      expect(trace(make, of([]), [bad]).join()).toContain("thrown");
     }
   });
 });
 
 describe("planted faults are seen", () => {
-  const contracts = new URL("../../src/platform/contracts/index.ts", import.meta.url).pathname;
+  const src = new URL("../../src/", import.meta.url).pathname;
+  const contracts = `${src}platform/contracts/index.ts`;
   for (const plant of ["drop-field", "short-skip"] satisfies Plant[]) {
     test(plant, async () => {
       const dir = mkdtempSync(join(tmpdir(), "okd-proto-"));
@@ -146,11 +154,11 @@ describe("planted faults are seen", () => {
         const file = join(dir, `${plant}.ts`);
         const core = join(dir, "core.ts");
         writeFileSync(file, generate(readFileSync(new URL("../../spec/protocol/mysql-family.json", import.meta.url), "utf8"), { ...MYSQL_BACKEND, contracts }, plant));
-        const src = new URL("../../src/", import.meta.url).pathname;
-        writeFileSync(core, readFileSync(new URL("./harness/mysql-core.ts", import.meta.url), "utf8").replaceAll("../../../src/", src).replace("../generated/mysql-family-backend.ts", file));
-        const module = (await import(core)) as { GeneratedMysqlCore: Parameters<typeof generatedWith>[0] };
+        writeFileSync(core, readFileSync(`${src}engines/mysql-family/core.ts`, "utf8").replaceAll("../../platform/", `${src}platform/`).replace("./reader.ts", file));
+        const { MysqlFamilyCore: Planted } = (await import(core)) as { MysqlFamilyCore: typeof MysqlFamilyCore };
+        const planted: Make = (sink, session, bytes = allocator) => new Planted(sink, bytes, seal({ user: "okd", ...(session.database === null ? {} : { database: session.database }) }), { collation: session.collation });
         const { stream, session } = recorded("mysql-mixed");
-        expect(trace(generatedWith(module.GeneratedMysqlCore), session, [stream])).not.toEqual(trace(hand, session, [stream]));
+        expect(hashed(trace(planted, session, [stream]))).not.toBe(golden["mysql mixed"]!);
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }
@@ -158,8 +166,8 @@ describe("planted faults are seen", () => {
   }
 });
 
-/** The client's packets: the reader generated from the tables takes apart what the hand core writes. */
-describe("frontend tables against what the hand-written core sends", () => {
+/** The client's packets: the reader generated from the tables takes apart what the core writes. */
+describe("frontend tables against what the core sends", () => {
   for (const engine of ENGINES) {
     test(engine, () => {
       const seen: unknown[] = [];
@@ -201,7 +209,7 @@ describe("frontend tables against what the hand-written core sends", () => {
       const { stream, session } = recorded(`${engine}-splits`);
       const sent: Buffer[] = [];
       const driven = replay(session, () => {}, (b) => void sent.push(Buffer.from(b)));
-      const core = hand(driven.sink, session);
+      const core = make(driven.sink, session);
       driven.attach(core);
       core.receive(stream, 0, stream.length);
       sent.push(Buffer.from((core as unknown as { ping(): Buffer }).ping()), Buffer.from((core as unknown as { terminate(): Buffer }).terminate()));

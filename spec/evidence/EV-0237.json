@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0237",
+  "claim": "With both cores on the generated readers the contract suites pass against real PostgreSQL 19, MySQL 8.4 and MariaDB 11.4: 197 tests pass, 4 are skipped, none fails.",
+  "subject": "Contract suites on the generated readers",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, PostgreSQL 19.0, MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03d",
+    "repo_path": "tools/gen-protocol/bench/gate-p2-t03d-after.json"
+  },
+  "how_checked": "bun test tests/contract with OKDRIVER_PG, OKDRIVER_MYSQL and OKDRIVER_MARIADB set to servers in Docker.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -1,4 +1,5 @@
-// The generated reader tells the sink exactly what the hand-written core tells it (ADR 070).
+// The core on the generated reader tells the sink exactly what the hand-written core told it before it
+// was deleted (ADR 070): fixtures/golden.json holds the hashes of what that core told, recorded from it.
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,8 +11,8 @@ import type { RowMode } from "../../src/platform/contracts/index.ts";
 import { generate, type Plant } from "./generate.ts";
 import { PostgresFrontendReader } from "./generated/postgres-frontend.ts";
 import { fixed, recorded, small } from "./harness/chunks.ts";
-import { allocator, generated, generatedWith, hand, trace, type Make } from "./harness/drive.ts";
-import { coreOn } from "./harness/postgres-core.ts";
+import { allocator, core, trace, type Make } from "./harness/drive.ts";
+import { golden, hashed } from "./harness/golden.ts";
 import { POSTGRES_BACKEND } from "./targets.ts";
 
 const int = (n: number, width: number): Buffer => {
@@ -62,51 +63,62 @@ const synthetic: Buffer = Buffer.concat([
 ]);
 const syntheticModes: RowMode[] = ["object", "array", "object", "raw", "array", "array"];
 
-const same = (modes: RowMode[], chunks: Buffer[], label: string): void => {
-  expect(trace(generated, modes, chunks), label).toEqual(trace(hand, modes, chunks));
+/** The core's whole-stream trace, which must be the recorded one; every other chunking is compared with it. */
+const checked = (modes: RowMode[], stream: Buffer, name: string): string[] => {
+  const whole = trace(core, modes, [stream]);
+  expect(hashed(whole), name).toBe(golden[name]!);
+  return whole;
+};
+const same = (whole: string[], modes: RowMode[], chunks: Buffer[], label: string): void => {
+  expect(trace(core, modes, chunks), label).toEqual(whole);
 };
 
 describe("equal to the hand-written core", () => {
   for (const name of ["data", "mixed"] as const) {
     test(`recorded ${name} stream: whole, 16 KB, 1 to 127 bytes, 1 byte`, () => {
       const { stream, modes } = recorded(name);
-      const whole = trace(hand, modes, [stream]);
+      const whole = checked(modes, stream, `postgres ${name}`);
       // Login and one event per command: the recording was read to its end.
       expect(whole.filter((e) => !e.startsWith("reply")).length).toBe(modes.length + 2);
-      same(modes, [stream], "whole");
-      same(modes, fixed(stream, 16 * 1024), "16 KB");
-      for (const seed of [1, 2, 3]) same(modes, small(stream, seed), `small, seed ${seed}`);
-      same(modes, fixed(stream, 1), "1 byte");
+      same(whole, modes, fixed(stream, 16 * 1024), "16 KB");
+      for (const seed of [1, 2, 3]) same(whole, modes, small(stream, seed), `small, seed ${seed}`);
+      same(whole, modes, fixed(stream, 1), "1 byte");
     });
   }
 
   test("synthetic stream: every split in two, one byte at a time, small chunks", () => {
-    const whole = trace(hand, syntheticModes, [synthetic]).join("\n");
-    for (const seen of ["unsupported-auth", "the value is not in the form its type needs", "reply bytes(66", "57P01"]) expect(whole).toContain(seen);
-    same(syntheticModes, [synthetic], "whole");
-    for (let i = 0; i <= synthetic.length; i++) same(syntheticModes, [synthetic.subarray(0, i), synthetic.subarray(i)], `split at ${i}`);
-    same(syntheticModes, fixed(synthetic, 1), "1 byte");
-    for (let seed = 1; seed <= 50; seed++) same(syntheticModes, small(synthetic, seed, 17), `seed ${seed}`);
+    const whole = checked(syntheticModes, synthetic, "postgres synthetic");
+    for (const seen of ["unsupported-auth", "the value is not in the form its type needs", "reply bytes(66", "57P01"]) expect(whole.join("\n")).toContain(seen);
+    for (let i = 0; i <= synthetic.length; i++) same(whole, syntheticModes, [synthetic.subarray(0, i), synthetic.subarray(i)], `split at ${i}`);
+    same(whole, syntheticModes, fixed(synthetic, 1), "1 byte");
+    for (let seed = 1; seed <= 50; seed++) same(whole, syntheticModes, small(synthetic, seed, 17), `seed ${seed}`);
   });
 
-  test("a bad length is refused by both", () => {
+  test("a bad length is refused", () => {
     for (const length of [-1, 0, 3]) {
       const bad = [Buffer.concat([ready(), Buffer.from("D"), int(length, 4)])];
-      expect(trace(generated, [], bad).join()).toContain("thrown Error(bad message length)");
-      same([], bad, `length ${length}`);
+      expect(trace(core, [], bad).join()).toContain("thrown Error(bad message length)");
     }
   });
 });
 
 describe("planted faults are seen", () => {
-  const contracts = new URL("../../src/platform/contracts/index.ts", import.meta.url).pathname;
+  const src = new URL("../../src/", import.meta.url).pathname;
+  const contracts = `${src}platform/contracts/index.ts`;
+  /** The core of src/ on a reader generated with a fault in it. */
   async function planted(plant: Plant): Promise<Make> {
     const dir = mkdtempSync(join(tmpdir(), "okd-proto-"));
     try {
       const file = join(dir, `${plant}.ts`);
+      const copy = join(dir, "core.ts");
       writeFileSync(file, generate(readFileSync(new URL("../../spec/protocol/postgres.json", import.meta.url), "utf8"), { ...POSTGRES_BACKEND, contracts }, plant));
-      const module = (await import(file)) as { PostgresBackendReader: unknown };
-      return generatedWith(coreOn(module.PostgresBackendReader as Parameters<typeof coreOn>[0]));
+      writeFileSync(copy, readFileSync(`${src}engines/postgres/core.ts`, "utf8").replaceAll("../../platform/", `${src}platform/`).replace("./reader.ts", file));
+      const { PostgresCore: Planted } = (await import(copy)) as { PostgresCore: typeof PostgresCore };
+      return (sink, modes) => {
+        const made = new Planted(sink, allocator, seal({ user: "u" }), codecs);
+        for (const mode of modes) made.query("select", [], mode);
+        return made;
+      };
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -116,13 +128,13 @@ describe("planted faults are seen", () => {
     test(plant, async () => {
       const make = await planted(plant);
       const { stream, modes } = recorded("mixed");
-      expect(trace(make, modes, [stream])).not.toEqual(trace(hand, modes, [stream]));
+      expect(hashed(trace(make, modes, [stream]))).not.toBe(golden["postgres mixed"]!);
     });
   }
 });
 
-/** The client's messages: the reader generated from the tables takes apart what the hand core writes. */
-describe("frontend tables against what the hand-written core sends", () => {
+/** The client's messages: the reader generated from the tables takes apart what the core writes. */
+describe("frontend tables against what the core sends", () => {
   class Recorder extends PostgresFrontendReader<unknown, unknown, unknown, unknown, unknown> {
     seen: unknown[] = [];
     private text = (b: Buffer, s: number, e: number): string => b.toString("utf8", s, e);
@@ -181,11 +193,11 @@ describe("frontend tables against what the hand-written core sends", () => {
     }
   }
   const sink = { loggedIn() {}, result() {}, failure() {}, reply() {} };
-  const core = new PostgresCore(sink, allocator, seal({ user: "ü", database: "d" }), codecs);
+  const sender = new PostgresCore(sink, allocator, seal({ user: "ü", database: "d" }), codecs);
 
   test("untagged: startup and cancel request", () => {
     const reader = new Recorder(allocator);
-    const start = core.start() as Buffer;
+    const start = sender.start() as Buffer;
     expect(start.readInt32BE(0)).toBe(start.length);
     reader.untaggedStartup(start, 4, start.length);
     reader.untaggedCancelRequest(cancelRequest(allocator, { pid: 5, secret: -6 }) as Buffer, 4, 16);
@@ -197,7 +209,7 @@ describe("frontend tables against what the hand-written core sends", () => {
     const replies: Buffer[] = [];
     const copying = new PostgresCore({ ...sink, reply: (b) => void replies.push(b as Buffer) }, allocator, seal({ user: "u" }), codecs);
     copying.receive(message("G", Buffer.from([0]), int(0, 2)), 0, 8);
-    const bytes = Buffer.concat([core.query("select $1, $2, $3", ["é", null, new Uint8Array([0, 255])], "array") as Buffer, ...replies, core.terminate() as Buffer]);
+    const bytes = Buffer.concat([sender.query("select $1, $2, $3", ["é", null, new Uint8Array([0, 255])], "array") as Buffer, ...replies, sender.terminate() as Buffer]);
     for (const chunk of fixed(bytes, 1)) reader.receive(chunk, 0, chunk.length);
     expect(reader.seen).toEqual([
       ["Parse", "", "select $1, $2, $3", 0],

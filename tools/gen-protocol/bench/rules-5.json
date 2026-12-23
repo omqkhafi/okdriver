@@ -1,0 +1,30 @@
+{
+  "id": "p2-t03d-rules-5",
+  "question": "With one reader per process, does the generated reader allocate no more per message than the hand-written core plus 1.0 B, and does the driver's per-query allocation gate pass with it?",
+  "decisionRule": "Per family: adopt the generated reader if the run is valid, the pass condition holds in every cell of both runtimes, and the final word holds. A family that fails either stays hand-written and gets no further adoption attempt. A void run judges nothing. Each family is run once. Wall time is report-only (PS-STD-01) and is not measured by this file.",
+  "finalWord": "A family that passes is put into src/ behind the same core API, and the whole-path per-query allocation gate (research/p2-t04) must then pass on Bun and Node: the PostgreSQL cells for PostgreSQL, the MySQL-family cells (MySQL 8.4 and MariaDB 11.4) for the MySQL family. If the gate fails, the family is not adopted, whatever this run said.",
+  "cells": {
+    "postgres": ["data-16k", "data-small", "mixed-16k", "mixed-small"],
+    "mysql-family": ["mysql-data-16k", "mysql-data-small", "mysql-mixed-16k", "mysql-mixed-small", "mariadb-data-16k", "mariadb-data-small", "mariadb-mixed-16k", "mariadb-mixed-small"]
+  },
+  "cellMeaning": "the recorded streams in tools/gen-protocol/fixtures, as in rules-4; 16k: chunks of 16384 bytes; small: chunks of 1 to 127 bytes, seed 1",
+  "runtimes": ["bun 1.5.0", "node 24.24.0"],
+  "allocation": {
+    "bytes": "as in rules-4. Node: growth of every V8 heap space except the code and trusted spaces, plus the bytes asked of the ByteAllocator, which hands out views of one buffer made once; a window with a collection is refused. Bun: heapUsed growth with useGC=false plus the bytes asked of the ByteAllocator.",
+    "process": "one reader per process: a process imports the hand-written core or the generated one, never both. It builds one core, feeds it once and keeps it reachable through every window.",
+    "warmupMessagesPerSegment": 100000,
+    "messagesPerWindow": 400000,
+    "segment": "fresh connection state, built before the segment; on Node one forced collection; a warm-up of the stated messages, discarded; then the window",
+    "windowsPerProcess": 3,
+    "processesPerSide": 5,
+    "comparisons": "hand against generated (the verdict), hand against hand (A/A), hand against planted (the control); each comparison starts fresh processes, one side then the other, alternating: five pairs, hand first in each",
+    "flags": "as in rules-4, every process pinned to CPU 1",
+    "control": "the hand-written core plus one new Array(11), kept until the next one, after every 64th message of the stream (about 2 B per message)",
+    "statistic": "per side of a comparison, the median of all windows of its five processes",
+    "aaGate": "|median of one hand side - median of the other| <= 0.3 B per message, in every cell of both runtimes",
+    "controlGate": "median planted - median hand > 1.0 B per message, in every cell of both runtimes",
+    "valid": "the A/A gate and the control gate both hold in every cell of the family's run",
+    "pass": "median generated - median hand <= 1.0 B per message, in every cell of both runtimes"
+  },
+  "beforeFreezing": "Written after the rules-4 runs (EV-0222 to EV-0227) and before any run under this file. rules-4 put both cores into one process and its A/A side only one, so its validity gate could not see what sharing a process does (EV-0225)."
+}
