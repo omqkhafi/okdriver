@@ -1,7 +1,7 @@
 // What an engine gives the platform: its wire or embedded core and a descriptor.
 import type { ByteAllocator, Bytes } from "./bytes.ts";
-import type { CancelCapability, CapabilitySet, EndpointProfile, PoolerMode, ResetMode, TxStatus } from "./connection.ts";
-import type { ErrorFields, Phase } from "./errors.ts";
+import type { CancelCapability, CapabilitySet, EndpointProfile, InFlightState, PoolerMode, ResetMode, TxStatus } from "./connection.ts";
+import type { CommitOutcome, DriverError, ErrorFields, Phase, TransactionState } from "./errors.ts";
 import type { Endpoint, TransportFactory } from "./transport.ts";
 import type { CodecRegistry, Param, Result, RowMode } from "./values.ts";
 
@@ -56,7 +56,48 @@ export interface CancelRequest {
   readonly signal: AbortSignal;
 }
 
+/** A statement of the driver's own, with its parameters. Answered in the array row mode. */
+export interface Probe {
+  readonly sql: string;
+  readonly params: readonly Param[];
+}
+
+/** The lookup of a lost COMMIT (ADR 049, ADR 067). */
+export interface CommitProbe {
+  /** Sent behind BEGIN, in the same flight. Its one cell is the id of the token. */
+  readonly capture: string;
+  lookup(id: string): Probe;
+  /** `pending`: the server still works on it; ask again. */
+  verdict(rows: readonly unknown[]): CommitOutcome | "pending";
+}
+
+/** The side-channel check of a silent statement (FS-22, ADR 067). */
+export interface InFlightProbe {
+  /** `key` is what `cancelKey` returned. */
+  lookup(key: unknown): Probe;
+  /** `gone`: the server says it runs nothing for that connection. */
+  verdict(rows: readonly unknown[]): InFlightState;
+}
+
 export interface EngineDescriptor {
+  /**
+   * The condition that refuses this statement on `pool.query`, where no later statement is known to run
+   * on the same connection (ADR 064). First words only: a best-effort guard.
+   */
+  refusedOnPooled?(sql: string): "session-statement-on-pooled-query" | "listen-on-pooled-statement" | undefined;
+  /**
+   * The server's status said that `sql` ended a transaction the driver did not end (ADR 067). This says
+   * what became of it: `failure` is the statement's error, absent when it succeeded. Whether it ended is
+   * never decided here. `unknown` where the engine cannot tell, and where this is absent.
+   */
+  transactionEnd?(sql: string, failure: DriverError | undefined): TransactionState;
+  /**
+   * An error reply carries no transaction status, so `transaction()` writes a statement only when the
+   * one before it is answered: nothing is on its way when the server ends the transaction.
+   */
+  readonly serialTransactions?: boolean;
+  /** Absent where no lookup was shown to be correct. */
+  readonly commitProbe?: CommitProbe;
   /** A plain string: the platform does not know the engine names (ADR 044 decision 5). */
   readonly id: string;
   readonly contractVersion: string;
@@ -77,6 +118,8 @@ export interface WireEngine extends EngineDescriptor {
    * request can reach a statement sent afterwards. Rejects when that is not known.
    */
   cancel?(request: CancelRequest): Promise<void>;
+  /** Absent where the server cannot be asked. */
+  readonly inFlight?: InFlightProbe;
   /** True when the failure is the server's answer to a cancel request. */
   isCancelError(raw: unknown): boolean;
 }

@@ -8,7 +8,7 @@ import { EmbeddedSession } from "./embedded-session.ts";
 import type { Session } from "./session.ts";
 import { WireSession } from "./wire-session.ts";
 
-const DEFAULTS = { connect: 10_000, pingAfterIdle: 30_000, ping: 3_000, cancel: 10_000 } as const;
+const DEFAULTS = { connect: 10_000, pingAfterIdle: 30_000, ping: 3_000, cancel: 10_000, queue: 30_000, suspectAfter: 30_000 } as const;
 
 function assemble(engine: WireEngine | EmbeddedEngine, max: number, o: PoolOptions, create: () => Promise<Session>): Pool {
   const connections = new ConnectionPool({
@@ -17,7 +17,7 @@ function assemble(engine: WireEngine | EmbeddedEngine, max: number, o: PoolOptio
     pingTimeoutMs: o.pingTimeoutMs ?? DEFAULTS.ping,
     create,
   });
-  return new DriverPool(engine.transactions, connections, new Coordinator(max, o.queueTimeoutMs));
+  return new DriverPool(engine, connections, new Coordinator(max, o.queueTimeoutMs ?? DEFAULTS.queue));
 }
 
 export interface WirePoolConfig extends PoolOptions {
@@ -35,6 +35,7 @@ export function createWirePool(engine: WireEngine, openTransport: TransportFacto
       profile: config.endpointProfile ?? {},
       connectTimeoutMs: config.connectTimeoutMs ?? DEFAULTS.connect,
       cancelTimeoutMs: config.cancelTimeoutMs ?? DEFAULTS.cancel,
+      suspectAfterMs: config.suspectAfterMs ?? DEFAULTS.suspectAfter,
     }),
   );
 }

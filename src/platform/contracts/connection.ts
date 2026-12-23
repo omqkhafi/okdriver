@@ -1,3 +1,4 @@
+import type { CommitOutcome, CommitToken } from "./errors.ts";
 import type { Param, Result, RowMode } from "./values.ts";
 
 /** A connection moves forward only. It never goes back to `ready` from `broken` or `closed`. */
@@ -52,27 +53,43 @@ export interface Queryable {
 
 export type ResetMode = "all" | "none";
 
+export interface TransactionOptions {
+  /**
+   * Capture what a lookup needs, so that a lost COMMIT carries a token for `resolveOutcome`. Refused
+   * with `unsupported-capability` where the engine has no lookup. Off by default (ADR 067).
+   */
+  readonly verifiableCommit?: boolean;
+}
+
+/** What the server says of the statement in flight, asked over a second connection (FS-22). */
+export type InFlightState = "running" | "gone" | "unknown";
+
 /**
  * A connection taken from the pool. The handle keeps the generation it was given: after `release` or
  * `discard`, every call fails with the condition `handle-released` and sends nothing (ADR 064).
  */
 export interface Connection extends Queryable {
   readonly state: ConnectionState;
+  /**
+   * The server's status, never a guess. It holds also after a transaction begun by hand with BEGIN: when
+   * the server ended it (a deadlock victim, a DDL statement of MySQL or MariaDB) it reads `idle`, and
+   * later statements run as autocommit. Only `transaction()` refuses them.
+   */
   readonly txStatus: TxStatus;
   readonly serverInfo: ServerInfo;
   readonly capabilities: CapabilitySet;
   /** Stops the oldest unanswered statement of this connection. */
   cancel(): Promise<CancelOutcome>;
-  transaction<T>(work: (tx: Queryable) => Promise<T>): Promise<T>;
+  transaction<T>(work: (tx: Queryable) => Promise<T>, options?: TransactionOptions): Promise<T>;
   /** `all` (default) resets the session; `none` keeps it. Both roll back an open transaction. */
   release(options?: { readonly reset?: ResetMode }): void;
   /** Closes the connection instead of returning it. */
   discard(): void;
   /**
-   * Design only (FS-22): asks over a second connection whether the statement in flight still runs.
-   * No engine implements it.
+   * Asks over a second connection whether the statement in flight still runs (ADR 067). `unknown` where
+   * the engine has no check, a pooler is in the way or the second connection fails.
    */
-  probeInFlight?(): Promise<"running" | "gone" | "unknown">;
+  probeInFlight(): Promise<InFlightState>;
 }
 
 export interface PoolStats {
@@ -87,7 +104,9 @@ export interface PoolStats {
 export interface Pool extends Queryable {
   connect(options?: { readonly signal?: AbortSignal }): Promise<Connection>;
   /** Commit on return, rollback on throw. The connection is released in either case. */
-  transaction<T>(work: (tx: Queryable) => Promise<T>): Promise<T>;
+  transaction<T>(work: (tx: Queryable) => Promise<T>, options?: TransactionOptions): Promise<T>;
+  /** Asks the server what became of a transaction whose COMMIT was lost. Never rejects. */
+  resolveOutcome(token: CommitToken): Promise<CommitOutcome>;
   stats(): PoolStats;
   /** Refuses every waiter, waits for busy connections up to `timeoutMs`, then closes all. */
   close(timeoutMs?: number): Promise<void>;
@@ -95,13 +114,19 @@ export interface Pool extends Queryable {
 
 export interface PoolOptions {
   readonly max?: number;
-  /** Milliseconds in the queue. Absent: wait until aborted or closed. */
-  readonly queueTimeoutMs?: number;
+  /** Milliseconds in the admission queue. Default 30,000; `false` waits until aborted or closed. */
+  readonly queueTimeoutMs?: number | false;
   /** TCP connect and login together. Default 10,000. */
   readonly connectTimeoutMs?: number;
   /** A connection idle for longer is pinged before use. Default 30,000; `false` turns it off. */
   readonly pingAfterIdleMs?: number | false;
   readonly pingTimeoutMs?: number;
+  /**
+   * A statement with no byte from the server for this long is checked over a second connection, and the
+   * connection is discarded only when the server says it no longer runs it. Not a statement timeout.
+   * Default 30,000; `false` turns it off.
+   */
+  readonly suspectAfterMs?: number | false;
   /** How long a cancel request may take before the connection is discarded. Default 10,000. */
   readonly cancelTimeoutMs?: number;
   readonly endpointProfile?: EndpointProfile;

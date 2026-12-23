@@ -108,3 +108,4 @@ Status values:
 
 ADRs 001–041 were copied from the roadmap. They carry only Status, Decision, Basis and, where it applies, Open question. Their Status section also keeps the roadmap's own status text on a `Roadmap status:` line. An Accepted ADR with an Open question means the decision is settled and the named question is not.
 | [065](065-platform-contracts-v0.md) | Platform contracts v0: members, cancel fence, handle generation, hot-path shapes and the allocation budget | Proposed |
+| [067](067-failure-semantics-on-the-platform-contracts.md) | Failure semantics on the platform contracts: ordering and release, a default queue deadline, a lost COMMIT and its lookup, the check of a silent statement | Proposed |

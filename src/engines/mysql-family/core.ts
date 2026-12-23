@@ -63,7 +63,7 @@ const BY_TYPE: Record<number, Decoder> = { 1: number, 2: number, 3: number, 4: n
 /** String and blob column types: with the binary collation their value is bytes. */
 const STRINGS = new Set([15, 249, 250, 251, 252, 253, 254, 255]);
 
-type Step = "greeting" | "auth" | "pins" | "head" | "columns" | "rows";
+type Step = "greeting" | "auth" | "pins" | "head" | "columns" | "rows" | "status";
 
 export class MysqlFamilyCore implements WireCore {
   private step: Step = "greeting";
@@ -81,6 +81,8 @@ export class MysqlFamilyCore implements WireCore {
   private cached: readonly Field[] = NO_FIELDS;
   private rows: unknown[] | null = null;
   private decodeError: Error | undefined;
+  /** A server error, kept until the server has said what it left of the transaction. */
+  private refusal: ServerError | undefined;
   /** How the next answers are read, oldest first. `verify` is the core's own read-back of the pins. */
   private mode: RowMode | "verify" | undefined;
   private readonly modes: (RowMode | "verify")[] = [];
@@ -206,6 +208,8 @@ export class MysqlFamilyCore implements WireCore {
         return this.definition(b, s, e);
       case "rows":
         return this.row(b, s, e);
+      case "status":
+        return this.asked(b, s);
     }
   }
 
@@ -280,12 +284,7 @@ export class MysqlFamilyCore implements WireCore {
   private head(b: Bytes, s: number, e: number): void {
     const kind = b[s] as number;
     if (kind === 0x00) return this.answer(NO_FIELDS, NO_ROWS.slice(), this.status(b, s));
-    if (kind === 0xff) {
-      const error = this.serverError(b, s, e);
-      // An error carries no status: a transaction stays as it was. A deadlock rolls it back.
-      if (error.errno === 1213) this.tx = "idle";
-      return this.failed(error);
-    }
+    if (kind === 0xff) return this.refused(this.serverError(b, s, e));
     this.columns = lenenc(b, s);
     this.column = 0;
     this.unchanged = this.definitions.length === this.columns;
@@ -332,7 +331,7 @@ export class MysqlFamilyCore implements WireCore {
       this.status(b, s);
       return this.decodeError === undefined ? this.answer(this.cached, this.rows ?? [], null) : this.failed(this.decodeError);
     }
-    if (kind === 0xff) return this.failed(this.serverError(b, s, e));
+    if (kind === 0xff) return this.refused(this.serverError(b, s, e));
     const mode = this.mode as RowMode;
     const n = this.columns;
     let row: unknown[] | Record<string, unknown>;
@@ -373,6 +372,27 @@ export class MysqlFamilyCore implements WireCore {
     this.done();
     if (verify) return this.verified(rows);
     this.sink.result({ fields, rows, affectedRows }, this.tx);
+  }
+
+  /**
+   * An ERR packet carries no status flags, and the server may have rolled the transaction back. So the
+   * server is asked, with a ping, before the error is reported. With commands written behind, the ping's
+   * answer would come after theirs: the status is unknown until the next of them answers.
+   */
+  private refused(error: ServerError): void {
+    if (this.modes.length > 0) {
+      this.done();
+      return this.sink.failure(error, "unknown", false);
+    }
+    this.refusal = error;
+    this.step = "status";
+    this.sink.reply(this.command(0x0e));
+  }
+
+  private asked(b: Bytes, s: number): void {
+    if (b[s] === 0x00) this.status(b, s);
+    else this.tx = "unknown";
+    this.failed(this.refusal);
   }
 
   private failed(error: unknown): void {

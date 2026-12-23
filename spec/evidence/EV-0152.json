@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0152",
+  "claim": "The side-channel check discards a connection whose answer never arrives once the server shows its session idle, and leaves a slow statement running.",
+  "subject": "The in-flight suspect check",
+  "observed": {
+    "version": "Bun 1.5.0, PostgreSQL 19.0, MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T09",
+    "repo_path": "tests/contract/failures.test.ts"
+  },
+  "how_checked": "The two tests liveness.in-flight-suspect-check on each of the three servers: incoming bytes dropped, and a 1.2 s sleep with a 150 ms check interval.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -2,6 +2,7 @@ import type { CancelRequest, CapabilitySet, EndpointProfile, LoginFacts, PoolerM
 import { codecs } from "./codecs.ts";
 import { cancelRequest, PostgresCore, type CancelKey, type ServerError } from "./core.ts";
 import { mapError } from "./errors.ts";
+import { commitProbe, inFlight, refusedOnPooled, transactionEnd } from "./failures.ts";
 
 /** Where FS-19 verified the fence: a direct server and PgBouncer. */
 const FENCE_VERIFIED = new Set(["pgbouncer"]);
@@ -12,6 +13,10 @@ export const postgres: WireEngine = {
   id: "postgres",
   class: "wire",
   contractVersion: "0.1.0",
+  refusedOnPooled,
+  commitProbe,
+  inFlight,
+  transactionEnd,
   transactions: { begin: "BEGIN", commit: "COMMIT", rollback: "ROLLBACK" },
   newCore: (sink, bytes, credentials) => new PostgresCore(sink, bytes, credentials, codecs),
   capabilities(_facts: LoginFacts, endpoint: EndpointProfile): CapabilitySet {

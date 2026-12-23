@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0151",
+  "claim": "After a COMMIT whose answer is lost, pg_xact_status with the id captured behind BEGIN says committed for a COMMIT that reached the server, not committed for one that did not, and nothing while the server still holds the transaction open.",
+  "subject": "Lost-COMMIT lookup on PostgreSQL",
+  "observed": {
+    "version": "Bun 1.5.0, PostgreSQL 19.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T09",
+    "repo_path": "tests/contract/failures.test.ts"
+  },
+  "how_checked": "The test transaction.resolve-outcome: the COMMIT delivered and its answer dropped, the COMMIT dropped, and the COMMIT dropped with the socket left open.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

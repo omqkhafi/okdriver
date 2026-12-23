@@ -1,14 +1,23 @@
 // The caller's surface. On `pool.query` one object is the admission waiter, the pool waiter and the
 // request in flight, and the caller's promise is the only one (FS-01c rule 4).
-import type { CancelOutcome, CapabilitySet, Connection, ConnectionState, Param, Pool, PoolStats, Queryable, QueryOptions, ResetMode, Result, RowMode, ServerInfo, TxStatus } from "./contracts/index.ts";
-import { DriverError } from "./contracts/index.ts";
+import type { CancelOutcome, CapabilitySet, CommitOutcome, CommitToken, Connection, ConnectionState, EngineDescriptor, InFlightState, Param, Pool, PoolStats, Queryable, QueryOptions, ResetMode, Result, RowMode, ServerInfo, TransactionOptions, TransactionState, TxStatus } from "./contracts/index.ts";
+import { AbortError, CommitOutcomeUnknownError, DriverError } from "./contracts/index.ts";
 import type { ConnectionPool, SessionWaiter } from "./connection-pool.ts";
 import type { Admission, Coordinator } from "./coordinator.ts";
-import { closed, fail } from "./failures.ts";
+import { closed, CONDITIONS, fail } from "./failures.ts";
 import type { Request, Session } from "./session.ts";
 import { unwatch, watch, type Abortable } from "./signals.ts";
 
 const NONE: readonly Param[] = Object.freeze([]);
+const ARRAY: QueryOptions = Object.freeze({ rows: "array" });
+/** How long `resolveOutcome` waits between lookups while the server still works on the transaction. */
+const PENDING_DELAYS_MS = [50, 100, 200, 400, 800] as const;
+
+/** After COMMIT was written, is what it did unknown? A rejection by the server is an answer. */
+function lost(error: unknown): error is DriverError {
+  if (!(error instanceof DriverError) || error.statementOutcome === "not-sent") return false;
+  return error.statementOutcome === "unknown" || error.class === "connection" || error.class === "protocol";
+}
 
 type Resolve = (result: Result | Promise<Result>) => void;
 type Reject = (error: unknown) => void;
@@ -155,16 +164,129 @@ class HeldQuery implements Request, Abortable {
   }
 }
 
-function run(session: Session, sql: string, params: readonly Param[] = NONE, options?: QueryOptions): Promise<Result> {
+const ENDED: Record<string, string> = {
+  "rolled-back": "the server ended the transaction: it was rolled back",
+  committed: "the server ended the transaction: it is committed",
+  "implicitly-committed": "the server ended the transaction by an implicit commit: the statements before this one are committed",
+  unknown: "the server ended the transaction; whether it was committed or rolled back is not known",
+};
+
+/** The server's error, or one of the driver's own for a statement that succeeded, with what became of the transaction. */
+function endedBy(engine: EngineDescriptor, sql: string, error: DriverError | undefined): DriverError {
+  const state: TransactionState = engine.transactionEnd?.(sql, error) ?? "unknown";
+  const message = ENDED[state] as string;
+  if (error === undefined) return new DriverError({ class: "internal", phase: "execute", statementOutcome: "applied", transactionState: state, retry: "never", redacted: false, message });
+  const fields = { class: error.class, phase: error.phase, statementOutcome: error.statementOutcome, transactionState: state, retry: state === "rolled-back" ? error.retry : ("never" as const), redacted: error.redacted, vendor: error.vendor, condition: error.condition, message: `${error.message}; ${message}` };
+  return error instanceof AbortError ? new AbortError(fields) : new DriverError(fields);
+}
+
+/** A statement of `transaction()`: its answer is where an end by the server is seen (ADR 067). */
+class TxQuery extends HeldQuery {
+  constructor(
+    session: Session,
+    sql: string,
+    params: readonly Param[],
+    mode: RowMode,
+    signal: AbortSignal | undefined,
+    resolve: Resolve,
+    reject: Reject,
+    /** Once, when the session is done with it, also after the caller was detached. */
+    private readonly answered: (error: unknown) => unknown,
+  ) {
+    super(session, sql, params, mode, signal, resolve, reject);
+  }
+  override done(result: Result): void {
+    this.answered(undefined);
+    super.done(result);
+  }
+  override fail(error: unknown): void {
+    super.fail(this.answered(error));
+  }
+}
+
+/**
+ * The statements of one `transaction()`. Once the server's status says that the transaction is over, and
+ * the driver did not end it, every later statement is refused and neither COMMIT nor ROLLBACK is sent.
+ */
+class TransactionRun implements Queryable {
+  /** Set once: what `transaction()` rejects with. */
+  ended: DriverError | undefined;
+  /** Cleared when the driver ends it: a statement asked for later is refused. */
+  open = true;
+  /** Where the engine writes one at a time: settles when the last statement asked for is answered. */
+  last: Promise<void> | undefined;
+
+  constructor(
+    private readonly engine: EngineDescriptor,
+    private readonly session: Session,
+    private readonly released: () => boolean,
+  ) {}
+
+  query(sql: string, params: readonly Param[] = NONE, options?: QueryOptions): Promise<Result> {
+    if (!this.open || this.released()) return Promise.reject(fail("handle-released"));
+    if (this.engine.serialTransactions !== true) return this.send(sql, params, options);
+    let free!: () => void;
+    const before = this.last;
+    const mine = new Promise<void>((resolve) => (free = resolve));
+    this.last = mine;
+    if (before === undefined) return this.send(sql, params, options, free);
+    return this.after(before, sql, params, options, free);
+  }
+
+  private async after(before: Promise<void>, sql: string, params: readonly Param[], options: QueryOptions | undefined, free: () => void): Promise<Result> {
+    const signal = options?.signal;
+    let stop: Abortable | undefined;
+    if (signal !== undefined) {
+      const aborted = new Promise<never>((_, reject) => {
+        stop = { aborted: () => reject(fail("abort-before-send")) };
+        if (signal.aborted) stop.aborted();
+        else watch(signal, stop);
+      });
+      try {
+        await Promise.race([before, aborted]);
+      } catch (error) {
+        // The statements behind still wait for the one in front of this one.
+        void before.then(free);
+        throw error;
+      } finally {
+        unwatch(signal, stop!);
+      }
+    } else await before;
+    return this.send(sql, params, options, free);
+  }
+
+  private send(sql: string, params: readonly Param[], options: QueryOptions | undefined, free?: () => void): Promise<Result> {
+    // The server's status, also where the reply that changed it was not one of these statements.
+    if (this.ended === undefined && this.session.txStatus === "idle") this.ended = endedBy(this.engine, "", undefined);
+    if (this.ended !== undefined) {
+      free?.();
+      return Promise.reject(fail("transaction-ended", { transactionState: this.ended.transactionState, message: this.ended.message }));
+    }
+    return run(this.session, sql, params, options, (error) => {
+      free?.();
+      if (this.ended !== undefined || this.session.txStatus !== "idle") return error;
+      const ended = (this.ended = endedBy(this.engine, sql, error as DriverError | undefined));
+      return error === undefined ? error : ended;
+    });
+  }
+}
+
+function run(session: Session, sql: string, params: readonly Param[] = NONE, options?: QueryOptions, answered?: (error: unknown) => unknown): Promise<Result> {
   const signal = options?.signal;
-  if (signal?.aborted === true) return Promise.reject(fail("abort-before-send"));
+  if (signal?.aborted === true) {
+    answered?.(undefined);
+    return Promise.reject(fail("abort-before-send"));
+  }
   const promise = new Promise<Result>(keep);
   const reject = rejectOf;
   try {
-    const q = new HeldQuery(session, sql, params, options?.rows ?? "object", signal, resolveOf, reject);
+    const mode = options?.rows ?? "object";
+    const q = answered === undefined ? new HeldQuery(session, sql, params, mode, signal, resolveOf, reject) : new TxQuery(session, sql, params, mode, signal, resolveOf, reject, answered);
     if (signal !== undefined) watch(signal, q);
     session.send(q);
   } catch (error) {
+    // The next statement of a transaction must not wait for one that never left.
+    answered?.(error);
     reject(error);
   }
   return promise;
@@ -215,41 +337,74 @@ class Handle implements Connection {
     return this.session.cancel();
   }
 
-  transaction<T>(work: (tx: Queryable) => Promise<T>): Promise<T> {
-    return this.transact(work, false);
+  probeInFlight(): Promise<InFlightState> {
+    if (this.released) return Promise.reject(fail("handle-released"));
+    return this.session.probe?.() ?? Promise.resolve("unknown");
+  }
+
+  transaction<T>(work: (tx: Queryable) => Promise<T>, options?: TransactionOptions): Promise<T> {
+    return this.transact(work, false, options);
   }
 
   /** `release`: this handle is given back in the same flight as COMMIT or ROLLBACK (ADR 064). */
-  async transact<T>(work: (tx: Queryable) => Promise<T>, release: boolean): Promise<T> {
+  async transact<T>(work: (tx: Queryable) => Promise<T>, release: boolean, options?: TransactionOptions): Promise<T> {
     this.check();
+    const probe = options?.verifiableCommit === true ? this.pool.engine.commitProbe : undefined;
+    if (options?.verifiableCommit === true && probe === undefined) throw fail("unsupported-capability");
+    let token: CommitToken | undefined;
     const { begin, commit, rollback } = this.pool.transactions;
-    let open = true;
+    const statements = new TransactionRun(this.pool.engine, this.session, () => this.released);
+    // The queryable handed out holds nothing else of the run.
+    const tx: Queryable = { query: (sql, params, options) => statements.query(sql, params, options) };
     // The end of the transaction is the last thing this object writes (CX-03): a statement asked for
-    // later is refused, and one asked for earlier was written earlier.
-    const tx: Queryable = {
-      query: (sql, params, options) => (open && !this.released ? run(this.session, sql, params, options) : Promise.reject(fail("handle-released"))),
-    };
+    // later is refused, and one asked for earlier is written earlier.
     const end = (sql: string): Promise<Result> => {
-      open = false;
       const answered = run(this.session, sql);
       if (release) this.release({ reset: "all" }, true);
       return answered;
     };
+    const drain = async (): Promise<void> => {
+      statements.open = false;
+      if (statements.last !== undefined) await statements.last;
+    };
     let value: T;
     try {
-      await run(this.session, begin);
+      const begun = run(this.session, begin);
+      // Behind BEGIN in the same flight: the id costs no round trip (ADR 049).
+      const captured = probe === undefined ? undefined : run(this.session, probe.capture, NONE, ARRAY);
+      captured?.catch(() => {});
+      await begun;
+      if (captured !== undefined) token = Object.freeze({ engine: this.pool.engine.id, id: String(((await captured).rows[0] as unknown[])[0]) });
       value = await work(tx);
     } catch (error) {
+      await drain();
+      // What the server did to the transaction comes first: the caller's error alone would hide it.
+      const { ended } = statements;
+      if (ended !== undefined) {
+        if (error !== ended) ended.cause = error;
+        throw ended;
+      }
       // The caller's error is the one to report; a failed rollback leaves the session unpooled.
       if (!this.released) await end(rollback).catch(() => {});
       throw error;
     }
+    await drain();
     this.check();
+    if (statements.ended !== undefined) throw statements.ended;
+    // No statement of the callback ended it and it is over: nothing can be committed.
+    if (this.session.txStatus === "idle") throw endedBy(this.pool.engine, "", undefined);
     if (this.session.txStatus === "failed") {
       await end(rollback).catch(() => {});
       throw new DriverError({ class: "internal", phase: "commit", statementOutcome: "rejected-no-effects", transactionState: "rolled-back", retry: "caller-decides", redacted: false, message: "a statement failed inside the transaction; it was rolled back, not committed" });
     }
-    await end(commit);
+    try {
+      await end(commit);
+    } catch (error) {
+      if (!lost(error)) throw statements.ended ?? error;
+      throw new CommitOutcomeUnknownError({ ...CONDITIONS["commit-outcome-unknown"], redacted: false, condition: "commit-outcome-unknown", vendor: error.vendor }, token);
+    }
+    // Answered ahead of COMMIT: a statement nobody awaited that ended the transaction by itself.
+    if (statements.ended !== undefined) throw statements.ended;
     return value;
   }
 
@@ -274,12 +429,15 @@ class Handle implements Connection {
 
 export class DriverPool implements Pool {
   private closing = false;
+  readonly transactions: EngineDescriptor["transactions"];
 
   constructor(
-    readonly transactions: { readonly begin: string; readonly commit: string; readonly rollback: string },
+    readonly engine: EngineDescriptor,
     readonly connections: ConnectionPool,
     readonly coordinator: Coordinator,
-  ) {}
+  ) {
+    this.transactions = engine.transactions;
+  }
 
   /** Ends the transaction a pooled query left open, then gives the session and the slot back. */
   rollBack(s: Session): void {
@@ -294,6 +452,8 @@ export class DriverPool implements Pool {
     const signal = options?.signal;
     if (this.closing) return Promise.reject(closed());
     if (signal?.aborted === true) return Promise.reject(fail("abort-before-send"));
+    const refused = this.engine.refusedOnPooled?.(sql);
+    if (refused !== undefined) return Promise.reject(fail(refused));
     const promise = new Promise<Result>(keep);
     const reject = rejectOf;
     try {
@@ -340,10 +500,28 @@ export class DriverPool implements Pool {
     });
   }
 
-  async transaction<T>(work: (tx: Queryable) => Promise<T>): Promise<T> {
+  /** A lookup on a connection of the pool. Never rejects: what cannot be told is `unknown`. */
+  async resolveOutcome(token: CommitToken): Promise<CommitOutcome> {
+    const probe = this.engine.commitProbe;
+    if (probe === undefined || token.engine !== this.engine.id) return "unknown";
+    try {
+      const { sql, params } = probe.lookup(token.id);
+      for (let attempt = 0; ; attempt++) {
+        const verdict = probe.verdict((await this.query(sql, params, ARRAY)).rows);
+        if (verdict !== "pending") return verdict;
+        const delay = PENDING_DELAYS_MS[attempt];
+        if (delay === undefined) return "unknown";
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+    } catch {
+      return "unknown";
+    }
+  }
+
+  async transaction<T>(work: (tx: Queryable) => Promise<T>, options?: TransactionOptions): Promise<T> {
     const handle = (await this.connect()) as Handle;
     try {
-      return await handle.transact(work, true);
+      return await handle.transact(work, true, options);
     } finally {
       // Not given back with COMMIT or ROLLBACK: BEGIN itself failed.
       if (handle.state !== "closed") handle.release();
