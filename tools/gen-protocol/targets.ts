@@ -49,7 +49,54 @@ export const POSTGRES_FRONTEND: Target = {
   },
 };
 
+// CLIENT_PROTOCOL_41, which the client always names.
+const PROTOCOL_41 = 0x200;
+
+/** What the hand-written core of src/engines/mysql-family reads of each server packet. */
+export const MYSQL_BACKEND: Target = {
+  table: "spec/protocol/mysql-family.json",
+  engine: "mysql",
+  version: "10",
+  direction: "backend",
+  className: "MysqlFamilyBackendReader",
+  contracts: CONTRACTS,
+  capabilities: PROTOCOL_41,
+  consume: {
+    Greeting: ["protocolVersion", "serverVersion", "connectionId", "capabilitiesHigh"],
+    AuthMoreData: ["header", "data"],
+    Ok: ["affectedRows", "status", "info"],
+    Err: ["errorCode", "sqlState", "message"],
+    ColumnCount: ["columnCount"],
+    ColumnDefinition41: ["name", "charset", "type", "flags"],
+    TextRow: ["values", "values.value"],
+    EndOfRows: ["affectedRows", "status", "info"],
+  },
+};
+
+/** Every field of the client packets. MariaDB forks the handshake, so it has a reader of its own. */
+const mysqlFrontend = (engine: "mysql" | "mariadb", className: string): Target => ({
+  table: "spec/protocol/mysql-family.json",
+  engine,
+  version: "10",
+  direction: "frontend",
+  className,
+  contracts: CONTRACTS,
+  consume: {
+    HandshakeResponse41: ["capabilities", "maxPacket", "charset", ...(engine === "mariadb" ? ["extendedCapabilities"] : []), "user", "authLength", "auth", "database", "authPlugin"],
+    ComQuit: ["command"],
+    ComInitDb: ["command", "database"],
+    ComQuery: ["command", "sql"],
+    ComPing: ["command"],
+    ComResetConnection: ["command"],
+  },
+});
+export const MYSQL_FRONTEND = mysqlFrontend("mysql", "MysqlFrontendReader");
+export const MARIADB_FRONTEND = mysqlFrontend("mariadb", "MariadbFrontendReader");
+
 export const OUTPUTS: readonly { readonly target: Target; readonly file: string }[] = [
   { target: POSTGRES_BACKEND, file: "tools/gen-protocol/generated/postgres-backend.ts" },
   { target: POSTGRES_FRONTEND, file: "tools/gen-protocol/generated/postgres-frontend.ts" },
+  { target: MYSQL_BACKEND, file: "tools/gen-protocol/generated/mysql-family-backend.ts" },
+  { target: MYSQL_FRONTEND, file: "tools/gen-protocol/generated/mysql-frontend.ts" },
+  { target: MARIADB_FRONTEND, file: "tools/gen-protocol/generated/mariadb-frontend.ts" },
 ];

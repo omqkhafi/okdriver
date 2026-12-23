@@ -3,18 +3,19 @@
 import type { ByteAllocator, Bytes } from "../../../src/platform/contracts/index.ts";
 
 export abstract class PostgresFrontendReader<TStartupParameters = unknown, TParseTypes = unknown, TBindFormats = unknown, TBindParameters = unknown, TBindResultFormats = unknown> {
-  private carry: Bytes | null = null;
+  // `#`: the bytes of a message in flight stay out of inspection output.
+  #carry: Bytes | null = null;
 
   constructor(protected readonly bytes: ByteAllocator) {}
 
   receive(buf: Bytes, start: number, end: number): void {
-    const carried = this.carry;
+    const carried = this.#carry;
     if (carried !== null) {
       // A message split across reads: join it once.
       const joined = this.bytes.alloc(carried.length + end - start);
       joined.set(carried, 0);
       joined.set(buf.subarray(start, end), carried.length);
-      this.carry = null;
+      this.#carry = null;
       buf = joined;
       start = 0;
       end = joined.length;
@@ -31,7 +32,7 @@ export abstract class PostgresFrontendReader<TStartupParameters = unknown, TPars
     if (off < end) {
       const rest = this.bytes.alloc(end - off);
       rest.set(buf.subarray(off, end), 0);
-      this.carry = rest;
+      this.#carry = rest;
     }
   }
 

@@ -5,7 +5,7 @@ The wire messages of a protocol family as data (ADR 070). `message-table.schema.
 | File | Covers | Generated |
 | --- | --- | --- |
 | `postgres.json` | The messages that `src/engines/postgres/core.ts` sends and handles, protocol 3.0, with the 3.2 cancel key. | Yes, both directions. |
-| `mysql-family.json` | The packets that `src/engines/mysql-family/core.ts` sends and handles, with the MariaDB forks of the handshake. | Not yet: the table is not proven against the core. |
+| `mysql-family.json` | The packets that `src/engines/mysql-family/core.ts` sends and handles, with the MariaDB forks of the handshake. | Yes: the server's packets, and the client's for both engines. |
 
 ## A table
 
@@ -22,4 +22,4 @@ The wire messages of a protocol family as data (ADR 070). `message-table.schema.
 | `repeat` | The fields of `of`, `count` times: an earlier field, or `context:x` for a number from an earlier message. |
 | `zero-list` | The fields of `of` until a zero byte. |
 
-`when` makes a field conditional: `field` with `equals` or `anyOf`, or a negotiated `capability` bit. `since` and `until` name protocol versions, inclusive, and `engines` limits a field or a message to some engines. Two fields may share a name when their engines differ.
+`when` makes a field conditional: `field` with `equals` or `anyOf`, a negotiated `capability` bit, or `next`, the value of the byte that stands there. `optional` marks a field that a shorter message ends before. `since` and `until` name protocol versions, inclusive, and `engines` limits a field or a message to some engines. Two fields may share a name when their engines differ.

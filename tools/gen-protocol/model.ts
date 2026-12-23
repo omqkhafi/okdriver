@@ -8,6 +8,8 @@ export interface Condition {
   readonly equals?: number;
   readonly anyOf?: readonly number[];
   readonly capability?: number;
+  /** Present if the next byte is this one. */
+  readonly next?: number;
 }
 
 export interface Field {
@@ -18,6 +20,8 @@ export interface Field {
   readonly count?: string;
   readonly of?: readonly Field[];
   readonly when?: Condition;
+  /** The message may end before this field. */
+  readonly optional?: boolean;
   readonly engines?: readonly string[];
   readonly since?: string;
   readonly until?: string;

@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0206",
+  "claim": "Under rules-3.json the generated MySQL-family reader is over the allocation limit in six of sixteen cells, all of them mixed streams, and the planted allocation is caught in all sixteen.",
+  "subject": "Allocation of the generated MySQL-family reader",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, one 4 vCPU VM",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03b",
+    "repo_path": "tools/gen-protocol/bench/results-3-mysql.json"
+  },
+  "how_checked": "tools/gen-protocol/bench/run.ts mysql-family under rules-3.json, in two parts; the MariaDB part is results-3-mariadb.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -105,8 +105,8 @@ describe("planted faults are seen", () => {
     try {
       const file = join(dir, `${plant}.ts`);
       writeFileSync(file, generate(readFileSync(new URL("../../spec/protocol/postgres.json", import.meta.url), "utf8"), { ...POSTGRES_BACKEND, contracts }, plant));
-      const module = (await import(file)) as { PostgresBackendReader: Parameters<typeof coreOn>[0] };
-      return generatedWith(coreOn(module.PostgresBackendReader));
+      const module = (await import(file)) as { PostgresBackendReader: unknown };
+      return generatedWith(coreOn(module.PostgresBackendReader as Parameters<typeof coreOn>[0]));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

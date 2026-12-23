@@ -1,0 +1,1 @@
+{"database":null,"collation":45,"steps":[{"sql":"select database() as d","mode":"object"},{"reset":true},{"sql":"select 2","mode":"array"}]}
