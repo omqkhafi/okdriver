@@ -25,7 +25,13 @@ Roadmap section 5 fixes seven error fields: `class`, `phase`, `statementOutcome`
    | Class read from text | `classSource`: `message-token` (D1, Durable Objects) or `message-text` (Turso) | FS-23 |
 
    ER-02's typed classification is three generated predicates over the fields: connection lost, retryable, outcome unknown.
-3. **No server text by default (ER-04).** `message` is built from the target, the vendor code and the rule name. The server's message, detail, hint and where are matched against and never copied, and a driver does not attach the raw error as `cause`. `redacted` is true when any of that text was withheld, whether or not it held a value: the mapper cannot tell. A code token taken from a message is emitted only if a table knows it exactly.
+3. **No server text by default (ER-04).** `message` is built from the target, the vendor code and the rule name, with or without an opt-in. By default the server's message, detail, hint and where are matched against and never copied, and a driver does not attach the raw error as `cause`. Two opt-ins carry them, each set per client or per call, the call winning:
+   - `includeServerText` carries the primary message as `serverMessage`.
+   - `includeServerDetail`, asked separately, carries `serverDetail`, `serverHint` and `serverWhere`, which can hold row values.
+
+   The values of the bound parameters are removed from carried text and replaced by `[redacted]`, wherever they occur. `redacted` is true when a value was removed or a text was withheld, whether or not the withheld text held a value: the mapper cannot tell. A code token taken from a message is emitted only if a table knows it exactly.
+
+   Object names are five further optional fields: `schema`, `table`, `column`, `constraint` and `dataType`. They are identifiers and need no opt-in. PostgreSQL sends them as separate ErrorResponse fields, and they are mapped. A table says `objectNames: server-field` or `message-text`; on a `message-text` target (MySQL, MariaDB, SQLite and the service targets) each rule lists in `namesInMessage` the names that only its English message states. Those are marked and not parsed, and any other name cannot be had.
 4. **One resolver, tables as data.** `tools/gen-errors/resolve.ts` has no branch on a target name. A rule matches an exact code, an HTTP status, a part of the message or a code prefix; a numeric SQLite code falls back to its primary code; a service target adds its own rules to the SQLite rules, looked up by token. Variants change a rule by cancel reason, message part or endpoint role. An unlisted code is `internal` and never retried.
 5. **Safety rules in the resolver.** Nothing that may have had effects (`unknown`, `applied`, `partially-applied`) is retried. A request that was not sent is `not-sent`. `safe` inside a transaction becomes `safe-in-new-transaction`. A server rejection is `rejected-effects-possible`, or `rejected-no-effects` when it happened at prepare or bind.
 6. **Dead peer (FS-22).** Two conditions settle every waiter with class `connection`: the statement in flight (`unknown`, never retried) and the waiter that was never sent (`not-sent`, `safe`).
@@ -35,8 +41,10 @@ Roadmap section 5 fixes seven error fields: `class`, `phase`, `statementOutcome`
 
 ## Consequences
 - P2-T09 takes the field set and the tables from here; the generated file is a skeleton to build from, not the driver.
-- Users see the code and the condition name, not the server's sentence. An opt-in for server text is not decided.
-- The fields that name a constraint, table or column are not mapped.
+- By default users see the code and the condition name, not the server's sentence.
+- Carried server text is not safe to log as a matter of course. Removing bound values is best effort: a literal in the SQL, another row's key, a user name, or a value the server reformats or truncates can remain. MySQL and MariaDB put key values in the primary message.
+- Removing a short parameter value can blank unrelated parts of a carried text.
+- Outside PostgreSQL the name fields stay empty until a parser is decided. The `namesInMessage` lists are not verified against a server.
 - A new code is one row. A new field or value is a schema change, and a breaking one raises the format number.
 - Replica conditions that rest on message text break when the server rewords it, and need an English `lc_messages`.
 

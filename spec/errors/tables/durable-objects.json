@@ -2,6 +2,7 @@
   "format": "okdriver-errors/1",
   "kind": "table",
   "target": "durable-objects",
+  "objectNames": "message-text",
   "codeKind": "token",
   "inherits": "sqlite",
   "tokenInMessage": true,

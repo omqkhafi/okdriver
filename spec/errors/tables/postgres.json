@@ -2,6 +2,7 @@
   "format": "okdriver-errors/1",
   "kind": "table",
   "target": "postgres",
+  "objectNames": "server-field",
   "codeKind": "sqlstate",
   "cancel": "server-request",
   "poolerCancel": { "supavisor": "server-timeout-only" },

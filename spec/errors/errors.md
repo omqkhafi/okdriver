@@ -16,6 +16,19 @@ The vocabulary is in [../error-taxonomy.schema.json](../error-taxonomy.schema.js
 | replica | read-only, unlogged-relation, not-replayed, recovery-conflict |
 | classSource | message-token, message-text |
 
+## Server text
+
+Off by default: an error holds the code and the condition name, and no server sentence. Each opt-in is set per client or per call, and the call wins. The values of the bound parameters are removed from carried text, and `redacted` is true when a value was removed or a text was withheld. A value that the driver did not bind (a literal in the SQL, another row's key, a user name) can still be in carried text.
+
+| Opt-in | Carries | Fields |
+| --- | --- | --- |
+| includeServerText | the server's primary message | serverMessage |
+| includeServerDetail | detail, hint and where, which can hold row values | serverDetail, serverHint, serverWhere |
+
+## Object names
+
+The optional fields `schema`, `table`, `column`, `constraint` and `dataType` hold identifiers and need no opt-in. A `server-field` target sends them as separate fields and they are mapped. A `message-text` target states the names listed under "Names in message" only inside its English message: they are not parsed, and the fields stay empty. A name that is not listed cannot be had. The lists are not verified against a server.
+
 ## Additions to the roadmap field list
 
 | Addition | Source |
@@ -26,7 +39,8 @@ The vocabulary is in [../error-taxonomy.schema.json](../error-taxonomy.schema.js
 | vendor.routine, vendor.file, vendor.line | ER-01 |
 | batchIndex | ER-02; ADR 057 decision 4 |
 | replica | ER-03 |
-| no server free text in message or cause by default | ER-04 |
+| no server free text in message or cause by default; serverMessage behind includeServerText and serverDetail, serverHint, serverWhere behind includeServerDetail | ER-04 |
+| schema, table, column, constraint, dataType | PostgreSQL ErrorResponse fields |
 | retry safe-in-new-transaction for 40001 and 40P01; 57014 split by cancel reason | TX-05 |
 | attempts (host, port, cause per attempt, never empty) | CP-05 |
 | cancel reports canceled or completed; cancel capability per target and pooler | research/fs-19 |
@@ -57,206 +71,206 @@ The vocabulary is in [../error-taxonomy.schema.json](../error-taxonomy.schema.js
 
 ## d1
 
-codes: token; also every rule of sqlite, by token; class read from English text (message-token); cancel: local-only.
+codes: token; object names: message-text; also every rule of sqlite, by token; class read from English text (message-token); cancel: local-only.
 
 No rule of its own.
 
 ## durable-objects
 
-codes: token; also every rule of sqlite, by token; class read from English text (message-token); cancel: none.
+codes: token; object names: message-text; also every rule of sqlite, by token; class read from English text (message-token); cancel: none.
 
 No rule of its own.
 
 ## libsql
 
-codes: token; also every rule of sqlite, by token; cancel: local-only.
+codes: token; object names: message-text; also every rule of sqlite, by token; cancel: local-only.
 
-| Match | Name | Class | Retry | Outcome | Variants | Verification |
-| --- | --- | --- | --- | --- | --- | --- |
-| SQL_PARSE_ERROR | SQL_PARSE_ERROR | syntax |  |  |  | observed |
-| TRANSACTION_TIMEOUT | TRANSACTION_TIMEOUT | timeout |  | statementOutcome unknown, transactionState unknown |  | observed |
-| STREAM_EXPIRED | STREAM_EXPIRED | connection |  | statementOutcome unknown, transactionState unknown |  | observed |
-| AUTH_JWT_INVALID | AUTH_JWT_INVALID | auth |  |  |  | observed |
-| httpStatus "401" | HTTP_401 | auth |  |  |  | observed |
+| Match | Name | Class | Retry | Outcome | Variants | Names in message | Verification |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SQL_PARSE_ERROR | SQL_PARSE_ERROR | syntax |  |  |  |  | observed |
+| TRANSACTION_TIMEOUT | TRANSACTION_TIMEOUT | timeout |  | statementOutcome unknown, transactionState unknown |  |  | observed |
+| STREAM_EXPIRED | STREAM_EXPIRED | connection |  | statementOutcome unknown, transactionState unknown |  |  | observed |
+| AUTH_JWT_INVALID | AUTH_JWT_INVALID | auth |  |  |  |  | observed |
+| httpStatus "401" | HTTP_401 | auth |  |  |  |  | observed |
 
 ## mariadb
 
-codes: errno.
+codes: errno; object names: message-text.
 
-| Match | Name | Class | Retry | Outcome | Variants | Verification |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1020 | ER_CHECKREAD | serialization | safe-in-new-transaction |  |  | expected |
-| 1037 | ER_OUTOFMEMORY | resource |  |  |  | documented |
-| 1040 | ER_CON_COUNT_ERROR | resource | caller-decides |  |  | documented |
-| 1041 | ER_OUT_OF_RESOURCES | resource |  |  |  | documented |
-| 1044 | ER_DBACCESS_DENIED_ERROR | auth |  |  |  | documented |
-| 1045 | ER_ACCESS_DENIED_ERROR | auth |  |  |  | documented |
-| 1048 | ER_BAD_NULL_ERROR | constraint |  |  |  | documented |
-| 1049 | ER_BAD_DB_ERROR | connection | never |  |  | documented |
-| 1050 | ER_TABLE_EXISTS_ERROR | syntax |  |  |  | documented |
-| 1051 | ER_BAD_TABLE_ERROR | syntax |  |  |  | documented |
-| 1053 | ER_SERVER_SHUTDOWN | connection |  | statementOutcome unknown, transactionState unknown |  | documented |
-| 1054 | ER_BAD_FIELD_ERROR | syntax |  |  |  | documented |
-| 1062 | ER_DUP_ENTRY | constraint |  |  |  | observed |
-| 1064 | ER_PARSE_ERROR | syntax |  |  |  | documented |
-| 1109 | ER_UNKNOWN_TABLE | syntax |  |  |  | documented |
-| 1114 | ER_RECORD_FILE_FULL | resource |  |  |  | documented |
-| 1136 | ER_WRONG_VALUE_COUNT_ON_ROW | syntax |  |  |  | documented |
-| 1142 | ER_TABLEACCESS_DENIED_ERROR | auth |  |  |  | documented |
-| 1146 | ER_NO_SUCH_TABLE | syntax |  |  |  | documented |
-| 1203 | ER_TOO_MANY_USER_CONNECTIONS | resource | caller-decides |  |  | documented |
-| 1205 | ER_LOCK_WAIT_TIMEOUT | timeout | caller-decides |  |  | documented |
-| 1213 | ER_LOCK_DEADLOCK | deadlock | safe-in-new-transaction | transactionState rolled-back |  | documented |
-| 1216 | ER_NO_REFERENCED_ROW | constraint |  |  |  | documented |
-| 1217 | ER_ROW_IS_REFERENCED | constraint |  |  |  | documented |
-| 1235 | ER_NOT_SUPPORTED_YET | capability |  |  |  | documented |
-| 1243 | ER_UNKNOWN_STMT_HANDLER | internal |  |  |  | documented |
-| 1264 | ER_WARN_DATA_OUT_OF_RANGE | data |  |  |  | documented |
-| 1290 | ER_OPTION_PREVENTS_STATEMENT | capability |  |  | when endpointRole "replica" and messageIncludes "read-only": retry caller-decides, replica read-only | documented |
-| 1292 | ER_TRUNCATED_WRONG_VALUE | data |  |  |  | documented |
-| 1317 | ER_QUERY_INTERRUPTED | cancelled |  |  | when cancelReason "deadline": class timeout; when cancelReason "caller": class cancelled; when messageIncludes "maximum statement execution time exceeded": class timeout | documented |
-| 1365 | ER_DIVISION_BY_ZERO | data |  |  |  | documented |
-| 1366 | ER_TRUNCATED_WRONG_VALUE_FOR_FIELD | data |  |  |  | documented |
-| 1406 | ER_DATA_TOO_LONG | data |  |  |  | documented |
-| 1451 | ER_ROW_IS_REFERENCED_2 | constraint |  |  |  | documented |
-| 1452 | ER_NO_REFERENCED_ROW_2 | constraint |  |  |  | documented |
-| 1461 | ER_MAX_PREPARED_STMT_COUNT_REACHED | resource |  |  |  | documented |
-| 1698 | ER_ACCESS_DENIED_NO_PASSWORD_ERROR | auth |  |  |  | documented |
-| 1792 | ER_CANT_EXECUTE_IN_READ_ONLY_TRANSACTION | capability |  |  | when endpointRole "replica": retry caller-decides, replica read-only | documented |
-| 1927 | ER_CONNECTION_KILLED | connection |  | statementOutcome unknown, transactionState unknown |  | documented |
-| 1969 | ER_STATEMENT_TIMEOUT | timeout |  |  |  | documented |
-| 4025 | ER_CONSTRAINT_FAILED | constraint |  |  |  | documented |
+| Match | Name | Class | Retry | Outcome | Variants | Names in message | Verification |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1020 | ER_CHECKREAD | serialization | safe-in-new-transaction |  |  |  | expected |
+| 1037 | ER_OUTOFMEMORY | resource |  |  |  |  | documented |
+| 1040 | ER_CON_COUNT_ERROR | resource | caller-decides |  |  |  | documented |
+| 1041 | ER_OUT_OF_RESOURCES | resource |  |  |  |  | documented |
+| 1044 | ER_DBACCESS_DENIED_ERROR | auth |  |  |  |  | documented |
+| 1045 | ER_ACCESS_DENIED_ERROR | auth |  |  |  |  | documented |
+| 1048 | ER_BAD_NULL_ERROR | constraint |  |  |  | column | documented |
+| 1049 | ER_BAD_DB_ERROR | connection | never |  |  | schema | documented |
+| 1050 | ER_TABLE_EXISTS_ERROR | syntax |  |  |  | table | documented |
+| 1051 | ER_BAD_TABLE_ERROR | syntax |  |  |  | schema, table | documented |
+| 1053 | ER_SERVER_SHUTDOWN | connection |  | statementOutcome unknown, transactionState unknown |  |  | documented |
+| 1054 | ER_BAD_FIELD_ERROR | syntax |  |  |  | column | documented |
+| 1062 | ER_DUP_ENTRY | constraint |  |  |  | constraint | observed |
+| 1064 | ER_PARSE_ERROR | syntax |  |  |  |  | documented |
+| 1109 | ER_UNKNOWN_TABLE | syntax |  |  |  |  | documented |
+| 1114 | ER_RECORD_FILE_FULL | resource |  |  |  |  | documented |
+| 1136 | ER_WRONG_VALUE_COUNT_ON_ROW | syntax |  |  |  |  | documented |
+| 1142 | ER_TABLEACCESS_DENIED_ERROR | auth |  |  |  |  | documented |
+| 1146 | ER_NO_SUCH_TABLE | syntax |  |  |  | schema, table | documented |
+| 1203 | ER_TOO_MANY_USER_CONNECTIONS | resource | caller-decides |  |  |  | documented |
+| 1205 | ER_LOCK_WAIT_TIMEOUT | timeout | caller-decides |  |  |  | documented |
+| 1213 | ER_LOCK_DEADLOCK | deadlock | safe-in-new-transaction | transactionState rolled-back |  |  | documented |
+| 1216 | ER_NO_REFERENCED_ROW | constraint |  |  |  |  | documented |
+| 1217 | ER_ROW_IS_REFERENCED | constraint |  |  |  |  | documented |
+| 1235 | ER_NOT_SUPPORTED_YET | capability |  |  |  |  | documented |
+| 1243 | ER_UNKNOWN_STMT_HANDLER | internal |  |  |  |  | documented |
+| 1264 | ER_WARN_DATA_OUT_OF_RANGE | data |  |  |  | column | documented |
+| 1290 | ER_OPTION_PREVENTS_STATEMENT | capability |  |  | when endpointRole "replica" and messageIncludes "read-only": retry caller-decides, replica read-only |  | documented |
+| 1292 | ER_TRUNCATED_WRONG_VALUE | data |  |  |  | dataType | documented |
+| 1317 | ER_QUERY_INTERRUPTED | cancelled |  |  | when cancelReason "deadline": class timeout; when cancelReason "caller": class cancelled; when messageIncludes "maximum statement execution time exceeded": class timeout |  | documented |
+| 1365 | ER_DIVISION_BY_ZERO | data |  |  |  |  | documented |
+| 1366 | ER_TRUNCATED_WRONG_VALUE_FOR_FIELD | data |  |  |  | column, dataType | documented |
+| 1406 | ER_DATA_TOO_LONG | data |  |  |  | column | documented |
+| 1451 | ER_ROW_IS_REFERENCED_2 | constraint |  |  |  | schema, table, column, constraint | documented |
+| 1452 | ER_NO_REFERENCED_ROW_2 | constraint |  |  |  | schema, table, column, constraint | documented |
+| 1461 | ER_MAX_PREPARED_STMT_COUNT_REACHED | resource |  |  |  |  | documented |
+| 1698 | ER_ACCESS_DENIED_NO_PASSWORD_ERROR | auth |  |  |  |  | documented |
+| 1792 | ER_CANT_EXECUTE_IN_READ_ONLY_TRANSACTION | capability |  |  | when endpointRole "replica": retry caller-decides, replica read-only |  | documented |
+| 1927 | ER_CONNECTION_KILLED | connection |  | statementOutcome unknown, transactionState unknown |  |  | documented |
+| 1969 | ER_STATEMENT_TIMEOUT | timeout |  |  |  |  | documented |
+| 4025 | ER_CONSTRAINT_FAILED | constraint |  |  |  | schema, table, constraint | documented |
 
 ## mysql
 
-codes: errno.
+codes: errno; object names: message-text.
 
-| Match | Name | Class | Retry | Outcome | Variants | Verification |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1020 | ER_CHECKREAD | internal |  |  |  | documented |
-| 1037 | ER_OUTOFMEMORY | resource |  |  |  | documented |
-| 1040 | ER_CON_COUNT_ERROR | resource | caller-decides |  |  | documented |
-| 1041 | ER_OUT_OF_RESOURCES | resource |  |  |  | documented |
-| 1044 | ER_DBACCESS_DENIED_ERROR | auth |  |  |  | documented |
-| 1045 | ER_ACCESS_DENIED_ERROR | auth |  |  |  | documented |
-| 1048 | ER_BAD_NULL_ERROR | constraint |  |  |  | documented |
-| 1049 | ER_BAD_DB_ERROR | connection | never |  |  | documented |
-| 1050 | ER_TABLE_EXISTS_ERROR | syntax |  |  |  | documented |
-| 1051 | ER_BAD_TABLE_ERROR | syntax |  |  |  | documented |
-| 1053 | ER_SERVER_SHUTDOWN | connection |  | statementOutcome unknown, transactionState unknown |  | documented |
-| 1054 | ER_BAD_FIELD_ERROR | syntax |  |  |  | documented |
-| 1062 | ER_DUP_ENTRY | constraint |  |  |  | observed |
-| 1064 | ER_PARSE_ERROR | syntax |  |  |  | documented |
-| 1109 | ER_UNKNOWN_TABLE | syntax |  |  |  | documented |
-| 1114 | ER_RECORD_FILE_FULL | resource |  |  |  | documented |
-| 1136 | ER_WRONG_VALUE_COUNT_ON_ROW | syntax |  |  |  | documented |
-| 1142 | ER_TABLEACCESS_DENIED_ERROR | auth |  |  |  | documented |
-| 1146 | ER_NO_SUCH_TABLE | syntax |  |  |  | documented |
-| 1203 | ER_TOO_MANY_USER_CONNECTIONS | resource | caller-decides |  |  | documented |
-| 1205 | ER_LOCK_WAIT_TIMEOUT | timeout | caller-decides |  |  | documented |
-| 1213 | ER_LOCK_DEADLOCK | deadlock | safe-in-new-transaction | transactionState rolled-back |  | documented |
-| 1216 | ER_NO_REFERENCED_ROW | constraint |  |  |  | documented |
-| 1217 | ER_ROW_IS_REFERENCED | constraint |  |  |  | documented |
-| 1235 | ER_NOT_SUPPORTED_YET | capability |  |  |  | documented |
-| 1243 | ER_UNKNOWN_STMT_HANDLER | internal |  |  |  | observed |
-| 1264 | ER_WARN_DATA_OUT_OF_RANGE | data |  |  |  | documented |
-| 1290 | ER_OPTION_PREVENTS_STATEMENT | capability |  |  | when endpointRole "replica" and messageIncludes "read-only": retry caller-decides, replica read-only | documented |
-| 1292 | ER_TRUNCATED_WRONG_VALUE | data |  |  |  | documented |
-| 1317 | ER_QUERY_INTERRUPTED | cancelled |  |  | when cancelReason "deadline": class timeout; when cancelReason "caller": class cancelled; when messageIncludes "maximum statement execution time exceeded": class timeout | documented |
-| 1365 | ER_DIVISION_BY_ZERO | data |  |  |  | documented |
-| 1366 | ER_TRUNCATED_WRONG_VALUE_FOR_FIELD | data |  |  |  | documented |
-| 1406 | ER_DATA_TOO_LONG | data |  |  |  | documented |
-| 1451 | ER_ROW_IS_REFERENCED_2 | constraint |  |  |  | documented |
-| 1452 | ER_NO_REFERENCED_ROW_2 | constraint |  |  |  | documented |
-| 1461 | ER_MAX_PREPARED_STMT_COUNT_REACHED | resource |  |  |  | documented |
-| 1698 | ER_ACCESS_DENIED_NO_PASSWORD_ERROR | auth |  |  |  | documented |
-| 1792 | ER_CANT_EXECUTE_IN_READ_ONLY_TRANSACTION | capability |  |  | when endpointRole "replica": retry caller-decides, replica read-only | documented |
-| 3024 | ER_QUERY_TIMEOUT | timeout |  |  |  | documented |
-| 3572 | ER_LOCK_NOWAIT | timeout | caller-decides |  |  | documented |
-| 3819 | ER_CHECK_CONSTRAINT_VIOLATED | constraint |  |  |  | documented |
-| 4031 | ER_CLIENT_INTERACTION_TIMEOUT | connection |  | statementOutcome unknown, transactionState unknown |  | documented |
+| Match | Name | Class | Retry | Outcome | Variants | Names in message | Verification |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1020 | ER_CHECKREAD | internal |  |  |  |  | documented |
+| 1037 | ER_OUTOFMEMORY | resource |  |  |  |  | documented |
+| 1040 | ER_CON_COUNT_ERROR | resource | caller-decides |  |  |  | documented |
+| 1041 | ER_OUT_OF_RESOURCES | resource |  |  |  |  | documented |
+| 1044 | ER_DBACCESS_DENIED_ERROR | auth |  |  |  |  | documented |
+| 1045 | ER_ACCESS_DENIED_ERROR | auth |  |  |  |  | documented |
+| 1048 | ER_BAD_NULL_ERROR | constraint |  |  |  | column | documented |
+| 1049 | ER_BAD_DB_ERROR | connection | never |  |  | schema | documented |
+| 1050 | ER_TABLE_EXISTS_ERROR | syntax |  |  |  | table | documented |
+| 1051 | ER_BAD_TABLE_ERROR | syntax |  |  |  | schema, table | documented |
+| 1053 | ER_SERVER_SHUTDOWN | connection |  | statementOutcome unknown, transactionState unknown |  |  | documented |
+| 1054 | ER_BAD_FIELD_ERROR | syntax |  |  |  | column | documented |
+| 1062 | ER_DUP_ENTRY | constraint |  |  |  | table, constraint | observed |
+| 1064 | ER_PARSE_ERROR | syntax |  |  |  |  | documented |
+| 1109 | ER_UNKNOWN_TABLE | syntax |  |  |  |  | documented |
+| 1114 | ER_RECORD_FILE_FULL | resource |  |  |  |  | documented |
+| 1136 | ER_WRONG_VALUE_COUNT_ON_ROW | syntax |  |  |  |  | documented |
+| 1142 | ER_TABLEACCESS_DENIED_ERROR | auth |  |  |  |  | documented |
+| 1146 | ER_NO_SUCH_TABLE | syntax |  |  |  | schema, table | documented |
+| 1203 | ER_TOO_MANY_USER_CONNECTIONS | resource | caller-decides |  |  |  | documented |
+| 1205 | ER_LOCK_WAIT_TIMEOUT | timeout | caller-decides |  |  |  | documented |
+| 1213 | ER_LOCK_DEADLOCK | deadlock | safe-in-new-transaction | transactionState rolled-back |  |  | documented |
+| 1216 | ER_NO_REFERENCED_ROW | constraint |  |  |  |  | documented |
+| 1217 | ER_ROW_IS_REFERENCED | constraint |  |  |  |  | documented |
+| 1235 | ER_NOT_SUPPORTED_YET | capability |  |  |  |  | documented |
+| 1243 | ER_UNKNOWN_STMT_HANDLER | internal |  |  |  |  | observed |
+| 1264 | ER_WARN_DATA_OUT_OF_RANGE | data |  |  |  | column | documented |
+| 1290 | ER_OPTION_PREVENTS_STATEMENT | capability |  |  | when endpointRole "replica" and messageIncludes "read-only": retry caller-decides, replica read-only |  | documented |
+| 1292 | ER_TRUNCATED_WRONG_VALUE | data |  |  |  | dataType | documented |
+| 1317 | ER_QUERY_INTERRUPTED | cancelled |  |  | when cancelReason "deadline": class timeout; when cancelReason "caller": class cancelled; when messageIncludes "maximum statement execution time exceeded": class timeout |  | documented |
+| 1365 | ER_DIVISION_BY_ZERO | data |  |  |  |  | documented |
+| 1366 | ER_TRUNCATED_WRONG_VALUE_FOR_FIELD | data |  |  |  | column, dataType | documented |
+| 1406 | ER_DATA_TOO_LONG | data |  |  |  | column | documented |
+| 1451 | ER_ROW_IS_REFERENCED_2 | constraint |  |  |  | schema, table, column, constraint | documented |
+| 1452 | ER_NO_REFERENCED_ROW_2 | constraint |  |  |  | schema, table, column, constraint | documented |
+| 1461 | ER_MAX_PREPARED_STMT_COUNT_REACHED | resource |  |  |  |  | documented |
+| 1698 | ER_ACCESS_DENIED_NO_PASSWORD_ERROR | auth |  |  |  |  | documented |
+| 1792 | ER_CANT_EXECUTE_IN_READ_ONLY_TRANSACTION | capability |  |  | when endpointRole "replica": retry caller-decides, replica read-only |  | documented |
+| 3024 | ER_QUERY_TIMEOUT | timeout |  |  |  |  | documented |
+| 3572 | ER_LOCK_NOWAIT | timeout | caller-decides |  |  |  | documented |
+| 3819 | ER_CHECK_CONSTRAINT_VIOLATED | constraint |  |  |  | constraint | documented |
+| 4031 | ER_CLIENT_INTERACTION_TIMEOUT | connection |  | statementOutcome unknown, transactionState unknown |  |  | documented |
 
 ## postgres
 
-codes: sqlstate; cancel: server-request; cancel behind supavisor: server-timeout-only.
+codes: sqlstate; object names: server-field; cancel: server-request; cancel behind supavisor: server-timeout-only.
 
-| Match | Name | Class | Retry | Outcome | Variants | Verification |
-| --- | --- | --- | --- | --- | --- | --- |
-| prefix "08" | connection_exception | connection |  | statementOutcome unknown, transactionState unknown |  | documented |
-| prefix "0A" | feature_not_supported | capability |  |  | when endpointRole "replica" and messageIncludes "unlogged relations during recovery": replica unlogged-relation | documented |
-| prefix "21" | cardinality_violation | data |  |  |  | documented |
-| prefix "22" | data_exception | data |  |  |  | documented |
-| prefix "23" | integrity_constraint_violation | constraint |  |  |  | documented |
-| 23505 | unique_violation | constraint |  |  |  | observed |
-| 25006 | read_only_sql_transaction | capability |  |  | when endpointRole "replica": retry caller-decides, replica read-only | documented |
-| 25P02 | in_failed_sql_transaction | internal | safe-in-new-transaction |  |  | observed |
-| 25P03 | idle_in_transaction_session_timeout | timeout |  | statementOutcome unknown, transactionState unknown |  | documented |
-| 25P04 | transaction_timeout | timeout |  | statementOutcome unknown, transactionState unknown |  | documented |
-| 26000 | invalid_sql_statement_name | internal |  |  |  | documented |
-| prefix "28" | invalid_authorization_specification | auth |  |  |  | documented |
-| 3D000 | invalid_catalog_name | connection | never |  |  | documented |
-| 40001 | serialization_failure | serialization | safe-in-new-transaction |  | when endpointRole "replica" and messageIncludes "conflict with recovery": replica recovery-conflict | documented |
-| 40003 | statement_completion_unknown | connection |  | statementOutcome unknown, transactionState unknown |  | documented |
-| 40P01 | deadlock_detected | deadlock | safe-in-new-transaction |  | when endpointRole "replica" and messageIncludes "conflict with recovery": replica recovery-conflict | documented |
-| prefix "42" | syntax_error_or_access_rule_violation | syntax |  |  |  | documented |
-| 42501 | insufficient_privilege | auth |  |  |  | documented |
-| 42P01 | undefined_table | syntax |  |  | when endpointRole "replica": retry caller-decides, replica not-replayed | documented |
-| 42P05 | duplicate_prepared_statement | internal |  |  |  | documented |
-| prefix "53" | insufficient_resources | resource | caller-decides |  |  | documented |
-| prefix "54" | program_limit_exceeded | resource |  |  |  | documented |
-| 55P03 | lock_not_available | timeout | caller-decides |  |  | documented |
-| 57014 | query_canceled | cancelled |  |  | when cancelReason "deadline": class timeout; when cancelReason "caller": class cancelled; when messageIncludes "statement timeout": class timeout | observed |
-| 57P01 | admin_shutdown | connection |  | statementOutcome unknown, transactionState unknown |  | documented |
-| 57P02 | crash_shutdown | connection |  | statementOutcome unknown, transactionState unknown |  | documented |
-| 57P03 | cannot_connect_now | connection | caller-decides |  |  | documented |
-| 57P04 | database_dropped | connection |  | statementOutcome unknown, transactionState unknown |  | documented |
-| 57P05 | idle_session_timeout | connection |  | statementOutcome unknown, transactionState unknown |  | documented |
-| prefix "58" | system_error | internal |  |  |  | documented |
-| prefix "XX" | internal_error | internal |  |  |  | documented |
+| Match | Name | Class | Retry | Outcome | Variants | Names in message | Verification |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| prefix "08" | connection_exception | connection |  | statementOutcome unknown, transactionState unknown |  |  | documented |
+| prefix "0A" | feature_not_supported | capability |  |  | when endpointRole "replica" and messageIncludes "unlogged relations during recovery": replica unlogged-relation |  | documented |
+| prefix "21" | cardinality_violation | data |  |  |  |  | documented |
+| prefix "22" | data_exception | data |  |  |  |  | documented |
+| prefix "23" | integrity_constraint_violation | constraint |  |  |  |  | documented |
+| 23505 | unique_violation | constraint |  |  |  |  | observed |
+| 25006 | read_only_sql_transaction | capability |  |  | when endpointRole "replica": retry caller-decides, replica read-only |  | documented |
+| 25P02 | in_failed_sql_transaction | internal | safe-in-new-transaction |  |  |  | observed |
+| 25P03 | idle_in_transaction_session_timeout | timeout |  | statementOutcome unknown, transactionState unknown |  |  | documented |
+| 25P04 | transaction_timeout | timeout |  | statementOutcome unknown, transactionState unknown |  |  | documented |
+| 26000 | invalid_sql_statement_name | internal |  |  |  |  | documented |
+| prefix "28" | invalid_authorization_specification | auth |  |  |  |  | documented |
+| 3D000 | invalid_catalog_name | connection | never |  |  |  | documented |
+| 40001 | serialization_failure | serialization | safe-in-new-transaction |  | when endpointRole "replica" and messageIncludes "conflict with recovery": replica recovery-conflict |  | documented |
+| 40003 | statement_completion_unknown | connection |  | statementOutcome unknown, transactionState unknown |  |  | documented |
+| 40P01 | deadlock_detected | deadlock | safe-in-new-transaction |  | when endpointRole "replica" and messageIncludes "conflict with recovery": replica recovery-conflict |  | documented |
+| prefix "42" | syntax_error_or_access_rule_violation | syntax |  |  |  |  | documented |
+| 42501 | insufficient_privilege | auth |  |  |  |  | documented |
+| 42P01 | undefined_table | syntax |  |  | when endpointRole "replica": retry caller-decides, replica not-replayed |  | documented |
+| 42P05 | duplicate_prepared_statement | internal |  |  |  |  | documented |
+| prefix "53" | insufficient_resources | resource | caller-decides |  |  |  | documented |
+| prefix "54" | program_limit_exceeded | resource |  |  |  |  | documented |
+| 55P03 | lock_not_available | timeout | caller-decides |  |  |  | documented |
+| 57014 | query_canceled | cancelled |  |  | when cancelReason "deadline": class timeout; when cancelReason "caller": class cancelled; when messageIncludes "statement timeout": class timeout |  | observed |
+| 57P01 | admin_shutdown | connection |  | statementOutcome unknown, transactionState unknown |  |  | documented |
+| 57P02 | crash_shutdown | connection |  | statementOutcome unknown, transactionState unknown |  |  | documented |
+| 57P03 | cannot_connect_now | connection | caller-decides |  |  |  | documented |
+| 57P04 | database_dropped | connection |  | statementOutcome unknown, transactionState unknown |  |  | documented |
+| 57P05 | idle_session_timeout | connection |  | statementOutcome unknown, transactionState unknown |  |  | documented |
+| prefix "58" | system_error | internal |  |  |  |  | documented |
+| prefix "XX" | internal_error | internal |  |  |  |  | documented |
 
 ## sqlite
 
-codes: result-code; cancel: none.
+codes: result-code; object names: message-text; cancel: none.
 
-| Match | Name | Class | Retry | Outcome | Variants | Verification |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | SQLITE_ERROR | syntax |  |  |  | documented |
-| 2 | SQLITE_INTERNAL | internal |  |  |  | documented |
-| 3 | SQLITE_PERM | auth |  |  |  | documented |
-| 4 | SQLITE_ABORT | cancelled |  |  |  | documented |
-| 5 | SQLITE_BUSY | resource | caller-decides |  |  | documented |
-| 517 | SQLITE_BUSY_SNAPSHOT | serialization | safe-in-new-transaction |  |  | documented |
-| 6 | SQLITE_LOCKED | resource | caller-decides |  |  | documented |
-| 7 | SQLITE_NOMEM | resource |  |  |  | documented |
-| 8 | SQLITE_READONLY | capability |  |  |  | documented |
-| 9 | SQLITE_INTERRUPT | cancelled |  |  | when cancelReason "deadline": class timeout | documented |
-| 10 | SQLITE_IOERR | resource |  | statementOutcome unknown |  | documented |
-| 11 | SQLITE_CORRUPT | internal |  |  |  | documented |
-| 12 | SQLITE_NOTFOUND | internal |  |  |  | documented |
-| 13 | SQLITE_FULL | resource |  |  |  | documented |
-| 14 | SQLITE_CANTOPEN | connection |  |  |  | documented |
-| 15 | SQLITE_PROTOCOL | resource | caller-decides |  |  | documented |
-| 16 | SQLITE_EMPTY | internal |  |  |  | documented |
-| 17 | SQLITE_SCHEMA | internal | caller-decides |  |  | documented |
-| 18 | SQLITE_TOOBIG | data |  |  |  | documented |
-| 19 | SQLITE_CONSTRAINT | constraint |  |  |  | observed |
-| 20 | SQLITE_MISMATCH | data |  |  |  | documented |
-| 21 | SQLITE_MISUSE | internal |  |  |  | documented |
-| 22 | SQLITE_NOLFS | resource |  |  |  | documented |
-| 23 | SQLITE_AUTH | auth |  |  |  | documented |
-| 24 | SQLITE_FORMAT | internal |  |  |  | documented |
-| 25 | SQLITE_RANGE | data |  |  |  | documented |
-| 26 | SQLITE_NOTADB | connection | never |  |  | documented |
+| Match | Name | Class | Retry | Outcome | Variants | Names in message | Verification |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | SQLITE_ERROR | syntax |  |  |  | table, column | documented |
+| 2 | SQLITE_INTERNAL | internal |  |  |  |  | documented |
+| 3 | SQLITE_PERM | auth |  |  |  |  | documented |
+| 4 | SQLITE_ABORT | cancelled |  |  |  |  | documented |
+| 5 | SQLITE_BUSY | resource | caller-decides |  |  |  | documented |
+| 517 | SQLITE_BUSY_SNAPSHOT | serialization | safe-in-new-transaction |  |  |  | documented |
+| 6 | SQLITE_LOCKED | resource | caller-decides |  |  |  | documented |
+| 7 | SQLITE_NOMEM | resource |  |  |  |  | documented |
+| 8 | SQLITE_READONLY | capability |  |  |  |  | documented |
+| 9 | SQLITE_INTERRUPT | cancelled |  |  | when cancelReason "deadline": class timeout |  | documented |
+| 10 | SQLITE_IOERR | resource |  | statementOutcome unknown |  |  | documented |
+| 11 | SQLITE_CORRUPT | internal |  |  |  |  | documented |
+| 12 | SQLITE_NOTFOUND | internal |  |  |  |  | documented |
+| 13 | SQLITE_FULL | resource |  |  |  |  | documented |
+| 14 | SQLITE_CANTOPEN | connection |  |  |  |  | documented |
+| 15 | SQLITE_PROTOCOL | resource | caller-decides |  |  |  | documented |
+| 16 | SQLITE_EMPTY | internal |  |  |  |  | documented |
+| 17 | SQLITE_SCHEMA | internal | caller-decides |  |  |  | documented |
+| 18 | SQLITE_TOOBIG | data |  |  |  |  | documented |
+| 19 | SQLITE_CONSTRAINT | constraint |  |  |  | table, column, constraint | observed |
+| 20 | SQLITE_MISMATCH | data |  |  |  |  | documented |
+| 21 | SQLITE_MISUSE | internal |  |  |  |  | documented |
+| 22 | SQLITE_NOLFS | resource |  |  |  |  | documented |
+| 23 | SQLITE_AUTH | auth |  |  |  |  | documented |
+| 24 | SQLITE_FORMAT | internal |  |  |  |  | documented |
+| 25 | SQLITE_RANGE | data |  |  |  |  | documented |
+| 26 | SQLITE_NOTADB | connection | never |  |  |  | documented |
 
 ## turso
 
-codes: token; class read from English text (message-text); cancel: server-timeout-only.
+codes: token; object names: message-text; class read from English text (message-text); cancel: server-timeout-only.
 
-| Match | Name | Class | Retry | Outcome | Variants | Verification |
-| --- | --- | --- | --- | --- | --- | --- |
-| messageIncludes " constraint failed" | constraint_failed | constraint |  |  |  | observed |
-| messageIncludes "syntax error" | syntax_error | syntax |  |  |  | observed |
-| messageIncludes "no such " | no_such_object | syntax |  |  |  | expected |
-| messageIncludes "interrupted" | interrupted | timeout |  |  |  | observed |
-| messageIncludes "locked" | locked | resource | caller-decides |  |  | expected |
-| messageIncludes "busy" | busy | resource | caller-decides |  |  | expected |
+| Match | Name | Class | Retry | Outcome | Variants | Names in message | Verification |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| messageIncludes " constraint failed" | constraint_failed | constraint |  |  |  | table, column, constraint | observed |
+| messageIncludes "syntax error" | syntax_error | syntax |  |  |  |  | observed |
+| messageIncludes "no such " | no_such_object | syntax |  |  |  | table, column | expected |
+| messageIncludes "interrupted" | interrupted | timeout |  |  |  |  | observed |
+| messageIncludes "locked" | locked | resource | caller-decides |  |  |  | expected |
+| messageIncludes "busy" | busy | resource | caller-decides |  |  |  | expected |

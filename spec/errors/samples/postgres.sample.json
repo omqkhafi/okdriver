@@ -604,6 +604,299 @@
         "redacted": false,
         "message": "a result value cannot be returned exactly, such as an integer beyond 2^53-1 or a non-UTF-8 string"
       }
+    },
+    {
+      "id": "unique-violation-names-the-objects",
+      "table": "postgres",
+      "raw": {
+        "code": "23505",
+        "message": "duplicate key value violates unique constraint \"users_email_key\"",
+        "detail": "Key (email)=(PLANTED-hunter2) already exists.",
+        "schema": "public",
+        "table": "users",
+        "constraint": "users_email_key"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle"
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "class": "constraint",
+        "retry": "never",
+        "redacted": true,
+        "message": "postgres error 23505: unique_violation",
+        "vendor": {
+          "code": "23505",
+          "sqlState": "23505"
+        },
+        "schema": "public",
+        "table": "users",
+        "constraint": "users_email_key"
+      }
+    },
+    {
+      "id": "not-null-names-the-column",
+      "table": "postgres",
+      "raw": {
+        "code": "23502",
+        "schema": "public",
+        "table": "users",
+        "column": "email"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle"
+      },
+      "expected": {
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "class": "constraint",
+        "retry": "never",
+        "redacted": false,
+        "message": "postgres error 23502: integrity_constraint_violation",
+        "vendor": {
+          "code": "23502",
+          "sqlState": "23502"
+        },
+        "schema": "public",
+        "table": "users",
+        "column": "email"
+      }
+    },
+    {
+      "id": "domain-violation-names-the-data-type",
+      "table": "postgres",
+      "raw": {
+        "code": "23514",
+        "schema": "public",
+        "dataType": "positive_int",
+        "constraint": "positive_int_check"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle"
+      },
+      "expected": {
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "class": "constraint",
+        "retry": "never",
+        "redacted": false,
+        "message": "postgres error 23514: integrity_constraint_violation",
+        "vendor": {
+          "code": "23514",
+          "sqlState": "23514"
+        },
+        "schema": "public",
+        "dataType": "positive_int",
+        "constraint": "positive_int_check"
+      }
+    },
+    {
+      "id": "server-text-for-the-client-leaves-detail-out",
+      "table": "postgres",
+      "raw": {
+        "code": "23505",
+        "message": "duplicate key value violates unique constraint \"users_email_key\"",
+        "detail": "Key (email)=(PLANTED-hunter2) already exists.",
+        "schema": "public",
+        "table": "users",
+        "constraint": "users_email_key"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle",
+        "client": {
+          "includeServerText": true
+        }
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "class": "constraint",
+        "retry": "never",
+        "redacted": true,
+        "message": "postgres error 23505: unique_violation",
+        "vendor": {
+          "code": "23505",
+          "sqlState": "23505"
+        },
+        "serverMessage": "duplicate key value violates unique constraint \"users_email_key\"",
+        "schema": "public",
+        "table": "users",
+        "constraint": "users_email_key"
+      }
+    },
+    {
+      "id": "server-text-off-for-one-call",
+      "table": "postgres",
+      "raw": {
+        "code": "23505",
+        "message": "duplicate key value violates unique constraint \"users_email_key\"",
+        "detail": "Key (email)=(PLANTED-hunter2) already exists.",
+        "schema": "public",
+        "table": "users",
+        "constraint": "users_email_key"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle",
+        "client": {
+          "includeServerText": true
+        },
+        "call": {
+          "includeServerText": false
+        }
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "class": "constraint",
+        "retry": "never",
+        "redacted": true,
+        "message": "postgres error 23505: unique_violation",
+        "vendor": {
+          "code": "23505",
+          "sqlState": "23505"
+        },
+        "schema": "public",
+        "table": "users",
+        "constraint": "users_email_key"
+      }
+    },
+    {
+      "id": "server-text-removes-parameter-values",
+      "table": "postgres",
+      "raw": {
+        "code": "22P02",
+        "message": "invalid input syntax for type integer: \"PLANTED-hunter2\"",
+        "where": "unnamed portal parameter $1 = 'PLANTED-hunter2'"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle",
+        "call": {
+          "includeServerText": true
+        },
+        "parameters": [
+          "PLANTED-hunter2"
+        ]
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "class": "data",
+        "retry": "never",
+        "redacted": true,
+        "message": "postgres error 22P02: data_exception",
+        "vendor": {
+          "code": "22P02",
+          "sqlState": "22P02"
+        },
+        "serverMessage": "invalid input syntax for type integer: \"[redacted]\""
+      }
+    },
+    {
+      "id": "server-detail-is-a-separate-opt-in",
+      "table": "postgres",
+      "raw": {
+        "code": "23505",
+        "message": "duplicate key value violates unique constraint \"users_email_key\"",
+        "detail": "Key (email)=(PLANTED-hunter2) already exists.",
+        "schema": "public",
+        "table": "users",
+        "constraint": "users_email_key"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle",
+        "call": {
+          "includeServerDetail": true
+        }
+      },
+      "expected": {
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "class": "constraint",
+        "retry": "never",
+        "redacted": true,
+        "message": "postgres error 23505: unique_violation",
+        "vendor": {
+          "code": "23505",
+          "sqlState": "23505"
+        },
+        "serverDetail": "Key (email)=(PLANTED-hunter2) already exists.",
+        "schema": "public",
+        "table": "users",
+        "constraint": "users_email_key"
+      }
+    },
+    {
+      "id": "server-text-and-detail-withhold-nothing",
+      "table": "postgres",
+      "raw": {
+        "code": "23505",
+        "message": "duplicate key value violates unique constraint \"users_email_key\"",
+        "detail": "Key (email)=(PLANTED-hunter2) already exists.",
+        "schema": "public",
+        "table": "users",
+        "constraint": "users_email_key"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle",
+        "call": {
+          "includeServerText": true,
+          "includeServerDetail": true
+        }
+      },
+      "expected": {
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "class": "constraint",
+        "retry": "never",
+        "redacted": false,
+        "message": "postgres error 23505: unique_violation",
+        "vendor": {
+          "code": "23505",
+          "sqlState": "23505"
+        },
+        "serverMessage": "duplicate key value violates unique constraint \"users_email_key\"",
+        "serverDetail": "Key (email)=(PLANTED-hunter2) already exists.",
+        "schema": "public",
+        "table": "users",
+        "constraint": "users_email_key"
+      }
     }
   ]
 }

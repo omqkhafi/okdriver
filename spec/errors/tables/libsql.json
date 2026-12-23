@@ -2,6 +2,7 @@
   "format": "okdriver-errors/1",
   "kind": "table",
   "target": "libsql",
+  "objectNames": "message-text",
   "codeKind": "token",
   "inherits": "sqlite",
   "cancel": "local-only",

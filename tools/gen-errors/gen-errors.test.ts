@@ -56,6 +56,7 @@ describe("documents", () => {
     expect(planted((i) => table(i, "postgres").rules.push(table(i, "postgres").rules[0]!))).toContain("duplicate-rule");
     expect(planted((i) => table(i, "mysql").rules.push({ match: { code: "1062" }, name: "x", class: "data", verification: "expected" }))).toContain("bad-code");
     expect(planted((i) => (table(i, "d1").inherits = "postgres"))).toContain("bad-inherits");
+    expect(planted((i) => (table(i, "postgres").rules[0]!.namesInMessage = ["table"]))).toContain("bad-names");
     expect(planted((i) => Object.assign(firstCase(i).expected, { statementOutcome: "unknown", retry: "safe" }))).toContain("unsafe-retry");
   });
 });
@@ -81,6 +82,13 @@ describe("mapping rules", () => {
     // The planted values of the samples are real inputs: without them the assertion would prove nothing.
     const cases = sampleDoc("postgres").cases as Obj[];
     expect(cases.some((c) => Array.isArray(c.planted) && JSON.stringify(c.raw).includes(c.planted[0] as string))).toBe(true);
+  });
+
+  test("parameter values are removed literally, longest first, and empty ones are ignored", () => {
+    const context = { phase: "execute", sent: true, tx: "idle", call: { includeServerText: true } } as const;
+    const error = mapPostgresError({ code: "22000", message: "got a.c and a.c+1 not abc" }, { ...context, parameters: ["", "a.c", "a.c+1"] });
+    expect(error.serverMessage).toBe("got [redacted] and [redacted] not abc");
+    expect(error.redacted).toBe(true);
   });
 
   test("a connect failure without attempts is refused (CP-05)", () => {

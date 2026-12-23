@@ -75,6 +75,7 @@ export function check(input: Input): string[] {
       if (kinds.length !== 1) say(`bad-match: ${JSON.stringify(match)} needs exactly one of code, prefix, messageIncludes, httpStatus`);
       const key = JSON.stringify(kinds.map((k) => [k, match[k]]));
       if (seen.has(key)) say(`duplicate-rule: ${key}`);
+      if ("namesInMessage" in rule && table.objectNames !== "message-text") say(`bad-names: ${key}: names in the message belong to a message-text target`);
       seen.add(key);
       if ("code" in match && !CODE_FITS[table.codeKind as string]!(match.code!)) say(`bad-code: ${JSON.stringify(match.code)} is not a ${table.codeKind}`);
       if ((table.codeKind === "result-code") !== "token" in match) say(`bad-token: ${JSON.stringify(match)}: a token belongs to every result code and only there`);
