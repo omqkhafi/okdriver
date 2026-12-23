@@ -1,0 +1,39 @@
+{
+ "id": "FS-09b-rules-v1",
+ "written": "after smoke runs of the correctness runner on MySQL 8.4 only (harness debugging), before any recorded correctness run, any MariaDB or MySQL 9.7 run and any timing run",
+ "servers": "mysql 8.4, mysql 9.7, mariadb 11.4, mariadb 13.1, pinned by digest in scripts/servers.json; direct and through ProxySQL 3.0.12 with one backend connection per server",
+ "types": "the cases of scripts/lib/corpus.ts",
+ "values": {
+  "model": "int up to 32 bits and YEAR: number; BIGINT: bigint (bigint as number is a second timed cell); FLOAT, DOUBLE: number; DECIMAL: string; BIT, binary strings: bytes; character strings and JSON: string; DATE, DATETIME, TIMESTAMP, TIME: two models, 'string' (the MySQL text form) and 'parts' (an object of integers)",
+  "timestamp_contract": "a decoder has no zone information, so a TIMESTAMP value is read as UTC (the contract a driver gets by setting time_zone '+00:00'); this applies to text and binary alike"
+ },
+ "reference": "computed by SQL on a direct session with time_zone '+00:00', sql_mode '' and utf8mb4 (CAST to CHAR, HEX, UNIX_TIMESTAMP, YEAR/MONTH/.. integers). Exception: FLOAT and DOUBLE use the IEEE value of the inserted literal, because the server's own text printing is one of the things under test",
+ "decoders": {
+  "strict": "checks the shape of every field and refuses a character or JSON column whose result collation is neither utf8mb3/utf8mb4 nor binary",
+  "lax": "text only, reported: Number() for every number, new Date() for dates, BIT as its first byte, non-fatal UTF-8, no collation check"
+ },
+ "outcomes_per_value": ["ok", "wrong", "refused", "parse_failure", "server_error"],
+ "correctness": {
+  "fails": "a format FAILS a type on an engine if its strict decoder returns anything but ok for any value in any profile, path or mechanism; a typed refusal fails to give the value and counts as a failure, listed apart from wrong",
+  "C1": "text fails and binary does not: binary, for correctness",
+  "C2": "neither fails: the speed rule decides",
+  "C3": "both fail: (c) for that type; the failing cases are named. If binary's set of failing (profile, path, mechanism, value) is a strict subset of text's, binary is proposed (correctness wins); if the sets are equal, the speed rule decides the format and the gate that the type needs is named; otherwise report and do not choose",
+  "blocked": "a scenario in which ProxySQL gives a client no backend connection has no value outcomes; it is counted and reported, not held against a format"
+ },
+ "engines": "an engine family (mysql, mariadb) fails a type if any of its two servers does",
+ "speed": {
+  "runtimes": { "bun": "1.5.0", "node24": "Node 24 (exact version recorded)", "workerd": "1.20261118.1, pinned in package.json; included because FS-09's harness makes it cheap" },
+  "ship_runtimes": ["node24", "bun", "workerd"],
+  "backends": ["interp", "jit"],
+  "backends_note": "FS-09 found no difference between jit and aot on any runtime; aot is not built",
+  "input": "128 generated rows of four columns of the type, the row packets the server sent, one capture per engine family; a cell whose bytes are identical in both families is timed once, and a cell whose text and binary value bytes are identical is timed only as a control",
+  "series": "as FS-09: call count calibrated to 50 ms, 3 warm runs, 2 warm-up rounds dropped, 15 rounds, each round runs the candidates in order (A) and reversed (B, the null twin); median of A; null gap |medA-medB|/mean",
+  "passes": "main pass of all runtimes, then a repeat pass in fresh processes",
+  "significance": "gain = 1 - median(X)/median(Y) >= 0.10 and > floor = max(0.05, 2 x the larger null gap); stands only if so in both passes and both candidates returned the reference values",
+  "binary_on_speed": "binary stands on every back end on every ship runtime; for a temporal type it must stand in both value models. Otherwise text",
+  "control": "the VARCHAR cell (same function for both formats) must give no standing verdict"
+ },
+ "named_outcomes": { "a": "one per-type list for both engines", "b": "the lists differ per engine: name the types", "c": "a type neither format reads safely: name the exact case (can occur together with a or b)" },
+ "wire_cost": "reported only: bytes and client round trips for 1, 10, 100 and 1000 rows, text against binary with a cold prepare and a cached statement",
+ "expression_note": "div_precision_increment changes a computed value in the server; it is reported and not held against either format"
+}

@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM"], "target": "ESNext", "module": "Preserve", "moduleResolution": "bundler", "moduleDetection": "force",
+    "allowImportingTsExtensions": true, "verbatimModuleSyntax": true, "resolveJsonModule": true, "noEmit": true, "types": ["bun"],
+    "typeRoots": ["../../node_modules/@types"], "strict": true, "skipLibCheck": true, "noUncheckedIndexedAccess": true, "noImplicitOverride": true
+  },
+  "include": ["wire/**/*.ts", "scripts/**/*.ts"],
+  "exclude": ["work"]
+}
