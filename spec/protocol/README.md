@@ -22,4 +22,4 @@ The wire messages of a protocol family as data (ADR 070). `message-table.schema.
 | `repeat` | The fields of `of`, `count` times: an earlier field, or `context:x` for a number from an earlier message. |
 | `zero-list` | The fields of `of` until a zero byte. |
 
-`when` makes a field conditional: `field` with `equals` or `anyOf`, or a negotiated `capability` bit. `since` and `until` name protocol versions, inclusive, and `engines` limits a field or a message to some engines. Two fields may share a name when their engines differ.
+`when` makes a field conditional: `field` with `equals` or `anyOf`, a negotiated `capability` bit, or `next`, the value of the byte that stands there. `optional` marks a field that a shorter message ends before. `since` and `until` name protocol versions, inclusive, and `engines` limits a field or a message to some engines. Two fields may share a name when their engines differ.

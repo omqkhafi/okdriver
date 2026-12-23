@@ -7,7 +7,7 @@ import { readJson } from "../schema/meta.ts";
 import { check, SCHEMA_PATH } from "./check.ts";
 import { generate } from "./generate.ts";
 import { select, type Table } from "./model.ts";
-import { OUTPUTS, POSTGRES_BACKEND } from "./targets.ts";
+import { MYSQL_BACKEND, OUTPUTS, POSTGRES_BACKEND } from "./targets.ts";
 
 const root = new URL("../../", import.meta.url).pathname;
 const text = (path: string): string => readFileSync(root + path, "utf8");
@@ -85,7 +85,14 @@ describe("generator", () => {
     expect(generate(postgres, { ...POSTGRES_BACKEND, version: "3.2", consume, cached: [], guarded: [] })).toContain("const secretKeyEnd = e;");
     expect(() => generate(postgres, { ...POSTGRES_BACKEND, consume })).toThrow("no field secretKey");
     expect(() => generate(postgres, { ...POSTGRES_BACKEND, consume: { Nope: [] } })).toThrow("unknown message");
-    expect(() => generate(postgres, { ...POSTGRES_BACKEND, consume: { Authentication: ["data"] } })).toThrow("conditional");
-    expect(() => generate(text("spec/protocol/mysql-family.json"), POSTGRES_BACKEND)).toThrow("no emitter");
+    // A conditional field is read behind its test.
+    expect(generate(postgres, { ...POSTGRES_BACKEND, consume: { Authentication: ["data"] }, cached: [], guarded: [] })).toContain("if (code === 8 || code === 11 || code === 12) {");
+    const mysql = text("spec/protocol/mysql-family.json");
+    // A capability the generator was not told about, and no flags in the message itself.
+    const { capabilities: _, ...untold } = MYSQL_BACKEND;
+    expect(() => generate(mysql, { ...untold, consume: { Ok: ["status"] } })).toThrow("cannot be resolved");
+    // One the client does not have: the field is never there.
+    expect(generate(mysql, { ...MYSQL_BACKEND, capabilities: 0, consume: { Ok: ["status", "info"] } })).toContain("this.onOk(b, infoStart, infoEnd)");
+    expect(() => generate(mysql.replace('"framing": "int24-sequence"', '"framing": "tagged-int32"'), MYSQL_BACKEND)).toThrow("no emitter");
   });
 });

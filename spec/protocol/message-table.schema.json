@@ -43,6 +43,7 @@
         "count": { "type": "string" },
         "of": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/field" } },
         "when": { "$ref": "#/$defs/condition" },
+        "optional": { "const": true },
         "engines": { "$ref": "#/$defs/engines" },
         "since": { "type": "string" },
         "until": { "type": "string" }
@@ -55,7 +56,8 @@
         "field": { "type": "string" },
         "equals": { "type": "integer" },
         "anyOf": { "type": "array", "minItems": 1, "items": { "type": "integer" } },
-        "capability": { "type": "integer" }
+        "capability": { "type": "integer" },
+        "next": { "type": "integer" }
       }
     }
   }
