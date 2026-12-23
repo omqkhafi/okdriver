@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0186",
+  "claim": "A standby status update with the reply-requested byte makes the walsender send a keepalive, and a logical walsender's keepalive carries the position it has sent up to (sentPtr).",
+  "subject": "PostgreSQL streaming replication protocol",
+  "observed": {
+    "version": "17",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "PostgreSQL 17 documentation, streaming replication protocol, and REL_17_STABLE src/backend/replication/walsender.c (WalSndKeepalive, ProcessStandbyReplyMessage)",
+    "url": "https://www.postgresql.org/docs/17/protocol-replication.html"
+  },
+  "how_checked": "Read the page and the two functions.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "PostgreSQL"
+  }
+}

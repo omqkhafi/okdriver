@@ -19,6 +19,7 @@ Today it holds the Driver Contract **format**, and the feature records with the 
 | `protocol/message-table.schema.json`, `protocol/*.json` | The message tables of the wire protocols (ADR 070), see `protocol/README.md`. The generator is `tools/gen-protocol`; do not edit its `generated/`: run `bun run gen:protocol`. |
 | `samples/*.sample.json` | Three small documents that show the format, taken from ADR 017, ADR 034 and the FS-01 provisional error taxonomy. They are samples. They are not the Driver Contract and they add no behaviour. |
 | `error-taxonomy.schema.json`, `errors/` | The error taxonomy and the per-target mapping tables (ADR 061). `errors/errors.md` is generated: run `bun run gen:errors`. |
+| `change-stream/` | The change-stream contract (ADR 069): events and typed positions per engine, the concern table and recordings of the FS-11 readers. See `change-stream/README.md`. |
 
 ## The Driver Contract
 

@@ -1489,6 +1489,396 @@
       "adrs": [
         "067"
       ]
+    },
+    {
+      "id": "change-stream.whole-transactions",
+      "area": "change-stream",
+      "title": "A transaction arrives whole or not at all",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "The consumer receives begin, the row and relation events and commit of one committed transaction together; never a part, and nothing of a rolled-back one."
+      },
+      "checks": [
+        {
+          "method": "oracle",
+          "description": "The delivered stream is compared with test_decoding, mysqlbinlog or mariadb-binlog across injected cuts, as research/fs-11 did."
+        }
+      ],
+      "evidence": [
+        "spec/change-stream/concerns.json",
+        "research/fs-11/README.md"
+      ],
+      "adrs": [
+        "037",
+        "069"
+      ]
+    },
+    {
+      "id": "change-stream.typed-positions",
+      "area": "change-stream",
+      "title": "Positions are typed per engine",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "forked",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ],
+        "forks": [
+          {
+            "engine": "postgres",
+            "statement": "The resume position is the end LSN of the commit record."
+          },
+          {
+            "engine": "mysql",
+            "statement": "The resume position is the executed GTID set."
+          },
+          {
+            "engine": "mariadb",
+            "statement": "The resume position is the GTID state per domain."
+          }
+        ]
+      },
+      "observable": {
+        "statement": "A commit, a heartbeat and a snapshot-end carry the engine's resume position; an event position, a generic token and a position of another engine are refused as a start position."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "To be written with the reader, under tests/contract. No driver code exists yet."
+        }
+      ],
+      "evidence": [
+        "spec/change-stream/concerns.json",
+        "research/fs-11/README.md"
+      ],
+      "adrs": [
+        "037",
+        "069"
+      ]
+    },
+    {
+      "id": "change-stream.at-least-once",
+      "area": "change-stream",
+      "title": "Delivery is at-least-once",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "After a restart no committed transaction after the start position is missing; one that was processed and not acknowledged arrives again."
+      },
+      "checks": [
+        {
+          "method": "oracle",
+          "description": "The delivered stream is compared with test_decoding, mysqlbinlog or mariadb-binlog across injected cuts, as research/fs-11 did."
+        }
+      ],
+      "evidence": [
+        "spec/change-stream/concerns.json",
+        "research/fs-11/README.md"
+      ],
+      "adrs": [
+        "037",
+        "069"
+      ]
+    },
+    {
+      "id": "change-stream.snapshot-handoff",
+      "area": "change-stream",
+      "title": "A snapshot meets its stream position",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A snapshot is snapshot-start, its rows and snapshot-end at one point; only snapshot-end can be resumed from, and the stream from there misses no later change and repeats none beyond at-least-once. A snapshot cut before its end is taken again."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "To be written with the reader, under tests/contract. No driver code exists yet."
+        }
+      ],
+      "evidence": [
+        "spec/change-stream/concerns.json"
+      ],
+      "adrs": [
+        "037",
+        "069"
+      ]
+    },
+    {
+      "id": "change-stream.acknowledge-is-the-consumers",
+      "area": "change-stream",
+      "title": "Only the consumer acknowledges",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "forked",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ],
+        "forks": [
+          {
+            "engine": "postgres",
+            "statement": "The flush position in a status update is the last acknowledged LSN and no other; a keepalive moves nothing until the consumer acknowledges the heartbeat it became."
+          },
+          {
+            "engine": "mysql",
+            "statement": "Nothing is sent to the source."
+          },
+          {
+            "engine": "mariadb",
+            "statement": "Nothing is sent to the source."
+          }
+        ]
+      },
+      "observable": {
+        "statement": "No position is reported to the source, or counted as processed, before the consumer acknowledged it."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "To be written with the reader, under tests/contract. No driver code exists yet."
+        }
+      ],
+      "evidence": [
+        "spec/change-stream/concerns.json"
+      ],
+      "adrs": [
+        "037",
+        "069"
+      ]
+    },
+    {
+      "id": "change-stream.heartbeat",
+      "area": "change-stream",
+      "title": "A heartbeat carries a position the consumer can acknowledge",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "forked",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ],
+        "forks": [
+          {
+            "engine": "postgres",
+            "statement": "The position is the keepalive's walEnd; acknowledging it advances the slot."
+          },
+          {
+            "engine": "mysql",
+            "statement": "The position is the executed GTID set the stream has reached; the server's heartbeat names none."
+          },
+          {
+            "engine": "mariadb",
+            "statement": "The position is the GTID state the stream has reached; the server's heartbeat names none."
+          }
+        ]
+      },
+      "observable": {
+        "statement": "On an idle source the consumer receives heartbeat events at the configured interval, none inside a transaction, and a restart from an acknowledged one delivers every later transaction and passes the start check."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "To be written with the reader, under tests/contract. No driver code exists yet."
+        }
+      ],
+      "evidence": [
+        "spec/change-stream/concerns.json"
+      ],
+      "adrs": [
+        "037",
+        "069"
+      ]
+    },
+    {
+      "id": "change-stream.connection-loss",
+      "area": "change-stream",
+      "title": "A cut mid-transaction redelivers from its begin",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A connection lost inside a transaction delivers nothing of it; after the restart it arrives whole."
+      },
+      "checks": [
+        {
+          "method": "oracle",
+          "description": "The delivered stream is compared with test_decoding, mysqlbinlog or mariadb-binlog across injected cuts, as research/fs-11 did."
+        }
+      ],
+      "evidence": [
+        "spec/change-stream/concerns.json",
+        "research/fs-11/README.md"
+      ],
+      "adrs": [
+        "037",
+        "069"
+      ]
+    },
+    {
+      "id": "change-stream.position-unavailable",
+      "area": "change-stream",
+      "title": "A lost position is a typed failure",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "forked",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ],
+        "forks": [
+          {
+            "engine": "postgres",
+            "statement": "Also when the slot's confirmed_flush_lsn is past the stored position."
+          },
+          {
+            "engine": "mysql",
+            "statement": "The source's purged-GTID error is mapped to it."
+          },
+          {
+            "engine": "mariadb",
+            "statement": "The source's refusal of the GTID state is mapped to it."
+          }
+        ]
+      },
+      "observable": {
+        "statement": "A start position that the source can no longer serve fails with position-not-available, or on PostgreSQL slot-past-stored-position, neither retryable; no other position is chosen."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "To be written with the reader, under tests/contract. No driver code exists yet."
+        }
+      ],
+      "evidence": [
+        "spec/change-stream/concerns.json"
+      ],
+      "adrs": [
+        "037",
+        "069"
+      ]
+    },
+    {
+      "id": "change-stream.bounded-slow-reader",
+      "area": "change-stream",
+      "title": "A slow consumer never causes a skip",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "The reader holds bounded memory and stops reading when it is full; a larger transaction is spilled, one over the spill limit fails with transaction-too-large and is never delivered in part, and a source that removed unread changes gives reader-behind-retention."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "To be written with the reader, under tests/contract. No driver code exists yet."
+        }
+      ],
+      "evidence": [
+        "spec/change-stream/concerns.json"
+      ],
+      "adrs": [
+        "037",
+        "069"
+      ]
+    },
+    {
+      "id": "change-stream.relation-marker",
+      "area": "change-stream",
+      "title": "A schema change is marked in place",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "Every row event carries the schema version in force, and a relation event sits between the last row of the old shape and the first row of the new one."
+      },
+      "checks": [
+        {
+          "method": "oracle",
+          "description": "The delivered stream is compared with test_decoding, mysqlbinlog or mariadb-binlog across injected cuts, as research/fs-11 did."
+        }
+      ],
+      "evidence": [
+        "spec/change-stream/concerns.json",
+        "research/fs-11/README.md"
+      ],
+      "adrs": [
+        "037",
+        "069"
+      ]
+    },
+    {
+      "id": "change-stream.incomplete-values",
+      "area": "change-stream",
+      "title": "A value that was not sent is never null",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres"
+        ]
+      },
+      "observable": {
+        "statement": "An unmodified out-of-line value is delivered as unchanged and a column that an old key image omits as absent."
+      },
+      "checks": [
+        {
+          "method": "oracle",
+          "description": "The delivered stream is compared with test_decoding, mysqlbinlog or mariadb-binlog across injected cuts, as research/fs-11 did."
+        }
+      ],
+      "evidence": [
+        "spec/change-stream/concerns.json",
+        "research/fs-11/README.md"
+      ],
+      "adrs": [
+        "037",
+        "069"
+      ]
     }
   ]
 }

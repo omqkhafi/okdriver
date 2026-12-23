@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0189",
+  "claim": "FLUSH TABLES WITH READ LOCK blocks commits on InnoDB tables, and while it is held SHOW BINARY LOG STATUS gives the file, position and executed GTID set that match the data.",
+  "subject": "MySQL consistent copy with a binlog position",
+  "observed": {
+    "version": "8.4",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "MySQL 8.4 Reference Manual, Obtaining the Replication Source Binary Log Coordinates",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/replication-howto-masterstatus.html"
+  },
+  "how_checked": "Read the page.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MySQL"
+  }
+}

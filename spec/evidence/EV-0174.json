@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0174",
+  "claim": "A replication slot prevents removal of the WAL and catalog rows it needs, max_slot_wal_keep_size defaults to unlimited, and a slot's position is persisted at checkpoint so that after a crash changes may be sent again.",
+  "subject": "PostgreSQL logical decoding",
+  "observed": {
+    "version": "17",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "PostgreSQL 17 documentation, logical decoding concepts and replication configuration",
+    "url": "https://www.postgresql.org/docs/17/logicaldecoding-explanation.html"
+  },
+  "how_checked": "Read both pages.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "PostgreSQL"
+  }
+}
