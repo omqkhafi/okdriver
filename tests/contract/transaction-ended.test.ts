@@ -6,7 +6,7 @@ import { createPool as mariadbPool } from "../../src/entry/mariadb/index.ts";
 import { createPool as mysqlPool, mysql } from "../../src/entry/mysql/index.ts";
 import { mariadb } from "../../src/engines/mariadb/index.ts";
 import { MysqlFamilyCore } from "../../src/engines/mysql-family/index.ts";
-import type { PoolOptions, TxStatus } from "../../src/platform/contracts/index.ts";
+import type { LoginFacts, PoolOptions, TxStatus } from "../../src/platform/contracts/index.ts";
 import { createWirePool } from "../../src/platform/index.ts";
 import { tcpTransport } from "../../src/transports/index.ts";
 import { failure } from "./conformance.ts";
@@ -76,6 +76,45 @@ test("transaction.status-from-server: txStatus follows SERVER_STATUS_IN_TRANS, a
   feed(deadlock);
   feed(ok(AUTOCOMMIT));
   expect([written, seen]).toEqual([[], [["failure", "unknown"], ["result", "idle"]]]);
+});
+
+test("transaction.implicit-commit: without the tracker a new transaction is not seen, and the capability says partial", () => {
+  const written: string[] = [];
+  let facts: LoginFacts | undefined;
+  const run = (capabilities: number): number => {
+    written.length = 0;
+    const core = new MysqlFamilyCore(
+      {
+        reply: (bytes) => written.push(Buffer.from(bytes).toString("latin1", 5)),
+        loggedIn: (f) => (facts = f),
+        result: () => {},
+        failure: () => {},
+      },
+      { alloc: (n: number) => Buffer.alloc(n), byteLength: (s: string) => Buffer.byteLength(s) } as never,
+      { user: "u", password: () => undefined },
+      { collation: 45 },
+    );
+    const feed = (b: Buffer): void => core.receive(b as never, 0, b.length);
+    const value = (s: string): number[] => [s.length, ...Buffer.from(s)];
+    // The greeting: version, thread id, challenge, filler, then the low and, last, the high capability flags.
+    feed(packet(10, ...Buffer.from("8.4.0"), 0, 7, 0, 0, 0, ...new Array<number>(9).fill(0), 0, 0, 0, 0, 0, capabilities, 0));
+    for (let i = 0; i < (capabilities === 0 ? 3 : 4); i++) feed(ok(AUTOCOMMIT));
+    feed(packet(5));
+    for (let i = 0; i < 5; i++) feed(column);
+    feed(packet(...value("utf8mb4"), ...value("utf8mb4"), ...value("utf8mb4"), ...value("+00:00"), ...value("7")));
+    feed(ok(AUTOCOMMIT, 0xfe));
+    // An insert in a transaction, then a BEGIN: what a server with the tracker sends for them.
+    for (const state of ["T___W___", "T_______"]) {
+      core.query("x", [], "array");
+      // Status 0x4001: state changed, in transaction. Then an empty message and one entry of type 5.
+      feed(packet(0, 0, 0, 0x01, 0x40, 0, 0, 0, 11, 5, 9, 8, ...Buffer.from(state)));
+    }
+    return core.restarts;
+  };
+  // 0x80 in the high half is CLIENT_SESSION_TRACK.
+  expect([run(0x80), written.filter((s) => s.includes("session_track")).length]).toEqual([1, 1]);
+  expect([run(0), written.filter((s) => s.includes("session_track")).length]).toEqual([0, 0]);
+  for (const engine of [mysql, mariadb]) expect(engine.capabilities(facts!, {}).implicitCommitDetection).toBe("partial");
 });
 
 const engines = [
@@ -185,5 +224,84 @@ for (const { name, engine, createPool, at } of engines) {
       await pool.close();
       await other.close();
     });
+
+    test("transaction.implicit-commit: BEGIN inside transaction() rejects, and what came before is committed", async () => {
+      const fault = faulty(tcpTransport());
+      const pool = createWirePool(engine, fault.open, config({ max: 1 }));
+      const other = createPool(config({ max: 1 }));
+      await other.query(`drop table if exists ${table}`);
+      await other.query(`create table ${table} (id int) engine=innodb`);
+      const ids = async (): Promise<number[]> => (await other.query(`select id from ${table} order by id`, [], { rows: "array" })).rows.map((r) => Number((r as unknown[])[0]));
+
+      (await pool.connect()).release();
+      // Also after the reset of a release, which turns the tracker off until it is set again.
+      for (const [i, begin] of ["BEGIN", "start transaction"].entries()) {
+        fault.sent.length = 0;
+        let late: unknown;
+        const rejected = await failure(
+          pool.transaction(async (tx) => {
+            await tx.query(`insert into ${table} values (${i})`);
+            await tx.query(begin);
+            late = await failure(tx.query(`insert into ${table} values (100)`));
+          }),
+        );
+        expect([rejected.transactionState, rejected.retry]).toEqual(["implicitly-committed", "never"]);
+        expect((late as typeof rejected).condition).toBe("transaction-ended");
+        expect(fault.sent.filter((s) => /values \(100\)|COMMIT/.test(s))).toEqual([]);
+        expect(await ids()).toEqual([0, 1].slice(0, i + 1));
+      }
+
+      // On a held connection the transaction opened in its place is rolled back.
+      const held = await pool.connect();
+      const rejected = await failure(
+        held.transaction(async (tx) => {
+          await tx.query(`insert into ${table} values (2)`);
+          await tx.query("BEGIN");
+        }),
+      );
+      expect([rejected.transactionState, held.txStatus]).toEqual(["implicitly-committed", "idle"]);
+      held.release();
+      await pool.close();
+      await other.close();
+    });
+
+    test("transaction.implicit-commit: CALL that runs DDL and then deadlocks is not reported as rolled back", async () => {
+      const pool = createPool(config({ max: 1 }));
+      const other = createPool(config({ max: 2 }));
+      await other.query(`drop table if exists ${table}, ${table}_ddl, ${table}_log`);
+      await other.query(`drop procedure if exists ${table}_p`);
+      await other.query(`create table ${table} (id int primary key, v int) engine=innodb`);
+      await other.query(`create table ${table}_log (id int) engine=innodb`);
+      await other.query(`insert into ${table} values (1, 0), (2, 0)`);
+      // The DDL commits; the update then takes row 1 and waits for row 2 in a transaction of its own.
+      await other.query(`create procedure ${table}_p() begin create table ${table}_ddl (i int); update ${table} set v = v + 1 where id in (1, 2); end`);
+      const rival = await other.connect();
+      await rival.query("START TRANSACTION");
+      await rival.query(`insert into ${table} values (10, 0), (11, 0), (12, 0), (13, 0), (14, 0)`);
+      await rival.query(`update ${table} set v = 2 where id = 2`);
+
+      let call!: Promise<unknown>;
+      const rejected = failure(
+        pool.transaction(async (tx) => {
+          await tx.query(`insert into ${table}_log values (1)`);
+          call = tx.query(`call ${table}_p()`);
+          await call;
+        }),
+      );
+      await sleep(1000);
+      await rival.query(`update ${table} set v = 2 where id = 1`);
+      const error = await rejected;
+      await rival.query("ROLLBACK");
+      rival.release();
+
+      // Neither the status nor the tracker tells this from a deadlock that rolled everything back.
+      expect([error.class, error.transactionState, error.retry]).toEqual(["deadlock", "unknown", "never"]);
+      // The DDL had committed what came before it.
+      expect((await other.query(`select id from ${table}_log`)).rows.length).toBe(1);
+      await other.query(`drop procedure ${table}_p`);
+      await other.query(`drop table ${table}, ${table}_ddl, ${table}_log`);
+      await pool.close();
+      await other.close();
+    }, 20_000);
   });
 }

@@ -31,7 +31,7 @@ for (const { name, engine, createPool, literal, at } of engines) {
   describe(`${name} login (ADR 063, ADR 065)`, () => {
     const verify = "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone, CONNECTION_ID()";
     const pinned = (sent: string[]) => sent.map((packet) => packet.slice(5)).filter((sql) => sql.startsWith("SET ") || sql === verify);
-    const flight = ["SET NAMES utf8mb4", "SET time_zone='+00:00'", verify];
+    const flight = ["SET NAMES utf8mb4", "SET time_zone='+00:00'", "SET SESSION session_track_transaction_info='STATE'", verify];
 
     test("connection.pins-verified: the pins are read back after the login and in the flight of a reset", async () => {
       const fault = faulty(tcpTransport());

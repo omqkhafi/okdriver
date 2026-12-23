@@ -233,12 +233,24 @@ class TransactionRun implements Queryable {
   open = true;
   /** Where the engine writes one at a time: settles when the last statement asked for is answered. */
   last: Promise<void> | undefined;
+  /** The session's count of replaced transactions when this one began. */
+  private began: number | undefined;
 
   constructor(
     private readonly engine: EngineDescriptor,
     private readonly session: Session,
     private readonly released: () => boolean,
   ) {}
+
+  /** BEGIN is answered. */
+  begun(): void {
+    this.began = this.session.restarts;
+  }
+
+  /** The server's status says that the transaction is over, or its tracker that this is another one. */
+  get over(): boolean {
+    return this.session.txStatus === "idle" || this.session.restarts !== this.began;
+  }
 
   query(sql: string, params: readonly Param[] = NONE, options?: QueryOptions): Promise<Result> {
     if (!this.open || this.released()) return Promise.reject(fail("handle-released"));
@@ -275,14 +287,14 @@ class TransactionRun implements Queryable {
 
   private send(sql: string, params: readonly Param[], options: QueryOptions | undefined, free?: () => void): Promise<Result> {
     // The server's status, also where the reply that changed it was not one of these statements.
-    if (this.ended === undefined && this.session.txStatus === "idle") this.ended = endedBy(this.engine, "", undefined);
+    if (this.ended === undefined && this.over) this.ended = endedBy(this.engine, "", undefined);
     if (this.ended !== undefined) {
       free?.();
       return Promise.reject(fail("transaction-ended", { transactionState: this.ended.transactionState, message: this.ended.message }));
     }
     return run(this.session, sql, params, options, (error) => {
       free?.();
-      if (this.ended !== undefined || this.session.txStatus !== "idle") return error;
+      if (this.ended !== undefined || !this.over) return error;
       const ended = (this.ended = endedBy(this.engine, sql, error as DriverError | undefined));
       return error === undefined ? error : ended;
     });
@@ -385,6 +397,10 @@ class Handle implements Connection {
       statements.open = false;
       if (statements.last !== undefined) await statements.last;
     };
+    // A transaction that the server opened in place of this one is rolled back, never committed.
+    const endReplacement = async (): Promise<void> => {
+      if (!this.released && this.session.txStatus === "in-transaction") await end(rollback).catch(() => {});
+    };
     let value: T;
     try {
       const begun = run(this.session, begin);
@@ -392,6 +408,7 @@ class Handle implements Connection {
       const captured = probe === undefined ? undefined : run(this.session, probe.capture, NONE, ARRAY);
       captured?.catch(() => {});
       await begun;
+      statements.begun();
       if (captured !== undefined) token = Object.freeze({ engine: this.pool.engine.id, id: String(((await captured).rows[0] as unknown[])[0]) });
       value = await work(tx);
     } catch (error) {
@@ -399,6 +416,7 @@ class Handle implements Connection {
       // What the server did to the transaction comes first: the caller's error alone would hide it.
       const { ended } = statements;
       if (ended !== undefined) {
+        await endReplacement();
         if (error !== ended) ended.cause = error;
         throw ended;
       }
@@ -408,9 +426,12 @@ class Handle implements Connection {
     }
     await drain();
     this.check();
-    if (statements.ended !== undefined) throw statements.ended;
     // No statement of the callback ended it and it is over: nothing can be committed.
-    if (this.session.txStatus === "idle") throw endedBy(this.pool.engine, "", undefined);
+    const over = statements.ended ?? (statements.over ? endedBy(this.pool.engine, "", undefined) : undefined);
+    if (over !== undefined) {
+      await endReplacement();
+      throw over;
+    }
     if (this.session.txStatus === "failed") {
       await end(rollback).catch(() => {});
       throw new DriverError({ class: "internal", phase: "commit", statementOutcome: "rejected-no-effects", transactionState: "rolled-back", retry: "caller-decides", redacted: false, message: "a statement failed inside the transaction; it was rolled back, not committed" });

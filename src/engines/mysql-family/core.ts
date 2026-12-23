@@ -23,12 +23,19 @@ export interface Profile {
   readonly collation: number;
 }
 
-const LONG_PASSWORD = 1, CONNECT_WITH_DB = 8, PROTOCOL_41 = 0x200, TRANSACTIONS = 0x2000, SECURE_CONNECTION = 0x8000, PLUGIN_AUTH = 0x80000, DEPRECATE_EOF = 0x1000000;
+const LONG_PASSWORD = 1, CONNECT_WITH_DB = 8, PROTOCOL_41 = 0x200, TRANSACTIONS = 0x2000, SECURE_CONNECTION = 0x8000, PLUGIN_AUTH = 0x80000, DEPRECATE_EOF = 0x1000000, SESSION_TRACK = 0x800000;
+/** Server status: session state information follows in this OK packet. */
+const STATE_CHANGED = 0x4000;
+/** The entry type of the transaction state among that information. */
+const TRACK_STATE = 5;
 const MAX_PACKET = 0xffffff;
 const NO_FIELDS: readonly Field[] = Object.freeze([]);
 const NO_ROWS: unknown[] = [];
 /** Run after the login and after a reset (ADR 063 decision 5). */
 const PINS = ["SET NAMES utf8mb4", "SET time_zone='+00:00'"] as const;
+/** Behind the pins where the server can track: the state of the transaction on every OK that changes it (ADR 067). */
+const TRACK = "SET SESSION session_track_transaction_info='STATE'";
+const TRACKED_PINS = [...PINS, TRACK] as const;
 /** Sent behind the pins: reads them back, and asks which connection the statement ran on. */
 const VERIFY = "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone, CONNECTION_ID()";
 const PINNED = [
@@ -63,7 +70,7 @@ const BY_TYPE: Record<number, Decoder> = { 1: number, 2: number, 3: number, 4: n
 /** String and blob column types: with the binary collation their value is bytes. */
 const STRINGS = new Set([15, 249, 250, 251, 252, 253, 254, 255]);
 
-type Step = "greeting" | "auth" | "pins" | "head" | "columns" | "rows" | "status";
+type Step = "greeting" | "auth" | "pins" | "track" | "head" | "columns" | "rows" | "status";
 
 export class MysqlFamilyCore implements WireCore {
   private step: Step = "greeting";
@@ -73,6 +80,12 @@ export class MysqlFamilyCore implements WireCore {
   private version = "";
   private tx: TxStatus = "unknown";
   private pin = 0;
+  /** The server advertised the capability and has not refused the variable. */
+  private tracking = false;
+  /** The flags the tracker last named for an open transaction, one bit for each; 0 outside one. */
+  private seen = 0;
+  /** How often the tracker showed that the open transaction was replaced by a new one. */
+  restarts = 0;
   private columns = 0;
   private column = 0;
   private fields: Field[] = [];
@@ -146,7 +159,7 @@ export class MysqlFamilyCore implements WireCore {
       this.expect("array");
       steps.push(this.command(0x02, this.credentials.database)); // COM_INIT_DB: the reset keeps the database
     }
-    for (const sql of PINS) steps.push(this.query(sql, [], "array"));
+    for (const sql of this.tracking ? TRACKED_PINS : PINS) steps.push(this.query(sql, [], "array"));
     this.expect("verify");
     steps.push(this.command(0x03, VERIFY));
     return steps;
@@ -201,8 +214,13 @@ export class MysqlFamilyCore implements WireCore {
         return this.auth(b, s, e, sequence);
       case "pins":
         if (b[s] === 0xff) return this.sink.failure(this.serverError(b, s, e), "unknown", true);
-        this.status(b, s);
+        this.status(b, s, e);
         return this.nextPin();
+      case "track":
+        // A server or a proxy that refuses it leaves the status flags: detection is as without it.
+        if (b[s] === 0xff) this.tracking = false;
+        else this.status(b, s, e);
+        return this.ask();
       case "head":
         return this.head(b, s, e);
       case "columns":
@@ -210,7 +228,7 @@ export class MysqlFamilyCore implements WireCore {
       case "rows":
         return this.row(b, s, e);
       case "status":
-        return this.asked(b, s);
+        return this.asked(b, s, e);
     }
   }
 
@@ -220,10 +238,12 @@ export class MysqlFamilyCore implements WireCore {
     const z = b.indexOf(0, s + 1);
     this.version = b.toString("latin1", s + 1, z);
     this.threadId = ((b[z + 1] as number) | ((b[z + 2] as number) << 8) | ((b[z + 3] as number) << 16) | ((b[z + 4] as number) << 24)) >>> 0;
+    // The capability flags: the low half behind the first challenge, the high half behind the status.
+    this.tracking = z + 21 <= e && (u16(b, z + 19) & (SESSION_TRACK >>> 16)) !== 0;
     const { user, database } = this.credentials;
     const password = this.credentials.password();
     if (password !== undefined && password !== "") return this.sink.failure({ kind: "unsupported-auth" } satisfies Unsupported, "unknown", true);
-    const flags = LONG_PASSWORD | PROTOCOL_41 | TRANSACTIONS | SECURE_CONNECTION | PLUGIN_AUTH | DEPRECATE_EOF | (database === undefined ? 0 : CONNECT_WITH_DB);
+    const flags = LONG_PASSWORD | PROTOCOL_41 | TRANSACTIONS | SECURE_CONNECTION | PLUGIN_AUTH | DEPRECATE_EOF | (database === undefined ? 0 : CONNECT_WITH_DB) | (this.tracking ? SESSION_TRACK : 0);
     const plugin = "mysql_native_password";
     const names = this.bytes.byteLength(user) + 1 + (database === undefined ? 0 : this.bytes.byteLength(database) + 1);
     const out = this.packet(sequence + 1, 32 + names + 1 + plugin.length + 1);
@@ -243,7 +263,7 @@ export class MysqlFamilyCore implements WireCore {
   private auth(b: Bytes, s: number, e: number, sequence: number): void {
     const kind = b[s] as number;
     if (kind === 0x00) {
-      this.status(b, s);
+      this.status(b, s, e);
       this.step = "pins";
       return this.nextPin();
     }
@@ -257,6 +277,12 @@ export class MysqlFamilyCore implements WireCore {
   private nextPin(): void {
     const sql = PINS[this.pin++];
     if (sql !== undefined) return this.sink.reply(this.command(0x03, sql));
+    if (!this.tracking) return this.ask();
+    this.step = "track";
+    this.sink.reply(this.command(0x03, TRACK));
+  }
+
+  private ask(): void {
     this.step = "head";
     this.expect("verify");
     this.sink.reply(this.command(0x03, VERIFY));
@@ -275,17 +301,46 @@ export class MysqlFamilyCore implements WireCore {
   }
 
   /** The status flags of an OK packet: affected rows, last insert id, then the flags. */
-  private status(b: Uint8Array, s: number): number {
+  private status(b: Uint8Array, s: number, e: number): number {
     const affected = lenenc(b, s + 1);
     lenenc(b, at);
     const flags = u16(b, at);
     this.tx = flags & 1 ? "in-transaction" : "idle";
+    // Behind the flags: the warning count, then the message and the state changes.
+    if (this.tracking && flags & STATE_CHANGED) this.track(b, at + 4, e);
     return affected;
+  }
+
+  /**
+   * The transaction state is eight characters: `T` or `I` for an open one, then what it has done so
+   * far. That is only added to while the transaction lasts, so a flag that went away with a transaction
+   * still open means a new one. The server sends the state only when it differs from the last one sent:
+   * a new transaction with the same flags is not seen (ADR 067).
+   */
+  private track(b: Uint8Array, o: number, e: number): void {
+    const message = lenenc(b, o);
+    o = at + message;
+    if (o >= e) return;
+    const total = lenenc(b, o);
+    o = at;
+    for (const end = o + total; o < end; ) {
+      const type = b[o];
+      const length = lenenc(b, o + 1);
+      o = at + length;
+      if (type !== TRACK_STATE) continue;
+      // The entry holds one string, whose length is one byte.
+      const state = at + 1;
+      let flags = 0;
+      for (let i = 0; i < 8; i++) if (b[state + i] !== 0x5f) flags |= 1 << i;
+      const open = (flags & 1) !== 0;
+      if (open && (this.seen & ~flags) !== 0) this.restarts++;
+      this.seen = open ? flags : 0;
+    }
   }
 
   private head(b: Bytes, s: number, e: number): void {
     const kind = b[s] as number;
-    if (kind === 0x00) return this.answer(NO_FIELDS, NO_ROWS.slice(), this.status(b, s));
+    if (kind === 0x00) return this.answer(NO_FIELDS, NO_ROWS.slice(), this.status(b, s, e));
     if (kind === 0xff) return this.refused(this.serverError(b, s, e));
     this.columns = lenenc(b, s);
     this.column = 0;
@@ -330,7 +385,7 @@ export class MysqlFamilyCore implements WireCore {
   private row(b: Bytes, s: number, e: number): void {
     const kind = b[s] as number;
     if (kind === 0xfe && e - s < MAX_PACKET) {
-      this.status(b, s);
+      this.status(b, s, e);
       return this.decodeError === undefined ? this.answer(this.cached, this.#rows ?? [], null) : this.failed(this.decodeError);
     }
     if (kind === 0xff) return this.refused(this.serverError(b, s, e));
@@ -391,8 +446,8 @@ export class MysqlFamilyCore implements WireCore {
     this.sink.reply(this.command(0x0e));
   }
 
-  private asked(b: Bytes, s: number): void {
-    if (b[s] === 0x00) this.status(b, s);
+  private asked(b: Bytes, s: number, e: number): void {
+    if (b[s] === 0x00) this.status(b, s, e);
     else this.tx = "unknown";
     const refusal = this.#refusal;
     this.#refusal = undefined;

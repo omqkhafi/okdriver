@@ -38,3 +38,26 @@ The allocation gate was run again: added bytes 228, -114, 252 and -646 in the or
 | Node 24.24.0 | 64 / 8 | 1738 | 1119 | -619 |
 
 The first run of this change failed the Node 1 / 1 cell (276 B added). Reverting `coordinator.ts` alone brought it to the base figure; keeping `admit` and `release` small and moving the queue's work into methods of their own gave 252 B. That the cause is V8's inlining is an inference, not measured. The margin left is 4 B (8 B at the base).
+
+## The session tracker (ADR 067 decisions 16 to 19)
+
+Base: `origin/main` at `7f52c26`. Run date 2026-12-23 (UTC). Bun 1.5.0; MySQL 8.4.13 (`--mysql-native-password=ON`, port 33060) and MariaDB 11.4.14 (port 33070) in Docker on loopback, empty root password, database `okd`.
+
+`tracker/states.ts`, then `tracker/calls.ts`, with `bun` from their folder. They read the wire themselves.
+
+| Asked | MySQL 8.4.13 and MariaDB 11.4.14 sent |
+| --- | --- |
+| `START TRANSACTION`, then an insert | `T_______`, then `T___W___` |
+| `BEGIN` or `START TRANSACTION` after the insert | `T_______`, flag `SERVER_STATUS_IN_TRANS` still set |
+| `START TRANSACTION` with nothing done | nothing |
+| `COMMIT AND CHAIN`, `ROLLBACK AND CHAIN` | `T_______` |
+| `COMMIT`, `ROLLBACK`, DDL | `________` |
+| `ROLLBACK TO SAVEPOINT`, a failed statement | nothing |
+| `CALL` that starts a transaction and writes, after a write | nothing |
+| `CALL` that runs DDL, rolls back or does neither, then deadlocks | ERR 1213, then `________` |
+
+The last row is why a `CALL` that meets a deadlock reads `unknown`: nothing on the wire says whether it committed first (EV-0155, EV-0158). MariaDB sends the `________` of a deadlock with the next statement rather than with the ping behind the error.
+
+### Allocation gate
+
+`tracker/alloc.json` is the second of two runs with the change, `tracker/alloc-base.json` one run at the base in the same session. Added bytes, change (base): Bun 1/1 228 (228), Bun 64/8 -114 (-114), Node 1/1 253 (253), Node 64/8 -636 (-614). The margin left on Node 1/1 is 3 B. The gate measures PostgreSQL only; the MySQL path has no allocation gate, and the tracker is parsed from the packet without a string or an object.

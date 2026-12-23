@@ -42,6 +42,11 @@ export interface WireSink {
 
 /** Sans-IO. Each encoder returns one buffer of exact size that the session writes as it is (rule 1). */
 export interface WireCore {
+  /**
+   * How often the server showed that an open transaction was replaced by another (ADR 067). Absent where
+   * the protocol cannot show it.
+   */
+  readonly restarts?: number;
   /** The first bytes of the login, or null where the server speaks first. */
   start(): Bytes | null;
   query(sql: string, params: readonly Param[], mode: RowMode): Bytes;

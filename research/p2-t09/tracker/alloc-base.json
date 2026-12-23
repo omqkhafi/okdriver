@@ -1,0 +1,106 @@
+{
+  "rulesSha256": "854bb5ce1f15bf2e6a1a26cc377f2e2e687732b5df3b833b2d9b3cbf10445a12",
+  "marginBytes": 256,
+  "cells": [
+    {
+      "runtime": "bun 1.5.0",
+      "callers": 1,
+      "connections": 1,
+      "direct": 769,
+      "full": 997,
+      "added": 228,
+      "pass": true,
+      "windows": {
+        "direct": [
+          768,
+          768,
+          769,
+          769,
+          769
+        ],
+        "full": [
+          996,
+          997,
+          997,
+          997,
+          998
+        ]
+      }
+    },
+    {
+      "runtime": "bun 1.5.0",
+      "callers": 64,
+      "connections": 8,
+      "direct": 1112,
+      "full": 998,
+      "added": -114,
+      "pass": true,
+      "windows": {
+        "direct": [
+          1111,
+          1112,
+          1112,
+          1112,
+          1113
+        ],
+        "full": [
+          996,
+          997,
+          998,
+          998,
+          999
+        ]
+      }
+    },
+    {
+      "runtime": "node 24.24.0",
+      "callers": 1,
+      "connections": 1,
+      "direct": 866,
+      "full": 1119,
+      "added": 253,
+      "pass": true,
+      "windows": {
+        "direct": [
+          865,
+          866,
+          866,
+          866,
+          866
+        ],
+        "full": [
+          1118,
+          1118,
+          1119,
+          1147,
+          1147
+        ]
+      }
+    },
+    {
+      "runtime": "node 24.24.0",
+      "callers": 64,
+      "connections": 8,
+      "direct": 1739,
+      "full": 1125,
+      "added": -614,
+      "pass": true,
+      "windows": {
+        "direct": [
+          1737,
+          1737,
+          1739,
+          1740,
+          1742
+        ],
+        "full": [
+          1114,
+          1117,
+          1125,
+          1126,
+          1135
+        ]
+      }
+    }
+  ]
+}

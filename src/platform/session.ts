@@ -24,6 +24,8 @@ export interface Request {
 export interface Session {
   readonly state: ConnectionState;
   readonly txStatus: TxStatus;
+  /** `WireCore.restarts`. */
+  readonly restarts?: number | undefined;
   readonly serverInfo: ServerInfo;
   readonly capabilities: CapabilitySet;
   /** Raised by each release. A handle keeps the number it was given (ADR 064). */
