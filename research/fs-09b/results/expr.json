@@ -1,0 +1,106 @@
+{
+ "my84": {
+  "INT column": {
+   "text": "unchanged",
+   "binary": "fixed-width integer"
+  },
+  "DECIMAL column": {
+   "text": "unchanged",
+   "binary": "unchanged"
+  },
+  "COUNT(*)": {
+   "text": "unchanged",
+   "binary": "fixed-width integer"
+  },
+  "INT + 1": {
+   "text": "unchanged",
+   "binary": "fixed-width integer"
+  },
+  "CAST to DECIMAL": {
+   "text": "utf16",
+   "binary": "utf16"
+  },
+  "DECIMAL / 7": {
+   "text": "utf16",
+   "binary": "utf16"
+  }
+ },
+ "my97": {
+  "INT column": {
+   "text": "unchanged",
+   "binary": "fixed-width integer"
+  },
+  "DECIMAL column": {
+   "text": "unchanged",
+   "binary": "unchanged"
+  },
+  "COUNT(*)": {
+   "text": "unchanged",
+   "binary": "fixed-width integer"
+  },
+  "INT + 1": {
+   "text": "unchanged",
+   "binary": "fixed-width integer"
+  },
+  "CAST to DECIMAL": {
+   "text": "utf16",
+   "binary": "utf16"
+  },
+  "DECIMAL / 7": {
+   "text": "utf16",
+   "binary": "utf16"
+  }
+ },
+ "ma114": {
+  "INT column": {
+   "text": "utf16",
+   "binary": "fixed-width integer"
+  },
+  "DECIMAL column": {
+   "text": "utf16",
+   "binary": "utf16"
+  },
+  "COUNT(*)": {
+   "text": "unchanged",
+   "binary": "fixed-width integer"
+  },
+  "INT + 1": {
+   "text": "utf16",
+   "binary": "fixed-width integer"
+  },
+  "CAST to DECIMAL": {
+   "text": "utf16",
+   "binary": "utf16"
+  },
+  "DECIMAL / 7": {
+   "text": "utf16",
+   "binary": "utf16"
+  }
+ },
+ "ma131": {
+  "INT column": {
+   "text": "utf16",
+   "binary": "fixed-width integer"
+  },
+  "DECIMAL column": {
+   "text": "utf16",
+   "binary": "utf16"
+  },
+  "COUNT(*)": {
+   "text": "unchanged",
+   "binary": "fixed-width integer"
+  },
+  "INT + 1": {
+   "text": "utf16",
+   "binary": "fixed-width integer"
+  },
+  "CAST to DECIMAL": {
+   "text": "utf16",
+   "binary": "utf16"
+  },
+  "DECIMAL / 7": {
+   "text": "utf16",
+   "binary": "utf16"
+  }
+ }
+}

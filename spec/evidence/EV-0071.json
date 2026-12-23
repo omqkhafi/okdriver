@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0071",
+  "claim": "TIMESTAMP values are sent as wall time in the session time_zone in both the text and the binary protocol, and two instants in the repeated hour of America/New_York arrive as identical bytes.",
+  "subject": "MySQL and MariaDB TIMESTAMP results",
+  "observed": {
+    "version": "MySQL 8.4.13, 9.7.4; MariaDB 11.4.14, 13.1.2",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-09b, research/fs-09b",
+    "repo_path": "research/fs-09b/README.md"
+  },
+  "how_checked": "research/fs-09b/scripts/dst.ts and run.ts; research/fs-09b/results/dst.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MySQL and MariaDB"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0070",
+  "claim": "The MySQL and MariaDB text protocol returns FLOAT values with 6 significant digits, so some stored values arrive changed, while the binary protocol returns the stored 4 bytes.",
+  "subject": "MySQL and MariaDB result protocols",
+  "observed": {
+    "version": "MySQL 8.4.13, 9.7.4; MariaDB 11.4.14, 13.1.2",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-09b, research/fs-09b",
+    "repo_path": "research/fs-09b/README.md"
+  },
+  "how_checked": "Strict decoders against the IEEE value of the inserted literal, under 18 session-setting profiles; research/fs-09b/results/tables.md.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MySQL and MariaDB"
+  }
+}
