@@ -77,4 +77,4 @@ for (const runtime of runtimes) {
   }
 }
 const sha = createHash("sha256").update(readFileSync(join(import.meta.dirname, "rules-3.json"))).digest("hex");
-writeFileSync(join(import.meta.dirname, `results-3-${only === "" ? engine : only}${allocOnly ? "-alloc" : ""}.json`), `${JSON.stringify({ rulesSha256: sha, cells }, null, 2)}\n`);
+writeFileSync(join(import.meta.dirname, `results-3-${only === "" ? engine : only.replace(/-$/, "")}${allocOnly ? "-alloc" : ""}.json`), `${JSON.stringify({ rulesSha256: sha, cells }, null, 2)}\n`);

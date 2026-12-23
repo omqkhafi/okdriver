@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0205",
+  "claim": "The PostgreSQL differences under rules-2.json and rules-3.json are states of the JIT and not a cost per message: with an allocation window of four times the messages, the median bytes per message of hand-written and generated are within 0.02 B on Node mixed-16k and data-16k and within 0.05 B on Bun mixed-small. The generated MySQL-family reader on Bun mysql-mixed-small stays about 4.6 B over at every window size.",
+  "subject": "Allocation of the generated readers",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, one 4 vCPU VM",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03b",
+    "repo_path": "tools/gen-protocol/bench/diagnostics.json"
+  },
+  "how_checked": "tools/gen-protocol/bench/diagnose.ts: five cells, with and without a retained core, at one and four times the window, pinned to one CPU. Run after the recorded runs; it enters no verdict.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

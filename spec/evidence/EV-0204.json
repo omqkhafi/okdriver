@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0204",
+  "claim": "Under rules-3.json the planted allocation is caught in all eight PostgreSQL cells, and the generated reader is over the limit in two: Bun mixed-small (379.94 against 379.29 B) and Node data-16k (425.02 against 423.85 B).",
+  "subject": "Allocation of the generated PostgreSQL reader",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, one 4 vCPU VM",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03b",
+    "repo_path": "tools/gen-protocol/bench/results-3-postgres-alloc.json"
+  },
+  "how_checked": "tools/gen-protocol/bench/run.ts with the alloc argument, under rules-3.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

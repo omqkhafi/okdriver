@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0203",
+  "claim": "Under rules-2.json the generated PostgreSQL reader allocates more than the hand-written core plus 0.5 B per message in one of eight cells, Node mixed-16k, before the COPY change of #78 (88.55 against 86.78 B) and after it (89.61 against 86.79 B).",
+  "subject": "Allocation of the generated PostgreSQL reader",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, one 4 vCPU VM",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03b",
+    "repo_path": "tools/gen-protocol/bench/results-2-postgres.json"
+  },
+  "how_checked": "tools/gen-protocol/bench/run.ts under rules-2.json, once before the merge of #78 (results-2-postgres-before-78.json) and once after.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

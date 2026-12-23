@@ -130,11 +130,13 @@ if (what === "time") {
   // JIT output is not what a message costs.
   const heap = (): number => (node ? v8.getHeapSpaceStatistics().reduce((sum, s) => sum + (/code|trusted|read_only/.test(s.space_name) ? 0 : s.space_used_size), 0) : process.memoryUsage().heapUsed);
   for (let i = 0; i < warmupCores; i++) feed(build(side!, 1));
-  const retained = build(side!, 1);
+  // The two variables are for diagnose.ts; a recorded run sets neither.
+  const retained = process.env.NO_RETAIN ? [] : build(side!, 1);
   feed(retained);
+  const scale = Number(process.env.WINDOW_SCALE ?? 1);
   const windows: number[] = [];
   for (let w = 0; w < count; w++) {
-    const cores = build(side!, Math.ceil(messagesPerWindow / messages));
+    const cores = build(side!, Math.ceil((messagesPerWindow * scale) / messages));
     (globalThis as { gc?: () => void }).gc?.();
     const collections = node ? new v8.GCProfiler() : undefined;
     collections?.start();

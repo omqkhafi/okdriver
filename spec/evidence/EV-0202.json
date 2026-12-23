@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0202",
+  "claim": "The MySQL-family reader generated from spec/protocol/mysql-family.json, with the hand-written core's semantics on top, tells its sink the same events and sends the same bytes as the hand-written core on streams recorded from MySQL 8.4.13 and MariaDB 11.4.14 and on synthetic streams, in every chunking tried and at every split in two of the mixed, splits, no-database and synthetic streams.",
+  "subject": "Generated MySQL-family reader",
+  "observed": {
+    "version": "Bun 1.5.0; MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03b",
+    "repo_path": "tools/gen-protocol/equal-mysql.test.ts"
+  },
+  "how_checked": "bun test tools/gen-protocol: whole, 16 KB, 1 to 127 byte and 1 byte chunks of every recording; every two-way split except of the two data streams; planted faults are caught; the client packets are read back by the generated frontend readers.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

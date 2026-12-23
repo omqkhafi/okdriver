@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0207",
+  "claim": "Report only: the generated PostgreSQL reader's median wall-time ratio to the hand-written core is 1.01 to 1.08 over eight cells. The A/A interval is at most 0.10 wide in six of them; in the Node mixed cells it is wider, and every Node A/A median is below 1.",
+  "subject": "Timing of the generated PostgreSQL reader",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, one 4 vCPU VM",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03b",
+    "repo_path": "tools/gen-protocol/bench/results-2-postgres.json"
+  },
+  "how_checked": "tools/gen-protocol/bench/run.ts under rules-2.json, whose timing rules rules-3.json keeps: 96 alternating pairs per cell over 8 processes on one CPU, bootstrap intervals.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

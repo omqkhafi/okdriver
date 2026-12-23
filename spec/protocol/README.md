@@ -5,7 +5,7 @@ The wire messages of a protocol family as data (ADR 070). `message-table.schema.
 | File | Covers | Generated |
 | --- | --- | --- |
 | `postgres.json` | The messages that `src/engines/postgres/core.ts` sends and handles, protocol 3.0, with the 3.2 cancel key. | Yes, both directions. |
-| `mysql-family.json` | The packets that `src/engines/mysql-family/core.ts` sends and handles, with the MariaDB forks of the handshake. | Not yet: the table is not proven against the core. |
+| `mysql-family.json` | The packets that `src/engines/mysql-family/core.ts` sends and handles, with the MariaDB forks of the handshake. | Yes: the server's packets, and the client's for both engines. |
 
 ## A table
 
