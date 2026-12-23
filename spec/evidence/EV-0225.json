@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0225",
+  "claim": "The Node mixed-stream excess under rules-4.json is not a stable cost per message: with one core in a process the four cells differ by at most 0.8 B, and with both in one process the same cell reads 8.5 B over in one process and equal in another. Its cause is not found.",
+  "subject": "The Node mixed cells of the MySQL family",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, one 4 vCPU VM",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03c",
+    "repo_path": "tools/gen-protocol/bench/diagnostics-4.txt"
+  },
+  "how_checked": "tools/gen-protocol/bench/diagnose-4.ts: bench.ts (100,000-message windows, one core) against alloc-4.ts (400,000, both cores), also with the subarray view of the column copy replaced, which lowers both sides by about 31 B and does not remove the difference. Run after the recorded runs; it enters no verdict.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

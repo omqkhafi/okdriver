@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0226",
+  "claim": "With the changed binary decoder the MySQL-family contract, failure and transaction-end suites pass against MySQL 8.4.13 and MariaDB 11.4.14: 82 pass, 1 skipped, 0 fail, and the equality tests of the generated reader pass on every recording and split.",
+  "subject": "The MySQL-family core after P2-T03c",
+  "observed": {
+    "version": "MySQL 8.4.13, MariaDB 11.4.14, Bun 1.5.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03c",
+    "repo_path": "tests/contract/mysql.test.ts"
+  },
+  "how_checked": "bun test of tests/contract/mysql.test.ts, failures.test.ts and transaction-ended.test.ts against both servers in Docker, and bun test tools/gen-protocol.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
