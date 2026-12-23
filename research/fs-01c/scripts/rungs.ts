@@ -22,7 +22,7 @@ export interface Runner {
   query(i: number): Promise<unknown>;
   close(): Promise<void>;
 }
-export type Rung = Variant | "a2-wirecore" | "a3-transport" | "a4-coord-pool" | "a5-full" | "1-direct" | "2-wirecore" | "3-transport" | "4-coord-pool" | "5-full";
+export type Rung = Variant | "a4-wrapped" | "a2-wirecore" | "a3-transport" | "a4-coord-pool" | "a5-full" | "1-direct" | "2-wirecore" | "3-transport" | "4-coord-pool" | "5-full";
 export const RUNGS: Rung[] = ["1-direct", "2-wirecore", "3-transport", "4-coord-pool", "5-full"];
 const BASE = 2n ** 53n;
 const SQL = "SELECT $1::int8";
@@ -213,6 +213,10 @@ export async function open(rung: Rung, port: number, conns: number): Promise<Run
       return pooled(await Promise.all(Array.from({ length: conns }, () => AfterConn.open(port, true))));
     case "a4-coord-pool":
       return admitted(port, conns);
+    case "a4-wrapped": { // diagnosis only: a4 behind the same async function a5's runner has
+      const r = admitted(port, conns);
+      return { async query(i) { return await r.query(i); }, close: () => r.close() };
+    }
     case "a5-full": {
       const o = openAfter(afterPackage, { endpoint: { host: "127.0.0.1", port }, user: "postgres", database: "fs01" }, { limit: conns, poolMax: conns });
       return {

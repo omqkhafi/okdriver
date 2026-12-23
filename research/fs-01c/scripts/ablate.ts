@@ -3,14 +3,16 @@
 //   x-encode   FS-01 PgCore.encode into a new ByteWriter, then take(); direct receive
 //   x-decode   direct encode; FS-01 PgCore.receive
 //   x-writer   direct encode, then only copied through a new Uint8Array (two ArrayBuffers a query)
+//   x-after-encode, x-after-decode   the same split of the redesigned PgCore (src/after)
 import net from "node:net";
 import { PgCore } from "../src/before/engines/postgres/index.ts";
 import { ByteWriter } from "../src/before/platform/index.ts";
+import { newPgCore as newAfterCore } from "../src/after/engines/postgres/index.ts";
 import { directQueryBytes, directStartup } from "./direct-pg.ts";
 
 const SQL = "SELECT $1::int8";
 const dec = new TextDecoder();
-export type Variant = "x-encode" | "x-decode" | "x-writer";
+export type Variant = "x-encode" | "x-decode" | "x-writer" | "x-after-encode" | "x-after-decode";
 
 export async function openAblation(variant: Variant, port: number): Promise<{ query(i: number): Promise<bigint>; close(): Promise<void> }> {
   const core = new PgCore(); // parses login for every variant, so the state machine is in step
@@ -35,8 +37,18 @@ export async function openAblation(variant: Variant, port: number): Promise<{ qu
     }
     carry = off < b.length ? b.subarray(off) : null;
   };
+  const after = newAfterCore({
+    ready: () => ready?.(),
+    result: (_c, rows) => done?.(rows[0]![0] as bigint),
+    failure: (e) => { throw e; },
+  });
   let useCore = true;
   sock.on("data", (b: Buffer) => {
+    if (variant === "x-after-encode" || variant === "x-after-decode") {
+      // Login goes through the redesigned core, so its state machine is past startup.
+      if (!useCore && variant === "x-after-encode") return direct(b);
+      return after.receive(b);
+    }
     if (!useCore) return direct(b);
     for (const ev of core.receive(b, b.length)) {
       if (ev.kind === "ready") ready?.();
@@ -46,12 +58,14 @@ export async function openAblation(variant: Variant, port: number): Promise<{ qu
   const logged = new Promise<void>((r) => (ready = r));
   sock.write(directStartup("postgres", "fs01"));
   await logged;
-  useCore = variant === "x-decode";
+  useCore = variant === "x-decode" || variant === "x-after-decode";
   return {
     query(i) {
       const v = String(2n ** 53n + BigInt(i));
       let bytes: Uint8Array;
-      if (variant === "x-encode") {
+      if (variant === "x-after-encode") {
+        bytes = after.query(SQL, [2n ** 53n + BigInt(i)]);
+      } else if (variant === "x-encode") {
         const w = new ByteWriter(128);
         core.encode({ kind: "query", id: id++, sql: SQL, params: [{ tag: 0, data: v }] }, w);
         bytes = w.take();

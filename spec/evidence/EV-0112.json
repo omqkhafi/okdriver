@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0112",
+  "claim": "After the redesign, the WireCore step and the session and client step of the FS-01 ladder are still measurably over 1.05 at 64 callers over 8 connections (Bun CPU 1.067 and 1.093).",
+  "subject": "FS-01 provisional contracts on the PostgreSQL hot path",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, PostgreSQL 19.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-01c, research/fs-01c",
+    "repo_path": "research/fs-01c/README.md"
+  },
+  "how_checked": "128 interleaved pairs per cell under research/fs-01c/rules.json, direct-against-direct held; research/fs-01c/results/summary.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
