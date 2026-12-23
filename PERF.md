@@ -5,7 +5,7 @@ Measure selectively, optimize deliberately, keep code simple. Readability is a r
 ## Block and report
 
 - **Contracts block a merge:** correctness, the ADR 056 type budget, package validity, size caps.
-- **Timing never blocks.** Timing and the tracked numbers below go to the GitHub job summary of the `perf-report` job in `ci.yml`. The job never fails on a number, has `contents: read` only, and writes no PR comment. A session puts the important performance numbers in the PR body.
+- **PS-STD-01. Timing never blocks.** Timing results are report-only. Timing and the tracked numbers below go to the GitHub job summary of the `perf-report` job in `ci.yml`. The job never fails on a number, has `contents: read` only, and writes no PR comment. A session puts the important performance numbers in the PR body.
 
 ## Skills
 

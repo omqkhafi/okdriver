@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0091",
+  "claim": "The FS-01b paired-ratio method is inconclusive under its frozen rule on the whole ladder: on Node 24.24.0 one direct-against-direct cell has a CI width of 0.113, and every contract cell with 64 callers over 8 connections has a width above 0.10 on both runtimes.",
+  "subject": "FS-01 provisional contracts on the PostgreSQL hot path",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, PostgreSQL 19.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-01b, research/fs-01b",
+    "repo_path": "research/fs-01b/README.md"
+  },
+  "how_checked": "research/fs-01b/scripts/summarize.ts over research/fs-01b/results/raw-bun.jsonl and raw-node.jsonl.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
