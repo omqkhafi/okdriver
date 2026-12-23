@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0061",
+  "claim": "An HTTP request to libSQL server that was aborted during a long insert left no row in 15 of 15 trials, while the same insert abandoned on a WebSocket stream was applied in 15 of 15.",
+  "subject": "libSQL server (sqld) over Hrana",
+  "observed": {
+    "version": "sqld 0.24.33",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-23, research/fs-23",
+    "repo_path": "research/fs-23/README.md"
+  },
+  "how_checked": "scripts/faults.ts, aborts after 20, 100 and 300 ms, rows counted 6 s later; research/fs-23/results/faults.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "libSQL server"
+  }
+}

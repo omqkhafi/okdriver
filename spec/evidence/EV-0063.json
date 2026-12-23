@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0063",
+  "claim": "@tursodatabase/database 0.8.4 reports a constraint or syntax error with the code GenericFailure and no SQLite code, and its batch() is atomic only when a transaction mode is given.",
+  "subject": "Turso Database JavaScript binding",
+  "observed": {
+    "version": "0.8.4",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-23, research/fs-23",
+    "repo_path": "research/fs-23/README.md"
+  },
+  "how_checked": "Errors and a failing batch with no mode probed on Bun 1.5.0 and Node 22.24.0; the class mapping is the shim in research/fs-23/shims.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "Turso Database"
+  }
+}

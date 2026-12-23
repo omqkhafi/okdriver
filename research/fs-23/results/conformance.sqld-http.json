@@ -1,0 +1,225 @@
+{
+ "target": "sqld-http",
+ "runtime": "Bun 1.5.0; sqld sqld 0.24.33 (ebdb7b6d 2026-12-16)",
+ "capabilities": {
+  "interactiveTransactions": true,
+  "atomicBatch": true,
+  "cancel": "none",
+  "abortReleasesCaller": true,
+  "int64": "exact"
+ },
+ "version": "3.47.0",
+ "checks": [
+  {
+   "name": "open",
+   "verdict": "pass",
+   "observed": {
+    "version": "3.47.0",
+    "capabilities": {
+     "interactiveTransactions": true,
+     "atomicBatch": true,
+     "cancel": "none",
+     "abortReleasesCaller": true,
+     "int64": "exact"
+    }
+   }
+  },
+  {
+   "name": "query",
+   "verdict": "pass",
+   "observed": {
+    "names": "a,a,b",
+    "rows": [
+     [
+      "1n",
+      "2n",
+      "x"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "values",
+   "verdict": "pass",
+   "observed": {
+    "basic": true,
+    "reportedTypes": [
+     "BIGINT",
+     "REAL",
+     "TEXT",
+     "BLOB",
+     null
+    ],
+    "big": {
+     "resolved": {
+      "columns": [
+       {
+        "name": "n",
+        "reportedType": "BIGINT"
+       }
+      ],
+      "rows": [
+       [
+        "9007199254740993n"
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "bigint-parameter",
+   "verdict": "pass",
+   "observed": {
+    "stored": "9007199254740993"
+   }
+  },
+  {
+   "name": "integer-parameter-type",
+   "verdict": "pass",
+   "observed": {
+    "numberBoundAs": "integer"
+   }
+  },
+  {
+   "name": "effects",
+   "verdict": "pass",
+   "observed": {
+    "first": {
+     "affectedRows": 1,
+     "lastInsertId": "1n"
+    },
+    "second": {
+     "affectedRows": 1,
+     "lastInsertId": "2n"
+    },
+    "all": {
+     "affectedRows": 2,
+     "lastInsertId": null
+    },
+    "none": {
+     "affectedRows": 0,
+     "lastInsertId": null
+    },
+    "ddl": {
+     "affectedRows": 0,
+     "lastInsertId": null
+    }
+   }
+  },
+  {
+   "name": "batch-atomic",
+   "verdict": "pass",
+   "observed": {
+    "ok": [
+     {
+      "affectedRows": 1,
+      "lastInsertId": "1n"
+     },
+     {
+      "affectedRows": 1,
+      "lastInsertId": "2n"
+     }
+    ],
+    "bad": {
+     "class": "constraint",
+     "outcome": "rejected",
+     "code": "SQLITE_CONSTRAINT",
+     "batchIndex": 1,
+     "message": "SQLite error: UNIQUE constraint failed: t.a"
+    },
+    "after": [
+     "1n",
+     "2n"
+    ]
+   }
+  },
+  {
+   "name": "batch-error-index",
+   "verdict": "pass",
+   "observed": {
+    "class": "constraint",
+    "outcome": "rejected",
+    "code": "SQLITE_CONSTRAINT",
+    "batchIndex": 1,
+    "message": "SQLite error: UNIQUE constraint failed: t.a"
+   }
+  },
+  {
+   "name": "errors",
+   "verdict": "pass",
+   "observed": {
+    "unique": {
+     "class": "constraint",
+     "outcome": "rejected",
+     "code": "SQLITE_CONSTRAINT",
+     "batchIndex": null,
+     "message": "SQLite error: UNIQUE constraint failed: t.a"
+    },
+    "syntax": {
+     "class": "syntax",
+     "outcome": "rejected",
+     "code": "SQL_PARSE_ERROR",
+     "batchIndex": null,
+     "message": "SQL string could not be parsed: syntax error around L1:6: `SELEC`"
+    }
+   }
+  },
+  {
+   "name": "interactive-transaction",
+   "verdict": "pass",
+   "observed": {
+    "inside": "1n",
+    "outside": "0n",
+    "after": [
+     "1n"
+    ],
+    "afterCommit": {
+     "class": "connection",
+     "outcome": "not-sent",
+     "code": null,
+     "batchIndex": null,
+     "message": "the transaction has ended"
+    }
+   }
+  },
+  {
+   "name": "abort-before-send",
+   "verdict": "pass",
+   "observed": {
+    "class": "cancelled",
+    "outcome": "not-sent",
+    "code": null,
+    "batchIndex": null,
+    "message": "aborted before send"
+   }
+  },
+  {
+   "name": "abort-in-flight",
+   "verdict": "pass",
+   "observed": {
+    "released": true,
+    "settledMs": 21,
+    "rowsAfterWait": 0,
+    "result": {
+     "class": "cancelled",
+     "outcome": "unknown",
+     "code": null,
+     "batchIndex": null,
+     "message": "aborted while in flight"
+    }
+   }
+  },
+  {
+   "name": "close",
+   "verdict": "pass",
+   "observed": {
+    "class": "connection",
+    "outcome": "not-sent",
+    "code": null,
+    "batchIndex": null,
+    "message": "the core is closed"
+   }
+  }
+ ]
+}

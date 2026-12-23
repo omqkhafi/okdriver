@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0060",
+  "claim": "The D1 Workers binding and Durable Objects SQLite return an integer above 2^53-1 as a rounded JavaScript number or refuse it as a parameter, and neither offers a lossless integer mode.",
+  "subject": "D1 Workers binding and Durable Objects SQLite on local workerd",
+  "observed": {
+    "version": "workerd 1.20261217.1, miniflare 5.20261217.1",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-23, research/fs-23",
+    "repo_path": "research/fs-23/README.md"
+  },
+  "how_checked": "D1 read and bind probed in miniflare, Durable Objects in FS-08 and again here; research/fs-23/README.md. Local only, not production Cloudflare.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "workerd"
+  }
+}

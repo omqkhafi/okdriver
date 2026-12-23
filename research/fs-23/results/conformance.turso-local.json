@@ -1,0 +1,224 @@
+{
+ "target": "turso-local",
+ "runtime": "Bun 1.5.0; @tursodatabase/database 0.8.4",
+ "capabilities": {
+  "interactiveTransactions": true,
+  "atomicBatch": true,
+  "cancel": "none",
+  "abortReleasesCaller": false,
+  "int64": "exact"
+ },
+ "version": "3.50.4",
+ "checks": [
+  {
+   "name": "open",
+   "verdict": "pass",
+   "observed": {
+    "version": "3.50.4",
+    "capabilities": {
+     "interactiveTransactions": true,
+     "atomicBatch": true,
+     "cancel": "none",
+     "abortReleasesCaller": false,
+     "int64": "exact"
+    }
+   }
+  },
+  {
+   "name": "query",
+   "verdict": "pass",
+   "observed": {
+    "names": "a,a,b",
+    "rows": [
+     [
+      "1n",
+      "2n",
+      "x"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "values",
+   "verdict": "pass",
+   "observed": {
+    "basic": true,
+    "reportedTypes": [
+     "INTEGER",
+     "REAL",
+     "TEXT",
+     "BLOB",
+     null
+    ],
+    "big": {
+     "resolved": {
+      "columns": [
+       {
+        "name": "n",
+        "reportedType": "INTEGER"
+       }
+      ],
+      "rows": [
+       [
+        "9007199254740993n"
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "bigint-parameter",
+   "verdict": "pass",
+   "observed": {
+    "stored": "9007199254740993"
+   }
+  },
+  {
+   "name": "integer-parameter-type",
+   "verdict": "pass",
+   "observed": {
+    "numberBoundAs": "integer"
+   }
+  },
+  {
+   "name": "effects",
+   "verdict": "pass",
+   "observed": {
+    "first": {
+     "affectedRows": 1,
+     "lastInsertId": 1
+    },
+    "second": {
+     "affectedRows": 1,
+     "lastInsertId": 2
+    },
+    "all": {
+     "affectedRows": 2,
+     "lastInsertId": 2
+    },
+    "none": {
+     "affectedRows": 0,
+     "lastInsertId": 2
+    },
+    "ddl": {
+     "affectedRows": 0,
+     "lastInsertId": 2
+    }
+   }
+  },
+  {
+   "name": "batch-atomic",
+   "verdict": "pass",
+   "observed": {
+    "ok": [
+     {
+      "affectedRows": 1,
+      "lastInsertId": 1
+     },
+     {
+      "affectedRows": 1,
+      "lastInsertId": 2
+     }
+    ],
+    "bad": {
+     "class": "constraint",
+     "outcome": "rejected",
+     "code": null,
+     "batchIndex": 1,
+     "message": "step failed: UNIQUE constraint failed: t.a"
+    },
+    "after": [
+     "1n",
+     "2n"
+    ]
+   }
+  },
+  {
+   "name": "batch-error-index",
+   "verdict": "pass",
+   "observed": {
+    "class": "constraint",
+    "outcome": "rejected",
+    "code": null,
+    "batchIndex": 1,
+    "message": "step failed: UNIQUE constraint failed: t.a"
+   }
+  },
+  {
+   "name": "errors",
+   "verdict": "pass",
+   "observed": {
+    "unique": {
+     "class": "constraint",
+     "outcome": "rejected",
+     "code": null,
+     "batchIndex": null,
+     "message": "step failed: UNIQUE constraint failed: t.a"
+    },
+    "syntax": {
+     "class": "syntax",
+     "outcome": "rejected",
+     "code": null,
+     "batchIndex": null,
+     "message": "prepare failed: near \"SELEC\": syntax error"
+    }
+   }
+  },
+  {
+   "name": "interactive-transaction",
+   "verdict": "pass",
+   "observed": {
+    "inside": "1n",
+    "outside": "0n",
+    "after": [
+     "1n"
+    ],
+    "afterCommit": {
+     "class": "connection",
+     "outcome": "not-sent",
+     "code": null,
+     "batchIndex": null,
+     "message": "the transaction has ended"
+    }
+   }
+  },
+  {
+   "name": "abort-before-send",
+   "verdict": "pass",
+   "observed": {
+    "class": "cancelled",
+    "outcome": "not-sent",
+    "code": null,
+    "batchIndex": null,
+    "message": "aborted before send"
+   }
+  },
+  {
+   "name": "abort-in-flight",
+   "verdict": "pass",
+   "observed": {
+    "released": false,
+    "settledMs": 772,
+    "rowsAfterWait": 600000,
+    "result": {
+     "resolved": {
+      "affectedRows": 600000,
+      "lastInsertId": 600000
+     }
+    }
+   }
+  },
+  {
+   "name": "close",
+   "verdict": "pass",
+   "observed": {
+    "class": "connection",
+    "outcome": "not-sent",
+    "code": null,
+    "batchIndex": null,
+    "message": "the core is closed"
+   }
+  }
+ ]
+}
