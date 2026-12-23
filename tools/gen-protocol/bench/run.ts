@@ -1,14 +1,16 @@
-// `bun tools/gen-protocol/bench/run.ts /path/to/node <postgres|mysql-family> [cell prefix]` writes results-2-*.json beside this file.
+// `bun tools/gen-protocol/bench/run.ts /path/to/node <postgres|mysql-family> [cell prefix] [alloc]` writes results-3-*.json beside this file.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import rules from "./rules-2.json" with { type: "json" };
+import rules from "./rules-3.json" with { type: "json" };
 
 const node = process.argv[2] ?? "node";
 const engine = (process.argv[3] ?? "postgres") as keyof typeof rules.cells;
 /** A prefix of the cell names, to run a family in parts. */
 const only = process.argv[4] ?? "";
+/** Allocation alone: the blocking check. */
+const allocOnly = process.argv[5] === "alloc";
 const bench = join(import.meta.dirname, "bench.ts");
 const runtimes = [
   { name: `bun ${Bun.version}`, bin: process.execPath, flags: [] as string[], allocFlags: [] as string[], allocEnv: { BUN_JSC_useGC: "false" } },
@@ -44,27 +46,35 @@ const round = (x: number): number => Math.round(x * 1000) / 1000;
 const cells = [];
 for (const runtime of runtimes) {
   for (const cell of rules.cells[engine].filter((c) => c.startsWith(only))) {
-    const runs = Array.from({ length: rules.timing.processes }, (_, i) => run<{ ratios: number[]; aa: number[]; nsPerMessage: { hand: number[]; generated: number[] } }>(runtime.bin, [...runtime.flags, bench, "time", cell, String(i % 2)]));
+    const runs = Array.from({ length: allocOnly ? 0 : rules.timing.processes }, (_, i) => run<{ ratios: number[]; aa: number[]; nsPerMessage: { hand: number[]; generated: number[] } }>(runtime.bin, [...runtime.flags, bench, "time", cell, String(i % 2)]));
     const windows = (side: string): number[] => Array.from({ length: rules.allocation.processesPerSide }, () => run<{ windows: number[] }>(runtime.bin, [...runtime.flags, ...runtime.allocFlags, bench, "alloc", cell, side], runtime.allocEnv).windows).flat();
     const hand = windows("hand");
     const generated = windows("generated");
-    const aa95 = interval(runs.map((r) => r.aa));
+    const planted = windows("planted");
+    const timing = (): object => {
+      const aa95 = interval(runs.map((r) => r.aa));
+      return {
+        nsPerMessage: { hand: round(median(runs.flatMap((r) => r.nsPerMessage.hand))), generated: round(median(runs.flatMap((r) => r.nsPerMessage.generated))) },
+        ratio: round(median(runs.flatMap((r) => r.ratios))),
+        ratio95: interval(runs.map((r) => r.ratios)).map(round),
+        aa: round(median(runs.flatMap((r) => r.aa))),
+        aa95: aa95.map(round),
+        aaPass: aa95[1] - aa95[0] <= 0.1,
+      };
+    };
+    const limit = median(hand) + 0.5;
     const result = {
       runtime: runtime.name,
       cell,
-      bytesPerMessage: { hand: round(median(hand)), generated: round(median(generated)) },
-      allocationPass: median(generated) <= median(hand) + 0.5,
-      nsPerMessage: { hand: round(median(runs.flatMap((r) => r.nsPerMessage.hand))), generated: round(median(runs.flatMap((r) => r.nsPerMessage.generated))) },
-      ratio: round(median(runs.flatMap((r) => r.ratios))),
-      ratio95: interval(runs.map((r) => r.ratios)).map(round),
-      aa: round(median(runs.flatMap((r) => r.aa))),
-      aa95: aa95.map(round),
-      aaPass: aa95[1] - aa95[0] <= 0.1,
-      windows: { hand: hand.map(round), generated: generated.map(round) },
+      bytesPerMessage: { hand: round(median(hand)), generated: round(median(generated)), planted: round(median(planted)) },
+      allocationPass: median(generated) <= limit,
+      controlSeen: median(planted) > limit,
+      ...(allocOnly ? {} : timing()),
+      windows: { hand: hand.map(round), generated: generated.map(round), planted: planted.map(round) },
     };
     cells.push(result);
     console.log(JSON.stringify({ ...result, windows: undefined }));
   }
 }
-const sha = createHash("sha256").update(readFileSync(join(import.meta.dirname, "rules-2.json"))).digest("hex");
-writeFileSync(join(import.meta.dirname, `results-2-${only === "" ? engine : only}.json`), `${JSON.stringify({ rulesSha256: sha, cells }, null, 2)}\n`);
+const sha = createHash("sha256").update(readFileSync(join(import.meta.dirname, "rules-3.json"))).digest("hex");
+writeFileSync(join(import.meta.dirname, `results-3-${only === "" ? engine : only}${allocOnly ? "-alloc" : ""}.json`), `${JSON.stringify({ rulesSha256: sha, cells }, null, 2)}\n`);

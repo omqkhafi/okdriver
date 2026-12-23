@@ -1,14 +1,15 @@
 // One process of the benchmark: `bench.ts time <cell> <0|1: which side starts>` or `bench.ts alloc <cell> <hand|generated>`.
-// Cores are built outside the measured part; only `receive` is measured. Method: rules-2.json.
+// Cores are built outside the measured part; only `receive` is measured. Method: rules-3.json.
 import { readFileSync } from "node:fs";
 import { codecs } from "../../../src/engines/postgres/codecs.ts";
 import { PostgresCore } from "../../../src/engines/postgres/core.ts";
 import { seal } from "../../../src/platform/credentials.ts";
 import type { ByteAllocator, RowMode, WireSink } from "../../../src/platform/contracts/index.ts";
 import { fixed, small } from "../harness/chunks.ts";
-import { generated as mysqlGenerated, hand as mysqlHand, replay, type Make as MysqlMake, type Session } from "../harness/mysql-drive.ts";
+import { generated as mysqlGenerated, generatedWith, hand as mysqlHand, replay, type Make as MysqlMake, type Session } from "../harness/mysql-drive.ts";
+import { GeneratedMysqlCore } from "../harness/mysql-core.ts";
 import { GeneratedPostgresCore } from "../harness/postgres-core.ts";
-import rules from "./rules-2.json" with { type: "json" };
+import rules from "./rules-3.json" with { type: "json" };
 
 const [what, cell, side] = process.argv.slice(2) as [string, string, string?];
 const parts = cell.split("-");
@@ -54,6 +55,23 @@ const make: { [side: string]: () => Core } = session
       hand: () => postgres(new PostgresCore(sink, allocator, seal({ user: "u" }), codecs)),
       generated: () => postgres(new GeneratedPostgresCore(sink, allocator, seal({ user: "u" }), codecs)),
     };
+/** The control: an allocation the check has to see. */
+const planted: unknown[] = [null];
+class PlantedPostgres extends GeneratedPostgresCore {
+  protected override itemDataRowColumns(...args: Parameters<InstanceType<typeof GeneratedPostgresCore>["itemDataRowColumns"]>): void {
+    planted[0] = [args[1]];
+    super.itemDataRowColumns(...args);
+  }
+}
+class PlantedMysql extends GeneratedMysqlCore {
+  protected override itemTextRowValues(...args: Parameters<GeneratedMysqlCore["itemTextRowValues"]>): void {
+    planted[0] = [args[1]];
+    super.itemTextRowValues(...args);
+  }
+}
+make.planted = session
+  ? () => mysql(generatedWith(PlantedMysql))
+  : () => postgres(new PlantedPostgres(sink, allocator, seal({ user: "u" }), codecs));
 function postgres(core: Core & { query(sql: string, params: readonly never[], mode: RowMode): unknown }): Core {
   for (const mode of modes) core.query("", [], mode);
   return core;
@@ -112,6 +130,8 @@ if (what === "time") {
   // JIT output is not what a message costs.
   const heap = (): number => (node ? v8.getHeapSpaceStatistics().reduce((sum, s) => sum + (/code|trusted|read_only/.test(s.space_name) ? 0 : s.space_used_size), 0) : process.memoryUsage().heapUsed);
   for (let i = 0; i < warmupCores; i++) feed(build(side!, 1));
+  const retained = build(side!, 1);
+  feed(retained);
   const windows: number[] = [];
   for (let w = 0; w < count; w++) {
     const cores = build(side!, Math.ceil(messagesPerWindow / messages));
@@ -127,5 +147,6 @@ if (what === "time") {
     if ((collections?.stop()?.statistics.length ?? 0) > 0) throw new Error("a collection inside an allocation window");
     windows.push((after - before + outside) / (cores.length * messages));
   }
-  console.log(JSON.stringify({ messages, windows }));
+  // Read after the windows, so that the core is reachable through all of them.
+  console.log(JSON.stringify({ messages, windows, retained: retained.length }));
 }
