@@ -1,6 +1,8 @@
 // PostgreSQL protocol 3.0, extended query with the unnamed statement in one flight (ADR 051). Sans-IO.
-// The request is one buffer of exact size; the reply is read in place.
+// The request is one buffer of exact size; the reply is read in place, by the reader generated from
+// spec/protocol/postgres.json (ADR 070). Here is what the messages mean.
 import type { ByteAllocator, Bytes, CodecFailure, CodecRegistry, Decoder, Field, Param, ResetMode, RowMode, SealedCredentials, TxStatus, WireCore, WireSink } from "../../platform/contracts/index.ts";
+import { PostgresBackendReader } from "./reader.ts";
 
 export interface ServerError {
   readonly kind: "server";
@@ -21,8 +23,6 @@ export interface CancelKey {
   readonly secret: number;
 }
 
-const u16 = (b: Uint8Array, o: number): number => ((b[o] as number) << 8) | (b[o + 1] as number);
-const i32 = (b: Uint8Array, o: number): number => ((b[o] as number) << 24) | ((b[o + 1] as number) << 16) | ((b[o + 2] as number) << 8) | (b[o + 3] as number);
 function put16(b: Uint8Array, o: number, v: number): number {
   b[o] = v >>> 8;
   b[o + 1] = v;
@@ -51,7 +51,7 @@ export function cancelRequest(bytes: ByteAllocator, key: CancelKey): Bytes {
   return out;
 }
 
-// Apart from `encode` and `row`, which are on the query path: what only a failure needs is not in them.
+// Apart from `encode` and the row hooks, which are on the query path: what only a failure needs is not in them.
 const unencodable = (index: number, value: unknown): CodecFailure => ({ kind: "codec", direction: "encode", index: index + 1, type: typeof value, reason: "a parameter must be a primitive, bytes or null" });
 const undecodable = (index: number, field: Field | undefined): CodecFailure => ({
   kind: "codec",
@@ -61,10 +61,11 @@ const undecodable = (index: number, field: Field | undefined): CodecFailure => (
   reason: "the value is not in the form its type needs",
 });
 
-export class PostgresCore implements WireCore {
+type Row = unknown[] | Record<string, unknown>;
+
+export class PostgresCore extends PostgresBackendReader<void, Row, Record<string, string>> implements WireCore {
   private starting = true;
-  // `#` below: bytes, rows and server errors of a statement in flight stay out of inspection output.
-  #carry: Bytes | null = null;
+  // `#` below: rows and server errors of a statement in flight stay out of inspection output.
   private readonly params: Record<string, string> = {};
   /** A credential: `#` keeps it out of inspection output. */
   #key: CancelKey | null = null;
@@ -83,16 +84,23 @@ export class PostgresCore implements WireCore {
   private tag = 0;
   /** A SAVEPOINT tag in this transaction: then `ROLLBACK` may be `ROLLBACK TO SAVEPOINT`. */
   private savepoint = false;
+  /** The description being read. */
+  private pendingFields: Field[] = [];
+  private pendingDecoders: Decoder[] = [];
+  /** The column being decoded, for the failure that names it. */
+  private column = 0;
   /** Row modes of the commands in flight, oldest in its own field (rule 7). */
   private mode: RowMode | undefined;
   private readonly modes: RowMode[] = [];
 
   constructor(
     private readonly sink: WireSink,
-    private readonly bytes: ByteAllocator,
+    bytes: ByteAllocator,
     private readonly credentials: SealedCredentials,
     private readonly codecs: CodecRegistry,
-  ) {}
+  ) {
+    super(bytes);
+  }
 
   start(): Bytes {
     const database = this.credentials.database ?? this.credentials.user;
@@ -211,92 +219,64 @@ export class PostgresCore implements WireCore {
     return this.#key;
   }
 
-  receive(buf: Bytes, start: number, end: number): void {
-    const carried = this.#carry;
-    if (carried !== null) {
-      // A message split across reads: join it once.
-      const joined = this.bytes.alloc(carried.length + end - start);
-      joined.set(carried, 0);
-      joined.set(buf.subarray(start, end), carried.length);
-      this.#carry = null;
-      buf = joined;
-      start = 0;
-      end = joined.length;
-    }
-    let off = start;
-    while (end - off >= 5) {
-      const length = i32(buf, off + 1);
-      if (length < 4) throw new Error("bad message length");
-      const next = off + 1 + length;
-      if (next > end) break;
-      this.message(buf[off] as number, buf, off + 5, next);
-      off = next;
-    }
-    if (off < end) {
-      const rest = this.bytes.alloc(end - off);
-      rest.set(buf.subarray(off, end), 0);
-      this.#carry = rest;
-    }
+  protected onAuthentication(code: number): void {
+    // Trust only in this skeleton.
+    if (code !== 0) this.sink.failure({ kind: "unsupported-auth" } satisfies UnsupportedAuth, "unknown", true);
   }
 
-  private message(type: number, b: Bytes, s: number, e: number): void {
-    switch (type) {
-      case 0x44: // DataRow
-        return this.row(b, s);
-      case 0x54: // RowDescription
-        if (this.same(b, s, e)) this.fields = this.cachedFields;
-        else this.describe(b, s, e);
-        return;
-      case 0x43: { // CommandComplete: the tag's words and trailing number, read in place
-        // "COMMIT\0" (not "COPY n\0"), "ROLLBACK\0" and "SAVEPOINT\0" (not "SELECT n\0"), by length first.
-        const size = e - s;
-        if (size === 7 && b[s + 2] === 0x4d) this.tag = 1;
-        else if (size === 9 && b[s] === 0x52) this.tag = 2;
-        else if (size === 10 && b[s] === 0x53 && b[s + 1] === 0x41) this.savepoint = true;
-        let p = e - 2;
-        let value = 0;
-        let scale = 1;
-        while (p >= s && (b[p] as number) >= 0x30 && (b[p] as number) <= 0x39) {
-          value += ((b[p] as number) - 0x30) * scale;
-          scale *= 10;
-          p--;
-        }
-        this.affected = scale > 1 && p >= s && b[p] === 0x20 ? value : null;
-        return;
-      }
-      case 0x5a: // ReadyForQuery
-        return this.ready(txOf(b[s] as number));
-      case 0x45: { // ErrorResponse
-        const f = errorFields(b, s, e);
-        const error: ServerError = { kind: "server", severity: f.V ?? f.S ?? "", code: f.C ?? "", message: f.M ?? "" };
-        const fatal = error.severity === "FATAL" || error.severity === "PANIC";
-        // The answer to CopyFail: the refusal is what the caller is told.
-        const held = this.#error;
-        if (!fatal && held !== undefined && held.kind === "copy" && held.direction === "in") return;
-        this.#error = error;
-        // After FATAL the server closes and no ReadyForQuery follows.
-        if (this.starting || fatal) this.sink.failure(error, "unknown", true);
-        return;
-      }
-      case 0x52: // Authentication: trust only in this skeleton
-        if (i32(b, s) !== 0) this.sink.failure({ kind: "unsupported-auth" } satisfies UnsupportedAuth, "unknown", true);
-        return;
-      case 0x4b: // BackendKeyData: the only source of the cancel key
-        this.#key = { pid: i32(b, s), secret: i32(b, s + 4) };
-        return;
-      case 0x53: { // ParameterStatus
-        const z = b.indexOf(0, s);
-        this.params[b.toString("utf8", s, z)] = b.toString("utf8", z + 1, e - 1);
-        return;
-      }
-      case 0x47: // CopyInResponse
-        return this.refuseCopyIn();
-      case 0x48: // CopyOutResponse: the data is read and dropped, and the statement is refused
-        this.#error = { kind: "copy", direction: "out" };
-        return;
-      default:
-        return;
+  /** The only source of the cancel key. */
+  protected onBackendKeyData(pid: number, secret: number): void {
+    this.#key = { pid, secret };
+  }
+
+  protected onParameterStatus(b: Bytes, nameStart: number, nameEnd: number, valueStart: number, valueEnd: number): void {
+    this.params[b.toString("utf8", nameStart, nameEnd)] = b.toString("utf8", valueStart, valueEnd);
+  }
+
+  /** The tag's words and trailing number, read in place. The range ends before the zero byte. */
+  protected onCommandComplete(b: Bytes, tagStart: number, tagEnd: number): void {
+    // "COMMIT" (not "COPY n"), "ROLLBACK" and "SAVEPOINT" (not "SELECT n"), by length first.
+    const size = tagEnd - tagStart;
+    if (size === 6 && b[tagStart + 2] === 0x4d) this.tag = 1;
+    else if (size === 8 && b[tagStart] === 0x52) this.tag = 2;
+    else if (size === 9 && b[tagStart] === 0x53 && b[tagStart + 1] === 0x41) this.savepoint = true;
+    let p = tagEnd - 1;
+    let value = 0;
+    let scale = 1;
+    while (p >= tagStart && (b[p] as number) >= 0x30 && (b[p] as number) <= 0x39) {
+      value += ((b[p] as number) - 0x30) * scale;
+      scale *= 10;
+      p--;
     }
+    this.affected = scale > 1 && p >= tagStart && b[p] === 0x20 ? value : null;
+  }
+
+  protected beginErrorResponseFields(): Record<string, string> {
+    return {};
+  }
+
+  protected itemErrorResponseFields(out: Record<string, string>, b: Bytes, code: number, start: number, end: number): void {
+    out[String.fromCharCode(code)] = b.toString("utf8", start, end);
+  }
+
+  protected endErrorResponseFields(f: Record<string, string>): void {
+    const error: ServerError = { kind: "server", severity: f.V ?? f.S ?? "", code: f.C ?? "", message: f.M ?? "" };
+    const fatal = error.severity === "FATAL" || error.severity === "PANIC";
+    // The answer to CopyFail: the refusal is what the caller is told.
+    const held = this.#error;
+    if (!fatal && held !== undefined && held.kind === "copy" && held.direction === "in") return;
+    this.#error = error;
+    // After FATAL the server closes and no ReadyForQuery follows.
+    if (this.starting || fatal) this.sink.failure(error, "unknown", true);
+  }
+
+  protected onCopyInResponse(): void {
+    this.refuseCopyIn();
+  }
+
+  /** The data is read and dropped, and the statement is refused. */
+  protected onCopyOutResponse(): void {
+    this.#error = { kind: "copy", direction: "out" };
   }
 
   /**
@@ -332,6 +312,10 @@ export class PostgresCore implements WireCore {
     } else if (tx === "idle") this.savepoint = false;
   }
 
+  protected onReadyForQuery(status: number): void {
+    this.ready(txOf(status));
+  }
+
   private ready(tx: TxStatus): void {
     if (this.starting) {
       this.starting = false;
@@ -352,60 +336,55 @@ export class PostgresCore implements WireCore {
     else this.sink.result({ fields, rows, affectedRows }, tx);
   }
 
-  private row(b: Bytes, s: number): void {
-    const n = u16(b, s);
+  protected beginDataRowColumns(n: number): Row {
+    return this.mode === "object" ? {} : new Array<unknown>(n);
+  }
+
+  protected itemDataRowColumns(row: Row, i: number, b: Bytes, start: number, length: number): void {
+    this.column = i;
     const mode = this.mode as RowMode;
-    const fields = this.fields;
-    let p = s + 2;
-    let row: unknown[] | Record<string, unknown>;
-    row = mode === "object" ? {} : new Array<unknown>(n);
-    // A decoder that throws fails its own statement, not the socket's data handler.
-    let i = 0;
-    try {
-      for (; i < n; i++) {
-        const length = i32(b, p);
-        p += 4;
-        let value: unknown = null;
-        if (length >= 0) {
-          value = mode === "raw" ? b.toString("utf8", p, p + length) : (this.decoders[i] as Decoder)(b, p, p + length);
-          p += length;
-        }
-        if (mode === "object") setColumn(row as Record<string, unknown>, (fields[i] as Field).name, value);
-        else (row as unknown[])[i] = value;
-      }
-    } catch {
-      this.#error = undecodable(i, fields[i]);
-      return;
-    }
+    let value: unknown = null;
+    if (length >= 0) value = mode === "raw" ? b.toString("utf8", start, start + length) : (this.decoders[i] as Decoder)(b, start, start + length);
+    if (mode === "object") setColumn(row as Record<string, unknown>, (this.fields[i] as Field).name, value);
+    else (row as unknown[])[i] = value;
+  }
+
+  protected endDataRowColumns(row: Row): void {
     // `[row]` holds one row exactly; a push into an empty array reserves room for seventeen.
     if (this.#rows === null) this.#rows = [row];
     else this.#rows.push(row);
   }
 
-  private same(b: Bytes, s: number, e: number): boolean {
+  /** A decoder that throws fails its own statement, not the socket's data handler. */
+  protected failedDataRowColumns(): void {
+    this.#error = undecodable(this.column, this.fields[this.column]);
+  }
+
+  protected cachedRowDescription(b: Bytes, s: number, e: number): boolean {
     const last = this.description;
     if (last === null || last.length !== e - s) return false;
     for (let i = 0; i < last.length; i++) if (last[i] !== b[s + i]) return false;
+    this.fields = this.cachedFields;
     return true;
   }
 
-  private describe(b: Bytes, s: number, e: number): void {
-    const n = u16(b, s);
-    let p = s + 2;
-    const fields: Field[] = new Array(n);
-    const decoders: Decoder[] = new Array(n);
-    for (let i = 0; i < n; i++) {
-      const z = b.indexOf(0, p);
-      const field: Field = Object.freeze({ name: b.toString("utf8", p, z), typeId: i32(b, z + 7) >>> 0, format: "text", flags: 0 });
-      fields[i] = field;
-      decoders[i] = this.codecs.decoder(field);
-      p = z + 19;
-    }
+  protected beginRowDescriptionFields(n: number): void {
+    this.pendingFields = new Array(n);
+    this.pendingDecoders = new Array(n);
+  }
+
+  protected itemRowDescriptionFields(_: void, i: number, b: Bytes, nameStart: number, nameEnd: number, typeOid: number): void {
+    const field: Field = Object.freeze({ name: b.toString("utf8", nameStart, nameEnd), typeId: typeOid, format: "text", flags: 0 });
+    this.pendingFields[i] = field;
+    this.pendingDecoders[i] = this.codecs.decoder(field);
+  }
+
+  protected endRowDescriptionFields(_: void, b: Bytes, s: number, e: number): void {
     const copy = this.bytes.alloc(e - s);
     copy.set(b.subarray(s, e), 0);
     this.description = copy;
-    this.fields = this.cachedFields = Object.freeze(fields);
-    this.decoders = decoders;
+    this.fields = this.cachedFields = Object.freeze(this.pendingFields);
+    this.decoders = this.pendingDecoders;
   }
 }
 
@@ -413,15 +392,4 @@ export class PostgresCore implements WireCore {
 function setColumn(row: Record<string, unknown>, name: string, value: unknown): void {
   if (name === "__proto__") Object.defineProperty(row, name, { value, enumerable: true, writable: true, configurable: true });
   else row[name] = value;
-}
-
-function errorFields(b: Bytes, s: number, e: number): Record<string, string> {
-  const out: Record<string, string> = {};
-  let p = s;
-  while (p < e && b[p] !== 0) {
-    const z = b.indexOf(0, p + 1);
-    out[String.fromCharCode(b[p] as number)] = b.toString("utf8", p + 1, z);
-    p = z + 1;
-  }
-  return out;
 }

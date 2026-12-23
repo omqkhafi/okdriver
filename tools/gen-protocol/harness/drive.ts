@@ -1,10 +1,8 @@
-// Feeds one byte stream to the hand-written core and to the generated one and writes down everything
-// each tells its sink. Test and benchmark code.
+// Feeds one byte stream to the PostgreSQL core and writes down everything it tells its sink. Test code.
 import { codecs } from "../../../src/engines/postgres/codecs.ts";
 import { PostgresCore } from "../../../src/engines/postgres/core.ts";
 import { seal } from "../../../src/platform/credentials.ts";
 import type { ByteAllocator, Bytes, RowMode, WireSink } from "../../../src/platform/contracts/index.ts";
-import { GeneratedPostgresCore } from "./postgres-core.ts";
 
 export const allocator: ByteAllocator = { alloc: (n) => Buffer.allocUnsafe(n), byteLength: (s) => Buffer.byteLength(s) };
 
@@ -14,18 +12,11 @@ export interface Receiver {
 }
 export type Make = (sink: WireSink, modes: readonly RowMode[]) => Receiver;
 
-export const hand: Make = (sink, modes) => {
-  const core = new PostgresCore(sink, allocator, seal({ user: "u" }), codecs);
-  for (const mode of modes) core.query("select", [], mode);
-  return core;
+export const core: Make = (sink, modes) => {
+  const made = new PostgresCore(sink, allocator, seal({ user: "u" }), codecs);
+  for (const mode of modes) made.query("select", [], mode);
+  return made;
 };
-
-export const generatedWith = (Core: typeof GeneratedPostgresCore): Make => (sink, modes) => {
-  const core = new Core(sink, allocator, seal({ user: "u" }), codecs);
-  for (const mode of modes) core.query("select", [], mode);
-  return core;
-};
-export const generated: Make = generatedWith(GeneratedPostgresCore);
 
 /** Everything about a value that a caller could tell apart. */
 export function show(v: unknown): string {

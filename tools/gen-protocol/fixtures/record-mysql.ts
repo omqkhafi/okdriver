@@ -1,10 +1,10 @@
-// Records what a real MySQL or MariaDB sends to the hand-written core:
+// Records what a real MySQL or MariaDB sends to the core:
 // `bun tools/gen-protocol/fixtures/record-mysql.ts <mysql|mariadb> host:port/user/database` (empty password).
-// The request bytes are the hand-written core's own.
+// The request bytes are the core's own.
 import { writeFileSync } from "node:fs";
 import { connect } from "node:net";
 import type { RowMode } from "../../../src/platform/contracts/index.ts";
-import { hand, replay, type Session, type Step } from "../harness/mysql-drive.ts";
+import { core, replay, type Session, type Step } from "../harness/mysql-drive.ts";
 
 const [engine, address = ""] = process.argv.slice(2);
 const [, host, port, user, database] = /^(.+):(\d+)\/(.+)\/(.+)$/.exec(address) ?? [];
@@ -68,12 +68,12 @@ async function record(name: string, session: Session): Promise<void> {
     },
     (bytes) => void socket.write(bytes),
   );
-  const core = hand(driven.sink, session);
-  driven.attach(core);
+  const made = core(driven.sink, session);
+  driven.attach(made);
   let quiet: NodeJS.Timeout | undefined;
   socket.on("data", (b) => {
     chunks.push(Buffer.from(b));
-    core.receive(b as Buffer, 0, b.length);
+    made.receive(b as Buffer, 0, b.length);
     clearTimeout(quiet);
     quiet = setTimeout(done, 500);
   });

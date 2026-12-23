@@ -1,0 +1,21 @@
+{
+  "postgres data": "0f6614b83f983b7955c71f7406981b950b14c8e69b67354c7a24eb2b862d9904",
+  "postgres mixed": "1a4c56a3fe2ca0ad7b3fe108988fe263fb8f407ec01dc1757167489db336008d",
+  "postgres synthetic": "0f5faed41b69c8043c218170d9d54326f03e2de6ae889d34fcb7405fbe74655d",
+  "mysql data": "1d33f7c72d0dca325586b29ef76fe494616ce8853b96a52dcf0f6fbf247bb650",
+  "mysql mixed": "37135f11f21fcb39de73d9f58a8320ee6b5373cd0a58220d1b1fb6199cb89c69",
+  "mysql splits": "0a8d223c441fecacc5294c6eeb5476a8e8ed40fc47ba0131bb9dfc7a1b8a0f15",
+  "mysql no-database": "399136ab7cebde35e63593023fd3fa130aea86b867cb81bc8301ea735afa0bed",
+  "mariadb data": "ce6032539ac6d90f4230032bb313f28abb54214278bffcad6128c898ba9fa452",
+  "mariadb mixed": "39fadc826a272b2e6ccce4ea86ed42432a5df61510e192b56da27e53d743d2cf",
+  "mariadb splits": "479cdfa50c42a13708b7d55d437ed931064d6835f5d42790a0a4b362c7fdcaf3",
+  "mariadb no-database": "6f27494738dd12eb554e8ed324d6f15540ab79802e919011aee011595f7690b9",
+  "mysql-family synthetic statements": "bc728668eb1a67ff64eae7b693c0a6ed2388212793d0d923fe5121c96fde138e",
+  "mysql-family synthetic refusedEarly": "09a67433d311ae59271c25e48d1e95b805ea3eb1ee419ca5fb7ee89d4808c4af",
+  "mysql-family synthetic refusedAtAuth": "3bb2468af420cf35a565baca10a0240839d34f7c3e20afaec24c4b12f596d8ab",
+  "mysql-family synthetic otherAuth": "4100337f853285275ffeb9847caaa3837ed64b4a04e090b6d33841dae477ab07",
+  "mysql-family synthetic unknownAuth": "4100337f853285275ffeb9847caaa3837ed64b4a04e090b6d33841dae477ab07",
+  "mysql-family synthetic shortGreeting": "23cb415cd93c95d9eb7442159798a7dd84f389bed872eb974b793a6d98cd449e",
+  "mysql-family synthetic pinRefused": "eec059d1379931176b15751990220a78e2f5610e6944ec83dbe8c6f3c9047e40",
+  "mysql-family synthetic trackRefused": "304d387d4d1435abbb28c751f5aa61fde5145fa393af14b55cef750df2fdc9ab"
+}

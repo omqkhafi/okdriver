@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0234",
+  "claim": "On the hand-written cores the MySQL-family cells of the per-query allocation gate pass the 256 B margin: MySQL 8.4 and MariaDB 11.4 add 229 and 228 B on Bun and 253 B each on Node with one caller, and add less than nothing with 64 callers on 8 connections.",
+  "subject": "The per-query allocation gate on the MySQL family",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, PostgreSQL 19.0, MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03d",
+    "repo_path": "tools/gen-protocol/bench/gate-p2-t03d-before.json"
+  },
+  "how_checked": "research/p2-t04/scripts/run.ts with the servers in Docker, under research/p2-t04/rules-mysql.json, committed before the first run.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

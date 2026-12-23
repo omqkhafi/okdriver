@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0236",
+  "claim": "The cores on the generated readers tell their sink what the hand-written cores told it: the hashes of the traces on 19 recorded and synthetic streams, recorded from the hand-written cores before their deletion, are unchanged, and every other chunking gives the same trace.",
+  "subject": "Equality of the adopted readers with the hand-written cores",
+  "observed": {
+    "version": "Bun 1.5.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03d",
+    "repo_path": "tools/gen-protocol/fixtures/golden.json"
+  },
+  "how_checked": "bun test tools/gen-protocol after the replacement.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

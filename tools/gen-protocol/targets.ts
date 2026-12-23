@@ -2,6 +2,8 @@
 import type { Target } from "./generate.ts";
 
 const CONTRACTS = "../../../src/platform/contracts/index.ts";
+/** As seen from a reader in src/engines/<engine>/. */
+const SRC_CONTRACTS = "../../platform/contracts/index.ts";
 
 /** What the hand-written core of src/engines/postgres reads of each server message. */
 export const POSTGRES_BACKEND: Target = {
@@ -10,7 +12,7 @@ export const POSTGRES_BACKEND: Target = {
   version: "3.0",
   direction: "backend",
   className: "PostgresBackendReader",
-  contracts: CONTRACTS,
+  contracts: SRC_CONTRACTS,
   consume: {
     Authentication: ["code"],
     BackendKeyData: ["pid", "secret"],
@@ -59,7 +61,7 @@ export const MYSQL_BACKEND: Target = {
   version: "10",
   direction: "backend",
   className: "MysqlFamilyBackendReader",
-  contracts: CONTRACTS,
+  contracts: SRC_CONTRACTS,
   capabilities: PROTOCOL_41,
   consume: {
     Greeting: ["protocolVersion", "serverVersion", "connectionId", "capabilitiesHigh"],
@@ -94,9 +96,9 @@ export const MYSQL_FRONTEND = mysqlFrontend("mysql", "MysqlFrontendReader");
 export const MARIADB_FRONTEND = mysqlFrontend("mariadb", "MariadbFrontendReader");
 
 export const OUTPUTS: readonly { readonly target: Target; readonly file: string }[] = [
-  { target: POSTGRES_BACKEND, file: "tools/gen-protocol/generated/postgres-backend.ts" },
+  { target: POSTGRES_BACKEND, file: "src/engines/postgres/reader.ts" },
   { target: POSTGRES_FRONTEND, file: "tools/gen-protocol/generated/postgres-frontend.ts" },
-  { target: MYSQL_BACKEND, file: "tools/gen-protocol/generated/mysql-family-backend.ts" },
+  { target: MYSQL_BACKEND, file: "src/engines/mysql-family/reader.ts" },
   { target: MYSQL_FRONTEND, file: "tools/gen-protocol/generated/mysql-frontend.ts" },
   { target: MARIADB_FRONTEND, file: "tools/gen-protocol/generated/mariadb-frontend.ts" },
 ];

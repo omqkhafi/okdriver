@@ -1,5 +1,4 @@
-// Issues the commands of a recorded session against a core, whichever core that is. It imports none, so
-// that a benchmark process can load one core only (bench/rules-5.json). Test and benchmark code.
+// Issues the commands of a recorded session against a core. Test code.
 import type { ByteAllocator, Bytes, RowMode, WireSink } from "../../../src/platform/contracts/index.ts";
 
 /** A command of a recording: a statement with its row mode, or the reset of a release. */
