@@ -57,16 +57,36 @@ function checked(params: readonly Param[], int64: CapabilitySet["int64"]): reado
   });
 }
 
+function cell(value: unknown, column: number, mode: RowMode, int64: CapabilitySet["int64"]): unknown {
+  if (int64 === "checked-number" && unsafeInteger(value)) {
+    throw { kind: "codec", direction: "decode", index: column, type: "INTEGER", reason: "an integer beyond 2^53-1, which this target rounds" } satisfies CodecFailure;
+  }
+  if (mode !== "raw" || value === null || typeof value === "string" || value instanceof Uint8Array) return value;
+  return String(value);
+}
+
+/** Loops, not `map` and `Object.fromEntries`: this runs for every query and is in its budget (ADR 071). */
 function shape(x: ServiceRows, mode: RowMode, int64: CapabilitySet["int64"]): Result {
   const { fields } = x;
-  const cell = (value: unknown, column: number): unknown => {
-    if (int64 === "checked-number" && unsafeInteger(value)) {
-      throw { kind: "codec", direction: "decode", index: column, type: "INTEGER", reason: "an integer beyond 2^53-1, which this target rounds" } satisfies CodecFailure;
+  const rows = new Array<unknown>(x.rows.length);
+  for (let r = 0; r < rows.length; r++) {
+    const values = x.rows[r]!;
+    if (mode === "object") {
+      const row: Record<string, unknown> = {};
+      for (let i = 0; i < values.length; i++) {
+        const { name } = fields[i]!;
+        const value = cell(values[i], i, mode, int64);
+        // A plain assignment would set the prototype, not the column.
+        if (name === "__proto__") Object.defineProperty(row, name, { value, enumerable: true, writable: true, configurable: true });
+        else row[name] = value;
+      }
+      rows[r] = row;
+    } else {
+      const row = new Array<unknown>(values.length);
+      for (let i = 0; i < row.length; i++) row[i] = cell(values[i], i, mode, int64);
+      rows[r] = row;
     }
-    if (mode !== "raw" || value === null || typeof value === "string" || value instanceof Uint8Array) return value;
-    return String(value);
-  };
-  const rows = x.rows.map((values) => (mode === "object" ? Object.fromEntries(values.map((v, i) => [fields[i]!.name, cell(v, i)])) : values.map(cell)));
+  }
   return { fields, rows, affectedRows: null };
 }
 
@@ -101,6 +121,8 @@ export class ServiceSession implements Session {
   private readonly queue: Request[] = [];
   private current: Request | undefined;
   private tx: ServiceTransaction | undefined;
+  /** A statement changed the state of the core's connection: the release closes it. */
+  private dirty = false;
   /** Aborted by `close` only: a caller's abort detaches and leaves the request to the service. */
   private readonly closing = new AbortController();
 
@@ -142,27 +164,34 @@ export class ServiceSession implements Session {
   send(r: Request): void {
     if (this.state !== "ready") return queueMicrotask(() => r.fail(fail("dead-peer-waiter")));
     if (r.signal?.aborted === true) return queueMicrotask(() => r.fail(fail("abort-before-send")));
-    this.queue.push(r);
-    this.drain();
+    // An idle session starts it at once: a push and a shift would allocate the queue's array each time.
+    if (this.current !== undefined || this.queue.length > 0) this.queue.push(r);
+    else this.start(r);
+  }
+
+  private start(r: Request): void {
+    if (r instanceof Barrier) return r.done();
+    this.current = r;
+    void this.perform(r);
   }
 
   private drain(): void {
-    while (this.current === undefined && this.queue.length > 0) {
-      const r = (this.current = this.queue.shift() as Request);
-      if (r instanceof Barrier) {
-        this.current = undefined;
-        r.done();
-        continue;
-      }
-      void this.perform(r);
-    }
+    while (this.current === undefined && this.queue.length > 0) this.start(this.queue.shift() as Request);
   }
 
   private async perform(r: Request): Promise<void> {
     let result: Result | undefined;
     let error: unknown;
     try {
-      result = await this.execute(r);
+      const { sql, call } = r;
+      if (call !== undefined || sql === SERVICE_TRANSACTIONS.begin || sql === SERVICE_TRANSACTIONS.commit || sql === SERVICE_TRANSACTIONS.rollback) {
+        result = await this.execute(r);
+      } else {
+        const statement = this.statement(sql, r.takeParams());
+        // Never outside an ended transaction: the handle is finished, not turned into autocommit.
+        if (this.tx !== undefined && !this.tx.open) throw fail("transaction-ended");
+        result = shape(await (this.tx ?? this.core).query(statement, this.closing.signal), r.mode, this.capabilities.int64);
+      }
     } catch (e) {
       error = this.typed(e);
     }
@@ -184,12 +213,20 @@ export class ServiceSession implements Session {
 
   private statement(sql: string, params: readonly Param[]): ServiceStatement {
     if (this.engine.refusedStatement(sql)) throw fail("unsupported-capability");
-    return { sql, params: checked(params, this.capabilities.int64) };
+    const statement = { sql, params: checked(params, this.capabilities.int64) };
+    const state = this.engine.sessionState;
+    if (state?.changedBy(sql) === true) {
+      if (state.scope === "shared") {
+        throw fail("unsupported-capability", { message: "a statement that changes state every caller of this service shares is refused" });
+      }
+      this.dirty = true;
+    }
+    return statement;
   }
 
+  /** `run`, `batch` and the statements of a transaction. */
   private async execute(r: Request): Promise<Result> {
     const { signal } = this.closing;
-    const { int64 } = this.capabilities;
     const { sql, call } = r;
     if (sql === SERVICE_TRANSACTIONS.begin) {
       if (this.core.openTransaction === undefined) throw fail("unsupported-capability");
@@ -202,23 +239,17 @@ export class ServiceSession implements Session {
       this.tx = undefined;
       return { fields: [], rows: [], affectedRows: null };
     }
-    if (call !== undefined) {
-      const batch = call.take();
-      if (batch === undefined) return effects(await this.core.run(this.statement(sql, r.takeParams()), signal)) as unknown as Result;
-      // Every statement is checked before the first one is sent.
-      const statements = batch.map((s, i) => {
-        try {
-          return this.statement(s.sql, s.params);
-        } catch (e) {
-          throw new BatchError((this.typed(e)), i);
-        }
-      });
-      return (await this.core.batch(statements, signal)).map(effects) as unknown as Result;
-    }
-    const statement = this.statement(sql, r.takeParams());
-    // Never outside an ended transaction: the handle is finished, not turned into autocommit.
-    if (this.tx !== undefined && !this.tx.open) throw fail("transaction-ended");
-    return shape(await (this.tx ?? this.core).query(statement, signal), r.mode, int64);
+    const batch = call!.take();
+    if (batch === undefined) return effects(await this.core.run(this.statement(sql, r.takeParams()), signal)) as unknown as Result;
+    // Every statement is checked before the first one is sent.
+    const statements = batch.map((s, i) => {
+      try {
+        return this.statement(s.sql, s.params);
+      } catch (e) {
+        throw new BatchError((this.typed(e)), i);
+      }
+    });
+    return (await this.core.batch(statements, signal)).map(effects) as unknown as Result;
   }
 
   /**
@@ -245,9 +276,9 @@ export class ServiceSession implements Session {
     if (this.current !== undefined || this.queue.length > 0) return this.ping(0, () => this.settle(reset, ending, done));
     const { tx } = this;
     this.tx = undefined;
-    if (tx?.open !== true) return done(true);
+    if (tx?.open !== true) return done(!this.dirty);
     tx.rollback(this.closing.signal).then(
-      () => done(true),
+      () => done(!this.dirty),
       () => done(false),
     );
   }

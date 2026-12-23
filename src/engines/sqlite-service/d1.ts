@@ -1,6 +1,6 @@
 // D1 through the Workers binding. The HTTP API is not implemented (ADR 046, note of ADR 071).
 import { BatchFailure, type Effects, type ServiceCore, type ServiceEngine, type ServiceStatement } from "../../platform/contracts/index.ts";
-import { classify } from "./cloudflare.ts";
+import { classify, sharedState } from "./cloudflare.ts";
 import { claims, column, serviceEngine } from "./shared.ts";
 
 interface D1Meta {
@@ -56,5 +56,5 @@ function core(db: D1Binding): ServiceCore {
 export const d1Capabilities = claims({ cancel: "local-only", int64: "checked-number" });
 
 export function d1Engine(db: D1Binding): ServiceEngine {
-  return serviceEngine("d1", d1Capabilities, () => core(db), classify);
+  return serviceEngine("d1", d1Capabilities, () => core(db), classify, sharedState);
 }

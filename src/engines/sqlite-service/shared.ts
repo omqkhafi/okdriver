@@ -42,7 +42,31 @@ export function fields(id: string, c: Classified, context: { readonly phase: Pha
 }
 
 /** After white space, comments and empty statements. */
-const TRANSACTION_WORD = /^(?:\s|;|--[^\n]*(?:\n|$)|\/\*[\s\S]*?(?:\*\/|$))*(?:begin|commit|end|rollback|savepoint|release)\b/i;
+const LEAD = /^(?:\s|;|--[^\n]*(?:\n|$)|\/\*[\s\S]*?(?:\*\/|$))*/.source;
+const TRANSACTION_WORD = new RegExp(`${LEAD}(?:begin|commit|end|rollback|savepoint|release)\\b`, "i");
+const SESSION_WORD = new RegExp(`${LEAD}(?:pragma|attach|detach|create)\\b`, "i");
+
+export const COMMENT = /--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g;
+const NAME = /(?:"[^"]*"|'[^']*'|`[^`]*`|\[[^\]]*\]|\w+)/.source;
+/** A PRAGMA with a value, as `name = v` or `name(v)`. */
+const PRAGMA_VALUE = new RegExp(`^[\\s;]*pragma\\s*(?:${NAME}\\s*\\.\\s*)?(${NAME})\\s*([=(])`, "i");
+/** Those whose argument says what to read. */
+const READS = /^(?:table_info|table_xinfo|table_list|index_list|index_info|index_xinfo|foreign_key_list|foreign_key_check|integrity_check|quick_check)$/i;
+const TEMPORARY = /^[\s;]*create\s+(?:(?:temp|temporary)\b|(?:unique\s+|virtual\s+)?(?:table|view|index|trigger)\s+(?:if\s+not\s+exists\s+)?(?:temp|"temp"|'temp'|`temp`|\[temp\])\s*\.)/i;
+
+/**
+ * True for one statement that leaves state behind it: a PRAGMA write, ATTACH, DETACH, or a temporary
+ * object. `exempt` names a pragma that the target resets by itself. Read from the first words.
+ */
+export function changesSession(sql: string, exempt?: string): boolean {
+  if (!SESSION_WORD.test(sql)) return false;
+  const text = sql.replace(COMMENT, " ");
+  if (/^[\s;]*(?:attach|detach)\b/i.test(text) || TEMPORARY.test(text)) return true;
+  const [, written, form] = PRAGMA_VALUE.exec(text) ?? [];
+  if (written === undefined) return false;
+  const name = written.replace(/^["'`[]|["'`\]]$/g, "").toLowerCase();
+  return name !== exempt && !(form === "(" && READS.test(name));
+}
 
 export const column = (name: string, type: string | null): Field => ({ name, typeId: type ?? "", format: "text", flags: 0 });
 
@@ -51,8 +75,15 @@ export function claims(own: Partial<CapabilitySet>): CapabilitySet {
   return Object.freeze({ ...NO_CAPABILITIES, rawCells: true, queryResult: "separate", batchResult: "counts-only", ...own });
 }
 
-export function serviceEngine(id: string, capabilities: CapabilitySet, newCore: (credentials: SealedCredentials) => ServiceCore, classify: (raw: unknown) => Classified): ServiceEngine {
+export function serviceEngine(
+  id: string,
+  capabilities: CapabilitySet,
+  newCore: (credentials: SealedCredentials) => ServiceCore,
+  classify: (raw: unknown) => Classified,
+  sessionState?: ServiceEngine["sessionState"],
+): ServiceEngine {
   return {
+    sessionState,
     id,
     class: "service",
     contractVersion: "0.1.0",

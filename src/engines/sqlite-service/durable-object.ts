@@ -1,6 +1,6 @@
 // SQLite storage of a Durable Object: `ctx.storage`, inside the object. Synchronous calls in process.
 import { BatchFailure, type Effects, type ServiceCore, type ServiceEngine, type ServiceStatement } from "../../platform/contracts/index.ts";
-import { classify } from "./cloudflare.ts";
+import { classify, sharedState } from "./cloudflare.ts";
 import { claims, column, serviceEngine } from "./shared.ts";
 
 export interface SqlCursor {
@@ -54,5 +54,5 @@ function core(storage: DurableStorage): ServiceCore {
 export const durableObjectCapabilities = claims({ cancel: "none", int64: "checked-number" });
 
 export function durableObjectEngine(storage: DurableStorage): ServiceEngine {
-  return serviceEngine("durable-objects", durableObjectCapabilities, () => core(storage), classify);
+  return serviceEngine("durable-objects", durableObjectCapabilities, () => core(storage), classify, sharedState);
 }

@@ -191,3 +191,40 @@ export function serviceSuite(s: ServiceTarget): void {
     });
   });
 }
+
+/** For D1 and Durable Objects, where the state belongs to the service and no close removes it. */
+export function sharedStateSuite(s: ServiceTarget): void {
+  describe(`service: ${s.name} shared state`, () => {
+    const WRITE = "PRAGMA case_sensitive_like = 1";
+    const unchanged = async (pool: ServicePool): Promise<void> => {
+      expect((await pool.query("select 'a' like 'A' as v", [], { rows: "array" })).rows.map((r) => Number((r as unknown[])[0]))).toEqual([1]);
+    };
+
+    test("service.session-statement-refused-on-pooled: and in any statement of a string", async () => {
+      const pool = s.open({ max: 1 });
+      for (const sql of [WRITE, `select 1; ${WRITE}`, "ATTACH ':memory:' AS other", "DETACH other", "CREATE TEMP TABLE t (a)"]) {
+        for (const work of [pool.query(sql), pool.run(sql), pool.batch([{ sql }])]) {
+          const error = await failure(work);
+          expect([sql, error.condition, error.statementOutcome]).toEqual([sql, "session-statement-on-pooled-query", "not-sent"]);
+        }
+      }
+      await unchanged(pool);
+      await pool.close();
+    });
+
+    test("service.shared-session-state-refused: on a held connection too", async () => {
+      const pool = s.open({ max: 1 });
+      const conn = await pool.connect();
+      for (const sql of [WRITE, `select 1; ${WRITE}`]) {
+        const error = await failure(conn.query(sql));
+        expect([sql, error.condition, error.statementOutcome]).toEqual([sql, "unsupported-capability", "not-sent"]);
+      }
+      await conn.query("PRAGMA table_info(sqlite_schema)").catch(() => {});
+      conn.release();
+      // It ends with its transaction, so it is let through.
+      await pool.batch([{ sql: "PRAGMA defer_foreign_keys = 1" }]);
+      await unchanged(pool);
+      await pool.close();
+    });
+  });
+}

@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0221",
+  "claim": "pool.query on the Turso entry allocates 669 B per query more than a direct call of the same core on Bun and 993 B more on Node, inside budgets of 704 B and 1024 B. Before the change it allocated 1208 B and 2032 B more.",
+  "subject": "Allocation of the service path on Turso",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, @tursodatabase/database 0.8.4",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04b",
+    "repo_path": "research/p2-t04b/alloc.json"
+  },
+  "how_checked": "research/p2-t04/scripts/run.ts; the figures before the change are research/p2-t04b/alloc.ts run on commit 7067821. One object row, one caller; other targets and calls were not measured.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "@tursodatabase/database"
+  }
+}

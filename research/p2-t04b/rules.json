@@ -1,0 +1,5 @@
+{
+  "comment": "The service cell of the allocation gate (ADR 071). marginBytes: heap bytes per query that pool.query on the Turso entry may allocate over a direct call of the same core. Set from the first measurement after the path was tightened: the next multiple of 64 above it. Changing it needs the ADR.",
+  "marginBytes": { "bun": 704, "node": 1024 },
+  "run": { "warmup": 20000, "queries": 20000, "windows": 5 }
+}

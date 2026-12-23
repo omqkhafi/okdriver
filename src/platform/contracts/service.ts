@@ -75,6 +75,13 @@ export interface ServiceEngine extends EngineDescriptor {
    * where a call is its own stream. First words only: a best-effort guard.
    */
   refusedStatement(sql: string): boolean;
+  /**
+   * Statements that leave state behind them: a setting, an attached database, a temporary object. Absent
+   * where a call leaves nothing. A pooled call refuses them. `connection`: the state stays with the
+   * core's own connection, so a session that ran one is closed at release. `shared`: no close removes it,
+   * so a held connection refuses them too. `changedBy` reads first words: a best-effort guard.
+   */
+  readonly sessionState?: { readonly scope: "connection" | "shared"; changedBy(sql: string): boolean } | undefined;
 }
 
 export interface ServicePool extends Pool {

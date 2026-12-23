@@ -1,7 +1,7 @@
 // The caller's surface. On `pool.query` one object is the admission waiter, the pool waiter and the
 // request in flight, and the caller's promise is the only one (FS-01c rule 4).
-import type { Effects, ServicePool, CancelOutcome, CapabilitySet, CommitOutcome, CommitToken, Connection, ConnectionState, EngineDescriptor, InFlightState, Param, Pool, PoolStats, Queryable, QueryOptions, ResetMode, Result, RowMode, ServerInfo, TransactionOptions, TransactionState, TxStatus } from "./contracts/index.ts";
-import { AbortError, CommitOutcomeUnknownError, DriverError } from "./contracts/index.ts";
+import type { Effects, ServiceEngine, ServicePool, CancelOutcome, CapabilitySet, CommitOutcome, CommitToken, Connection, ConnectionState, EngineDescriptor, InFlightState, Param, Pool, PoolStats, Queryable, QueryOptions, ResetMode, Result, RowMode, ServerInfo, TransactionOptions, TransactionState, TxStatus } from "./contracts/index.ts";
+import { AbortError, BatchError, CommitOutcomeUnknownError, DriverError } from "./contracts/index.ts";
 import type { ConnectionPool, SessionWaiter } from "./connection-pool.ts";
 import type { Admission, Coordinator } from "./coordinator.ts";
 import { closed, CONDITIONS, fail } from "./failures.ts";
@@ -600,13 +600,27 @@ export class DriverPool implements Pool {
   }
 }
 
+/** A pooled call has no connection the caller can name, so nothing may be left on one (ADR 071). */
+const pooledStateRefused = (): DriverError =>
+  fail("session-statement-on-pooled-query", { message: "a statement that changes connection state is refused on query, run and batch of the pool" });
+
 export class DriverServicePool extends DriverPool implements ServicePool {
+  declare readonly engine: ServiceEngine;
+
+  override query(sql: string, params?: readonly Param[], options?: QueryOptions): Promise<Result> {
+    if (this.engine.sessionState?.changedBy(sql) === true) return Promise.reject(pooledStateRefused());
+    return super.query(sql, params, options);
+  }
+
   run(sql: string, params: readonly Param[] = NONE, options: QueryOptions = {}): Promise<Effects> {
+    if (this.engine.sessionState?.changedBy(sql) === true) return Promise.reject(pooledStateRefused());
     return this.call(new ServiceCall(), sql, params, options) as Promise<unknown> as Promise<Effects>;
   }
 
   batch(statements: readonly { readonly sql: string; readonly params?: readonly Param[] }[], options: QueryOptions = {}): Promise<readonly Effects[]> {
     const list = statements.map(({ sql, params = NONE }) => ({ sql, params: [...params] }));
+    const refused = list.findIndex(({ sql }) => this.engine.sessionState?.changedBy(sql) === true);
+    if (refused !== -1) return Promise.reject(new BatchError(pooledStateRefused(), refused));
     return this.call(new ServiceCall(list), "", NONE, options) as Promise<unknown> as Promise<readonly Effects[]>;
   }
 

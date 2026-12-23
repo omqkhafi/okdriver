@@ -25,6 +25,23 @@ FS-23 found that one interface fits D1, Durable Objects, libSQL over Hrana HTTP 
 6. Where `int64` is `checked-number` (D1, Durable Objects), an integer beyond 2^53-1 is a data error as a parameter and as a cell, so a large integral `REAL` is refused too. A rowid that may be rounded is `null`.
 7. A transaction statement written by hand (`BEGIN`, `COMMIT`, `END`, `ROLLBACK`, `SAVEPOINT`, `RELEASE`, read from the first words) is refused: a call is its own stream or its own request, so a `BEGIN` would leave the next statement in autocommit. It is a best-effort guard.
 
+### State that outlives a call
+
+ADR 064 refuses on `pool.query` what would be left on a connection the caller cannot name, and its decision 8 has an embedded release detach and drop. A service core has no reset call, so the connection is closed instead.
+
+17. On a target that keeps such state, a PRAGMA write (`name = v` or `name(v)`, except the pragmas whose argument says what to read), `ATTACH`, `DETACH` and `CREATE` of a temporary object are refused on `query`, `run` and `batch` of the pool with `session-statement-on-pooled-query`, before anything is sent.
+18. **Turso:** a held connection and `transaction()` run them. A session that was asked to run one is closed at release and never pooled, with either `reset` option, also if the statement then failed. The binding runs the first statement of a string only.
+19. **D1 and Durable Objects:** a PRAGMA write stays on the service's own connection, which every caller has, and closing a session does not remove it. So a held connection refuses these statements too (`unsupported-capability`), and every statement of a string is read, because both targets run all of them. `ATTACH` and temporary objects are refused by the services themselves. `PRAGMA defer_foreign_keys` is let through: it ends with its transaction.
+20. **libSQL server:** nothing is refused. Each call outside a transaction has its own stream and each transaction its own, the server's SQLite state ends with the stream, and sqld 0.24.33 refuses `ATTACH`, temporary tables and most PRAGMA writes. A PRAGMA write on a held connection therefore has no effect on its next statement.
+
+The check reads first words and is a best-effort guard, as ADR 064 decision 6 is. A statement behind `EXPLAIN`, a pragma added by a later SQLite, or state set by a function is not seen. On D1 and Durable Objects the text is split at every `;`, so such a statement inside a string literal is refused too.
+
+### Allocation budget
+
+21. On Turso, `pool.query` of one object row may allocate at most **704 B** per query on Bun and **1024 B** on Node more than a direct call of the same core. Each is the next multiple of 64 above the first measurement after the path was tightened: 669 B and 993 B. It is a cell of the allocation gate (`research/p2-t04/scripts/run.ts`), with its rules frozen in `research/p2-t04b/rules.json`, and fails the gate as the wire cells do.
+
+Before the path was tightened it added 1208 B on Bun 1.5.0 and 2032 B on Node 24.24.0. A profile showed the core's own bytes unchanged and the rest in the session: two nested async functions for a query, a queue push and shift with the session idle, and `Object.fromEntries` with a closure and a pair array per column. What is left is the promise and request of `pool.query`, one async frame, the statement, the core's and the caller's result objects, and the row.
+
 A libSQL token is sealed as a password is (ADR 068). `http` and `ws` URLs are refused without `tls: "disable"`, a URL that holds a credential or a query is refused, and a redirect is not followed.
 
 ### Cancel
@@ -66,13 +83,13 @@ A libSQL token is sealed as a password is (ADR 068). `http` and `ws` URLs are re
 - Authentication and TLS against a real server: a token is sent, and only a scripted peer has refused one.
 - `run` inside `transaction()` and on a held connection; rows from a batch; named parameters.
 - A time limit per call, so Turso's `server-timeout-only` is not claimed; the Durable Objects callback transaction.
-- Session state on a Turso connection (`PRAGMA`, `ATTACH`, temporary objects) is not reset at a release: ADR 064's reset is not implemented for a service, and `max` above 1 shows it.
+- Allocation of `run`, `batch`, `transaction()` and of the targets other than Turso is not measured.
 - No deadline on a statement: a paused server is waited for until the caller aborts or the pool closes, and `ping` and the suspect check do not exist for a service.
 - Node as the runtime of the conformance suites; Turso Cloud; production D1 and Durable Objects.
 
 ## Evidence
 
-- `tests/contract/service.ts` and the shared conformance suite, against all five carriers; `tests/security/planted-secret.test.ts`. EV-0210 to EV-0219.
+- `tests/contract/service.ts` and the shared conformance suite, against all five carriers; `tests/security/planted-secret.test.ts`. EV-0210 to EV-0221.
 - `research/fs-23/`, EV-0060 to EV-0063.
 
 ## Basis

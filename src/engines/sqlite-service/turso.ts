@@ -1,7 +1,7 @@
 // Turso Database in process, through a connect function the caller gives (`@tursodatabase/database`).
 // The binding's calls block the calling thread.
 import { BatchFailure, type Effects, type ServiceCore, type ServiceEngine, type ServiceStatement, type ServiceTransaction } from "../../platform/contracts/index.ts";
-import { claims, column, serviceEngine } from "./shared.ts";
+import { changesSession, claims, column, serviceEngine } from "./shared.ts";
 import { classify } from "./turso-errors.ts";
 
 interface TursoStatement {
@@ -83,5 +83,6 @@ function core(connect: TursoConnect): ServiceCore {
 export const tursoCapabilities = claims({ cancel: "none", int64: "bigint", interactiveTransactions: true, implicitCommitDetection: "partial" });
 
 export function tursoEngine(connect: TursoConnect): ServiceEngine {
-  return serviceEngine("turso", tursoCapabilities, () => core(connect), classify);
+  // The binding runs the first statement of a string only, so the first words say what runs.
+  return serviceEngine("turso", tursoCapabilities, () => core(connect), classify, { scope: "connection", changedBy: (sql) => changesSession(sql) });
 }

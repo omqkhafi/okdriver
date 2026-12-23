@@ -2069,6 +2069,81 @@
       ]
     },
     {
+      "id": "service.session-statement-refused-on-pooled",
+      "area": "service",
+      "title": "A statement that changes connection state is refused on a pooled call",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "On Turso, D1 and Durable Objects, a PRAGMA write, ATTACH, DETACH and CREATE of a temporary object are refused on query, run and batch of the pool with session-statement-on-pooled-query before anything is sent, except PRAGMA defer_foreign_keys on D1 and Durable Objects. The check reads the first words and is a best-effort guard."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.session-state-connection-not-reused",
+      "area": "service",
+      "title": "A connection that changed its own state is not pooled again",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "On Turso a held connection and transaction() run those statements, and the release closes the connection, with either reset option."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.shared-session-state-refused",
+      "area": "service",
+      "title": "State that every caller of a service shares cannot be changed",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "On D1 and Durable Objects the state belongs to the service and no close removes it: a held connection refuses those statements with unsupported-capability. Every statement of a string is read, because these targets run all of them."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
       "id": "service.transaction-statements-by-hand-refused",
       "area": "service",
       "title": "A transaction statement written by hand is refused on a service",
