@@ -28,6 +28,55 @@ for (const { name, engine, createPool, literal, at } of engines) {
   conformance({ name, open: (o) => createPool(config(o)), param: null, table: "okd_t", literal });
   const n = (value: number): number | bigint => (literal === "bigint" ? BigInt(value) : value);
 
+  describe(`${name} login (ADR 063, ADR 065)`, () => {
+    const verify = "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone, CONNECTION_ID()";
+    const pinned = (sent: string[]) => sent.map((packet) => packet.slice(5)).filter((sql) => sql.startsWith("SET ") || sql === verify);
+    const flight = ["SET NAMES utf8mb4", "SET time_zone='+00:00'", verify];
+
+    test("connection.pins-verified: the pins are read back after the login and in the flight of a reset", async () => {
+      const fault = faulty(tcpTransport());
+      const pool = createWirePool(engine, fault.open, config({ max: 1 }));
+      const conn = await pool.connect();
+      expect(pinned(fault.sent)).toEqual(flight);
+      fault.sent.length = 0;
+      conn.release({ reset: "all" });
+      // Before any await: the whole reset was written without waiting for an answer.
+      expect(pinned(fault.sent)).toEqual(flight);
+      expect((await pool.query("select @@time_zone as z")).rows).toEqual([{ z: "+00:00" }]);
+      expect(fault.opened).toBe(1);
+      await pool.close();
+    });
+
+    test("connection.pins-verified: a pin that reads back wrong is a connect error, not retried", async () => {
+      const fault = faulty(tcpTransport());
+      const pool = createWirePool(engine, fault.open, config({ max: 1 }));
+      fault.next = { rewrite: ["@@time_zone", "'+03:00'   "] };
+      const error = await failure(pool.connect());
+      expect([error.class, error.phase, error.statementOutcome, error.retry]).toEqual(["connection", "connect", "not-sent", "never"]);
+      expect(error.message).toBe(`${name}: time_zone is not as the driver set it`);
+      expect([fault.opened, fault.closed]).toEqual([1, 1]);
+      await pool.close();
+    });
+
+    test("capabilities.proxy-by-connection-id: equal ids keep the server cancel", async () => {
+      const pool = createPool(config({ max: 1 }));
+      const conn = await pool.connect();
+      expect([conn.serverInfo.pooler, conn.capabilities.cancel]).toEqual([null, "server-request"]);
+      conn.release();
+      await pool.close();
+    });
+
+    test("capabilities.proxy-by-connection-id: another id than the greeting's is a proxy", async () => {
+      const fault = faulty(tcpTransport());
+      const pool = createWirePool(engine, fault.open, config({ max: 1 }));
+      fault.next = { rewrite: ["CONNECTION_ID()", "0              "] };
+      const conn = await pool.connect();
+      expect([conn.serverInfo.pooler, conn.serverInfo.poolerMode, conn.capabilities.cancel]).toEqual(["proxy", "unknown", "server-timeout-only"]);
+      conn.release();
+      await pool.close();
+    });
+  });
+
   describe(`${name} cancel (FS-24)`, () => {
     test("cancel.sole-statement-only and cancel.handle-greeting-id: an abort stops it on the server", async () => {
       const pool = createPool(config({ max: 1 }));

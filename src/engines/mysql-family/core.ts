@@ -11,6 +11,11 @@ export interface ServerError {
 export interface Unsupported {
   readonly kind: "unsupported-auth" | "unsupported-parameters";
 }
+/** A session pin that did not hold when it was read back (ADR 063 decision 5). */
+export interface PinMismatch {
+  readonly kind: "pin-mismatch";
+  readonly variable: string;
+}
 
 /** What differs between the two engines at this depth. */
 export interface Profile {
@@ -24,6 +29,14 @@ const NO_FIELDS: readonly Field[] = Object.freeze([]);
 const NO_ROWS: unknown[] = [];
 /** Run after the login and after a reset (ADR 063 decision 5). */
 const PINS = ["SET NAMES utf8mb4", "SET time_zone='+00:00'"] as const;
+/** Sent behind the pins: reads them back, and asks which connection the statement ran on. */
+const VERIFY = "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone, CONNECTION_ID()";
+const PINNED = [
+  ["character_set_client", "utf8mb4"],
+  ["character_set_connection", "utf8mb4"],
+  ["character_set_results", "utf8mb4"],
+  ["time_zone", "+00:00"],
+] as const;
 
 const u16 = (b: Uint8Array, o: number): number => (b[o] as number) | ((b[o + 1] as number) << 8);
 
@@ -68,8 +81,10 @@ export class MysqlFamilyCore implements WireCore {
   private cached: readonly Field[] = NO_FIELDS;
   private rows: unknown[] | null = null;
   private decodeError: Error | undefined;
-  private mode: RowMode | undefined;
-  private readonly modes: RowMode[] = [];
+  /** How the next answers are read, oldest first. `verify` is the core's own read-back of the pins. */
+  private mode: RowMode | "verify" | undefined;
+  private readonly modes: (RowMode | "verify")[] = [];
+  private ready = false;
 
   constructor(
     private readonly sink: WireSink,
@@ -100,7 +115,7 @@ export class MysqlFamilyCore implements WireCore {
     return out;
   }
 
-  private expect(mode: RowMode): void {
+  private expect(mode: RowMode | "verify"): void {
     if (this.mode === undefined) this.mode = mode;
     else this.modes.push(mode);
   }
@@ -129,6 +144,8 @@ export class MysqlFamilyCore implements WireCore {
       steps.push(this.command(0x02, this.credentials.database)); // COM_INIT_DB: the reset keeps the database
     }
     for (const sql of PINS) steps.push(this.query(sql, [], "array"));
+    this.expect("verify");
+    steps.push(this.command(0x03, VERIFY));
     return steps;
   }
 
@@ -235,7 +252,20 @@ export class MysqlFamilyCore implements WireCore {
     const sql = PINS[this.pin++];
     if (sql !== undefined) return this.sink.reply(this.command(0x03, sql));
     this.step = "head";
-    this.sink.loggedIn({ version: this.version, params: {} }, this.tx);
+    this.expect("verify");
+    this.sink.reply(this.command(0x03, VERIFY));
+  }
+
+  /** The login ends here, and so does the pin step of a reset. A wrong pin is fatal in both. */
+  private verified(rows: unknown[]): void {
+    const row = rows[0] as unknown[] | undefined;
+    const wrong = PINNED.find(([, value], i) => row?.[i] !== value);
+    if (wrong !== undefined) return this.sink.failure({ kind: "pin-mismatch", variable: wrong[0] } satisfies PinMismatch, this.tx, true);
+    if (this.ready) return this.sink.result({ fields: NO_FIELDS, rows: NO_ROWS.slice(), affectedRows: null }, this.tx);
+    this.ready = true;
+    // Through a proxy that answers from its backend the two ids differ; the engine reads them in `pooler`.
+    const params = { greetingConnectionId: String(this.threadId), connectionId: String((row as unknown[])[4]) };
+    this.sink.loggedIn({ version: this.version, params }, this.tx);
   }
 
   /** The status flags of an OK packet: affected rows, last insert id, then the flags. */
@@ -339,7 +369,9 @@ export class MysqlFamilyCore implements WireCore {
   }
 
   private answer(fields: readonly Field[], rows: unknown[], affectedRows: number | null): void {
+    const verify = this.mode === "verify";
     this.done();
+    if (verify) return this.verified(rows);
     this.sink.result({ fields, rows, affectedRows }, this.tx);
   }
 

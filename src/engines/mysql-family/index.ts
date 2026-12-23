@@ -1,5 +1,5 @@
 import type { CancelRequest, CapabilitySet, EndpointProfile, ErrorClass, ErrorFields, LoginFacts, Phase, TransactionState, TxStatus, WireEngine, WireSink } from "../../platform/contracts/index.ts";
-import { MysqlFamilyCore, type Profile, type ServerError, type Unsupported } from "./core.ts";
+import { MysqlFamilyCore, type PinMismatch, type Profile, type ServerError, type Unsupported } from "./core.ts";
 
 const BY_ERRNO: Record<number, ErrorClass> = {
   1045: "auth", 1048: "constraint", 1062: "constraint", 1451: "constraint", 1452: "constraint", 1054: "syntax",
@@ -9,9 +9,13 @@ const BY_ERRNO: Record<number, ErrorClass> = {
 function mapError(engine: string, raw: unknown, context: { readonly phase: Phase; readonly tx: TxStatus }): ErrorFields {
   const transactionState: TransactionState = context.tx === "idle" ? "none" : context.tx === "in-transaction" ? "open" : "unknown";
   const at = { phase: context.phase, transactionState };
-  const kind = (raw as Unsupported).kind;
+  const { kind } = raw as { readonly kind?: string };
   if (kind === "unsupported-auth") return { ...at, class: "auth", phase: "auth", statementOutcome: "not-sent", retry: "never", redacted: false, message: "this skeleton logs in with an empty password only" };
   if (kind === "unsupported-parameters") return { ...at, class: "capability", statementOutcome: "not-sent", retry: "never", redacted: false, message: "parameters need the binary protocol, which this skeleton does not have" };
+  if (kind === "pin-mismatch") {
+    const message = `${engine}: ${(raw as unknown as PinMismatch).variable} is not as the driver set it`;
+    return { ...at, class: "connection", phase: "connect", statementOutcome: "not-sent", retry: "never", redacted: false, message };
+  }
   if (raw instanceof Error) return { ...at, class: "data", statementOutcome: context.phase === "bind" ? "not-sent" : "applied", retry: "never", redacted: false, message: raw.message };
   const { errno, sqlState } = raw as ServerError;
   const cls = BY_ERRNO[errno] ?? "internal";
@@ -74,8 +78,12 @@ export function familyEngine({ id, profile }: FamilyEngine): WireEngine {
       const fenced = endpoint.pooler === undefined || (endpoint.pooler === "maxscale" && (endpoint.mode === "session" || endpoint.mode === "direct"));
       return { cancel: fenced ? "server-request" : "server-timeout-only", interactiveTransactions: true, rawCells: true, pipelining: true, int64: "bigint" };
     },
-    // ProxySQL greets with 5.5.30 unless configured otherwise.
-    pooler: (facts) => (facts.version === "5.5.30" ? { pooler: "proxysql", mode: "unknown" } : null),
+    // ProxySQL greets with 5.5.30 unless configured otherwise. A CONNECTION_ID() that is not the
+    // greeting's id means something sits between us and the server, whatever it calls itself.
+    pooler: ({ version, params }) => {
+      if (version === "5.5.30") return { pooler: "proxysql", mode: "unknown" };
+      return params.connectionId === params.greetingConnectionId ? null : { pooler: "proxy", mode: "unknown" };
+    },
     cancel: (request) => kill(request, profile),
     isCancelError: (raw) => (raw as ServerError).errno === 1317,
     mapError: (raw, context) => mapError(id, raw, context),

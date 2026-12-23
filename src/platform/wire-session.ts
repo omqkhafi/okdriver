@@ -260,6 +260,8 @@ export class WireSession implements Session, WireSink, TransportEvents {
     const error = new DriverError(this.i.engine.mapError(raw, { phase, tx }));
     if (this.state === "connecting") return this.break_(error);
     const r = this.take();
+    // An error that answers nothing we sent: no later reply can be matched to its statement.
+    if (r === undefined) return this.break_(fail("protocol-violation"));
     const f = this.fence;
     if (f !== undefined && f.target === r) {
       f.answered = true;
@@ -269,7 +271,7 @@ export class WireSession implements Session, WireSink, TransportEvents {
       else this.lower();
       return;
     }
-    r?.fail(error);
+    r.fail(error);
     // What is behind the statement the server answered gets no answer of its own.
     if (fatal) this.break_(error, fail("dead-peer-in-flight"));
   }

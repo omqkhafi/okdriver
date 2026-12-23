@@ -1,5 +1,6 @@
 // Helpers for the tests against real servers. `faulty` is fault injection on the real transport: the next
-// transport it opens writes late, or writes nothing.
+// transport it opens writes late, writes nothing, or changes what it writes, so that a real server answers
+// something else. It records every write and counts closes.
 import type { Bytes, Credentials, Endpoint, Transport, TransportFactory } from "../../src/platform/contracts/index.ts";
 
 export function server(spec: string | undefined): { endpoint: Endpoint; credentials: Credentials } | null {
@@ -14,12 +15,17 @@ export const sleep = (ms: number): Promise<void> => new Promise((resolve) => set
 export interface Fault {
   readonly delayMs?: number;
   readonly swallow?: boolean;
+  /** Both of one length, so that the packet around them stays right. */
+  readonly rewrite?: readonly [from: string, to: string];
 }
 
-export function faulty(inner: TransportFactory): { next: Fault | undefined; open: TransportFactory; silence(): void } {
+export function faulty(inner: TransportFactory): { next: Fault | undefined; open: TransportFactory; silence(): void; sent: string[]; opened: number; closed: number } {
   const silenced: (() => void)[] = [];
   const self = {
     next: undefined as Fault | undefined,
+    sent: [] as string[],
+    opened: 0,
+    closed: 0,
     /** Every transport open now stops writing: a peer that no longer answers. */
     silence(): void {
       for (const each of silenced.splice(0)) each();
@@ -30,9 +36,23 @@ export function faulty(inner: TransportFactory): { next: Fault | undefined; open
       const transport = inner();
       let dead = fault?.swallow === true;
       silenced.push(() => (dead = true));
+      self.opened++;
+      const close = transport.close.bind(transport);
+      let open = true;
+      transport.close = (): void => {
+        if (open) self.closed++;
+        open = false;
+        close();
+      };
       const write = transport.write.bind(transport);
       transport.write = (chunk: Bytes): void => {
         if (dead) return;
+        if (fault?.rewrite !== undefined) {
+          const [from, to] = fault.rewrite;
+          const i = chunk.toString("latin1", 0, chunk.length).indexOf(from);
+          if (i >= 0) chunk.write(to, i, "latin1");
+        }
+        self.sent.push(chunk.toString("latin1", 0, chunk.length));
         if (fault?.delayMs !== undefined) setTimeout(write, fault.delayMs, chunk);
         else write(chunk);
       };
