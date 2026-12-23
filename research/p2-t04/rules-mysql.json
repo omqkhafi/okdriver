@@ -1,0 +1,11 @@
+{
+  "study": "P2-T03d allocation budget, MySQL family",
+  "note": "Frozen before the first recorded run; results/rules-mysql.sha256 holds its hash and run.ts refuses a different file.",
+  "gate": "bytes per query of the whole path <= bytes per query of the direct client + marginBytes, for MySQL 8.4 and MariaDB 11.4, in every runtime and caller count",
+  "marginBytes": 256,
+  "marginReason": "The PostgreSQL gate's margin (rules.json): the caller-visible shapes are the same, a Result with its rows array and one row object, and one request object.",
+  "bytes": "as in rules.json",
+  "statement": "SELECT CAST(<n> AS SIGNED) AS v with one bigint above 2^53, in the text protocol; the family has no parameters yet (ADR 035)",
+  "callerAllocations": "The statement texts are built before the window.",
+  "run": { "scenarios": [{ "callers": 1, "connections": 1 }, { "callers": 64, "connections": 8 }], "warmup": 20000, "queries": 20000, "windows": 5, "value": "median of the windows" }
+}
