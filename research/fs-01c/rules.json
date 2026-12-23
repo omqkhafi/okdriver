@@ -1,0 +1,40 @@
+{
+  "study": "FS-01c",
+  "note": "Frozen before the first recorded run; results/rules.sha256 holds its hash and run.ts and summarize.ts refuse a different file.",
+  "pairedRatio": "side B / side A of one pair, wall and CPU microseconds per query; B is the higher rung, A the rung before it",
+  "estimate": "median of the paired ratios over all pairs of a cell; cell = runtime x scenario x metric",
+  "interval": { "level": 0.95, "method": "percentile bootstrap, processes then pairs within a process", "resamples": 10000, "seed": 20261223 },
+  "rule": { "maxUpper": 1.05, "maxLogWidth": "ln(1.10)", "maxLogWidthValue": 0.09531017980432487 },
+  "cellVerdict": "ln(hi) - ln(lo) > ln(1.10): inconclusive; else hi <= 1.05: pass; else lo > 1.05: measurable; else inconclusive",
+  "nullCheck": "A/A (direct against direct) in every phase and runtime: every cell contains 1.00 and passes the same width gate, or every step of that phase and runtime is inconclusive",
+  "stepVerdict": "over the cells of a step (2 scenarios x 2 metrics, per runtime and both runtimes together): any measurable cell makes it measurable; it passes only if every cell passes; else inconclusive",
+  "steps": [
+    { "id": "s2", "before": ["1-direct", "2-wirecore"], "after": ["1-direct", "a2-wirecore"], "contract": "WireCore" },
+    { "id": "s3", "before": ["2-wirecore", "3-transport"], "after": ["a2-wirecore", "a3-transport"], "contract": "Transport (not a candidate, ADR 044 decision 1)" },
+    { "id": "s4", "before": ["3-transport", "4-coord-pool"], "after": ["a3-transport", "a4-coord-pool"], "contract": "ExecutionCoordinator + ConnectionPool" },
+    { "id": "s5", "before": ["4-coord-pool", "5-full"], "after": ["a4-coord-pool", "a5-full"], "contract": "Session, CodecRegistry, error mapper, descriptor (client and session)" }
+  ],
+  "wholePath": { "id": "full", "before": ["1-direct", "5-full"], "after": ["1-direct", "a5-full"], "note": "reported with its verdict; not part of the outcome" },
+  "outcome": {
+    "read": "on the after steps, both runtimes",
+    "a": "every step passes in every cell",
+    "c": "at least one step is measurable: a contract did not get under 1.05 (name it, its cause and its cost, and the steps that pass)",
+    "b": "otherwise: some steps pass, no step is measurable and at least one is inconclusive or a null check failed (name the passing contracts and the cause)"
+  },
+  "run": {
+    "processesPerComparison": 8,
+    "pairsPerProcess": 16,
+    "scenarios": [
+      { "id": 1, "connections": 1, "callers": 1, "queries": 3000, "warmup": 500 },
+      { "id": 2, "connections": 8, "callers": 64, "queries": 10000, "warmup": 1000 }
+    ],
+    "processWarmup": "both sides twice, twice the segment length, discarded",
+    "connections": "fresh per segment, warmed up, then timed",
+    "gc": "forced before each timed segment",
+    "order": "ABBA: the side that runs first alternates per pair, and the starting side per process",
+    "comparisonOrder": "shuffled per round with a seeded generator",
+    "clientCpus": "0,1",
+    "serverCpus": "2,3"
+  },
+  "beforeFreezing": "The thresholds come from the task brief and were written before any redesigned rung was timed. Before this file was committed, short exploratory runs (2 processes of 6 pairs, Bun and Node) timed the redesigned steps and led to three changes of src/after; they enter no verdict. Also seen: CPU and allocation profiles, counts, a paired ablation of the before rung 2, and microbenchmarks of encode and receive. Segment sizes and pair counts are FS-01b unchanged."
+}
