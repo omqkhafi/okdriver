@@ -404,7 +404,8 @@
       ],
       "evidence": [],
       "adrs": [
-        "065"
+        "065",
+        "067"
       ]
     },
     {
@@ -491,7 +492,8 @@
       "evidence": [],
       "adrs": [
         "044",
-        "065"
+        "065",
+        "067"
       ]
     },
     {
@@ -959,7 +961,7 @@
     {
       "id": "liveness.in-flight-suspect-check",
       "area": "liveness",
-      "title": "A silent in-flight statement can be checked",
+      "title": "A silent in-flight statement is checked",
       "since": "0.1.0",
       "applies": {
         "variance": "identical",
@@ -970,17 +972,21 @@
         ]
       },
       "observable": {
-        "statement": "probeInFlight() names the check of a connection whose statement has been silent for long: a second connection asks the server whether the statement still runs."
+        "statement": "A statement with no byte from the server for suspectAfterMs is checked over a second connection. The connection is discarded only when the server says twice that it runs nothing for it; a slow statement is left alone. probeInFlight() asks the same question."
       },
       "checks": [
         {
           "method": "engine-test",
-          "description": "Design only: no test yet; the task that implements it adds one."
+          "description": "The contract test whose name starts with this id, under tests/contract."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        "spec/evidence/EV-0150.json",
+        "spec/evidence/EV-0152.json"
+      ],
       "adrs": [
-        "065"
+        "065",
+        "067"
       ]
     },
     {
@@ -1030,10 +1036,339 @@
         }
       ],
       "evidence": [
-        "research/p2-t04/README.md"
+        "research/p2-t04/README.md",
+        "spec/evidence/EV-0154.json"
       ],
       "adrs": [
         "065"
+      ]
+    },
+    {
+      "id": "transaction.rollback-never-overtakes",
+      "area": "transaction",
+      "title": "ROLLBACK never overtakes a statement",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A ROLLBACK asked while a write is in flight, by the caller, by a release or behind a cancel fence, leaves no row of that write."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "067"
+      ]
+    },
+    {
+      "id": "handle.broken-never-reconnects",
+      "area": "handle",
+      "title": "A broken handle stays broken",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "After its connection is lost, every later call on a held handle fails with class connection and outcome not-sent, no new connection is opened for the handle, and release does not throw."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "067"
+      ]
+    },
+    {
+      "id": "release.never-fails-the-committed",
+      "area": "release",
+      "title": "A failed reset is not a failed commit",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A reset that fails or a connection lost after COMMIT was answered leaves the caller's success as it is; release does not throw and the connection is not pooled."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "067"
+      ]
+    },
+    {
+      "id": "release.behind-cancel-fence",
+      "area": "release",
+      "title": "A release waits for the cancel fence",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A release asked while a cancel fence is up is written after the statements the fence holds, and they keep their row mode."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "067"
+      ]
+    },
+    {
+      "id": "result-modes.cut-result-fails",
+      "area": "result-modes",
+      "title": "A cut result never completes",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A connection lost after some rows of a result fails the call with outcome unknown; it never resolves with part of the rows."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "067"
+      ]
+    },
+    {
+      "id": "result-modes.affected-rows-from-server",
+      "area": "result-modes",
+      "title": "The affected-row count is the server's",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "forked",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ],
+        "forks": [
+          {
+            "engine": "postgres",
+            "statement": "CommandComplete's number, which a SELECT has too."
+          },
+          {
+            "engine": "mysql",
+            "statement": "The OK packet's number: changed rows, not matched rows; null for a result set."
+          },
+          {
+            "engine": "mariadb",
+            "statement": "The OK packet's number: changed rows, not matched rows; null for a result set."
+          }
+        ]
+      },
+      "observable": {
+        "statement": "affectedRows is the number in the server's completion message, or null where it carries none; the driver never counts rows for it."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "067"
+      ]
+    },
+    {
+      "id": "waiters.default-acquire-deadline",
+      "area": "waiters",
+      "title": "A queued call has a deadline by default",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "A call still queued for admission 30 seconds after it was made, with no queueTimeoutMs set, is refused with admission-timeout; false turns the deadline off."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "067"
+      ]
+    },
+    {
+      "id": "liveness.kill-storm",
+      "area": "liveness",
+      "title": "A kill storm wedges nothing",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "While the server ends every connection again and again, each call resolves or rejects with a DriverError, no error is left unhandled, and afterwards the pool answers."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [
+        "spec/evidence/EV-0153.json"
+      ],
+      "adrs": [
+        "067"
+      ]
+    },
+    {
+      "id": "transaction.commit-outcome-unknown",
+      "area": "transaction",
+      "title": "A lost COMMIT is typed",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A COMMIT of transaction() that was written and got no answer rejects with CommitOutcomeUnknownError. Verifiable commit is refused with unsupported-capability where there is no lookup."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "067"
+      ]
+    },
+    {
+      "id": "transaction.resolve-outcome",
+      "area": "transaction",
+      "title": "A lost COMMIT can be looked up on PostgreSQL",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres"
+        ]
+      },
+      "observable": {
+        "statement": "With verifiableCommit the error carries a plain-data token, and resolveOutcome answers committed, not-committed, or unknown where the server cannot tell."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [
+        "spec/evidence/EV-0151.json"
+      ],
+      "adrs": [
+        "067"
+      ]
+    },
+    {
+      "id": "session.refused-on-pooled-query",
+      "area": "session",
+      "title": "Session statements are refused on pool.query",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "forked",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ],
+        "forks": [
+          {
+            "engine": "postgres",
+            "statement": "SET (but not SET LOCAL, TRANSACTION or CONSTRAINTS), RESET and LISTEN."
+          },
+          {
+            "engine": "mysql",
+            "statement": "SET (but not SET TRANSACTION) and USE."
+          },
+          {
+            "engine": "mariadb",
+            "statement": "SET (but not SET TRANSACTION) and USE."
+          }
+        ]
+      },
+      "observable": {
+        "statement": "A session statement on pool.query is refused with a typed error before anything is sent; a held connection accepts it."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "067"
       ]
     }
   ]

@@ -10,7 +10,9 @@ import {
   type Credentials,
   type Endpoint,
   type EndpointProfile,
+  type InFlightState,
   type LoginFacts,
+  type Param,
   type PoolerMode,
   type ResetMode,
   type Result,
@@ -34,6 +36,8 @@ export interface WireSessionInit {
   readonly profile: EndpointProfile;
   readonly connectTimeoutMs: number;
   readonly cancelTimeoutMs: number;
+  /** `false`: no side-channel check (ADR 067). */
+  readonly suspectAfterMs: number | false;
 }
 
 const RANK: Record<PoolerMode, number> = { unknown: 0, direct: 1, session: 2, transaction: 3, statement: 4 };
@@ -82,6 +86,19 @@ interface Fence {
   readonly abort: AbortController;
 }
 
+/** A statement on the side channel, which lives for this one question. */
+class Ask implements Request {
+  readonly mode = "array" as const;
+  readonly signal = undefined;
+  constructor(
+    readonly sql: string,
+    readonly params: readonly Param[],
+    readonly done: (result: Result) => void,
+    readonly fail: (error: unknown) => void,
+  ) {}
+  detach(): void {}
+}
+
 /** Outside the class: a closure inside `send` would cost every statement its scope object. */
 function later(r: Request, error: DriverError): void {
   queueMicrotask(() => r.fail(error));
@@ -105,6 +122,13 @@ export class WireSession implements Session, WireSink, TransportEvents {
   private fence: Fence | undefined;
   private login: { resolve(): void; reject(e: unknown): void } | undefined;
   private dead: DriverError | undefined;
+  /** Counts what arrived, so that silence is seen without a timer per statement. */
+  private received = 0;
+  private watcher: ReturnType<typeof setInterval> | undefined;
+  private seenHead: Request | undefined;
+  private seenReceived = 0;
+  private strikes = 0;
+  private probing = false;
 
   private constructor(private readonly i: WireSessionInit) {
     this.transport = i.openTransport();
@@ -210,8 +234,9 @@ export class WireSession implements Session, WireSink, TransportEvents {
     clearTimeout(f.timer);
     // A request that failed may still reach the server later: nothing more is sent on this connection.
     if (!f.held) this.break_(fail("dead-peer-in-flight", { message: "the cancel request failed; the connection was discarded" }));
-    this.deliver(f);
+    // What was held was asked before anything the target's answer can lead to (CX-03).
     for (const r of this.held.splice(0)) this.send(r);
+    this.deliver(f);
   }
 
   private deliver(f: Fence): void {
@@ -239,6 +264,69 @@ export class WireSession implements Session, WireSink, TransportEvents {
     this.state = "ready";
     this.login?.resolve();
     this.login = undefined;
+    const every = this.i.suspectAfterMs;
+    if (every !== false && this.i.engine.inFlight !== undefined) this.watch(every);
+  }
+
+  // The check of a silent statement (FS-22, ADR 067). Not a statement timeout: only the server's own
+  // word that it runs nothing ends the connection, and it has to say so twice with nothing received.
+
+  private watch(everyMs: number): void {
+    this.watcher = setInterval(() => this.look(), everyMs);
+    // The socket keeps the process alive, not this.
+    (this.watcher as unknown as { unref?(): void }).unref?.();
+  }
+
+  private look(): void {
+    const head = this.head;
+    const received = this.received;
+    if (head === undefined || this.fence !== undefined || head !== this.seenHead || received !== this.seenReceived) {
+      this.seenHead = head;
+      this.seenReceived = received;
+      this.strikes = 0;
+      return;
+    }
+    if (this.probing) return;
+    this.probing = true;
+    void this.probe().then((state) => {
+      this.probing = false;
+      // Something arrived while the server was being asked: that answer is about the past.
+      if (this.head !== head || this.received !== received) return;
+      if (state !== "gone") this.strikes = 0;
+      else if (++this.strikes === 2) this.break_(fail("dead-peer-in-flight", { message: "the server no longer runs the statement and its answer did not arrive; the connection was discarded" }));
+    });
+  }
+
+  /** Never rejects. Behind a pooler the ids of the login are not the server's, so nothing is asked. */
+  async probe(): Promise<InFlightState> {
+    const check = this.i.engine.inFlight;
+    if (check === undefined || this.dead !== undefined || this.serverInfo.pooler !== null) return "unknown";
+    const { poolerMode } = this.serverInfo;
+    const key = this.core.cancelKey();
+    if (key === null || (poolerMode !== "direct" && poolerMode !== "unknown")) return "unknown";
+    let side: WireSession | undefined;
+    try {
+      side = await WireSession.connect({ ...this.i, suspectAfterMs: false });
+      return check.verdict((await side.ask(check.lookup(key))).rows);
+    } catch {
+      return "unknown";
+    } finally {
+      side?.close();
+    }
+  }
+
+  private ask(probe: { readonly sql: string; readonly params: readonly Param[] }): Promise<Result> {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => this.break_(fail("dead-peer-in-flight")), this.i.connectTimeoutMs);
+      this.send(
+        new Ask(
+          probe.sql,
+          probe.params,
+          (result) => (clearTimeout(timer), resolve(result)),
+          (error) => (clearTimeout(timer), reject(error)),
+        ),
+      );
+    });
   }
 
   result(result: Result, tx: TxStatus): void {
@@ -279,6 +367,7 @@ export class WireSession implements Session, WireSink, TransportEvents {
   // What the transport reports.
 
   data(buf: Bytes, start: number, end: number): void {
+    this.received = (this.received + 1) | 0;
     try {
       this.core.receive(buf, start, end);
     } catch {
@@ -297,6 +386,7 @@ export class WireSession implements Session, WireSink, TransportEvents {
     this.state = "broken";
     this.txStatus = "unknown";
     this.transport.close();
+    clearInterval(this.watcher);
     this.login?.reject(error);
     this.login = undefined;
     const f = this.fence;
@@ -318,14 +408,23 @@ export class WireSession implements Session, WireSink, TransportEvents {
 
   settle(reset: ResetMode, ending: boolean, done: (reusable: boolean) => void): void {
     if (this.dead !== undefined) return done(false);
-    const pending = this.head !== undefined || this.held.length > 0;
-    // Statements still unanswered may open a transaction: wait for them behind a ping.
-    if (pending && !ending) return this.ping(this.i.connectTimeoutMs, (ok) => (ok ? this.settle(reset, false, done) : done(false)));
+    // Held statements are encoded when the fence drops. A command encoded now would be read as the
+    // answer to one of them, so the release waits for the fence too.
+    if (this.fence !== undefined) return void this.fence.outcome.then(() => this.settle(reset, ending, done));
+    const pending = this.head !== undefined;
+    // Statements still unanswered may open a transaction: wait for them behind a ping. No deadline: a
+    // long statement is not a dead peer, and `look` finds a dead one.
+    if (pending && !ending) return this.behindAll((ok) => (ok ? this.settle(reset, false, done) : done(false)));
     // Backends shared between clients, or a pooler whose mode nobody stated: end the transaction only.
     const { poolerMode, pooler } = this.serverInfo;
     const shared = poolerMode === "transaction" || poolerMode === "statement" || (poolerMode === "unknown" && pooler !== null);
     const mode = shared ? "none" : reset;
-    const steps = this.core.release(mode, !ending && this.txStatus !== "idle");
+    let steps: readonly Bytes[];
+    try {
+      steps = this.core.release(mode, !ending && this.txStatus !== "idle");
+    } catch {
+      return done(false);
+    }
     if (steps.length === 0 && !pending) return done(this.txStatus === "idle");
     let left = steps.length;
     let ok = true;
@@ -333,19 +432,21 @@ export class WireSession implements Session, WireSink, TransportEvents {
       ok = ok && answered;
       if (--left === 0) done(ok && this.dead === undefined && this.txStatus === "idle");
     };
-    if (left === 0) return this.ping(this.i.connectTimeoutMs, (alive) => done(alive && this.txStatus === "idle"));
+    if (left === 0) return this.behindAll((alive) => done(alive && this.txStatus === "idle"));
     for (const bytes of steps) this.send(new Command(bytes, step));
+  }
+
+  private behindAll(done: (alive: boolean) => void): void {
+    this.send(new Command(this.core.ping(), done));
   }
 
   ping(timeoutMs: number, done: (alive: boolean) => void): void {
     if (this.dead !== undefined) return done(false);
     const timer = setTimeout(() => this.break_(fail("dead-peer-in-flight", { message: `no answer to a ping in ${timeoutMs} ms` })), timeoutMs);
-    this.send(
-      new Command(this.core.ping(), (ok) => {
-        clearTimeout(timer);
-        done(ok);
-      }),
-    );
+    this.behindAll((ok) => {
+      clearTimeout(timer);
+      done(ok);
+    });
   }
 
   close(): void {

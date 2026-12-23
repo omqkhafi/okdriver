@@ -92,6 +92,12 @@ export class ConnectionPool {
           this.connecting--;
           this.all.add(s);
           s.onBroken = () => this.broken(s);
+          // Dead before it was ever handed out counts as a failed connect: a server that kills every
+          // new connection refuses waiters and does not keep them forever (CP-03).
+          if (s.state !== "ready") {
+            this.waiters.shift()?.refused(fail("connect-failed"));
+            return this.discard(s);
+          }
           this.release(s);
         },
         (error: unknown) => {

@@ -1,5 +1,5 @@
 // What the pool and the client need from a session, wire or embedded.
-import type { CancelOutcome, CapabilitySet, ConnectionState, Param, ResetMode, Result, RowMode, ServerInfo, TxStatus, Bytes } from "./contracts/index.ts";
+import type { CancelOutcome, CapabilitySet, ConnectionState, InFlightState, Param, ResetMode, Result, RowMode, ServerInfo, TxStatus, Bytes } from "./contracts/index.ts";
 
 /** One statement on its way. The session calls exactly one of `done` and `fail`. */
 export interface Request {
@@ -35,5 +35,7 @@ export interface Session {
    */
   settle(reset: ResetMode, ending: boolean, done: (reusable: boolean) => void): void;
   ping(timeoutMs: number, done: (alive: boolean) => void): void;
+  /** Absent where there is no server to ask. */
+  probe?(): Promise<InFlightState>;
   close(): void;
 }

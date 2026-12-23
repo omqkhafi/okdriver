@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0150",
+  "claim": "node:net sockets on Bun 1.5.0, Node 22.24.0 and Node 24.24.0 have no method that sets TCP_USER_TIMEOUT.",
+  "subject": "TCP_USER_TIMEOUT in the supported runtimes",
+  "observed": {
+    "version": "Bun 1.5.0, Node 22.24.0, Node 24.24.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T09",
+    "repo_path": "research/p2-t09/README.md"
+  },
+  "how_checked": "Listed the methods of net.Socket.prototype on each runtime.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

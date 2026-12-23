@@ -1,14 +1,23 @@
 // The caller's surface. On `pool.query` one object is the admission waiter, the pool waiter and the
 // request in flight, and the caller's promise is the only one (FS-01c rule 4).
-import type { CancelOutcome, CapabilitySet, Connection, ConnectionState, Param, Pool, PoolStats, Queryable, QueryOptions, ResetMode, Result, RowMode, ServerInfo, TxStatus } from "./contracts/index.ts";
-import { DriverError } from "./contracts/index.ts";
+import type { CancelOutcome, CapabilitySet, CommitOutcome, CommitToken, Connection, ConnectionState, EngineDescriptor, InFlightState, Param, Pool, PoolStats, Queryable, QueryOptions, ResetMode, Result, RowMode, ServerInfo, TransactionOptions, TxStatus } from "./contracts/index.ts";
+import { CommitOutcomeUnknownError, DriverError } from "./contracts/index.ts";
 import type { ConnectionPool, SessionWaiter } from "./connection-pool.ts";
 import type { Admission, Coordinator } from "./coordinator.ts";
-import { closed, fail } from "./failures.ts";
+import { closed, CONDITIONS, fail } from "./failures.ts";
 import type { Request, Session } from "./session.ts";
 import { unwatch, watch, type Abortable } from "./signals.ts";
 
 const NONE: readonly Param[] = Object.freeze([]);
+const ARRAY: QueryOptions = Object.freeze({ rows: "array" });
+/** How long `resolveOutcome` waits between lookups while the server still works on the transaction. */
+const PENDING_DELAYS_MS = [50, 100, 200, 400, 800] as const;
+
+/** After COMMIT was written, is what it did unknown? A rejection by the server is an answer. */
+function lost(error: unknown): error is DriverError {
+  if (!(error instanceof DriverError) || error.statementOutcome === "not-sent") return false;
+  return error.statementOutcome === "unknown" || error.class === "connection" || error.class === "protocol";
+}
 
 type Resolve = (result: Result | Promise<Result>) => void;
 type Reject = (error: unknown) => void;
@@ -215,13 +224,21 @@ class Handle implements Connection {
     return this.session.cancel();
   }
 
-  transaction<T>(work: (tx: Queryable) => Promise<T>): Promise<T> {
-    return this.transact(work, false);
+  probeInFlight(): Promise<InFlightState> {
+    if (this.released) return Promise.reject(fail("handle-released"));
+    return this.session.probe?.() ?? Promise.resolve("unknown");
+  }
+
+  transaction<T>(work: (tx: Queryable) => Promise<T>, options?: TransactionOptions): Promise<T> {
+    return this.transact(work, false, options);
   }
 
   /** `release`: this handle is given back in the same flight as COMMIT or ROLLBACK (ADR 064). */
-  async transact<T>(work: (tx: Queryable) => Promise<T>, release: boolean): Promise<T> {
+  async transact<T>(work: (tx: Queryable) => Promise<T>, release: boolean, options?: TransactionOptions): Promise<T> {
     this.check();
+    const probe = options?.verifiableCommit === true ? this.pool.engine.commitProbe : undefined;
+    if (options?.verifiableCommit === true && probe === undefined) throw fail("unsupported-capability");
+    let token: CommitToken | undefined;
     const { begin, commit, rollback } = this.pool.transactions;
     let open = true;
     // The end of the transaction is the last thing this object writes (CX-03): a statement asked for
@@ -237,7 +254,12 @@ class Handle implements Connection {
     };
     let value: T;
     try {
-      await run(this.session, begin);
+      const begun = run(this.session, begin);
+      // Behind BEGIN in the same flight: the id costs no round trip (ADR 049).
+      const captured = probe === undefined ? undefined : run(this.session, probe.capture, NONE, ARRAY);
+      captured?.catch(() => {});
+      await begun;
+      if (captured !== undefined) token = Object.freeze({ engine: this.pool.engine.id, id: String(((await captured).rows[0] as unknown[])[0]) });
       value = await work(tx);
     } catch (error) {
       // The caller's error is the one to report; a failed rollback leaves the session unpooled.
@@ -249,7 +271,12 @@ class Handle implements Connection {
       await end(rollback).catch(() => {});
       throw new DriverError({ class: "internal", phase: "commit", statementOutcome: "rejected-no-effects", transactionState: "rolled-back", retry: "caller-decides", redacted: false, message: "a statement failed inside the transaction; it was rolled back, not committed" });
     }
-    await end(commit);
+    try {
+      await end(commit);
+    } catch (error) {
+      if (!lost(error)) throw error;
+      throw new CommitOutcomeUnknownError({ ...CONDITIONS["commit-outcome-unknown"], redacted: false, condition: "commit-outcome-unknown", vendor: error.vendor }, token);
+    }
     return value;
   }
 
@@ -274,12 +301,15 @@ class Handle implements Connection {
 
 export class DriverPool implements Pool {
   private closing = false;
+  readonly transactions: EngineDescriptor["transactions"];
 
   constructor(
-    readonly transactions: { readonly begin: string; readonly commit: string; readonly rollback: string },
+    readonly engine: EngineDescriptor,
     readonly connections: ConnectionPool,
     readonly coordinator: Coordinator,
-  ) {}
+  ) {
+    this.transactions = engine.transactions;
+  }
 
   /** Ends the transaction a pooled query left open, then gives the session and the slot back. */
   rollBack(s: Session): void {
@@ -294,6 +324,8 @@ export class DriverPool implements Pool {
     const signal = options?.signal;
     if (this.closing) return Promise.reject(closed());
     if (signal?.aborted === true) return Promise.reject(fail("abort-before-send"));
+    const refused = this.engine.refusedOnPooled?.(sql);
+    if (refused !== undefined) return Promise.reject(fail(refused));
     const promise = new Promise<Result>(keep);
     const reject = rejectOf;
     try {
@@ -340,10 +372,28 @@ export class DriverPool implements Pool {
     });
   }
 
-  async transaction<T>(work: (tx: Queryable) => Promise<T>): Promise<T> {
+  /** A lookup on a connection of the pool. Never rejects: what cannot be told is `unknown`. */
+  async resolveOutcome(token: CommitToken): Promise<CommitOutcome> {
+    const probe = this.engine.commitProbe;
+    if (probe === undefined || token.engine !== this.engine.id) return "unknown";
+    try {
+      const { sql, params } = probe.lookup(token.id);
+      for (let attempt = 0; ; attempt++) {
+        const verdict = probe.verdict((await this.query(sql, params, ARRAY)).rows);
+        if (verdict !== "pending") return verdict;
+        const delay = PENDING_DELAYS_MS[attempt];
+        if (delay === undefined) return "unknown";
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+    } catch {
+      return "unknown";
+    }
+  }
+
+  async transaction<T>(work: (tx: Queryable) => Promise<T>, options?: TransactionOptions): Promise<T> {
     const handle = (await this.connect()) as Handle;
     try {
-      return await handle.transact(work, true);
+      return await handle.transact(work, true, options);
     } finally {
       // Not given back with COMMIT or ROLLBACK: BEGIN itself failed.
       if (handle.state !== "closed") handle.release();

@@ -70,3 +70,28 @@ export class AbortError extends DriverError {
     this.name = "AbortError";
   }
 }
+
+/**
+ * What a lookup needs to ask the server what became of a transaction, and nothing else (ADR 057, ADR 067).
+ * Plain data: it can be stored and resolved later, by another pool on the same server.
+ */
+export interface CommitToken {
+  readonly engine: string;
+  readonly id: string;
+}
+
+export type CommitOutcome = "committed" | "not-committed" | "unknown";
+
+/**
+ * The connection was lost, or the reply was given up, after COMMIT was written. The driver never
+ * resolves this and never retries. `token` is present when the transaction asked for a verifiable commit.
+ */
+export class CommitOutcomeUnknownError extends DriverError {
+  readonly token: CommitToken | undefined;
+
+  constructor(f: ErrorFields, token: CommitToken | undefined) {
+    super(f);
+    this.name = "CommitOutcomeUnknownError";
+    this.token = token;
+  }
+}

@@ -1,4 +1,5 @@
 import type { CancelRequest, CapabilitySet, EndpointProfile, ErrorClass, ErrorFields, LoginFacts, Phase, TransactionState, TxStatus, WireEngine, WireSink } from "../../platform/contracts/index.ts";
+import { inFlight, refusedOnPooled } from "./failures.ts";
 import { MysqlFamilyCore, type PinMismatch, type Profile, type ServerError, type Unsupported } from "./core.ts";
 
 const BY_ERRNO: Record<number, ErrorClass> = {
@@ -71,6 +72,8 @@ export function familyEngine({ id, profile }: FamilyEngine): WireEngine {
     id,
     class: "wire",
     contractVersion: "0.1.0",
+    refusedOnPooled,
+    inFlight,
     transactions: { begin: "START TRANSACTION", commit: "COMMIT", rollback: "ROLLBACK" },
     newCore: (sink, bytes, credentials) => new MysqlFamilyCore(sink, bytes, credentials, profile),
     capabilities(_facts: LoginFacts, endpoint: EndpointProfile): CapabilitySet {
