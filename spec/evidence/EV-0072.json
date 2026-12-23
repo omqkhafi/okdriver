@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0072",
+  "claim": "With character_set_results=utf16, MariaDB sends numeric and temporal values as UTF-16 in the text protocol and not in the binary protocol, and MySQL sends stored numeric and temporal columns unchanged in both.",
+  "subject": "character_set_results and non-string results",
+  "observed": {
+    "version": "MySQL 8.4.13, 9.7.4; MariaDB 11.4.14, 13.1.2",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-09b, research/fs-09b",
+    "repo_path": "research/fs-09b/README.md"
+  },
+  "how_checked": "Strict decoders on every server, and a direct client check on MariaDB 11.4; research/fs-09b/results/tables.md.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MariaDB"
+  }
+}

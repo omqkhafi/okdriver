@@ -1,0 +1,298 @@
+{
+ "runtime": "Bun 1.5.0",
+ "auth.sqld-http": {
+  "missing": {
+   "class": "auth",
+   "outcome": "not-sent",
+   "code": null,
+   "ms": 3,
+   "message": "{\"error\":\"Unauthorized: `Expected authorization header but none given`\"}"
+  },
+  "wrongKey": {
+   "class": "auth",
+   "outcome": "not-sent",
+   "code": null,
+   "ms": 4,
+   "message": "{\"error\":\"Unauthorized: `The JWT is invalid`\"}"
+  },
+  "valid": {
+   "resolved": true,
+   "ms": 5
+  }
+ },
+ "auth.sqld-ws": {
+  "missing": {
+   "class": "auth",
+   "outcome": "not-sent",
+   "code": "AUTH_HEADER_NOT_FOUND",
+   "ms": 2,
+   "message": "Authentication failed: Expected authorization header but none given"
+  },
+  "wrongKey": {
+   "class": "auth",
+   "outcome": "not-sent",
+   "code": "AUTH_JWT_INVALID",
+   "ms": 2,
+   "message": "Authentication failed: The JWT is invalid"
+  },
+  "valid": {
+   "resolved": true,
+   "ms": 5
+  }
+ },
+ "kill.sqld-http": {
+  "inFlight": {
+   "class": "connection",
+   "outcome": "unknown",
+   "code": null,
+   "ms": 338,
+   "message": "ECONNRESET: The socket connection was closed unexpectedly. For more information, pass `verbose: true` in the second argu"
+  },
+  "nextCall": {
+   "class": "connection",
+   "outcome": "unknown",
+   "code": null,
+   "ms": 1,
+   "message": "ECONNREFUSED: Unable to connect. Is the computer able to access the url?"
+  },
+  "callerDeadlineMs": 8000
+ },
+ "pause.sqld-http": {
+  "inFlight": {
+   "class": "cancelled",
+   "outcome": "unknown",
+   "code": null,
+   "ms": 8001,
+   "message": "aborted while in flight"
+  },
+  "nextCall": {
+   "class": "cancelled",
+   "outcome": "unknown",
+   "code": null,
+   "ms": 3001,
+   "message": "aborted while in flight"
+  },
+  "callerDeadlineMs": 8000
+ },
+ "kill.sqld-ws": {
+  "inFlight": {
+   "class": "connection",
+   "outcome": "unknown",
+   "code": null,
+   "ms": 341,
+   "message": "websocket closed 1006"
+  },
+  "nextCall": {
+   "class": "connection",
+   "outcome": "not-sent",
+   "code": null,
+   "ms": 1,
+   "message": "websocket error"
+  },
+  "callerDeadlineMs": 8000
+ },
+ "pause.sqld-ws": {
+  "inFlight": {
+   "class": "cancelled",
+   "outcome": "unknown",
+   "code": null,
+   "ms": 8002,
+   "message": "aborted while in flight"
+  },
+  "nextCall": {
+   "class": "cancelled",
+   "outcome": "unknown",
+   "code": null,
+   "ms": 3002,
+   "message": "aborted while in flight"
+  },
+  "callerDeadlineMs": 8000
+ },
+ "abort.sqld-http": [
+  {
+   "delayMs": 20,
+   "rowsAfter": 0
+  },
+  {
+   "delayMs": 20,
+   "rowsAfter": 0
+  },
+  {
+   "delayMs": 20,
+   "rowsAfter": 0
+  },
+  {
+   "delayMs": 20,
+   "rowsAfter": 0
+  },
+  {
+   "delayMs": 20,
+   "rowsAfter": 0
+  },
+  {
+   "delayMs": 100,
+   "rowsAfter": 0
+  },
+  {
+   "delayMs": 100,
+   "rowsAfter": 0
+  },
+  {
+   "delayMs": 100,
+   "rowsAfter": 0
+  },
+  {
+   "delayMs": 100,
+   "rowsAfter": 0
+  },
+  {
+   "delayMs": 100,
+   "rowsAfter": 0
+  },
+  {
+   "delayMs": 300,
+   "rowsAfter": 0
+  },
+  {
+   "delayMs": 300,
+   "rowsAfter": 0
+  },
+  {
+   "delayMs": 300,
+   "rowsAfter": 0
+  },
+  {
+   "delayMs": 300,
+   "rowsAfter": 0
+  },
+  {
+   "delayMs": 300,
+   "rowsAfter": 0
+  }
+ ],
+ "abort.sqld-ws": [
+  {
+   "delayMs": 20,
+   "rowsAfter": 3000000
+  },
+  {
+   "delayMs": 20,
+   "rowsAfter": 3000000
+  },
+  {
+   "delayMs": 20,
+   "rowsAfter": 3000000
+  },
+  {
+   "delayMs": 20,
+   "rowsAfter": 3000000
+  },
+  {
+   "delayMs": 20,
+   "rowsAfter": 3000000
+  },
+  {
+   "delayMs": 100,
+   "rowsAfter": 3000000
+  },
+  {
+   "delayMs": 100,
+   "rowsAfter": 3000000
+  },
+  {
+   "delayMs": 100,
+   "rowsAfter": 3000000
+  },
+  {
+   "delayMs": 100,
+   "rowsAfter": 3000000
+  },
+  {
+   "delayMs": 100,
+   "rowsAfter": 3000000
+  },
+  {
+   "delayMs": 300,
+   "rowsAfter": 3000000
+  },
+  {
+   "delayMs": 300,
+   "rowsAfter": 3000000
+  },
+  {
+   "delayMs": 300,
+   "rowsAfter": 3000000
+  },
+  {
+   "delayMs": 300,
+   "rowsAfter": 3000000
+  },
+  {
+   "delayMs": 300,
+   "rowsAfter": 3000000
+  }
+ ],
+ "idle-transaction.sqld-http.12s-alone": {
+  "otherWriter": null,
+  "nextInTransaction": {
+   "class": "timeout",
+   "outcome": "rejected",
+   "code": "STREAM_EXPIRED",
+   "ms": 2,
+   "message": "The stream has expired due to inactivity"
+  },
+  "committedRows": []
+ },
+ "idle-transaction.sqld-http.second-writer": {
+  "otherWriter": {
+   "resolved": true,
+   "ms": 5001
+  },
+  "nextInTransaction": {
+   "class": "timeout",
+   "outcome": "rejected",
+   "code": "TRANSACTION_TIMEOUT",
+   "ms": 2,
+   "message": "Transaction timed out"
+  },
+  "committedRows": [
+   2
+  ]
+ },
+ "idle-transaction.sqld-ws.12s-alone": {
+  "otherWriter": null,
+  "nextInTransaction": {
+   "resolved": true,
+   "ms": 1
+  },
+  "committedRows": []
+ },
+ "idle-transaction.sqld-ws.second-writer": {
+  "otherWriter": {
+   "resolved": true,
+   "ms": 5002
+  },
+  "nextInTransaction": {
+   "class": "timeout",
+   "outcome": "rejected",
+   "code": "TRANSACTION_TIMEOUT",
+   "ms": 1,
+   "message": "Transaction timed out"
+  },
+  "committedRows": [
+   2
+  ]
+ },
+ "timeout.turso-local": {
+  "cancel": "timeout-only",
+  "limitMs": 100,
+  "long": {
+   "class": "timeout",
+   "outcome": "rejected",
+   "code": null,
+   "ms": 101,
+   "message": "statement was interrupted"
+  },
+  "rowsAfter": 0
+ }
+}

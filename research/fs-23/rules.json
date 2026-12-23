@@ -1,0 +1,55 @@
+{
+  "study": "FS-23",
+  "frozen": "Hashed before any probe of a target and before any skeleton code. A later change is listed under Deviations in README.md.",
+  "question": "Does one ServiceCore fit D1 (Workers binding), libSQL server over Hrana (HTTP pipeline and WebSocket), Turso Database local bindings and Durable Objects SQLite?",
+  "targets": {
+    "required": ["d1-binding", "sqld-http", "sqld-ws", "turso-local", "durable-object"],
+    "note": "turso-local is dropped from the required set only if no published JavaScript binding loads on Bun or Node; that is recorded. The D1 HTTP API is not run: no account."
+  },
+  "code_above_the_contract": "Everything under research/fs-23/src/platform/: the session driver and the conformance checks. The same files run against every target, inside workerd for d1-binding and durable-object.",
+  "outcomes": {
+    "a": "One ServiceCore interface is implemented by every required target, with 0 branch hits, 0 shims and 0 transport leaks, and every conformance check passes or is skipped by a capability the target declared.",
+    "b": "As (a) but with one or more shims. Each shim is listed.",
+    "c": "A required target cannot implement a member, or cannot pass a check, without a branch above the contract or a different member shape. The exact reason and the contract split that would fix it are stated."
+  },
+  "conformance_checks": [
+    "open: the core states its facts and service capabilities; no transport object is visible",
+    "query: positional parameters, column names and rows",
+    "values: text, real, blob and null round-trip; an integer above 2^53-1 is exact or raises a typed data error, never a rounded number",
+    "bigint parameter above 2^53-1: stored exactly or refused with a typed error",
+    "effects: rows affected and last inserted row id of an insert and an update are correct or null",
+    "atomic batch: all statements apply, or none does, checked by reading afterwards",
+    "batch error: the failing statement index is reported correctly or is null",
+    "errors: a constraint violation and a syntax error map to class constraint and syntax with the target's code or none",
+    "interactive transaction, only if declared: read own write, not visible outside before commit, rollback leaves no row",
+    "abort: an already aborted signal sends nothing; an abort during a long statement settles the call, and what the statement did is read afterwards",
+    "close: a second close is harmless and a call after close raises a typed error"
+  ],
+  "target_fault_checks": {
+    "note": "Harness code per target; not above the contract, not counted.",
+    "checks": [
+      "sqld: missing and wrong JWT raise class auth; a valid one opens",
+      "sqld: server killed and server paused during a statement, per transport: how the call settles",
+      "sqld: an interactive transaction left idle past the server's transaction timeout"
+    ]
+  },
+  "counting": {
+    "rule": "FS-01, research/fs-01/README.md 'Branch counting rule', applied to src/platform and contracts/",
+    "hits": [
+      "engine-name literal",
+      "engine-name identifier",
+      "branch on a descriptor or target id or class",
+      "SQL keyword literal",
+      "contract member used by exactly one required target"
+    ],
+    "reported_not_counted": [
+      "a test of a declared capability",
+      "a test of whether an optional member exists",
+      "contract members no target uses"
+    ],
+    "sql_in_conformance": "The conformance checks need SQL text. It lives in one file, src/platform/statements.ts, which is the descriptor's part and is excluded from the SQL keyword rule. All targets get the same text."
+  },
+  "shim": "Engine code that fakes something to fit the contract: it presents as observed a value the target did not give, emulates behaviour the target lacks, implements a member only by throwing, or classifies an error from English prose alone when no code token is given. A null or an 'unknown' that the contract type allows, and a typed refusal that a declared capability announces, are not shims. Using the target's documented batch or transaction form is not emulation.",
+  "transport_leak": "Any of these words as an identifier in contracts/ or src/platform/: transport, socket, url, endpoint, header, headers, http, websocket, ws, baton, status, fetch, host, port, env, binding, ctx, stream_id.",
+  "not_a_criterion": "No timing is a criterion. No performance claim is made."
+}

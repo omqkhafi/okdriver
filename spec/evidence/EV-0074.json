@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0074",
+  "claim": "ProxySQL with a pool of one backend connection forwarded no session-state tracking to the client, and after SET div_precision_increment by one client another client got no answer within 8 s.",
+  "subject": "ProxySQL 3.0.12 multiplexing",
+  "observed": {
+    "version": "ProxySQL 3.0.12",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-09b, research/fs-09b",
+    "repo_path": "research/fs-09b/README.md"
+  },
+  "how_checked": "research/fs-09b/scripts/run.ts, probes and handover scenarios, in front of four servers; research/fs-09b/results/correctness.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "ProxySQL"
+  }
+}

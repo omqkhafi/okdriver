@@ -1,0 +1,536 @@
+{
+ "rulesSha": "c9a9c39ff5164c6d464a086b2b537b77f2c4deb78e0997c23639cd8466ab944d",
+ "versions": {
+  "node24": "Node v24.24.0",
+  "bun": "Bun 1.5.0 (9749a871ac9f4fec0bc51eea60116890314e5e37)",
+  "workerd": "workerd Cloudflare-Workers"
+ },
+ "control": {
+  "stands": false,
+  "per": {
+   "node24": "~ -4/-5 · ~ 1/2",
+   "bun": "~ -3/-1 · ~ -3/-4",
+   "workerd": "~ 0/-5 · ~ 4/0"
+  }
+ },
+ "speed": {
+  "tinyint": false,
+  "smallint": true,
+  "mediumint": true,
+  "int": false,
+  "int_u": true,
+  "bigint": true,
+  "bigint_u": true,
+  "bigint_num": true,
+  "float": false,
+  "double": true,
+  "decimal": false,
+  "year": true,
+  "date:string": false,
+  "date:parts": true,
+  "datetime0:string": false,
+  "datetime0:parts": true,
+  "datetime6:string": false,
+  "datetime6:parts": false,
+  "timestamp6:string": false,
+  "timestamp6:parts": false,
+  "time6:string": false,
+  "time6:parts": true,
+  "varchar": false,
+  "mixed": true
+ },
+ "types": {
+  "tinyint": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "tinyint_u": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "smallint": {
+   "mysql": {
+    "format": "binary",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "smallint_u": {
+   "mysql": {
+    "format": "binary",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "mediumint": {
+   "mysql": {
+    "format": "binary",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "mediumint_u": {
+   "mysql": {
+    "format": "binary",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "int": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "int_u": {
+   "mysql": {
+    "format": "binary",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "bigint": {
+   "mysql": {
+    "format": "binary",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "bigint_u": {
+   "mysql": {
+    "format": "binary",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "float": {
+   "mysql": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "double": {
+   "mysql": {
+    "format": "binary",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "decimal": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2 (same bytes)",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   }
+  },
+  "bit1": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2 (same bytes)",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "text",
+    "rule": "C2 (same bytes)",
+    "textFails": false,
+    "binaryFails": false
+   }
+  },
+  "bit64": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2 (same bytes)",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "text",
+    "rule": "C2 (same bytes)",
+    "textFails": false,
+    "binaryFails": false
+   }
+  },
+  "year": {
+   "mysql": {
+    "format": "binary",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "date": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "datetime6": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "datetime0": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "datetime3": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "timestamp6": {
+   "mysql": {
+    "format": "text",
+    "rule": "C3 equal",
+    "textFails": true,
+    "binaryFails": true
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C3 subset",
+    "textFails": true,
+    "binaryFails": true
+   }
+  },
+  "timestamp0": {
+   "mysql": {
+    "format": "text",
+    "rule": "C3 equal",
+    "textFails": true,
+    "binaryFails": true
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C3 subset",
+    "textFails": true,
+    "binaryFails": true
+   }
+  },
+  "time6": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "time0": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "binary",
+    "rule": "C1",
+    "textFails": true,
+    "binaryFails": false
+   }
+  },
+  "char8": {
+   "mysql": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   },
+   "mariadb": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   }
+  },
+  "varchar": {
+   "mysql": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   },
+   "mariadb": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   }
+  },
+  "varchar_latin1": {
+   "mysql": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   },
+   "mariadb": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   }
+  },
+  "text": {
+   "mysql": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   },
+   "mariadb": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   }
+  },
+  "binary8": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2 (same bytes)",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "text",
+    "rule": "C2 (same bytes)",
+    "textFails": false,
+    "binaryFails": false
+   }
+  },
+  "varbinary": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2 (same bytes)",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "text",
+    "rule": "C2 (same bytes)",
+    "textFails": false,
+    "binaryFails": false
+   }
+  },
+  "blob": {
+   "mysql": {
+    "format": "text",
+    "rule": "C2 (same bytes)",
+    "textFails": false,
+    "binaryFails": false
+   },
+   "mariadb": {
+    "format": "text",
+    "rule": "C2 (same bytes)",
+    "textFails": false,
+    "binaryFails": false
+   }
+  },
+  "enum": {
+   "mysql": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   },
+   "mariadb": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   }
+  },
+  "set": {
+   "mysql": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   },
+   "mariadb": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   }
+  },
+  "json": {
+   "mysql": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   },
+   "mariadb": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   }
+  },
+  "uuid": {
+   "mariadb": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   }
+  },
+  "inet6": {
+   "mariadb": {
+    "format": "text",
+    "rule": "C3 equal (same bytes)",
+    "textFails": true,
+    "binaryFails": true
+   }
+  }
+ }
+}

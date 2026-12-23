@@ -1,0 +1,346 @@
+{
+ "my84": {
+  "1": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 69,
+    "bytesIn": 429
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 83,
+    "bytesIn": 690
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 378
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": "refused: error 1243"
+  },
+  "10": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 70,
+    "bytesIn": 1483
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 84,
+    "bytesIn": 1276
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 964
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": "refused: error 1243"
+  },
+  "100": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 71,
+    "bytesIn": 12344
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 85,
+    "bytesIn": 7437
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 7125
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": "refused: error 1243"
+  },
+  "1000": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 72,
+    "bytesIn": 120705
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 86,
+    "bytesIn": 68784
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 68472
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": "refused: error 1243"
+  }
+ },
+ "my97": {
+  "1": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 69,
+    "bytesIn": 429
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 83,
+    "bytesIn": 690
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 378
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": "refused: error 1243"
+  },
+  "10": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 70,
+    "bytesIn": 1483
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 84,
+    "bytesIn": 1276
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 964
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": "refused: error 1243"
+  },
+  "100": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 71,
+    "bytesIn": 12344
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 85,
+    "bytesIn": 7437
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 7125
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": "refused: error 1243"
+  },
+  "1000": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 72,
+    "bytesIn": 120705
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 86,
+    "bytesIn": 68784
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 68472
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": "refused: error 1243"
+  }
+ },
+ "ma114": {
+  "1": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 69,
+    "bytesIn": 437
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 83,
+    "bytesIn": 706
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 386
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": {
+    "roundTrips": 1,
+    "bytesOut": 83,
+    "bytesIn": 706
+   }
+  },
+  "10": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 70,
+    "bytesIn": 1491
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 84,
+    "bytesIn": 1292
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 972
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": {
+    "roundTrips": 1,
+    "bytesOut": 84,
+    "bytesIn": 1292
+   }
+  },
+  "100": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 71,
+    "bytesIn": 12352
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 85,
+    "bytesIn": 7453
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 7133
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": {
+    "roundTrips": 1,
+    "bytesOut": 85,
+    "bytesIn": 7453
+   }
+  },
+  "1000": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 72,
+    "bytesIn": 120713
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 86,
+    "bytesIn": 68800
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 68480
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": {
+    "roundTrips": 1,
+    "bytesOut": 86,
+    "bytesIn": 68800
+   }
+  }
+ },
+ "ma131": {
+  "1": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 69,
+    "bytesIn": 437
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 83,
+    "bytesIn": 706
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 386
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": {
+    "roundTrips": 1,
+    "bytesOut": 83,
+    "bytesIn": 706
+   }
+  },
+  "10": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 70,
+    "bytesIn": 1491
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 84,
+    "bytesIn": 1292
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 972
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": {
+    "roundTrips": 1,
+    "bytesOut": 84,
+    "bytesIn": 1292
+   }
+  },
+  "100": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 71,
+    "bytesIn": 12352
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 85,
+    "bytesIn": 7453
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 7133
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": {
+    "roundTrips": 1,
+    "bytesOut": 85,
+    "bytesIn": 7453
+   }
+  },
+  "1000": {
+   "text": {
+    "roundTrips": 1,
+    "bytesOut": 72,
+    "bytesIn": 120713
+   },
+   "binaryCold": {
+    "roundTrips": 2,
+    "bytesOut": 86,
+    "bytesIn": 68800
+   },
+   "binaryCached": {
+    "roundTrips": 1,
+    "bytesOut": 14,
+    "bytesIn": 68480
+   },
+   "closeBytesOut": 9,
+   "pipelinedPrepareExecute": {
+    "roundTrips": 1,
+    "bytesOut": 86,
+    "bytesIn": 68800
+   }
+  }
+ }
+}

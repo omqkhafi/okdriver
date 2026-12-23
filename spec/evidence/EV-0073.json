@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0073",
+  "claim": "A MySQL JSON result column reports collation 63 while its content follows character_set_results, so under latin1 characters outside latin1 arrive as question marks in both protocols.",
+  "subject": "MySQL JSON results",
+  "observed": {
+    "version": "MySQL 8.4.13, 9.7.4",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-09b, research/fs-09b",
+    "repo_path": "research/fs-09b/README.md"
+  },
+  "how_checked": "A JSON value with non-latin1 text compared with HEX computed on the server; research/fs-09b/results/correctness.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MySQL"
+  }
+}

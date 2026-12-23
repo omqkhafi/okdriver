@@ -1,0 +1,74 @@
+{
+ "rule": "rules.json, 'counting'",
+ "filesAbove": [
+  "src/platform/session.ts",
+  "src/platform/failure.ts",
+  "src/platform/statements.ts",
+  "src/platform/conformance.ts",
+  "contracts/service-core.ts"
+ ],
+ "branchHits": [],
+ "transportLeaks": [],
+ "reportedNotCounted": {
+  "capabilityTests": [
+   "if (!this.capabilities.interactiveTransactions || this.core.openTransaction === undefined)",
+   "if (s.capabilities.interactiveTransactions)"
+  ],
+  "optionalMemberTests": [
+   "core.openTransaction === undefined"
+  ],
+  "membersNoTargetUses": []
+ },
+ "members": 30,
+ "perTarget": {
+  "d1-binding": {
+   "files": [
+    "d1.ts",
+    "shared.ts"
+   ],
+   "codeLinesOwn": 49,
+   "shims": 0,
+   "membersUsed": 27
+  },
+  "durable-object": {
+   "files": [
+    "do.ts",
+    "shared.ts"
+   ],
+   "codeLinesOwn": 60,
+   "shims": 0,
+   "membersUsed": 27
+  },
+  "turso-local": {
+   "files": [
+    "turso.ts",
+    "shared.ts"
+   ],
+   "codeLinesOwn": 121,
+   "shims": 1,
+   "membersUsed": 30
+  },
+  "sqld-http": {
+   "files": [
+    "hrana.ts",
+    "hrana-http.ts",
+    "shared.ts"
+   ],
+   "codeLinesOwn": 195,
+   "shims": 0,
+   "membersUsed": 30
+  },
+  "sqld-ws": {
+   "files": [
+    "hrana.ts",
+    "hrana-ws.ts",
+    "shared.ts"
+   ],
+   "codeLinesOwn": 231,
+   "shims": 0,
+   "membersUsed": 30
+  }
+ },
+ "codeLinesShared": 41,
+ "codeLinesAbove": 277
+}
