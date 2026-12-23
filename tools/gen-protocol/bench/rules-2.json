@@ -1,0 +1,36 @@
+{
+  "id": "p2-t03b-rules-2",
+  "question": "Does the generated reader allocate no more per message than the hand-written core, and what does it cost in wall time?",
+  "decisionRule": "Adopt an engine's reader if the allocation check passes in every cell of both runtimes. Wall time is report-only (PS-STD-01) and is read only in cells whose A/A width passes.",
+  "cells": {
+    "postgres": ["data-16k", "data-small", "mixed-16k", "mixed-small"],
+    "mysql-family": ["mysql-data-16k", "mysql-data-small", "mysql-mixed-16k", "mysql-mixed-small", "mariadb-data-16k", "mariadb-data-small", "mariadb-mixed-16k", "mariadb-mixed-small"]
+  },
+  "cellMeaning": "the recorded streams in tools/gen-protocol/fixtures; 16k: chunks of 16384 bytes; small: chunks of 1 to 127 bytes, seed 1",
+  "runtimes": ["bun", "node"],
+  "allocation": {
+    "bytes": "Node: growth of every V8 heap space except the code and trusted spaces (JIT output, not per-message objects), plus the bytes asked of the ByteAllocator; a window with a collection is refused. Bun: heapUsed growth with useGC=false plus the bytes asked of the ByteAllocator.",
+    "why": "rules.json's Node figure added the arrayBuffers delta, which moves by tens of bytes per message with the time old buffers are swept, not with what the window allocated",
+    "windows": 5,
+    "messagesPerWindow": 100000,
+    "processesPerSide": 3,
+    "warmupCores": 1500,
+    "statistic": "median of all windows of all processes",
+    "pass": "generated <= hand + 0.5 B per message"
+  },
+  "beforeFreezing": "Written after exploratory runs on the runs-1-to-3 generator, which enter no verdict: a sampling heap profile (equal per function), per-space heap growth (equal to 0.01 B per message), and trials of segment slicing and young-generation size, neither of which narrowed the per-pair A/A spread of about 15%.",
+  "timing": {
+    "processes": 8,
+    "pairsPerProcess": 12,
+    "segmentMs": 200,
+    "warmupSegments": 8,
+    "pairedRatio": "generated / hand wall time of one pair; hand / hand for A/A",
+    "connections": "fresh cores for every segment, built before it",
+    "gc": "forced before each timed segment",
+    "order": "the side that runs first alternates per pair, and the starting side per process",
+    "clientCpu": "one CPU, taskset",
+    "estimate": "median of all pairs",
+    "interval": { "level": 0.95, "method": "percentile bootstrap, processes then pairs within a process", "resamples": 4000 },
+    "aaGate": "upper - lower of the A/A interval <= 0.10, else the cell's wall figure says nothing"
+  }
+}

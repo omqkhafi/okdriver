@@ -1,12 +1,12 @@
-// One process of the benchmark: `bench.ts time <cell>` or `bench.ts alloc <cell> <hand|generated>`.
-// Cores are built outside the measured part; only `receive` is measured.
+// One process of the benchmark: `bench.ts time <cell> <0|1: which side starts>` or `bench.ts alloc <cell> <hand|generated>`.
+// Cores are built outside the measured part; only `receive` is measured. Method: rules-2.json.
 import { codecs } from "../../../src/engines/postgres/codecs.ts";
 import { PostgresCore } from "../../../src/engines/postgres/core.ts";
 import { seal } from "../../../src/platform/credentials.ts";
 import type { ByteAllocator, RowMode, WireSink } from "../../../src/platform/contracts/index.ts";
 import { fixed, recorded, small } from "../harness/chunks.ts";
 import { GeneratedPostgresCore } from "../harness/postgres-core.ts";
-import rules from "./rules.json" with { type: "json" };
+import rules from "./rules-2.json" with { type: "json" };
 
 const [what, cell, side] = process.argv.slice(2) as [string, string, string?];
 const [name, chunking] = cell.split("-") as ["data" | "mixed", "16k" | "small"];
@@ -67,14 +67,17 @@ function timed(of: string, n: number): number {
 
 if (what === "time") {
   const { pairsPerProcess, segmentMs, warmupSegments } = rules.timing;
+  const flip = Number(side ?? 0);
   let n = 1;
-  while (timed("hand", n) < segmentMs) n *= 2;
+  while (timed("hand", n) < segmentMs / 2) n *= 2;
+  n = Math.ceil((n * segmentMs) / timed("hand", n));
   for (let i = 0; i < warmupSegments; i++) timed(i % 2 ? "generated" : "hand", n);
   const ratios: number[] = [];
   const aa: number[] = [];
   const nsPerMessage: { hand: number[]; generated: number[] } = { hand: [], generated: [] };
   for (let i = 0; i < pairsPerProcess; i++) {
-    const order = i % 2 ? ["generated", "hand"] : ["hand", "generated"];
+    const reversed = (i + flip) % 2 === 1;
+    const order = reversed ? ["generated", "hand"] : ["hand", "generated"];
     const t: { [side: string]: number } = {};
     for (const of of order) t[of] = timed(of, n);
     ratios.push(t.generated! / t.hand!);
@@ -82,25 +85,30 @@ if (what === "time") {
     nsPerMessage.generated.push((t.generated! * 1e6) / (n * messages));
     const a = timed("hand", n);
     const b = timed("hand", n);
-    aa.push(i % 2 ? a / b : b / a);
+    aa.push(reversed ? a / b : b / a);
   }
   console.log(JSON.stringify({ ratios, aa, nsPerMessage, events: events > 0 }));
 } else {
-  const n = Math.ceil(40000 / messages);
-  for (let i = 0; i < 150; i++) feed(build(side!, Math.ceil(4000 / messages)));
+  const { warmupCores, windows: count, messagesPerWindow } = rules.allocation;
+  const node = !("Bun" in globalThis);
+  const v8 = await import("node:v8");
+  // JIT output is not what a message costs.
+  const heap = (): number => (node ? v8.getHeapSpaceStatistics().reduce((sum, s) => sum + (/code|trusted|read_only/.test(s.space_name) ? 0 : s.space_used_size), 0) : process.memoryUsage().heapUsed);
+  for (let i = 0; i < warmupCores; i++) feed(build(side!, 1));
   const windows: number[] = [];
-  for (let w = 0; w < 5; w++) {
-    const cores = build(side!, n);
+  for (let w = 0; w < count; w++) {
+    const cores = build(side!, Math.ceil(messagesPerWindow / messages));
     (globalThis as { gc?: () => void }).gc?.();
+    const collections = node ? new v8.GCProfiler() : undefined;
+    collections?.start();
     counting = true;
     outside = 0;
-    const before = process.memoryUsage();
+    const before = heap();
     feed(cores);
-    const after = process.memoryUsage();
+    const after = heap();
     counting = false;
-    // Bun's heapUsed leaves out buffer storage, which the allocator counts; Node's arrayBuffers has it.
-    const buffers = "Bun" in globalThis ? outside : after.arrayBuffers - before.arrayBuffers;
-    windows.push((after.heapUsed - before.heapUsed + buffers) / (n * messages));
+    if ((collections?.stop()?.statistics.length ?? 0) > 0) throw new Error("a collection inside an allocation window");
+    windows.push((after - before + outside) / (cores.length * messages));
   }
   console.log(JSON.stringify({ messages, windows }));
 }
