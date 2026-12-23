@@ -1,0 +1,17 @@
+{
+  "rule": "rules.json, 'shim'",
+  "shims": [
+    {
+      "target": "turso-local",
+      "where": "src/engines/turso.ts, mapError",
+      "what": "The error class is read from English prose. @tursodatabase/database 0.8.4 gives code 'GenericFailure' and no rawCode for constraint, syntax and interrupt errors, so there is no code token to map."
+    }
+  ],
+  "consideredNotShims": [
+    { "item": "d1-binding, durable-object: integers above 2^53-1 and bigint parameters are refused", "why": "A typed refusal announced by int64: checked-number." },
+    { "item": "durable-object: affectedRows from total_changes() and changes()", "why": "Both are the target's own values; no number is invented." },
+    { "item": "d1-binding: an abort releases the caller although D1 has no cancel", "why": "The caller is told the outcome is unknown and cancel stays none." },
+    { "item": "sqld: batch as BEGIN IMMEDIATE, conditional steps, COMMIT or ROLLBACK", "why": "The protocol's documented transaction form." },
+    { "item": "turso-local: batch(statements, 'immediate') and one connection per transaction", "why": "The binding's documented forms." }
+  ]
+}

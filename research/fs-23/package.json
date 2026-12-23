@@ -1,0 +1,9 @@
+{
+  "name": "fs-23-research",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@tursodatabase/database": "0.8.4",
+    "miniflare": "5.20261217.1"
+  }
+}

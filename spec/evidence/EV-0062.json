@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0062",
+  "claim": "libSQL server ends an interactive transaction that holds the write lock after about 5 s when another writer waits, with the code TRANSACTION_TIMEOUT.",
+  "subject": "libSQL server (sqld) over Hrana",
+  "observed": {
+    "version": "sqld 0.24.33",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-23, research/fs-23",
+    "repo_path": "research/fs-23/README.md"
+  },
+  "how_checked": "scripts/faults.ts, over HTTP and WebSocket; the second writer's statement resolved after 5001 and 5002 ms; research/fs-23/results/faults.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "libSQL server"
+  }
+}
