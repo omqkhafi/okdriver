@@ -1,0 +1,172 @@
+{
+  "format": "okdriver-errors/1",
+  "kind": "samples",
+  "engine": "mysql",
+  "cases": [
+    {
+      "id": "duplicate-entry-redacts-the-key-value",
+      "table": "mysql",
+      "raw": {
+        "code": 1062,
+        "sqlState": "23000",
+        "message": "Duplicate entry 'PLANTED-hunter2' for key 'users.email'"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle"
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "class": "constraint",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": true,
+        "message": "mysql error 1062: ER_DUP_ENTRY",
+        "vendor": {
+          "code": 1062,
+          "sqlState": "23000"
+        }
+      }
+    },
+    {
+      "id": "deadlock-rolls-the-transaction-back",
+      "table": "mysql",
+      "raw": {
+        "code": 1213,
+        "sqlState": "40001"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "expected": {
+        "class": "deadlock",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "rolled-back",
+        "retry": "safe-in-new-transaction",
+        "redacted": false,
+        "message": "mysql error 1213: ER_LOCK_DEADLOCK",
+        "vendor": {
+          "code": 1213,
+          "sqlState": "40001"
+        }
+      }
+    },
+    {
+      "id": "lock-wait-timeout",
+      "table": "mysql",
+      "raw": {
+        "code": 1205,
+        "sqlState": "HY000"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "expected": {
+        "class": "timeout",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "open",
+        "retry": "caller-decides",
+        "redacted": false,
+        "message": "mysql error 1205: ER_LOCK_WAIT_TIMEOUT",
+        "vendor": {
+          "code": 1205,
+          "sqlState": "HY000"
+        }
+      }
+    },
+    {
+      "id": "kill-query-from-own-deadline",
+      "table": "mysql",
+      "raw": {
+        "code": 1317,
+        "sqlState": "70100"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle",
+        "cancelReason": "deadline"
+      },
+      "expected": {
+        "class": "timeout",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": false,
+        "message": "mysql error 1317: ER_QUERY_INTERRUPTED",
+        "vendor": {
+          "code": 1317,
+          "sqlState": "70100"
+        }
+      }
+    },
+    {
+      "id": "access-denied",
+      "table": "mysql",
+      "raw": {
+        "code": 1045,
+        "sqlState": "28000",
+        "message": "Access denied for user 'PLANTED-hunter2'@'host'"
+      },
+      "context": {
+        "phase": "auth",
+        "sent": true,
+        "tx": "idle"
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "class": "auth",
+        "phase": "auth",
+        "statementOutcome": "not-sent",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": true,
+        "message": "mysql error 1045: ER_ACCESS_DENIED_ERROR",
+        "vendor": {
+          "code": 1045,
+          "sqlState": "28000"
+        }
+      }
+    },
+    {
+      "id": "statement-time-limit",
+      "table": "mysql",
+      "raw": {
+        "code": 3024,
+        "sqlState": "HY000"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle"
+      },
+      "expected": {
+        "class": "timeout",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": false,
+        "message": "mysql error 3024: ER_QUERY_TIMEOUT",
+        "vendor": {
+          "code": 3024,
+          "sqlState": "HY000"
+        }
+      }
+    }
+  ]
+}

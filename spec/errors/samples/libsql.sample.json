@@ -1,0 +1,80 @@
+{
+  "format": "okdriver-errors/1",
+  "kind": "samples",
+  "engine": "libsql",
+  "cases": [
+    {
+      "id": "constraint-token-from-the-protocol",
+      "table": "libsql",
+      "raw": {
+        "code": "SQLITE_CONSTRAINT",
+        "message": "SQLite error: UNIQUE constraint failed: t.a PLANTED-hunter2"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle"
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "class": "constraint",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": true,
+        "message": "libsql error SQLITE_CONSTRAINT: SQLITE_CONSTRAINT",
+        "vendor": {
+          "code": "SQLITE_CONSTRAINT"
+        }
+      }
+    },
+    {
+      "id": "transaction-time-limit",
+      "table": "libsql",
+      "raw": {
+        "code": "TRANSACTION_TIMEOUT"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "expected": {
+        "class": "timeout",
+        "phase": "execute",
+        "statementOutcome": "unknown",
+        "transactionState": "unknown",
+        "retry": "never",
+        "redacted": false,
+        "message": "libsql error TRANSACTION_TIMEOUT: TRANSACTION_TIMEOUT",
+        "vendor": {
+          "code": "TRANSACTION_TIMEOUT"
+        }
+      }
+    },
+    {
+      "id": "http-401",
+      "table": "libsql",
+      "raw": {
+        "httpStatus": 401
+      },
+      "context": {
+        "phase": "connect",
+        "sent": true,
+        "tx": "idle"
+      },
+      "expected": {
+        "class": "auth",
+        "phase": "connect",
+        "statementOutcome": "not-sent",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": false,
+        "message": "libsql error: HTTP_401"
+      }
+    }
+  ]
+}
