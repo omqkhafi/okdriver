@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0133",
+  "claim": "Supavisor 2.10.1 in transaction mode applies a search_path startup parameter, drops TimeZone, replaces application_name, and lets a SET of any of the three reach another client on the shared server connection and vanish when that connection is replaced.",
+  "subject": "Supavisor startup parameters and SET",
+  "observed": {
+    "version": "Supavisor 2.10.1, PostgreSQL 19.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T13, research/p2-t13",
+    "repo_path": "research/p2-t13/README.md"
+  },
+  "how_checked": "5 runs per cell on one machine; research/p2-t13/results/results.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

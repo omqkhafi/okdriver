@@ -21,7 +21,14 @@ export type SessionReason =
   | "effect-without-fact"
   | "fact-not-in-effect"
   | "sample-unsupported"
-  | "missing-source";
+  | "missing-source"
+  | "release-coverage"
+  | "state-behind-pooler"
+  | "need-unmet"
+  | "unknown-error"
+  | "unknown-condition"
+  | "unknown-holder"
+  | "release-sample-mismatch";
 
 type Aspect = "startup" | "report" | "handover";
 const ASPECTS: readonly Aspect[] = ["startup", "report", "handover"];
@@ -48,15 +55,80 @@ interface SessionDefault {
   encoding: "verbatim" | "quoted-identifier-list";
   examples: { input: string[]; encoded: string }[];
 }
-interface Contract {
+export interface Contract {
   engine: string;
-  variables: Variable[];
+  variables: (Variable & { name: string })[];
   sessionDefaults: SessionDefault[];
   serverInfo: { field: string; sources: string[] }[];
   liveness: { id: string; sources: string[] }[];
   endpoints: { id: string; pooler: string; mode: string; effects: Effect[]; sources?: string[] }[];
   releaseNeeds: { id: string; sources: string[] }[];
+  release: Release;
   samples: { id: string; endpoint: string; driver: string; value?: string; facts: Fact[]; sources: string[] }[];
+}
+
+interface Step {
+  id: string;
+  runs: "transaction-open" | "always" | "reset-all";
+  statement?: string;
+  forEach?: "session-default";
+}
+interface ReleaseSample {
+  id: string;
+  endpoint: string;
+  reset?: "all" | "none";
+  transaction?: "commit" | "rollback" | "none";
+  defaults?: { key: string; input: string[] }[];
+  settings?: [string, string][];
+  error?: string;
+  sends: { statement: string; parameters?: string[] }[];
+}
+interface Release {
+  ownership: { id: string }[];
+  guard: { secondRelease: string; useAfterRelease: string };
+  startupValues: { verify: string[]; onMismatch: string };
+  procedures: { id: string; endpoints: string[]; meets: string[]; steps: Step[] }[];
+  refusals: { id: string; holders: string[]; endpoints: string[]; error: string }[];
+  transactionSettings: { supported: boolean; statement?: string; meets?: string[]; error?: string };
+  errors: { id: string; condition?: string }[];
+  samples: ReleaseSample[];
+}
+
+/**
+ * What the data says is sent for a release, or for the start of a transaction with settings. It exists to
+ * check the samples, not to be shipped: it has no transport, no flight and no error path.
+ */
+export function releaseStatements(contract: Contract, sample: ReleaseSample): ReleaseSample["sends"] | undefined {
+  const { release } = contract;
+  if (sample.settings !== undefined) {
+    const { supported, statement } = release.transactionSettings;
+    if (!supported || statement === undefined) return undefined;
+    return [{ statement: "BEGIN" }, ...sample.settings.map(([name, value]) => ({ statement, parameters: [name, value] }))];
+  }
+  const procedure = release.procedures.find((p) => p.endpoints.includes(sample.endpoint));
+  if (procedure === undefined || sample.reset === undefined || sample.transaction === undefined) return undefined;
+  const sends: ReleaseSample["sends"] = [];
+  for (const step of procedure.steps) {
+    if (step.runs === "transaction-open") {
+      if (sample.transaction !== "none") sends.push({ statement: sample.transaction.toUpperCase() });
+      continue;
+    }
+    // A step without a statement is driver-side work or runs only on a condition a sample does not state.
+    if (step.statement === undefined || (step.runs === "reset-all" && sample.reset === "none")) continue;
+    if (step.forEach === undefined) {
+      sends.push({ statement: step.statement });
+      continue;
+    }
+    for (const chosen of contract.sessionDefaults) {
+      const value = sample.defaults?.find((d) => d.key === chosen.key);
+      if (value === undefined) continue;
+      const encoded = encodeExample(chosen.encoding, value.input);
+      const name = contract.variables.find((v) => v.id === chosen.variable)?.name;
+      if (encoded === undefined || name === undefined) return undefined;
+      sends.push({ statement: step.statement, parameters: [name, encoded] });
+    }
+  }
+  return sends;
 }
 
 /** The reference for `encoding`: it exists to check the examples in the data, not to be shipped. */
@@ -73,11 +145,75 @@ export interface SessionInput {
   document: Json;
   /** Repository-relative paths that a `sources` entry may name. */
   trackedFiles: ReadonlySet<string>;
+  /** The condition ids of spec/errors/taxonomy.json. */
+  conditions: ReadonlySet<string>;
 }
 
 export const contractPath = (engine: string): string => `spec/${engine}/session-contract/contract.json`;
 
-export function checkSessionContract({ schema, path, document, trackedFiles }: SessionInput): Issue<SessionReason>[] {
+function checkRelease(contract: Contract, conditions: ReadonlySet<string>, add: (at: string, reason: SessionReason, message: string) => void): void {
+  const { release } = contract;
+  const endpoints = new Map(contract.endpoints.map((e) => [e.id, e]));
+  const errors = new Set(release.errors.map((e) => e.id));
+  const holders = new Set(release.ownership.map((o) => o.id));
+  const variables = new Set(contract.variables.map((v) => v.id));
+  const endpoint = (at: string, id: string): void => {
+    if (!endpoints.has(id)) add(at, "unknown-endpoint", `${id} is not an endpoint`);
+  };
+  const error = (at: string, id: string | undefined): void => {
+    if (id === undefined || !errors.has(id)) add(at, "unknown-error", `${id} is not a release error`);
+  };
+
+  release.errors.forEach((e, i) => {
+    if (e.condition !== undefined && !conditions.has(e.condition)) add(`/release/errors/${i}/condition`, "unknown-condition", `${e.condition} is not in the error taxonomy`);
+  });
+  error("/release/guard/secondRelease", release.guard.secondRelease);
+  error("/release/guard/useAfterRelease", release.guard.useAfterRelease);
+  error("/release/startupValues/onMismatch", release.startupValues.onMismatch);
+  release.startupValues.verify.forEach((id, i) => {
+    if (!variables.has(id)) add(`/release/startupValues/verify/${i}`, "unknown-variable", `${id} is not a variable`);
+  });
+
+  // Every endpoint has exactly one procedure, and behind a pooler that shares backends it only ends the transaction.
+  for (const e of contract.endpoints) {
+    const count = release.procedures.filter((p) => p.endpoints.includes(e.id)).length;
+    if (count !== 1) add("/release/procedures", "release-coverage", `${e.id} has ${count} procedures`);
+  }
+  release.procedures.forEach((p, i) => {
+    p.endpoints.forEach((id, j) => {
+      endpoint(`/release/procedures/${i}/endpoints/${j}`, id);
+      const mode = endpoints.get(id)?.mode;
+      if ((mode === "transaction" || mode === "statement") && p.steps.some((s) => s.runs !== "transaction-open")) add(`/release/procedures/${i}`, "state-behind-pooler", `${id} is shared per transaction, so a release sends no session reset`);
+    });
+  });
+  release.refusals.forEach((r, i) => {
+    r.endpoints.forEach((id, j) => endpoint(`/release/refusals/${i}/endpoints/${j}`, id));
+    r.holders.forEach((id, j) => {
+      if (!holders.has(id)) add(`/release/refusals/${i}/holders/${j}`, "unknown-holder", `${id} is not under ownership`);
+    });
+    error(`/release/refusals/${i}/error`, r.error);
+  });
+  if (!release.transactionSettings.supported) error("/release/transactionSettings/error", release.transactionSettings.error);
+
+  const met = new Set([...release.procedures.flatMap((p) => p.meets), ...(release.transactionSettings.meets ?? [])]);
+  contract.releaseNeeds.forEach((need, i) => {
+    if (!met.has(need.id)) add(`/releaseNeeds/${i}`, "need-unmet", `no procedure meets ${need.id}`);
+  });
+
+  release.samples.forEach((sample, i) => {
+    const at = `/release/samples/${i}`;
+    endpoint(`${at}/endpoint`, sample.endpoint);
+    if (sample.error !== undefined) {
+      error(`${at}/error`, sample.error);
+      if (sample.sends.length > 0) add(`${at}/sends`, "release-sample-mismatch", "a refused call sends nothing");
+      return;
+    }
+    const expected = releaseStatements(contract, sample);
+    if (JSON.stringify(expected) !== JSON.stringify(sample.sends)) add(`${at}/sends`, "release-sample-mismatch", `the contract sends ${JSON.stringify(expected)}`);
+  });
+}
+
+export function checkSessionContract({ schema, path, document, trackedFiles, conditions }: SessionInput): Issue<SessionReason>[] {
   const shape = validate(schema, document);
   if (shape.length > 0) return shape;
   const contract = document as unknown as Contract;
@@ -100,6 +236,10 @@ export function checkSessionContract({ schema, path, document, trackedFiles }: S
   unique("/endpoints", contract.endpoints.map((e) => e.id));
   unique("/releaseNeeds", contract.releaseNeeds.map((n) => n.id));
   unique("/samples", contract.samples.map((s) => s.id));
+  unique("/release/procedures", contract.release.procedures.map((p) => p.id));
+  unique("/release/errors", contract.release.errors.map((e) => e.id));
+  unique("/release/samples", contract.release.samples.map((s) => s.id));
+  checkRelease(contract, conditions, add);
 
   const sources = (at: string, list: string[] | undefined): void => {
     list?.forEach((source, i) => {

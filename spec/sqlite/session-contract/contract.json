@@ -4,7 +4,7 @@
   "engine": "sqlite",
   "status": "draft",
   "title": "SQLite session contract",
-  "description": "Draft, for the embedded engine (bun:sqlite, node:sqlite, and better-sqlite3 as an optional peer; ADR 046). No driver implements it yet. The pragmas are the first four variables, in the order they are set at open. There is no server and no pooler. Durable Objects SQLite is not covered. The pragma values are proposed by ADR 063.",
+  "description": "Draft, for the embedded engine (bun:sqlite, node:sqlite, and better-sqlite3 as an optional peer; ADR 046). No driver implements it yet. The pragmas are the first four variables, in the order they are set at open; journal_mode is set only on opt-in. There is no server and no pooler. Durable Objects SQLite is not covered. The pragma values are those of ADR 063.",
   "variables": [
     {
       "id": "busy-timeout",
@@ -21,7 +21,7 @@
       },
       "decoding": "none",
       "resetTarget": "startup-value",
-      "note": "Milliseconds. Set first. better-sqlite3 alone defaults to 5000.",
+      "note": "Milliseconds. Set first, per connection. better-sqlite3 alone defaults to 5000.",
       "sources": [
         "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
         "research/fs-08/README.md",
@@ -38,15 +38,16 @@
       ],
       "report": "none",
       "connect": {
-        "action": "set-and-verify",
+        "action": "set-and-verify-on-opt-in",
         "value": "wal"
       },
       "decoding": "none",
-      "resetTarget": "startup-value",
-      "note": "Set second. A database that cannot use WAL, such as one in memory, is not decided.",
+      "resetTarget": "server-default",
+      "note": "Not set by default: it is a persistent property of the database file, and WAL does not work on a network file system. WAL only as an explicit opt-in, set second, after busy_timeout. A release never changes it.",
       "sources": [
         "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
-        "research/fs-08/README.md"
+        "research/fs-08/README.md",
+        "docs/adr/064-release-and-session-reset-contract.md"
       ]
     },
     {
@@ -60,11 +61,14 @@
       "report": "none",
       "connect": {
         "action": "set-and-verify",
-        "value": "2"
+        "value": "2",
+        "optIn": [
+          "1"
+        ]
       },
       "decoding": "none",
       "resetTarget": "startup-value",
-      "note": "Set third. 2 is FULL.",
+      "note": "Set third. 2 is FULL, the default. 1 is NORMAL, only as an explicit opt-in.",
       "sources": [
         "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
         "research/fs-08/README.md"
@@ -85,7 +89,7 @@
       },
       "decoding": "none",
       "resetTarget": "startup-value",
-      "note": "Set fourth. The bindings' defaults differ.",
+      "note": "Set last, per connection. The bindings' defaults differ.",
       "sources": [
         "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
         "research/fs-08/README.md"
@@ -268,5 +272,197 @@
         "research/fs-08/README.md"
       ]
     }
-  ]
+  ],
+  "release": {
+    "resetOptions": [
+      "all",
+      "none"
+    ],
+    "ownership": [
+      {
+        "id": "pool-statement",
+        "call": "pool.query",
+        "owner": "pool",
+        "release": "nothing-held",
+        "defaultReset": "none",
+        "note": "A standalone statement holds no connection and may share one (ADR 058), so no release can undo what it sets."
+      },
+      {
+        "id": "pool-transaction",
+        "call": "pool.tx",
+        "owner": "pool",
+        "release": "driver-at-commit-or-rollback",
+        "defaultReset": "all",
+        "note": "tx.commit() and a rollback release the connection in the same flight."
+      },
+      {
+        "id": "reserved-handle",
+        "call": "conn.query and conn.tx, on a handle taken from the pool",
+        "owner": "caller",
+        "release": "caller-calls-release",
+        "defaultReset": "all",
+        "note": "conn.* never releases or resets; conn.tx().commit() keeps the connection. release({ reset }) gives it back."
+      }
+    ],
+    "guard": {
+      "mechanism": "generation-counter",
+      "allocatesPerAcquire": false,
+      "secondRelease": "handle-released",
+      "useAfterRelease": "handle-released",
+      "note": "The connection carries a number that a release increments. A holder keeps the number it was given; a release or a statement with another number sends nothing."
+    },
+    "startupValues": {
+      "appliedAs": "pragma",
+      "verify": [
+        "busy-timeout",
+        "synchronous",
+        "foreign-keys"
+      ],
+      "onMismatch": "session-default-not-applied",
+      "note": "Set at open and after every reset on the same handle, then read back."
+    },
+    "procedures": [
+      {
+        "id": "embedded-handle",
+        "endpoints": [
+          "direct"
+        ],
+        "flights": "not-applicable",
+        "meets": [
+          "discard-objects"
+        ],
+        "steps": [
+          {
+            "id": "end-transaction",
+            "runs": "transaction-open",
+            "statement": "COMMIT or ROLLBACK"
+          },
+          {
+            "id": "close-statements",
+            "runs": "always",
+            "note": "Reset or finalize every statement and close every iterator of the holder, before the transaction ends where the binding needs it."
+          },
+          {
+            "id": "detach",
+            "runs": "reset-all",
+            "condition": "a database other than main and temp is attached"
+          },
+          {
+            "id": "drop-temp",
+            "runs": "reset-all",
+            "condition": "sqlite_temp_schema lists an object"
+          },
+          {
+            "id": "set-busy-timeout",
+            "runs": "reset-all",
+            "statement": "PRAGMA busy_timeout=5000"
+          },
+          {
+            "id": "set-synchronous",
+            "runs": "reset-all",
+            "statement": "PRAGMA synchronous=2"
+          },
+          {
+            "id": "set-foreign-keys",
+            "runs": "reset-all",
+            "statement": "PRAGMA foreign_keys=1"
+          }
+        ]
+      }
+    ],
+    "refusals": [
+      {
+        "id": "shared-statement",
+        "holders": [
+          "pool-statement"
+        ],
+        "endpoints": [
+          "direct"
+        ],
+        "words": [
+          "ATTACH",
+          "DETACH"
+        ],
+        "except": [],
+        "error": "session-state-refused"
+      }
+    ],
+    "transactionSettings": {
+      "supported": false,
+      "error": "transaction-settings-unsupported"
+    },
+    "errors": [
+      {
+        "id": "handle-released",
+        "when": "release is called again, or a statement is run, on a handle that was released",
+        "phase": "before-send"
+      },
+      {
+        "id": "session-state-refused",
+        "when": "a statement that would set session state is run where no release can undo it",
+        "phase": "before-send",
+        "condition": "unsupported-capability"
+      },
+      {
+        "id": "session-default-not-applied",
+        "when": "a pragma read back differs from the value set",
+        "phase": "connect"
+      },
+      {
+        "id": "transaction-settings-unsupported",
+        "when": "tx is given settings on an engine without transaction-local settings",
+        "phase": "before-send",
+        "condition": "unsupported-capability"
+      }
+    ],
+    "samples": [
+      {
+        "id": "commit-restores-pragmas",
+        "title": "A release restores the three connection pragmas and leaves journal_mode",
+        "endpoint": "direct",
+        "reset": "all",
+        "transaction": "commit",
+        "sends": [
+          {
+            "statement": "COMMIT"
+          },
+          {
+            "statement": "PRAGMA busy_timeout=5000"
+          },
+          {
+            "statement": "PRAGMA synchronous=2"
+          },
+          {
+            "statement": "PRAGMA foreign_keys=1"
+          }
+        ]
+      },
+      {
+        "id": "reset-none-still-rolls-back",
+        "title": "reset none never hands on an open transaction",
+        "endpoint": "direct",
+        "reset": "none",
+        "transaction": "rollback",
+        "sends": [
+          {
+            "statement": "ROLLBACK"
+          }
+        ]
+      },
+      {
+        "id": "second-release",
+        "title": "A second release does nothing",
+        "endpoint": "direct",
+        "error": "handle-released",
+        "sends": []
+      },
+      {
+        "id": "tx-settings-refused",
+        "title": "Per-transaction settings are refused",
+        "endpoint": "direct",
+        "error": "transaction-settings-unsupported",
+        "sends": []
+      }
+    ]
+  }
 }

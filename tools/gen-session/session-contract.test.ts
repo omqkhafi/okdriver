@@ -12,10 +12,11 @@ const SCHEMA = readJson(join(ROOT, "spec/session-contract.schema.json"));
 const WIRE_ENGINES = ["postgres", "mysql", "mariadb"];
 const ENGINES = [...WIRE_ENGINES, "sqlite"];
 const FILES = new Set(trackedFiles(ROOT));
+const CONDITIONS = new Set((readJson(join(ROOT, "spec/errors/taxonomy.json")) as { conditions: { id: string }[] }).conditions.map((c) => c.id));
 
 type Doc = { [key: string]: any }; // test documents are edited freely, then checked
 const load = (engine: string): Doc => structuredClone(readJson(join(ROOT, contractPath(engine)))) as Doc;
-const check = (engine: string, doc: Doc) => checkSessionContract({ schema: SCHEMA, path: contractPath(engine), document: doc as Json, trackedFiles: FILES });
+const check = (engine: string, doc: Doc) => checkSessionContract({ schema: SCHEMA, path: contractPath(engine), document: doc as Json, trackedFiles: FILES, conditions: CONDITIONS });
 const reasons = (engine: string, doc: Doc): SessionReason[] => check(engine, doc).map((i) => i.reason);
 const byId = (list: Doc[], id: string): Doc => list.find((x) => x.id === id) as Doc;
 
@@ -69,6 +70,37 @@ describe("decided values", () => {
     expect(endpoints.map((e: Doc) => [e.pooler, e.mode])).toEqual([["none", "direct"]]);
   });
 
+  test("a PostgreSQL release is DISCARD ALL and the startup values, and only COMMIT behind a transaction pooler", () => {
+    const { release } = load("postgres");
+    const sends = (id: string): string[] => byId(release.samples, id).sends.map((s: Doc) => s.statement);
+    expect(sends("commit-resets-in-one-flight")).toEqual(["COMMIT", "DISCARD ALL", "SELECT set_config($1, $2, false)", "SELECT set_config($1, $2, false)"]);
+    expect(sends("pooled-commit-is-only-commit")).toEqual(["COMMIT"]);
+    expect(byId(release.procedures, "own-backend").flights).toBe("one");
+    expect(release.transactionSettings).toMatchObject({ statement: "SELECT set_config($1, $2, true)", flight: "with-begin", errorField: "batchIndex" });
+  });
+
+  for (const engine of ["mysql", "mariadb"]) {
+    test(`${engine} resets with COM_RESET_CONNECTION, then pins and reads back`, () => {
+      const { release } = load(engine);
+      expect(byId(release.samples, "commit-resets-and-repins").sends.map((s: Doc) => s.statement.split(" @@")[0])).toEqual(["COMMIT", "COM_RESET_CONNECTION", "SET NAMES utf8mb4", "SET time_zone='+00:00'", "SELECT"]);
+    });
+  }
+
+  test("SQLite does not set journal_mode by default, and NORMAL is an opt-in (ADR 063)", () => {
+    const { variables, release } = load("sqlite");
+    expect(byId(variables, "journal-mode").connect).toEqual({ action: "set-and-verify-on-opt-in", value: "wal" });
+    expect(byId(variables, "synchronous").connect).toEqual({ action: "set-and-verify", value: "2", optIn: ["1"] });
+    expect(release.procedures.flatMap((p: Doc) => p.steps).filter((s: Doc) => s.statement?.includes("journal_mode"))).toEqual([]);
+  });
+
+  for (const engine of ENGINES) {
+    test(`${engine}: a second release and a use after release are the same typed error`, () => {
+      const { release } = load(engine);
+      expect(release.guard).toMatchObject({ allocatesPerAcquire: false, secondRelease: "handle-released", useAfterRelease: "handle-released" });
+      expect(byId(release.samples, "second-release")).toMatchObject({ error: "handle-released", sends: [] });
+    });
+  }
+
   for (const engine of WIRE_ENGINES) {
     test(`${engine}: liveness defaults (FS-22)`, () => {
       const { liveness } = load(engine);
@@ -101,6 +133,14 @@ describe("planted faults fail by name", () => {
     ["refusing without the role", "mariadb", (d) => (byId(d.variables, "result-collation").roles = ["tracked"]), "refuse-mismatch"],
     ["a refusal sample for an allowed value", "mariadb", (d) => (byId(d.samples, "refuse-utf16-results").value = "utf8mb4"), "sample-unsupported"],
     ["a pin sample for an unpinned variable", "mysql", (d) => d.samples[0].facts.push({ variable: "sql-mode" }), "sample-unsupported"],
+    ["an endpoint with no release procedure", "postgres", (d) => d.release.procedures[0].endpoints.shift(), "release-coverage"],
+    ["a reset behind a transaction pooler", "postgres", (d) => d.release.procedures[1].steps.push({ id: "x", runs: "reset-all", statement: "DISCARD ALL" }), "state-behind-pooler"],
+    ["a release need nothing meets", "mysql", (d) => (d.release.procedures[0].meets = []), "need-unmet"],
+    ["a sample that skips the re-apply", "postgres", (d) => byId(d.release.samples, "commit-resets-in-one-flight").sends.pop(), "release-sample-mismatch"],
+    ["a refused call that sends", "mariadb", (d) => byId(d.release.samples, "second-release").sends.push({ statement: "ROLLBACK" }), "release-sample-mismatch"],
+    ["an error nothing declares", "sqlite", (d) => (d.release.guard.secondRelease = "nope"), "unknown-error"],
+    ["a condition outside the taxonomy", "postgres", (d) => (d.release.errors[1].condition = "nope"), "unknown-condition"],
+    ["a refusal for no holder", "sqlite", (d) => (d.release.refusals[0].holders = ["nobody"]), "unknown-holder"],
     ["a reset to a startup value nothing sends", "postgres", (d) => (byId(d.variables, "role").resetTarget = "startup-value"), "reset-without-startup-role"],
   ];
   for (const [name, engine, plant, reason] of plants) {
@@ -112,7 +152,7 @@ describe("planted faults fail by name", () => {
   }
 
   test("a contract in the wrong folder", () => {
-    const issues = checkSessionContract({ schema: SCHEMA, path: contractPath("mysql"), document: load("mariadb") as Json, trackedFiles: FILES });
+    const issues = checkSessionContract({ schema: SCHEMA, path: contractPath("mysql"), document: load("mariadb") as Json, trackedFiles: FILES, conditions: CONDITIONS });
     expect(issues.map((i) => i.reason)).toEqual(["path-mismatch"]);
   });
 });

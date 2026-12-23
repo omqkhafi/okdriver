@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0131",
+  "claim": "PgBouncer 1.26.1 in transaction mode with default configuration, in front of PostgreSQL 19.0, applies search_path, TimeZone and application_name sent at startup, keeps them for that client after another client and after the server connection is terminated.",
+  "subject": "PgBouncer startup parameters",
+  "observed": {
+    "version": "PgBouncer 1.26.1, PostgreSQL 19.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T13, research/p2-t13",
+    "repo_path": "research/p2-t13/README.md"
+  },
+  "how_checked": "5 runs per cell on one machine; research/p2-t13/results/results.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

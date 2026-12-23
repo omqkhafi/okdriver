@@ -92,7 +92,8 @@
       "resetTarget": "startup-value",
       "note": "Sent at connect only when the caller sets the timezone default.",
       "sources": [
-        "research/fs-21/README.md"
+        "research/fs-21/README.md",
+        "research/p2-t13/README.md"
       ]
     },
     {
@@ -108,7 +109,8 @@
       "decoding": "none",
       "resetTarget": "startup-value",
       "sources": [
-        "research/fs-06/README.md"
+        "research/fs-06/README.md",
+        "research/p2-t13/README.md"
       ]
     },
     {
@@ -117,14 +119,16 @@
       "kind": "setting",
       "roles": [
         "startup",
+        "reported",
         "tracked"
       ],
-      "report": "unverified",
+      "report": "parameter-status",
       "decoding": "none",
       "resetTarget": "startup-value",
-      "note": "A reset to the server default would send later queries to the wrong schema (PS-03).",
+      "note": "A reset to the server default would send later queries to the wrong schema (PS-03). Reported from PostgreSQL 18; measured on 19.0.",
       "sources": [
-        "spec/needs/2026-12-sibling-backlog.md"
+        "spec/needs/2026-12-sibling-backlog.md",
+        "research/p2-t13/README.md"
       ]
     },
     {
@@ -403,11 +407,37 @@
       "stateAcrossTransactions": "kept",
       "cancel": "supported",
       "namedStatements": "opt-in",
-      "effects": [],
+      "effects": [
+        {
+          "variable": "search-path",
+          "startup": "applied",
+          "report": "accurate",
+          "sources": [
+            "research/p2-t13/README.md"
+          ]
+        },
+        {
+          "variable": "time-zone",
+          "startup": "applied",
+          "report": "accurate",
+          "sources": [
+            "research/p2-t13/README.md"
+          ]
+        },
+        {
+          "variable": "application-name",
+          "startup": "applied",
+          "report": "accurate",
+          "sources": [
+            "research/p2-t13/README.md"
+          ]
+        }
+      ],
       "note": "Cancel is supported behind the fence of FS-19 only.",
       "sources": [
         "research/fs-19/README.md",
-        "research/fs-06/README.md"
+        "research/fs-06/README.md",
+        "research/p2-t13/README.md"
       ]
     },
     {
@@ -454,8 +484,11 @@
         {
           "variable": "time-zone",
           "handover": "restored",
+          "startup": "applied",
+          "report": "accurate",
           "sources": [
-            "research/fs-21/README.md"
+            "research/fs-21/README.md",
+            "research/p2-t13/README.md"
           ]
         },
         {
@@ -467,12 +500,32 @@
           "sources": [
             "research/fs-21/README.md"
           ]
+        },
+        {
+          "variable": "search-path",
+          "startup": "applied",
+          "report": "accurate",
+          "handover": "restored",
+          "sources": [
+            "research/p2-t13/README.md"
+          ],
+          "note": "PgBouncer 1.26 tracks it by default when PostgreSQL reports it (18 and later). With ignore_startup_parameters = search_path the startup value is dropped."
+        },
+        {
+          "variable": "application-name",
+          "startup": "applied",
+          "report": "accurate",
+          "handover": "restored",
+          "sources": [
+            "research/p2-t13/README.md"
+          ]
         }
       ],
       "sources": [
         "research/fs-06/README.md",
         "research/fs-19/README.md",
-        "docs/adr/058-cross-caller-sharing-depth-policy-named-statements.md"
+        "docs/adr/058-cross-caller-sharing-depth-policy-named-statements.md",
+        "research/p2-t13/README.md"
       ]
     },
     {
@@ -542,15 +595,38 @@
         {
           "variable": "application-name",
           "report": "replaced",
+          "startup": "replaced",
+          "handover": "leaks",
           "sources": [
-            "research/fs-06/README.md"
+            "research/fs-06/README.md",
+            "research/p2-t13/README.md"
+          ]
+        },
+        {
+          "variable": "search-path",
+          "startup": "applied",
+          "report": "stale",
+          "handover": "leaks",
+          "note": "The startup value holds. Another client's SET reached a client that sent none.",
+          "sources": [
+            "research/p2-t13/README.md"
+          ]
+        },
+        {
+          "variable": "time-zone",
+          "startup": "dropped",
+          "report": "stale",
+          "handover": "leaks",
+          "sources": [
+            "research/p2-t13/README.md"
           ]
         }
       ],
       "sources": [
         "research/fs-06/README.md",
         "research/fs-19/README.md",
-        "research/fs-21/README.md"
+        "research/fs-21/README.md",
+        "research/p2-t13/README.md"
       ]
     },
     {
@@ -663,7 +739,8 @@
       "need": "The reset target is the set of values sent at connect, including the session defaults, not the server defaults.",
       "sources": [
         "docs/adr/057-sibling-project-needs-enter-scope.md",
-        "spec/needs/2026-12-sibling-backlog.md"
+        "spec/needs/2026-12-sibling-backlog.md",
+        "docs/adr/064-release-and-session-reset-contract.md"
       ]
     },
     {
@@ -807,5 +884,398 @@
         "research/fs-06/README.md"
       ]
     }
-  ]
+  ],
+  "release": {
+    "resetOptions": [
+      "all",
+      "none"
+    ],
+    "ownership": [
+      {
+        "id": "pool-statement",
+        "call": "pool.query",
+        "owner": "pool",
+        "release": "nothing-held",
+        "defaultReset": "none",
+        "note": "A standalone statement holds no connection and may share one (ADR 058), so no release can undo what it sets."
+      },
+      {
+        "id": "pool-transaction",
+        "call": "pool.tx",
+        "owner": "pool",
+        "release": "driver-at-commit-or-rollback",
+        "defaultReset": "all",
+        "note": "tx.commit() and a rollback release the connection in the same flight."
+      },
+      {
+        "id": "reserved-handle",
+        "call": "conn.query and conn.tx, on a handle taken from the pool",
+        "owner": "caller",
+        "release": "caller-calls-release",
+        "defaultReset": "all",
+        "note": "conn.* never releases or resets; conn.tx().commit() keeps the connection. release({ reset }) gives it back."
+      }
+    ],
+    "guard": {
+      "mechanism": "generation-counter",
+      "allocatesPerAcquire": false,
+      "secondRelease": "handle-released",
+      "useAfterRelease": "handle-released",
+      "note": "The connection carries a number that a release increments. A holder keeps the number it was given; a release or a statement with another number sends nothing."
+    },
+    "startupValues": {
+      "appliedAs": "startup-parameter",
+      "verify": [
+        "search-path",
+        "time-zone"
+      ],
+      "verifyUnless": "the endpoint is declared direct",
+      "onMismatch": "session-default-not-applied",
+      "note": "Read back once per connection with current_setting. A pooler can drop a startup value without an error."
+    },
+    "procedures": [
+      {
+        "id": "own-backend",
+        "endpoints": [
+          "direct",
+          "pgbouncer-session",
+          "supavisor-session",
+          "pgdog-session",
+          "odyssey-session"
+        ],
+        "flights": "one",
+        "meets": [
+          "reset-to-startup-values",
+          "remembered-values",
+          "discard-objects"
+        ],
+        "steps": [
+          {
+            "id": "end-transaction",
+            "runs": "transaction-open",
+            "statement": "COMMIT or ROLLBACK"
+          },
+          {
+            "id": "discard-all",
+            "runs": "reset-all",
+            "statement": "DISCARD ALL"
+          },
+          {
+            "id": "reapply-defaults",
+            "runs": "reset-all",
+            "statement": "SELECT set_config($1, $2, false)",
+            "forEach": "session-default"
+          },
+          {
+            "id": "forget-statements",
+            "runs": "reset-all",
+            "note": "DISCARD ALL deallocates prepared statements, so the driver empties its cache of names."
+          }
+        ]
+      },
+      {
+        "id": "transaction-pooler",
+        "endpoints": [
+          "pgbouncer-transaction",
+          "supavisor-transaction",
+          "pgdog-transaction",
+          "odyssey-transaction",
+          "pgbouncer-statement",
+          "supavisor-statement",
+          "pgdog-statement",
+          "odyssey-statement"
+        ],
+        "flights": "one",
+        "meets": [
+          "discard-objects",
+          "transaction-local-settings"
+        ],
+        "steps": [
+          {
+            "id": "end-transaction",
+            "runs": "transaction-open",
+            "statement": "COMMIT or ROLLBACK"
+          }
+        ]
+      }
+    ],
+    "refusals": [
+      {
+        "id": "shared-statement",
+        "holders": [
+          "pool-statement"
+        ],
+        "endpoints": [
+          "direct",
+          "pgbouncer-session",
+          "supavisor-session",
+          "pgdog-session",
+          "odyssey-session"
+        ],
+        "words": [
+          "SET",
+          "RESET",
+          "LISTEN"
+        ],
+        "except": [
+          "SET LOCAL",
+          "SET TRANSACTION",
+          "SET CONSTRAINTS"
+        ],
+        "error": "session-state-refused"
+      },
+      {
+        "id": "behind-transaction-pooler",
+        "holders": [
+          "pool-statement",
+          "pool-transaction",
+          "reserved-handle"
+        ],
+        "endpoints": [
+          "pgbouncer-transaction",
+          "supavisor-transaction",
+          "pgdog-transaction",
+          "odyssey-transaction",
+          "pgbouncer-statement",
+          "supavisor-statement",
+          "pgdog-statement",
+          "odyssey-statement"
+        ],
+        "words": [
+          "SET",
+          "RESET",
+          "LISTEN"
+        ],
+        "except": [
+          "SET LOCAL",
+          "SET TRANSACTION",
+          "SET CONSTRAINTS"
+        ],
+        "error": "session-state-refused"
+      }
+    ],
+    "transactionSettings": {
+      "supported": true,
+      "statement": "SELECT set_config($1, $2, true)",
+      "flight": "with-begin",
+      "errorField": "batchIndex",
+      "meets": [
+        "transaction-local-settings"
+      ]
+    },
+    "errors": [
+      {
+        "id": "handle-released",
+        "when": "release is called again, or a statement is run, on a handle that was released",
+        "phase": "before-send"
+      },
+      {
+        "id": "session-state-refused",
+        "when": "a statement that would set session state is run where no release can undo it",
+        "phase": "before-send",
+        "condition": "unsupported-capability"
+      },
+      {
+        "id": "session-default-not-applied",
+        "when": "a startup value read back after the login differs from the one sent",
+        "phase": "connect"
+      }
+    ],
+    "samples": [
+      {
+        "id": "commit-resets-in-one-flight",
+        "title": "COMMIT, DISCARD ALL and the startup values leave together",
+        "endpoint": "direct",
+        "reset": "all",
+        "transaction": "commit",
+        "defaults": [
+          {
+            "key": "searchPath",
+            "input": [
+              "app",
+              "public"
+            ]
+          },
+          {
+            "key": "timezone",
+            "input": [
+              "Asia/Riyadh"
+            ]
+          }
+        ],
+        "sends": [
+          {
+            "statement": "COMMIT"
+          },
+          {
+            "statement": "DISCARD ALL"
+          },
+          {
+            "statement": "SELECT set_config($1, $2, false)",
+            "parameters": [
+              "search_path",
+              "\"app\", \"public\""
+            ]
+          },
+          {
+            "statement": "SELECT set_config($1, $2, false)",
+            "parameters": [
+              "TimeZone",
+              "Asia/Riyadh"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "release-outside-a-transaction",
+        "title": "A release with no open transaction",
+        "endpoint": "pgbouncer-session",
+        "reset": "all",
+        "transaction": "none",
+        "defaults": [
+          {
+            "key": "searchPath",
+            "input": [
+              "app",
+              "public"
+            ]
+          },
+          {
+            "key": "timezone",
+            "input": [
+              "Asia/Riyadh"
+            ]
+          }
+        ],
+        "sends": [
+          {
+            "statement": "DISCARD ALL"
+          },
+          {
+            "statement": "SELECT set_config($1, $2, false)",
+            "parameters": [
+              "search_path",
+              "\"app\", \"public\""
+            ]
+          },
+          {
+            "statement": "SELECT set_config($1, $2, false)",
+            "parameters": [
+              "TimeZone",
+              "Asia/Riyadh"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "reset-none-still-rolls-back",
+        "title": "reset none never hands on an open transaction",
+        "endpoint": "direct",
+        "reset": "none",
+        "transaction": "rollback",
+        "defaults": [
+          {
+            "key": "searchPath",
+            "input": [
+              "app",
+              "public"
+            ]
+          },
+          {
+            "key": "timezone",
+            "input": [
+              "Asia/Riyadh"
+            ]
+          }
+        ],
+        "sends": [
+          {
+            "statement": "ROLLBACK"
+          }
+        ]
+      },
+      {
+        "id": "pooled-commit-is-only-commit",
+        "title": "No session reset behind a transaction pooler",
+        "endpoint": "pgbouncer-transaction",
+        "reset": "all",
+        "transaction": "commit",
+        "defaults": [
+          {
+            "key": "searchPath",
+            "input": [
+              "app",
+              "public"
+            ]
+          },
+          {
+            "key": "timezone",
+            "input": [
+              "Asia/Riyadh"
+            ]
+          }
+        ],
+        "sends": [
+          {
+            "statement": "COMMIT"
+          }
+        ]
+      },
+      {
+        "id": "tx-settings-with-begin",
+        "title": "Per-transaction settings go with BEGIN",
+        "endpoint": "supavisor-transaction",
+        "settings": [
+          [
+            "app.tenant",
+            "42"
+          ],
+          [
+            "statement_timeout",
+            "5s"
+          ]
+        ],
+        "sends": [
+          {
+            "statement": "BEGIN"
+          },
+          {
+            "statement": "SELECT set_config($1, $2, true)",
+            "parameters": [
+              "app.tenant",
+              "42"
+            ]
+          },
+          {
+            "statement": "SELECT set_config($1, $2, true)",
+            "parameters": [
+              "statement_timeout",
+              "5s"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "second-release",
+        "title": "A second release sends nothing",
+        "endpoint": "direct",
+        "error": "handle-released",
+        "sends": []
+      },
+      {
+        "id": "set-behind-pooler",
+        "title": "A session-level SET is refused behind a transaction pooler",
+        "endpoint": "supavisor-transaction",
+        "error": "session-state-refused",
+        "sends": []
+      },
+      {
+        "id": "dropped-timezone",
+        "title": "Supavisor drops the TimeZone startup value",
+        "endpoint": "supavisor-transaction",
+        "error": "session-default-not-applied",
+        "sends": []
+      }
+    ]
+  }
 }

@@ -22,8 +22,11 @@ What a driver may assume about a connection depends on settings it sends, settin
    - Login evidence may only restrict (ADR 051). The driver surfaces the pooler and its mode, or `unknown`.
    - Supavisor cancel is `server-timeout-only`.
    - Keepalive on, a connect deadline, a ping on acquire after idle, no statement timeout by default. FS-22 proposes the values; `basis` says which were measured.
-   - SQLite (ADR 046) sets `busy_timeout`, `journal_mode`, `synchronous` and `foreign_keys` at open, in that order, and reads each back. It reads `sqlite_version()` and refuses a library below the floor of decision 12. It refuses extension loading without an opt-in, and tracks transactions, statements and iterators. It has one direct endpoint and no pooler mode. The bindings are `bun:sqlite`, `node:sqlite` and, optionally, `better-sqlite3`.
-   - The SQLite pragma values are **proposed here**, because ADR 046 leaves them to the engine specification: `busy_timeout=5000`, `journal_mode=wal`, `synchronous=2` (FULL), `foreign_keys=1`. No study compared values.
+   - SQLite (ADR 046) sets `busy_timeout`, `synchronous` and `foreign_keys` at open on each connection, in that order, and reads each back. It reads `sqlite_version()` and refuses a library below the floor of decision 12. It refuses extension loading without an opt-in, and tracks transactions, statements and iterators. It has one direct endpoint and no pooler mode. The bindings are `bun:sqlite`, `node:sqlite` and, optionally, `better-sqlite3`.
+   - The SQLite pragma values, which ADR 046 leaves to the engine specification (decided 2026-12-23, edited here in P2-T13; no study compared values):
+     - `busy_timeout=5000` and `foreign_keys=1`, per connection;
+     - `synchronous=2` (FULL) by default, `1` (NORMAL) only as an explicit opt-in;
+     - `journal_mode` is **not set by default**. It is a persistent property of the database file, and WAL does not work on a network file system (<https://www.sqlite.org/wal.html>). WAL only as an explicit opt-in, set after `busy_timeout`. Not setting it departs from ADR 046 decision 6; ADR 064 decision 8 records that.
 6. **Session defaults** (backlog CP-10) are typed: `searchPath`, `timezone`, `applicationName`. Each is one startup parameter, never part of the `options` string; `searchPath` is a list of quoted identifiers; a NUL byte is refused. What was sent is remembered as the reset target.
 7. **Checks.** `tools/gen-session/check.ts`, run by `bun test` (and `bun run check:session`): the shape, then unique ids, references, pins against refusals, reset targets, the encoding examples, the pooler modes, sample facts, and that every source is a tracked file.
 
@@ -38,8 +41,8 @@ What a driver may assume about a connection depends on settings it sends, settin
 - **`client_encoding`.** The PostgreSQL document sends `UTF8` and refuses another reported value. No task or earlier ADR states it; it is added here because text is decoded as UTF-8. It waits for confirmation with this ADR.
 - What the driver does when the application changes a pinned value later, and how `TIMESTAMP` stays safe behind a proxy that reports nothing.
 - `PAD_CHAR_TO_FULL_LENGTH`, which pads `CHAR` values and is not visible in a result.
-- How session defaults are applied behind a pooler that refuses or drops a startup parameter. Only `DateStyle`, `IntervalStyle` and `bytea_output` were measured. `search_path` as a startup parameter behind PgBouncer or Supavisor is unmeasured; P2-T13 measures it, because the value sent is the reset target.
-- For SQLite: a database that cannot use WAL (in memory, for one), a read-only handle, and whether a caller may choose other pragma values.
+- How session defaults are applied behind a pooler that refuses or drops a startup parameter. P2-T13 measured `search_path`, `TimeZone` and `application_name` and decided it in ADR 064.
+- For SQLite: what an opt-in to WAL does on a database that cannot use it (in memory, for one), a read-only handle, and whether a caller may choose other values than those of decision 5.
 
 ## Evidence
 

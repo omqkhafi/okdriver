@@ -1,0 +1,26 @@
+| target | setting | delivery | login | A holds | A is told | client with no value | A after client B | A after backend kill | A is told then | A after DISCARD ALL |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| direct | search_path | startup | ok | A | accurate | default | A | - | - | A |
+| direct | search_path | set | ok | A | accurate | default | A | - | - | default |
+| direct | TimeZone | startup | ok | A | accurate | default | A | - | - | A |
+| direct | TimeZone | set | ok | A | accurate | default | A | - | - | default |
+| direct | application_name | startup | ok | A | accurate | default | A | - | - | A |
+| direct | application_name | set | ok | A | accurate | default | A | - | - | default |
+| pgbouncer | search_path | startup | ok | A | accurate | default | A | A | accurate | - |
+| pgbouncer | search_path | set | ok | A | accurate | default | A | A | accurate | - |
+| pgbouncer | TimeZone | startup | ok | A | accurate | default | A | A | accurate | - |
+| pgbouncer | TimeZone | set | ok | A | accurate | default | A | A | accurate | - |
+| pgbouncer | application_name | startup | ok | A | accurate | default | A | A | accurate | - |
+| pgbouncer | application_name | set | ok | A | accurate | default | A | A | accurate | - |
+| pgbouncer-ignore | search_path | startup | ok | default | accurate | default | default | default | accurate | - |
+| pgbouncer-ignore | search_path | set | ok | A | accurate | default | A | A | accurate | - |
+| pgbouncer-ignore | TimeZone | startup | ok | A | accurate | default | A | A | accurate | - |
+| pgbouncer-ignore | TimeZone | set | ok | A | accurate | default | A | A | accurate | - |
+| pgbouncer-ignore | application_name | startup | ok | A | accurate | default | A | A | accurate | - |
+| pgbouncer-ignore | application_name | set | ok | A | accurate | default | A | A | accurate | - |
+| supavisor | search_path | startup | ok | A | accurate | default | A | A | accurate | - |
+| supavisor | search_path | set | ok | A | accurate | A | B | default | stale | - |
+| supavisor | TimeZone | startup | ok | default | accurate | default | default | default | accurate | - |
+| supavisor | TimeZone | set | ok | A | accurate | A | B | default | stale | - |
+| supavisor | application_name | startup | ok | "Supavisor" | accurate | "Supavisor" | "Supavisor" | "Supavisor" | accurate | - |
+| supavisor | application_name | set | ok | A | accurate | A | B | "Supavisor" | stale | - |

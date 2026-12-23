@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0132",
+  "claim": "PgBouncer 1.26.1 with ignore_startup_parameters = search_path accepts the login and drops the search_path startup value without an error.",
+  "subject": "PgBouncer ignore_startup_parameters",
+  "observed": {
+    "version": "PgBouncer 1.26.1, PostgreSQL 19.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T13, research/p2-t13",
+    "repo_path": "research/p2-t13/README.md"
+  },
+  "how_checked": "5 runs per cell on one machine; research/p2-t13/results/results.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
