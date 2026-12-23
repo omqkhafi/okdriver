@@ -9,6 +9,9 @@ export interface Executed {
   readonly changes: number | null;
 }
 
+/** A refusal the driver words itself. Only its message is copied into an error. */
+export class Refusal extends RangeError {}
+
 export interface Binding {
   execute(sql: string, params: readonly unknown[]): Executed;
   inTransaction(): boolean;

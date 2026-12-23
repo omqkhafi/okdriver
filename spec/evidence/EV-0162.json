@@ -11,7 +11,7 @@
     "text": "P2-T08",
     "repo_path": "tests/security/planted-secret.test.ts"
   },
-  "how_checked": "tests/security/planted-secret.test.ts, the G2 test.",
+  "how_checked": "tests/security/planted-secret.test.ts at commit 97c4888, the G2 test, which then asserted the leak.",
   "status": "verified",
   "reverify": {
     "triggers": [

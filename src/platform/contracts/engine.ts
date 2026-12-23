@@ -12,6 +12,16 @@ export interface Credentials {
   readonly database?: string;
 }
 
+/**
+ * What an engine is given of them. The password is not a property: a method that only an
+ * authentication step calls, so that no inspection, serializer or copy reads it (ADR 068).
+ */
+export interface SealedCredentials {
+  readonly user: string;
+  readonly database?: string;
+  password(): string | undefined;
+}
+
 /** What the server stated during login. */
 export interface LoginFacts {
   readonly version: string;
@@ -52,7 +62,7 @@ export interface WireCore {
 export interface CancelRequest {
   readonly key: unknown;
   readonly endpoint: Endpoint;
-  readonly credentials: Credentials;
+  readonly credentials: SealedCredentials;
   readonly openTransport: TransportFactory;
   readonly signal: AbortSignal;
 }
@@ -113,7 +123,7 @@ export interface EngineDescriptor {
 
 export interface WireEngine extends EngineDescriptor {
   readonly class: "wire";
-  newCore(sink: WireSink, bytes: ByteAllocator, credentials: Credentials): WireCore;
+  newCore(sink: WireSink, bytes: ByteAllocator, credentials: SealedCredentials): WireCore;
   /**
    * Absent where the engine has no server request. Resolves when the fence holds: no byte of this
    * request can reach a statement sent afterwards. Rejects when that is not known.

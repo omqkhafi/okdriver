@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0164",
+  "claim": "With the fixes of ADR 068 decisions 7 and 8, the planted-secret test finds no planted value in any output it drives, and no inspection of an idle pool or connection shows the password or the cancel key.",
+  "subject": "Secret handling of the P2-T04 skeletons",
+  "observed": {
+    "version": "Bun 1.5.0, Node 22.24.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T08",
+    "repo_path": "tests/security/planted-secret.test.ts"
+  },
+  "how_checked": "bun test tests/security, and the same file under node --experimental-transform-types with a stand-in for bun:test over node:test.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

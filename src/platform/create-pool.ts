@@ -4,6 +4,7 @@ import type { Credentials, EmbeddedEngine, Endpoint, Pool, PoolOptions, Transpor
 import { DriverPool } from "./client.ts";
 import { ConnectionPool } from "./connection-pool.ts";
 import { Coordinator } from "./coordinator.ts";
+import { seal } from "./credentials.ts";
 import { EmbeddedSession } from "./embedded-session.ts";
 import type { Session } from "./session.ts";
 import { WireSession } from "./wire-session.ts";
@@ -26,12 +27,13 @@ export interface WirePoolConfig extends PoolOptions {
 }
 
 export function createWirePool(engine: WireEngine, openTransport: TransportFactory, config: WirePoolConfig): Pool {
+  const credentials = seal(config.credentials);
   return assemble(engine, config.max ?? 10, config, () =>
     WireSession.connect({
       engine,
       openTransport,
       endpoint: config.endpoint,
-      credentials: config.credentials,
+      credentials,
       profile: config.endpointProfile ?? {},
       connectTimeoutMs: config.connectTimeoutMs ?? DEFAULTS.connect,
       cancelTimeoutMs: config.cancelTimeoutMs ?? DEFAULTS.cancel,

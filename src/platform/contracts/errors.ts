@@ -39,6 +39,34 @@ export interface ErrorFields {
   readonly condition?: string | undefined;
 }
 
+/**
+ * A value the driver could not encode or decode, or a limit of its own encoder. An engine builds it from
+ * its own words: it never holds the value, and never the library's error, whose message can quote it.
+ */
+export interface CodecFailure {
+  readonly kind: "codec";
+  readonly direction: "encode" | "decode";
+  /** A column from 0 (decode), or a parameter as SQL counts it, from 1 (encode). */
+  readonly index?: number;
+  readonly type?: string;
+  readonly reason: string;
+}
+
+/** The fields of a codec failure. `phase` is where a decode failed; an encode fails before the send. */
+export function codecErrorFields(engine: string, f: CodecFailure, phase: Phase, transactionState: TransactionState): ErrorFields {
+  const encode = f.direction === "encode";
+  const where = f.index === undefined ? "" : ` ${encode ? "parameter $" : "column "}${f.index}${f.type === undefined ? "" : ` (type ${f.type})`}`;
+  return {
+    class: "data",
+    phase: encode ? "bind" : phase,
+    statementOutcome: encode ? "not-sent" : "applied",
+    transactionState,
+    retry: "never",
+    redacted: false,
+    message: `${engine}: cannot ${f.direction}${where}: ${f.reason}`,
+  };
+}
+
 export class DriverError extends Error implements ErrorFields {
   readonly class: ErrorClass;
   readonly phase: Phase;

@@ -7,7 +7,6 @@ import {
   type CancelOutcome,
   type CapabilitySet,
   type ConnectionState,
-  type Credentials,
   type Endpoint,
   type EndpointProfile,
   type InFlightState,
@@ -16,6 +15,7 @@ import {
   type PoolerMode,
   type ResetMode,
   type Result,
+  type SealedCredentials,
   type ServerInfo,
   type Transport,
   type TransportEvents,
@@ -32,7 +32,7 @@ export interface WireSessionInit {
   readonly engine: WireEngine;
   readonly openTransport: TransportFactory;
   readonly endpoint: Endpoint;
-  readonly credentials: Credentials;
+  readonly credentials: SealedCredentials;
   readonly profile: EndpointProfile;
   readonly connectTimeoutMs: number;
   readonly cancelTimeoutMs: number;

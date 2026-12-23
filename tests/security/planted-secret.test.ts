@@ -5,10 +5,11 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import net from "node:net";
 import { inspect } from "node:util";
-import { createPool as mariadbPool } from "../../src/entry/mariadb/index.ts";
+import { createPool as mariadbPool, mariadb } from "../../src/entry/mariadb/index.ts";
 import { createPool as mysqlPool, mysql } from "../../src/entry/mysql/index.ts";
 import { createPool as pgPool, postgres } from "../../src/entry/postgres/index.ts";
 import { createPool as sqlitePool } from "../../src/entry/sqlite/index.ts";
+import { seal } from "../../src/platform/credentials.ts";
 import { AbortError, CommitOutcomeUnknownError, DriverError, type Connection, type Pool, type PoolOptions } from "../../src/platform/contracts/index.ts";
 import { mysqlPeer, postgresPeer, type Login, type Peer, type Planted } from "./peers.ts";
 
@@ -35,6 +36,18 @@ function strings(value: unknown, seen = new Set<unknown>(), out: string[] = []):
     }
   }
   return out;
+}
+
+/** `JSON.stringify` of an object graph with cycles. */
+function json(value: unknown): string {
+  const seen = new WeakSet();
+  return JSON.stringify(value, (_key, v: unknown) => {
+    if (typeof v === "bigint") return String(v);
+    if (typeof v !== "object" || v === null) return v;
+    if (seen.has(v)) return "[seen]";
+    seen.add(v);
+    return v;
+  });
 }
 
 /** What an application can turn a value into: a log line, a trace attribute, a JSON body. */
@@ -179,8 +192,11 @@ for (const target of wire) {
 
     test("a cell the decoder is not made for", async () => {
       const { pool } = await setup();
-      // Bun's BigInt does not quote its input; Node's does (the known gap below).
-      await pool.query("badint").then((r) => expect(r.rows).toHaveLength(1), (error: unknown) => expect(leaks(renderings(error))).toEqual([]));
+      // Node's BigInt quotes its input, so the message is the driver's own and the library's error is dropped.
+      const error = await clean(pool.query("badint"));
+      expect(error.class).toBe("data");
+      expect(error.message).toBe(`${target.name}: cannot decode column 0 (type ${isPostgres ? "OID 20" : "8"}): the value is not in the form its type needs`);
+      expect(error.cause).toBeUndefined();
       expect((await pool.query("cell")).rows).toEqual([{ v: planted.cell }]);
       cleanStatus(pool);
     });
@@ -265,29 +281,62 @@ describe("planted secrets: sqlite", () => {
     cleanStatus(pool, conn);
     conn.release();
   });
+
+  test("a value the engine cannot encode or decode: the message names the place, never the value", async () => {
+    const pool = sqlitePool();
+    open.push(pool);
+    // Bun's binding quotes a bigint it cannot bind.
+    const wide = 123456789012345678901234567890n;
+    const bound = await clean(pool.query("select ?", [wide]));
+    expect(bound.message).toBe("sqlite: cannot encode parameter $1 (type bigint): an integer outside the 64-bit range");
+    expect([bound.class, bound.phase, bound.statementOutcome]).toEqual(["data", "bind", "not-sent"]);
+    const read = await clean(pool.query("select 1, 9007199254740993"));
+    expect(read.message).toBe("sqlite: cannot decode column 1 (type INTEGER): an integer beyond 2^53-1 in a column not declared BIGINT");
+    expect(read.class).toBe("data");
+    for (const error of [bound, read]) {
+      expect(renderings(error)).not.toContain(String(wide));
+      expect(renderings(error)).not.toContain("9007199254740993");
+      expect(error.cause).toBeUndefined();
+    }
+  });
 });
 
-// Gaps that P2-T08 found and did not fix (docs/security/threat-model.md, G1 and G2). Each test states
-// what happens today, so that the fix turns it red and it is then rewritten as a clean assertion.
-describe("planted secrets: known gaps", () => {
-  test("G1: a library error's message is copied, and on Node a BigInt error quotes the cell", () => {
+// The two leaks that P2-T08 found (docs/security/threat-model.md, G1 and G2).
+describe("planted secrets: closed gaps", () => {
+  test("G1: a library error's message is not copied, also where it quotes a cell", () => {
     const raw = new SyntaxError(`Cannot convert ${planted.cell} to a BigInt`);
-    for (const engine of [postgres, mysql]) {
-      expect(leaks(engine.mapError(raw, { phase: "execute", tx: "idle" }).message)).toEqual(["cell"]);
+    for (const engine of [postgres, mysql, mariadb]) {
+      for (const phase of ["bind", "execute"] as const) {
+        const fields = engine.mapError(raw, { phase, tx: "idle" });
+        expect(fields.class).toBe("data");
+        expect(leaks(renderings(fields))).toEqual([]);
+      }
     }
   });
 
-  test("G2: deep inspection of a pool or a connection handle shows the password it holds", async () => {
+  test("G2: no inspection of a pool or a connection handle shows the password or the cancel key", async () => {
     const peer = await postgresPeer(planted);
     open.push(peer);
     const pool = pgPool({ endpoint: { host: "127.0.0.1", port: peer.port }, credentials: { user: "app", password: planted.password }, suspectAfterMs: false });
     open.push(pool);
     const conn = await pool.connect();
     for (const object of [pool, conn]) {
-      // The default depth of `inspect` stops before the credentials.
-      expect(leaks(inspect(object))).toEqual([]);
-      expect(leaks(inspect(object, { depth: Infinity }))).toContain("password");
+      const forced = { depth: Infinity, showHidden: true, getters: true } as const;
+      const all = [renderings(strings(object)), inspect(object), inspect(object, forced), inspect(object, { ...forced, customInspect: false }), json(object)];
+      if (process.versions.bun !== undefined) all.push(Bun.inspect(object, { depth: 100 }));
+      expect(leaks(all.join("\n"))).toEqual([]);
+      // The peer's cancel secret is 7.
+      expect(all.join("\n")).not.toMatch(/secret"?: ?7\b/);
     }
     conn.release();
+  });
+
+  test("G2: the credentials the driver holds print as [credentials]", () => {
+    const held = seal({ user: "app", database: "app", password: planted.password });
+    expect(held.password()).toBe(planted.password);
+    expect(JSON.stringify({ held })).toBe('{"held":"[credentials]"}');
+    expect(inspect(held)).toBe("[credentials]");
+    if (process.versions.bun !== undefined) expect(Bun.inspect(held)).toBe("[credentials]");
+    expect(leaks(renderings([held, { ...held }, inspect(held, { customInspect: false, showHidden: true, getters: true })]))).toEqual([]);
   });
 });

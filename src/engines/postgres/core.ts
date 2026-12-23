@@ -1,6 +1,6 @@
 // PostgreSQL protocol 3.0, extended query with the unnamed statement in one flight (ADR 051). Sans-IO.
 // The request is one buffer of exact size; the reply is read in place.
-import type { ByteAllocator, Bytes, CodecRegistry, Credentials, Decoder, Field, Param, ResetMode, RowMode, TxStatus, WireCore, WireSink } from "../../platform/contracts/index.ts";
+import type { ByteAllocator, Bytes, CodecFailure, CodecRegistry, Decoder, Field, Param, ResetMode, RowMode, SealedCredentials, TxStatus, WireCore, WireSink } from "../../platform/contracts/index.ts";
 
 export interface ServerError {
   readonly kind: "server";
@@ -46,11 +46,22 @@ export function cancelRequest(bytes: ByteAllocator, key: CancelKey): Bytes {
   return out;
 }
 
+// Apart from `encode` and `row`, which are on the query path: what only a failure needs is not in them.
+const unencodable = (index: number, value: unknown): CodecFailure => ({ kind: "codec", direction: "encode", index: index + 1, type: typeof value, reason: "a parameter must be a primitive, bytes or null" });
+const undecodable = (index: number, field: Field | undefined): CodecFailure => ({
+  kind: "codec",
+  direction: "decode",
+  index,
+  ...(field === undefined ? {} : { type: `OID ${field.typeId}` }),
+  reason: "the value is not in the form its type needs",
+});
+
 export class PostgresCore implements WireCore {
   private starting = true;
   private carry: Bytes | null = null;
   private readonly params: Record<string, string> = {};
-  private key: CancelKey | null = null;
+  /** A credential: `#` keeps it out of inspection output. */
+  #key: CancelKey | null = null;
   private fields: readonly Field[] = NO_FIELDS;
   private cachedFields: readonly Field[] = NO_FIELDS;
   private decoders: Decoder[] = [];
@@ -58,7 +69,7 @@ export class PostgresCore implements WireCore {
   private description: Bytes | null = null;
   private rows: unknown[] | null = null;
   private affected: number | null = null;
-  private error: ServerError | Error | undefined;
+  private error: ServerError | CodecFailure | undefined;
   /** Row modes of the commands in flight, oldest in its own field (rule 7). */
   private mode: RowMode | undefined;
   private readonly modes: RowMode[] = [];
@@ -66,7 +77,7 @@ export class PostgresCore implements WireCore {
   constructor(
     private readonly sink: WireSink,
     private readonly bytes: ByteAllocator,
-    private readonly credentials: Credentials,
+    private readonly credentials: SealedCredentials,
     private readonly codecs: CodecRegistry,
   ) {}
 
@@ -104,7 +115,7 @@ export class PostgresCore implements WireCore {
       else if (typeof p === "bigint" || typeof p === "number") v = String(p);
       else if (typeof p === "boolean") v = p ? "t" : "f";
       else if (p instanceof Uint8Array) v = p;
-      else throw new TypeError("a parameter must be a primitive, bytes or null");
+      else throw unencodable(i, p);
       const length = v === null ? 0 : typeof v === "string" ? size.byteLength(v) : v.length;
       valueBytes += length;
       if (values === undefined) {
@@ -112,7 +123,7 @@ export class PostgresCore implements WireCore {
         firstLength = length;
       } else values[i] = v;
     }
-    if (n > 65535) throw new RangeError("more than 65535 parameters");
+    if (n > 65535) throw { kind: "codec", direction: "encode", reason: "more than 65535 parameters" } satisfies CodecFailure;
     const parseLength = 8 + size.byteLength(sql);
     const bindLength = 14 + 6 * n + valueBytes;
     const out = size.alloc(1 + parseLength + 1 + bindLength + 7 + 10 + 5);
@@ -184,7 +195,7 @@ export class PostgresCore implements WireCore {
   }
 
   cancelKey(): CancelKey | null {
-    return this.key;
+    return this.#key;
   }
 
   receive(buf: Bytes, start: number, end: number): void {
@@ -249,7 +260,7 @@ export class PostgresCore implements WireCore {
         if (i32(b, s) !== 0) this.sink.failure({ kind: "unsupported-auth" } satisfies UnsupportedAuth, "unknown", true);
         return;
       case 0x4b: // BackendKeyData: the only source of the cancel key
-        this.key = { pid: i32(b, s), secret: i32(b, s + 4) };
+        this.#key = { pid: i32(b, s), secret: i32(b, s + 4) };
         return;
       case 0x53: { // ParameterStatus
         const z = b.indexOf(0, s);
@@ -296,8 +307,9 @@ export class PostgresCore implements WireCore {
     let row: unknown[] | Record<string, unknown>;
     row = mode === "object" ? {} : new Array<unknown>(n);
     // A decoder that throws fails its own statement, not the socket's data handler.
+    let i = 0;
     try {
-      for (let i = 0; i < n; i++) {
+      for (; i < n; i++) {
         const length = i32(b, p);
         p += 4;
         let value: unknown = null;
@@ -308,8 +320,8 @@ export class PostgresCore implements WireCore {
         if (mode === "object") setColumn(row as Record<string, unknown>, (fields[i] as Field).name, value);
         else (row as unknown[])[i] = value;
       }
-    } catch (e) {
-      this.error = e instanceof Error ? e : new Error(String(e));
+    } catch {
+      this.error = undecodable(i, fields[i]);
       return;
     }
     // `[row]` holds one row exactly; a push into an empty array reserves room for seventeen.

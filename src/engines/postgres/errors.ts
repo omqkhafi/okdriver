@@ -1,6 +1,6 @@
 // Vendor code to fields. The full table is spec/errors/tables/postgres.json; this skeleton reads the
 // class from the SQLSTATE and never copies server text (ADR 061 decision 3).
-import type { ErrorClass, ErrorFields, Phase, TransactionState, TxStatus } from "../../platform/contracts/index.ts";
+import { codecErrorFields, type CodecFailure, type ErrorClass, type ErrorFields, type Phase, type TransactionState, type TxStatus } from "../../platform/contracts/index.ts";
 import type { ServerError, UnsupportedAuth } from "./core.ts";
 
 const BY_PREFIX: Record<string, ErrorClass> = {
@@ -18,10 +18,12 @@ export function stateOf(tx: TxStatus): TransactionState {
 
 export function mapError(raw: unknown, context: { readonly phase: Phase; readonly tx: TxStatus }): ErrorFields {
   const at = { phase: context.phase, transactionState: stateOf(context.tx) };
+  // A library's message can quote the value it failed on: none is copied, and no `cause` is kept.
   if (raw instanceof Error) {
-    const bind = context.phase === "bind";
-    return { ...at, class: "data", statementOutcome: bind ? "not-sent" : "applied", retry: "never", redacted: false, message: raw.message };
+    const direction = context.phase === "bind" ? "encode" : "decode";
+    return codecErrorFields("postgres", { kind: "codec", direction, reason: "the driver's codec failed" }, context.phase, at.transactionState);
   }
+  if ((raw as CodecFailure).kind === "codec") return codecErrorFields("postgres", raw as CodecFailure, context.phase, at.transactionState);
   if ((raw as UnsupportedAuth).kind === "unsupported-auth") {
     return { ...at, class: "auth", phase: "auth", statementOutcome: "not-sent", retry: "never", redacted: false, message: "the server asked for an unsupported authentication method" };
   }
