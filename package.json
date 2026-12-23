@@ -22,6 +22,7 @@
   },
   "scripts": {
     "check:session": "bun test tools/gen-session",
+    "gen:codec": "bun tools/gen-codec/index.ts",
     "gen:matrix": "bun tools/gen-matrix/index.ts",
     "gen:errors": "bun tools/gen-errors/index.ts",
     "typecheck": "tsc -b",
