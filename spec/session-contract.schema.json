@@ -83,7 +83,8 @@
           "description": "send-startup: sent with the login. set-and-verify: set after the login and read back; a different value fails the connect.",
           "enum": ["send-startup", "set-and-verify"]
         },
-        "value": { "$ref": "#/$defs/text" }
+        "value": { "$ref": "#/$defs/text" },
+        "statement": { "description": "The one statement that sets this variable together with every other variable naming it.", "$ref": "#/$defs/text" }
       },
       "required": ["action"],
       "additionalProperties": false

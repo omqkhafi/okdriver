@@ -19,7 +19,8 @@
       "report": "session-track",
       "connect": {
         "action": "set-and-verify",
-        "value": "utf8mb4"
+        "value": "utf8mb4",
+        "statement": "SET NAMES utf8mb4"
       },
       "refuse": {
         "values": [
@@ -87,31 +88,64 @@
       "name": "character_set_client",
       "kind": "setting",
       "roles": [
+        "startup",
         "reported",
-        "tracked"
+        "tracked",
+        "refused"
       ],
       "report": "session-track",
+      "connect": {
+        "action": "set-and-verify",
+        "value": "utf8mb4",
+        "statement": "SET NAMES utf8mb4"
+      },
+      "refuse": {
+        "values": [
+          "utf16",
+          "utf32",
+          "ucs2",
+          "latin1"
+        ],
+        "when": "The session reports the value, or it is asked for."
+      },
       "decoding": "none",
-      "resetTarget": "server-default",
+      "resetTarget": "startup-value",
       "sources": [
         "research/fs-18/README.md"
       ],
-      "note": "Not pinned: the brief pins the result character set and the time zone only. An init_connect can change it after the login (ADR 063, not decided)."
+      "note": "Set with the other two after the login, so after init_connect has run, then read back."
     },
     {
       "id": "character-set-connection",
       "name": "character_set_connection",
       "kind": "setting",
       "roles": [
+        "startup",
         "reported",
-        "tracked"
+        "tracked",
+        "refused"
       ],
       "report": "session-track",
+      "connect": {
+        "action": "set-and-verify",
+        "value": "utf8mb4",
+        "statement": "SET NAMES utf8mb4"
+      },
+      "refuse": {
+        "values": [
+          "utf16",
+          "utf32",
+          "ucs2",
+          "latin1"
+        ],
+        "when": "The session reports the value, or it is asked for."
+      },
       "decoding": "none",
-      "resetTarget": "server-default",
+      "resetTarget": "startup-value",
       "sources": [
         "research/fs-18/README.md"
-      ]
+      ],
+      "note": "Set with the other two after the login, so after init_connect has run, then read back."
     },
     {
       "id": "sql-mode",
@@ -361,7 +395,7 @@
   "releaseNeeds": [
     {
       "id": "reset-connection-then-repin",
-      "need": "COM_RESET_CONNECTION returns the server defaults and reports nothing, so the pins are set and verified again after it.",
+      "need": "COM_RESET_CONNECTION returns the server defaults and reports nothing, so SET NAMES utf8mb4 and the time zone are sent and verified again after it.",
       "sources": [
         "research/fs-18/README.md",
         "docs/adr/057-sibling-project-needs-enter-scope.md"
@@ -489,6 +523,12 @@
       "given": "On MariaDB 11.8 the handshake OK packet reports utf8mb4 while init_connect then set gbk.",
       "driver": "pins-and-verifies",
       "facts": [
+        {
+          "variable": "character-set-client"
+        },
+        {
+          "variable": "character-set-connection"
+        },
         {
           "variable": "character-set-results"
         }

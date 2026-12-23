@@ -9,7 +9,8 @@ import { checkSessionContract, contractPath, type SessionReason } from "./check.
 
 const ROOT = resolve(import.meta.dir, "../..");
 const SCHEMA = readJson(join(ROOT, "spec/session-contract.schema.json"));
-const ENGINES = ["postgres", "mysql", "mariadb"];
+const WIRE_ENGINES = ["postgres", "mysql", "mariadb"];
+const ENGINES = [...WIRE_ENGINES, "sqlite"];
 const FILES = new Set(trackedFiles(ROOT));
 
 type Doc = { [key: string]: any }; // test documents are edited freely, then checked
@@ -37,9 +38,11 @@ describe("decided values", () => {
   for (const engine of ["mysql", "mariadb"]) {
     test(`${engine} pins utf8mb4 and +00:00 and refuses the four character sets (FS-09b)`, () => {
       const { variables, samples } = load(engine);
-      expect(byId(variables, "character-set-results").connect).toEqual({ action: "set-and-verify", value: "utf8mb4" });
       expect(byId(variables, "time-zone").connect).toEqual({ action: "set-and-verify", value: "+00:00" });
-      for (const id of ["character-set-results", "result-collation"]) {
+      for (const id of ["character-set-client", "character-set-connection", "character-set-results"]) {
+        expect(byId(variables, id).connect).toEqual({ action: "set-and-verify", value: "utf8mb4", statement: "SET NAMES utf8mb4" });
+      }
+      for (const id of ["character-set-client", "character-set-connection", "character-set-results", "result-collation"]) {
         expect(byId(variables, id).refuse.values).toEqual(["utf16", "utf32", "ucs2", "latin1"]);
       }
       expect(samples.map((s: Doc) => s.id)).toContain("init-connect-changes-state-after-login");
@@ -58,7 +61,15 @@ describe("decided values", () => {
     expect(modes.map((e: Doc) => e.cancel)).toEqual(["server-timeout-only", "server-timeout-only", "server-timeout-only"]);
   });
 
-  for (const engine of ENGINES) {
+  test("SQLite sets busy_timeout first, checks the version floor and has no pooler (ADR 046)", () => {
+    const { variables, endpoints, samples } = load("sqlite");
+    expect(variables.slice(0, 4).map((v: Doc) => v.id)).toEqual(["busy-timeout", "journal-mode", "synchronous", "foreign-keys"]);
+    expect(byId(variables, "library-version").refuse.when).toContain("3.51.3");
+    expect(byId(samples, "library-below-floor")).toMatchObject({ driver: "refuses", facts: [{ variable: "library-version" }] });
+    expect(endpoints.map((e: Doc) => [e.pooler, e.mode])).toEqual([["none", "direct"]]);
+  });
+
+  for (const engine of WIRE_ENGINES) {
     test(`${engine}: liveness defaults (FS-22)`, () => {
       const { liveness } = load(engine);
       expect(Object.fromEntries(liveness.map((l: Doc) => [l.id, l.default]))).toMatchObject({
@@ -89,7 +100,7 @@ describe("planted faults fail by name", () => {
     ["a pin without a value", "mariadb", (d) => delete byId(d.variables, "time-zone").connect.value, "pin-without-value"],
     ["refusing without the role", "mariadb", (d) => (byId(d.variables, "result-collation").roles = ["tracked"]), "refuse-mismatch"],
     ["a refusal sample for an allowed value", "mariadb", (d) => (byId(d.samples, "refuse-utf16-results").value = "utf8mb4"), "sample-unsupported"],
-    ["a pin sample for an unpinned variable", "mysql", (d) => d.samples[0].facts.push({ variable: "character-set-client" }), "sample-unsupported"],
+    ["a pin sample for an unpinned variable", "mysql", (d) => d.samples[0].facts.push({ variable: "sql-mode" }), "sample-unsupported"],
     ["a reset to a startup value nothing sends", "postgres", (d) => (byId(d.variables, "role").resetTarget = "startup-value"), "reset-without-startup-role"],
   ];
   for (const [name, engine, plant, reason] of plants) {

@@ -1,0 +1,37 @@
+{
+  "format": "okdriver-errors/1",
+  "kind": "taxonomy",
+  "additions": [
+    { "addition": "phase queue (admission and queueing)", "source": "ADR 044 decision 10" },
+    { "addition": "abort after send is class cancelled with statementOutcome unknown", "source": "ADR 044 decision 10; research/fs-19; research/fs-23" },
+    { "addition": "class data (conversion errors and server data exceptions)", "source": "ADR 044 decision 10; research/fs-23; research/fs-09b; ADR 059" },
+    { "addition": "vendor.routine, vendor.file, vendor.line", "source": "ER-01" },
+    { "addition": "batchIndex", "source": "ER-02; ADR 057 decision 4" },
+    { "addition": "replica", "source": "ER-03" },
+    { "addition": "no server free text in message or cause by default", "source": "ER-04" },
+    { "addition": "retry safe-in-new-transaction for 40001 and 40P01; 57014 split by cancel reason", "source": "TX-05" },
+    { "addition": "attempts (host, port, cause per attempt, never empty)", "source": "CP-05" },
+    { "addition": "cancel reports canceled or completed; cancel capability per target and pooler", "source": "research/fs-19" },
+    { "addition": "a dead peer settles every waiter with a typed connection error", "source": "research/fs-22" },
+    { "addition": "classSource marks a class read from English text", "source": "research/fs-23" }
+  ],
+  "conditions": [
+    { "id": "abort-while-queued", "class": "cancelled", "phase": "queue", "statementOutcome": "not-sent", "retry": "caller-decides", "message": "aborted while waiting for admission", "source": "ADR 044 decision 10" },
+    { "id": "abort-before-send", "class": "cancelled", "statementOutcome": "not-sent", "retry": "caller-decides", "message": "aborted before send", "source": "research/fs-23" },
+    { "id": "abort-after-send", "class": "cancelled", "statementOutcome": "unknown", "transactionState": "unknown", "retry": "never", "message": "aborted after send; the caller is detached and the outcome is unknown", "source": "ADR 044 decision 10; research/fs-19" },
+    { "id": "deadline-after-send", "class": "timeout", "statementOutcome": "unknown", "transactionState": "unknown", "retry": "never", "message": "the deadline passed after send; the outcome is unknown", "source": "research/fs-22; research/fs-23" },
+    { "id": "admission-timeout", "class": "timeout", "phase": "queue", "statementOutcome": "not-sent", "retry": "safe", "message": "no session was admitted before the deadline", "source": "ADR 044 decision 10; CP-01" },
+    { "id": "queue-full", "class": "resource", "phase": "queue", "statementOutcome": "not-sent", "retry": "caller-decides", "message": "the admission queue is full", "source": "ADR 044 decision 10" },
+    { "id": "connect-failed", "class": "connection", "phase": "connect", "statementOutcome": "not-sent", "retry": "safe", "message": "every connect attempt failed", "needsAttempts": true, "source": "CP-05" },
+    { "id": "tls-failed", "class": "tls", "phase": "connect", "statementOutcome": "not-sent", "retry": "never", "message": "the TLS handshake or verification failed", "source": "roadmap section 5" },
+    { "id": "auth-method-unsupported", "class": "auth", "phase": "auth", "statementOutcome": "not-sent", "retry": "never", "message": "the server asked for an unsupported authentication method", "source": "research/fs-01" },
+    { "id": "dead-peer-in-flight", "class": "connection", "statementOutcome": "unknown", "transactionState": "unknown", "retry": "never", "message": "the peer is dead; the outcome of the statement is unknown", "source": "research/fs-22" },
+    { "id": "dead-peer-waiter", "class": "connection", "phase": "queue", "statementOutcome": "not-sent", "retry": "safe", "message": "the connection died before the statement was sent", "source": "research/fs-22" },
+    { "id": "commit-outcome-unknown", "class": "connection", "phase": "commit", "statementOutcome": "unknown", "transactionState": "unknown", "retry": "never", "message": "the connection was lost around COMMIT; the outcome is unknown", "source": "ADR 049; TX-01" },
+    { "id": "protocol-violation", "class": "protocol", "statementOutcome": "unknown", "transactionState": "unknown", "retry": "never", "message": "the peer sent bytes that break the protocol", "source": "roadmap section 5" },
+    { "id": "unsupported-capability", "class": "capability", "statementOutcome": "not-sent", "retry": "never", "message": "this target does not support the operation", "source": "research/fs-23" },
+    { "id": "encode-refused", "class": "data", "phase": "bind", "statementOutcome": "not-sent", "retry": "never", "message": "a parameter value cannot be encoded exactly", "source": "ADR 059; research/fs-23" },
+    { "id": "charset-refused-bind", "class": "data", "phase": "bind", "statementOutcome": "not-sent", "retry": "never", "message": "a parameter cannot be sent in the connection character set", "source": "research/fs-09b" },
+    { "id": "decode-refused", "class": "data", "phase": "fetch", "statementOutcome": "applied", "retry": "never", "message": "a result value cannot be returned exactly, such as an integer beyond 2^53-1 or a non-UTF-8 string", "source": "research/fs-23; research/fs-09b; ADR 046" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "format": "okdriver-errors/1",
+  "kind": "table",
+  "target": "turso",
+  "codeKind": "token",
+  "classSource": "message-text",
+  "cancel": "server-timeout-only",
+  "rules": [
+    { "match": { "messageIncludes": " constraint failed" }, "name": "constraint_failed", "class": "constraint", "verification": "observed" },
+    { "match": { "messageIncludes": "syntax error" }, "name": "syntax_error", "class": "syntax", "verification": "observed" },
+    { "match": { "messageIncludes": "no such " }, "name": "no_such_object", "class": "syntax", "verification": "expected" },
+    { "match": { "messageIncludes": "interrupted" }, "name": "interrupted", "class": "timeout", "verification": "observed" },
+    { "match": { "messageIncludes": "locked" }, "name": "locked", "class": "resource", "retry": "caller-decides", "verification": "expected" },
+    { "match": { "messageIncludes": "busy" }, "name": "busy", "class": "resource", "retry": "caller-decides", "verification": "expected" }
+  ]
+}

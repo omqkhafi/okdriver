@@ -1,0 +1,11 @@
+{
+  "format": "okdriver-errors/1",
+  "kind": "table",
+  "target": "durable-objects",
+  "codeKind": "token",
+  "inherits": "sqlite",
+  "tokenInMessage": true,
+  "classSource": "message-token",
+  "cancel": "none",
+  "rules": []
+}
