@@ -14,6 +14,7 @@ const ENUMS: [def: string, type: string][] = [
   ["class", "ErrorClass"], ["phase", "Phase"], ["statementOutcome", "StatementOutcome"], ["transactionState", "TransactionState"],
   ["retry", "Retry"], ["replica", "Replica"], ["classSource", "ClassSource"], ["cancel", "CancelCapability"], ["cancelResult", "CancelResult"],
   ["cancelReason", "CancelReason"], ["endpointRole", "EndpointRole"], ["observedTx", "ObservedTx"], ["verification", "Verification"],
+  ["objectName", "ObjectName"], ["objectSource", "ObjectSource"],
 ];
 
 const INTERFACES = `export interface VendorInfo {
@@ -42,6 +43,15 @@ export interface DriverErrorShape {
   readonly batchIndex?: number;
   readonly replica?: Replica;
   readonly classSource?: ClassSource;
+  readonly schema?: string;
+  readonly table?: string;
+  readonly column?: string;
+  readonly constraint?: string;
+  readonly dataType?: string;
+  readonly serverMessage?: string;
+  readonly serverDetail?: string;
+  readonly serverHint?: string;
+  readonly serverWhere?: string;
   readonly attempts?: readonly Attempt[];
 }
 
@@ -56,6 +66,16 @@ export interface RawError {
   readonly routine?: string;
   readonly file?: string;
   readonly line?: string;
+  readonly schema?: string;
+  readonly table?: string;
+  readonly column?: string;
+  readonly constraint?: string;
+  readonly dataType?: string;
+}
+
+export interface TextOptions {
+  readonly includeServerText?: boolean;
+  readonly includeServerDetail?: boolean;
 }
 
 export interface ErrorContext {
@@ -65,6 +85,9 @@ export interface ErrorContext {
   readonly endpointRole?: EndpointRole;
   readonly cancelReason?: CancelReason;
   readonly batchIndex?: number;
+  readonly client?: TextOptions;
+  readonly call?: TextOptions;
+  readonly parameters?: readonly string[];
 }
 
 export interface Variant {
@@ -83,6 +106,7 @@ export interface Rule {
   readonly statementOutcome?: StatementOutcome;
   readonly transactionState?: TransactionState;
   readonly variants?: readonly Variant[];
+  readonly namesInMessage?: readonly ObjectName[];
   readonly verification: Verification;
 }
 
@@ -92,6 +116,7 @@ export interface Table {
   readonly inherits?: string;
   readonly tokenInMessage?: boolean;
   readonly classSource?: ClassSource;
+  readonly objectNames: ObjectSource;
   readonly cancel?: CancelCapability;
   readonly poolerCancel?: Readonly<Record<string, CancelCapability>>;
   readonly rules: readonly Rule[];
@@ -204,6 +229,7 @@ function renderDoc(input: Input): string {
     const t = d.value as Obj;
     const facts = [
       `codes: ${String(t.codeKind)}`,
+      `object names: ${String(t.objectNames)}`,
       ...(t.inherits === undefined ? [] : [`also every rule of ${String(t.inherits)}, by token`]),
       ...(t.classSource === undefined ? [] : [`class read from English text (${String(t.classSource)})`]),
       ...(t.cancel === undefined ? [] : [`cancel: ${String(t.cancel)}`]),
@@ -216,9 +242,10 @@ function renderDoc(input: Input): string {
       (r.retry as string | undefined) ?? "",
       effect({ ...(r.statementOutcome === undefined ? {} : { statementOutcome: r.statementOutcome }), ...(r.transactionState === undefined ? {} : { transactionState: r.transactionState }) }),
       ((r.variants ?? []) as Obj[]).map((v) => `when ${Object.entries(v.when as Obj).map(([k, w]) => `${k} "${String(w)}"`).join(" and ")}: ${effect(v)}`).join("; "),
+      ((r.namesInMessage ?? []) as string[]).join(", "),
       r.verification as string,
     ]);
-    const body = rules.length === 0 ? "No rule of its own." : markdown(["Match", "Name", "Class", "Retry", "Outcome", "Variants", "Verification"], rules);
+    const body = rules.length === 0 ? "No rule of its own." : markdown(["Match", "Name", "Class", "Retry", "Outcome", "Variants", "Names in message", "Verification"], rules);
     return `## ${String(t.target)}\n\n${facts.join("; ")}.\n\n${body}`;
   });
   return `<!-- ${NOTICE} -->
@@ -230,6 +257,22 @@ The vocabulary is in [../error-taxonomy.schema.json](../error-taxonomy.schema.js
 ## Fields
 
 ${markdown(["Field", "Values"], ["class", "phase", "statementOutcome", "transactionState", "retry", "replica", "classSource"].map((d) => [d, defs[d]!.enum.join(", ")]))}
+
+## Server text
+
+Off by default: an error holds the code and the condition name, and no server sentence. Each opt-in is set per client or per call, and the call wins. The values of the bound parameters are removed from carried text, and \`redacted\` is true when a value was removed or a text was withheld. A value that the driver did not bind (a literal in the SQL, another row's key, a user name) can still be in carried text.
+
+${markdown(
+  ["Opt-in", "Carries", "Fields"],
+  [
+    ["includeServerText", "the server's primary message", "serverMessage"],
+    ["includeServerDetail", "detail, hint and where, which can hold row values", "serverDetail, serverHint, serverWhere"],
+  ],
+)}
+
+## Object names
+
+The optional fields \`schema\`, \`table\`, \`column\`, \`constraint\` and \`dataType\` hold identifiers and need no opt-in. A \`server-field\` target sends them as separate fields and they are mapped. A \`message-text\` target states the names listed under "Names in message" only inside its English message: they are not parsed, and the fields stay empty. A name that is not listed cannot be had. The lists are not verified against a server.
 
 ## Additions to the roadmap field list
 

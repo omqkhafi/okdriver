@@ -27,6 +27,17 @@
     "endpointRole": { "enum": ["primary", "replica", "unknown"] },
     "observedTx": { "enum": ["idle", "in-tx", "failed", "unknown"] },
     "verification": { "enum": ["observed", "documented", "expected"] },
+    "objectName": { "enum": ["schema", "table", "column", "constraint", "dataType"] },
+    "objectSource": { "enum": ["server-field", "message-text"] },
+    "textOptions": {
+      "description": "Opt-ins for server text, set per client and per call. Both are off by default, and the call wins over the client. includeServerText carries the primary message. includeServerDetail carries detail, hint and where, which can hold row values.",
+      "type": "object",
+      "properties": {
+        "includeServerText": { "$ref": "#/$defs/boolean" },
+        "includeServerDetail": { "$ref": "#/$defs/boolean" }
+      },
+      "additionalProperties": false
+    },
     "code": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "integer" }] },
     "vendor": {
       "description": "The engine's own values, untouched. routine, file and line are the PostgreSQL error fields of the same name (ER-01).",
@@ -75,6 +86,15 @@
         "batchIndex": { "type": "integer" },
         "replica": { "$ref": "#/$defs/replica" },
         "classSource": { "$ref": "#/$defs/classSource" },
+        "schema": { "$ref": "#/$defs/text" },
+        "table": { "$ref": "#/$defs/text" },
+        "column": { "$ref": "#/$defs/text" },
+        "constraint": { "$ref": "#/$defs/text" },
+        "dataType": { "$ref": "#/$defs/text" },
+        "serverMessage": { "$ref": "#/$defs/text" },
+        "serverDetail": { "$ref": "#/$defs/text" },
+        "serverHint": { "$ref": "#/$defs/text" },
+        "serverWhere": { "$ref": "#/$defs/text" },
         "attempts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/attempt" } }
       },
       "required": ["class", "phase", "statementOutcome", "transactionState", "retry", "redacted", "message"],
@@ -161,6 +181,10 @@
         "transactionState": { "description": "Applies only when a transaction was open.", "$ref": "#/$defs/transactionState" },
         "replica": { "$ref": "#/$defs/replica" },
         "variants": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/variant" } },
+        "namesInMessage": {
+          "description": "Object names that this error states only inside its message text. They are marked, not parsed. An unlisted name cannot be had at all.",
+          "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/objectName" }
+        },
         "verification": { "$ref": "#/$defs/verification" }
       },
       "required": ["match", "name", "class", "verification"],
@@ -176,11 +200,12 @@
         "inherits": { "$ref": "#/$defs/slug" },
         "tokenInMessage": { "description": "The target puts the code token in the message.", "$ref": "#/$defs/boolean" },
         "classSource": { "description": "Where the class of this target comes from English text: a code token taken from the message, or the words of the message.", "$ref": "#/$defs/classSource" },
+        "objectNames": { "description": "How this target states schema, table, column, constraint and data type names.", "$ref": "#/$defs/objectSource" },
         "cancel": { "$ref": "#/$defs/cancel" },
         "poolerCancel": { "type": "object", "additionalProperties": { "$ref": "#/$defs/cancel" } },
         "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
       },
-      "required": ["format", "kind", "target", "codeKind", "rules"],
+      "required": ["format", "kind", "target", "codeKind", "objectNames", "rules"],
       "additionalProperties": false
     },
     "raw": {
@@ -196,7 +221,12 @@
         "where": { "$ref": "#/$defs/text" },
         "routine": { "$ref": "#/$defs/text" },
         "file": { "$ref": "#/$defs/text" },
-        "line": { "$ref": "#/$defs/text" }
+        "line": { "$ref": "#/$defs/text" },
+        "schema": { "$ref": "#/$defs/text" },
+        "table": { "$ref": "#/$defs/text" },
+        "column": { "$ref": "#/$defs/text" },
+        "constraint": { "$ref": "#/$defs/text" },
+        "dataType": { "$ref": "#/$defs/text" }
       },
       "additionalProperties": false
     },
@@ -208,7 +238,13 @@
         "tx": { "$ref": "#/$defs/observedTx" },
         "endpointRole": { "$ref": "#/$defs/endpointRole" },
         "cancelReason": { "$ref": "#/$defs/cancelReason" },
-        "batchIndex": { "type": "integer" }
+        "batchIndex": { "type": "integer" },
+        "client": { "$ref": "#/$defs/textOptions" },
+        "call": { "$ref": "#/$defs/textOptions" },
+        "parameters": {
+          "description": "The text of the bound parameter values. They are removed from any server text that is carried.",
+          "type": "array", "items": { "type": "string" }
+        }
       },
       "required": ["phase", "sent", "tx"],
       "additionalProperties": false

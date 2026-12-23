@@ -127,6 +127,35 @@
           "code": 778
         }
       }
+    },
+    {
+      "id": "server-text-leaves-names-unparsed",
+      "table": "sqlite",
+      "raw": {
+        "code": 2067,
+        "message": "UNIQUE constraint failed: t.a"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle",
+        "client": {
+          "includeServerText": true
+        }
+      },
+      "expected": {
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "class": "constraint",
+        "retry": "never",
+        "redacted": false,
+        "message": "sqlite error 2067: SQLITE_CONSTRAINT",
+        "vendor": {
+          "code": 2067
+        },
+        "serverMessage": "UNIQUE constraint failed: t.a"
+      }
     }
   ]
 }

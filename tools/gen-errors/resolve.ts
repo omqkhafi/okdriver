@@ -1,11 +1,46 @@
 // The generic mapping logic (ADR 061). It reads the tables as data and has no branch on a target name.
-// Server free text (message, detail, hint, where) is matched against and never copied into the result
-// (ER-04). The generated file binds these functions to the tables.
+// Server free text (message, detail, hint, where) is matched against and copied into the result only on
+// an explicit opt-in (ER-04). The generated file binds these functions to the tables.
 import type {
-  Attempt, Condition, DriverErrorShape, ErrorContext, RawError, Retry, Rule, StatementOutcome, Table, TransactionState, Variant, VendorInfo,
+  Attempt, Condition, DriverErrorShape, ErrorContext, ObjectName, RawError, Retry, Rule, StatementOutcome, Table, TransactionState, Variant, VendorInfo,
 } from "./generated/errors.ts";
 
-const FREE_TEXT = ["message", "detail", "hint", "where"] as const;
+/** Each server text, the field that carries it and the opt-in that asks for it. */
+const FREE_TEXT = [
+  ["message", "serverMessage", "includeServerText"],
+  ["detail", "serverDetail", "includeServerDetail"],
+  ["hint", "serverHint", "includeServerDetail"],
+  ["where", "serverWhere", "includeServerDetail"],
+] as const;
+
+const OBJECT_NAMES: readonly ObjectName[] = ["schema", "table", "column", "constraint", "dataType"];
+
+/**
+ * The server text the caller asked for, with every bound parameter value removed. A value is removed
+ * wherever it occurs, so a short one can blank more than itself. redacted says that text was withheld
+ * or a value was removed.
+ */
+function serverText(raw: RawError, ctx: ErrorContext) {
+  const values = (ctx.parameters ?? [])
+    .filter((v) => v !== "")
+    .sort((a, b) => b.length - a.length)
+    .map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const pattern = values.length === 0 ? undefined : new RegExp(values.join("|"), "g");
+  const carried: { serverMessage?: string; serverDetail?: string; serverHint?: string; serverWhere?: string } = {};
+  let redacted = false;
+  for (const [from, to, option] of FREE_TEXT) {
+    const text = raw[from];
+    if (text === undefined) continue;
+    if ((ctx.call?.[option] ?? ctx.client?.[option]) !== true) {
+      redacted = true;
+      continue;
+    }
+    const cleaned = pattern === undefined ? text : text.replace(pattern, "[redacted]");
+    redacted ||= cleaned !== text;
+    if (cleaned !== "") carried[to] = cleaned;
+  }
+  return { redacted, carried };
+}
 
 const inTransaction = (ctx: ErrorContext): boolean => ctx.tx === "in-tx" || ctx.tx === "failed";
 
@@ -93,6 +128,15 @@ export function resolveServerError(tables: Readonly<Record<string, Table>>, targ
   const classSource = table.classSource !== undefined && (fromMessage !== undefined || own?.match.messageIncludes !== undefined) ? table.classSource : undefined;
   const replica = variant?.replica;
 
+  const names: { -readonly [name in ObjectName]?: string } = {};
+  if (table.objectNames === "server-field") {
+    for (const name of OBJECT_NAMES) {
+      const value = raw[name];
+      if (value !== undefined) names[name] = value;
+    }
+  }
+  const { redacted, carried } = serverText(raw, ctx);
+
   return {
     class: errorClass,
     phase: ctx.phase,
@@ -100,11 +144,13 @@ export function resolveServerError(tables: Readonly<Record<string, Table>>, targ
     transactionState,
     retry: clampRetry(retry, outcome, ctx),
     ...(vendor === undefined ? {} : { vendor }),
-    redacted: FREE_TEXT.some((field) => raw[field] !== undefined),
+    redacted,
     message: `${target} error${code === undefined ? "" : ` ${code}`}: ${rule?.name ?? "unclassified"}`,
     ...(ctx.batchIndex === undefined ? {} : { batchIndex: ctx.batchIndex }),
     ...(replica === undefined ? {} : { replica }),
     ...(classSource === undefined ? {} : { classSource }),
+    ...names,
+    ...carried,
   };
 }
 
