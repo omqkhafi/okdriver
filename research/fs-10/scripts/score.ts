@@ -97,7 +97,7 @@ export async function score(mode: Mode, truth: Record<string, Truth>) {
     const bad = (s: Statement, code: string): boolean => {
       if (code === "placeholder") {
         if (s.engine === "postgres") return lost.includes(s);
-        return (planted(c) && c.planted === "placeholder") as boolean; // No server oracle here: the planted label is the truth.
+        return c.planted === "placeholder"; // No server oracle for this engine: the planted label is the truth.
       }
       return s.engine === "postgres" && IN_SCOPE.has(truth[s.text]!.code ?? "");
     };
@@ -123,10 +123,6 @@ export async function score(mode: Mode, truth: Record<string, Truth>) {
       outOfScope: pgCodes.filter((x) => !IN_SCOPE.has(x)),
     };
   });
-  function planted(c: Case) {
-    return c.planted !== undefined;
-  }
-
   const sum = (f: (r: (typeof rows)[number]) => number) => rows.reduce((a, r) => a + f(r), 0);
   return {
     mode,

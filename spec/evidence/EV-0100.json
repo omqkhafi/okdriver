@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0100",
+  "claim": "On the FS-10 corpus of 116 queries, the toy extractor with an explicit sql.use marker misreports no query and its validator reports no false error, and it misses one error that needs two branches at once.",
+  "subject": "the FS-10 toy extractor and validator",
+  "observed": {
+    "version": "oxc-parser 0.164.0, libpg-query 18.3.0, PostgreSQL 19.0, Bun 1.5.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-10, research/fs-10",
+    "repo_path": "research/fs-10/README.md"
+  },
+  "how_checked": "bun scripts/score.ts in research/fs-10, against the toy runtime and PostgreSQL 19.0 PREPARE; results/coverage.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

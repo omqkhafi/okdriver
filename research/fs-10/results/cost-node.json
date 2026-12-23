@@ -1,0 +1,100 @@
+{
+ "runtime": "node 24.24.0",
+ "queries": 1008,
+ "variants": 1548,
+ "files": 108,
+ "ms": {
+  "process": {
+   "median": 578,
+   "worst": 874
+  },
+  "load": {
+   "median": 34,
+   "worst": 69
+  },
+  "extract": {
+   "median": 107,
+   "worst": 124
+  },
+  "validate": {
+   "median": 110,
+   "worst": 120
+  }
+ },
+ "peakRssMB": {
+  "median": 401,
+  "worst": 477
+ },
+ "runs": [
+  {
+   "queries": 1008,
+   "variants": 1548,
+   "files": 108,
+   "load": 33.412562,
+   "extract": 106.816199,
+   "validate": 110.05198199999998,
+   "peakRssMB": 395.07421875,
+   "process": 577.731898
+  },
+  {
+   "queries": 1008,
+   "variants": 1548,
+   "files": 108,
+   "load": 33.662077,
+   "extract": 123.504751,
+   "validate": 103.17489699999999,
+   "peakRssMB": 371.4375,
+   "process": 589.7935870000001
+  },
+  {
+   "queries": 1008,
+   "variants": 1548,
+   "files": 108,
+   "load": 39.922358,
+   "extract": 106.809652,
+   "validate": 120.31275400000001,
+   "peakRssMB": 459.75,
+   "process": 537.5413080000001
+  },
+  {
+   "queries": 1008,
+   "variants": 1548,
+   "files": 108,
+   "load": 33.287957000000006,
+   "extract": 100.72151399999998,
+   "validate": 109.63611000000003,
+   "peakRssMB": 473.03125,
+   "process": 481.15004
+  },
+  {
+   "queries": 1008,
+   "variants": 1548,
+   "files": 108,
+   "load": 44.68299,
+   "extract": 112.86103500000002,
+   "validate": 109.49506699999998,
+   "peakRssMB": 477.046875,
+   "process": 501.646612
+  },
+  {
+   "queries": 1008,
+   "variants": 1548,
+   "files": 108,
+   "load": 68.638139,
+   "extract": 104.46335300000001,
+   "validate": 113.58617299999997,
+   "peakRssMB": 371.875,
+   "process": 873.567192
+  },
+  {
+   "queries": 1008,
+   "variants": 1548,
+   "files": 108,
+   "load": 34.16899099999999,
+   "extract": 117.311417,
+   "validate": 102.22930999999997,
+   "peakRssMB": 401.44140625,
+   "process": 579.7523929999998
+  }
+ ]
+}

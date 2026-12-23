@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0102",
+  "claim": "Extracting and validating 1008 toy queries in 108 files takes a median 200 ms of process time on Bun 1.5.0 and 578 ms on Node 24.24.0, on one 4-CPU machine.",
+  "subject": "build cost of the FS-10 toy extractor and validator",
+  "observed": {
+    "version": "oxc-parser 0.164.0, libpg-query 18.3.0, Bun 1.5.0, Node 24.24.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-10, research/fs-10",
+    "repo_path": "research/fs-10/README.md"
+  },
+  "how_checked": "scripts/cost.ts in research/fs-10, 7 fresh processes per runtime; results/cost-bun.json and results/cost-node.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
