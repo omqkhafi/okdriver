@@ -16,6 +16,7 @@ Today it holds the Driver Contract **format**, and the feature records with the 
 | `session-contract.schema.json`, `<engine>/session-contract/contract.json` | The session contract (ADR 063): session state per engine, what each pooler mode does to it, and samples; `release` in the same document says who releases a connection, what is sent and what is refused (ADR 064). Checked by `tools/gen-session/check.ts` (`bun run check:session`). |
 | `evidence/evidence.schema.json`, `evidence/EV-NNNN.json` | The Evidence Registry (ADR 055): one record per decision-bearing claim. A `[V]` tag in a document cites a record as `[V EV-NNNN]`. See `evidence/README.md`. |
 | `type-contract.schema.json`, `<engine>/types/` | The type contract (ADR 062): `types.json` per engine, and `generated/` with the codec, tests and docs. Do not edit `generated/`: run `bun run gen:codec`. |
+| `protocol/message-table.schema.json`, `protocol/*.json` | The message tables of the wire protocols (ADR 070), see `protocol/README.md`. The generator is `tools/gen-protocol`; do not edit its `generated/`: run `bun run gen:protocol`. |
 | `samples/*.sample.json` | Three small documents that show the format, taken from ADR 017, ADR 034 and the FS-01 provisional error taxonomy. They are samples. They are not the Driver Contract and they add no behaviour. |
 | `error-taxonomy.schema.json`, `errors/` | The error taxonomy and the per-target mapping tables (ADR 061). `errors/errors.md` is generated: run `bun run gen:errors`. |
 

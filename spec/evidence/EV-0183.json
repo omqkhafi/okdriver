@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0183",
+  "claim": "Per message the generated reader allocates at most 1 B more than the hand-written core in six of eight cells; on Node's mixed stream it allocates 1.1 B (16 KB chunks) and 4.7 B (small chunks) more.",
+  "subject": "Allocation of the generated reader",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03",
+    "repo_path": "tools/gen-protocol/bench/results.json"
+  },
+  "how_checked": "tools/gen-protocol/bench/run.ts: heap and buffer growth over 40,000 messages with no collection asked, median of 5 windows, one process per side. Node windows vary by more than 1 B between runs.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

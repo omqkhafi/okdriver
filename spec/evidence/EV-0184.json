@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0184",
+  "claim": "COPY ... FROM STDIN sent through the hand-written PostgreSQL core gets no answer: the query neither resolves nor rejects within 5 seconds.",
+  "subject": "PostgresCore",
+  "observed": {
+    "version": "Bun 1.5.0, PostgreSQL 16.16",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03",
+    "repo_path": "src/engines/postgres/core.ts"
+  },
+  "how_checked": "A connection from createPool ran copy t from stdin against a local server, with a 5 s race.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

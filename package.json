@@ -26,6 +26,7 @@
     "gen:capabilities": "bun tools/gen-capabilities/index.ts",
     "gen:matrix": "bun tools/gen-matrix/index.ts",
     "gen:errors": "bun tools/gen-errors/index.ts",
+    "gen:protocol": "bun tools/gen-protocol/index.ts",
     "typecheck": "tsc -b",
     "typecheck:tests": "tsc -p tests/tsconfig.json",
     "typecheck:tools": "tsc -p tools/tsconfig.json"
