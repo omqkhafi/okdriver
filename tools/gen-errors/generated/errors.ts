@@ -17,7 +17,7 @@ export type Verification = "observed" | "documented" | "expected";
 export type ObjectName = "schema" | "table" | "column" | "constraint" | "dataType";
 export type ObjectSource = "server-field" | "message-text";
 export type TargetId = "d1" | "durable-objects" | "libsql" | "mariadb" | "mysql" | "postgres" | "sqlite" | "turso";
-export type ConditionId = "abort-while-queued" | "abort-before-send" | "abort-after-send" | "deadline-after-send" | "admission-timeout" | "queue-full" | "connect-failed" | "tls-failed" | "auth-method-unsupported" | "dead-peer-in-flight" | "dead-peer-waiter" | "commit-outcome-unknown" | "protocol-violation" | "unsupported-capability" | "encode-refused" | "charset-refused-bind" | "decode-refused" | "handle-released" | "session-default-not-applied" | "timezone-not-supported-by-pooler" | "listen-on-pooled-statement";
+export type ConditionId = "abort-while-queued" | "abort-before-send" | "abort-after-send" | "deadline-after-send" | "admission-timeout" | "queue-full" | "connect-failed" | "tls-failed" | "auth-method-unsupported" | "dead-peer-in-flight" | "dead-peer-waiter" | "commit-outcome-unknown" | "protocol-violation" | "unsupported-capability" | "encode-refused" | "charset-refused-bind" | "decode-refused" | "handle-released" | "session-default-not-applied" | "timezone-not-supported-by-pooler" | "listen-on-pooled-statement" | "session-statement-on-pooled-query";
 
 export interface VendorInfo {
   readonly code: string | number;
@@ -167,6 +167,7 @@ export const CONDITIONS: Readonly<Record<ConditionId, Condition>> = {
   "session-default-not-applied": {"id":"session-default-not-applied","class":"capability","statementOutcome":"not-sent","retry":"never","message":"the server or pooler did not apply a session value the driver sent"},
   "timezone-not-supported-by-pooler": {"id":"timezone-not-supported-by-pooler","class":"capability","phase":"connect","statementOutcome":"not-sent","retry":"never","message":"Supavisor drops the timezone startup parameter; set it per transaction with tx({ settings: { TimeZone } })"},
   "listen-on-pooled-statement": {"id":"listen-on-pooled-statement","class":"capability","statementOutcome":"not-sent","retry":"never","message":"LISTEN on a pooled statement loses notifications; use a dedicated listen connection"},
+  "session-statement-on-pooled-query": {"id":"session-statement-on-pooled-query","class":"capability","statementOutcome":"not-sent","retry":"never","message":"SET and RESET are refused on pool.query; use tx({ settings }) or, where the endpoint keeps session state, a held connection"},
 };
 
 export const mapD1Error = (raw: RawError, ctx: ErrorContext): DriverErrorShape => resolveServerError(TABLES, "d1", raw, ctx);

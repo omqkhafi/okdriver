@@ -1012,10 +1012,19 @@
           "pool-statement"
         ],
         "endpoints": [
+          "direct",
           "pgbouncer-session",
           "supavisor-session",
           "pgdog-session",
-          "odyssey-session"
+          "odyssey-session",
+          "pgbouncer-transaction",
+          "supavisor-transaction",
+          "pgdog-transaction",
+          "odyssey-transaction",
+          "pgbouncer-statement",
+          "supavisor-statement",
+          "pgdog-statement",
+          "odyssey-statement"
         ],
         "words": [
           "SET",
@@ -1026,7 +1035,7 @@
           "SET TRANSACTION",
           "SET CONSTRAINTS"
         ],
-        "error": "session-state-refused"
+        "error": "session-statement-on-pooled-query"
       },
       {
         "id": "pooled-listen",
@@ -1038,7 +1047,15 @@
           "pgbouncer-session",
           "supavisor-session",
           "pgdog-session",
-          "odyssey-session"
+          "odyssey-session",
+          "pgbouncer-transaction",
+          "supavisor-transaction",
+          "pgdog-transaction",
+          "odyssey-transaction",
+          "pgbouncer-statement",
+          "supavisor-statement",
+          "pgdog-statement",
+          "odyssey-statement"
         ],
         "words": [
           "LISTEN"
@@ -1050,7 +1067,6 @@
       {
         "id": "behind-transaction-pooler",
         "holders": [
-          "pool-statement",
           "pool-transaction",
           "reserved-handle"
         ],
@@ -1117,6 +1133,12 @@
         "when": "a timezone default is set and the login names Supavisor, which drops it",
         "phase": "connect",
         "condition": "timezone-not-supported-by-pooler"
+      },
+      {
+        "id": "session-statement-on-pooled-query",
+        "when": "SET or RESET is run through pool.query, where the next statement can run on another connection",
+        "phase": "before-send",
+        "condition": "session-statement-on-pooled-query"
       }
     ],
     "samples": [
@@ -1310,36 +1332,11 @@
       },
       {
         "id": "set-on-pool-query",
-        "title": "A SET through pool.query is discarded behind it",
+        "title": "A SET through pool.query is refused, directly too",
         "endpoint": "direct",
-        "statement": "SET statement_timeout='5s'",
-        "sends": [
-          {
-            "statement": "SET statement_timeout='5s'"
-          },
-          {
-            "statement": "DISCARD ALL"
-          }
-        ]
+        "error": "session-statement-on-pooled-query",
+        "sends": []
       }
-    ],
-    "statementReset": {
-      "holders": [
-        "pool-statement"
-      ],
-      "endpoints": [
-        "direct"
-      ],
-      "words": [
-        "SET",
-        "RESET"
-      ],
-      "except": [
-        "SET LOCAL",
-        "SET TRANSACTION",
-        "SET CONSTRAINTS"
-      ],
-      "note": "Such a pool.query statement is followed by the reset-all steps, so the value does not reach the next caller. Only the first words are read."
-    }
+    ]
   }
 }

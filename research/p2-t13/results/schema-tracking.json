@@ -1,0 +1,94 @@
+[
+  {
+    "server": "my84",
+    "version": "8.4.13",
+    "case": "use",
+    "global": "ON",
+    "runs": 5,
+    "onChange": [
+      "db_b"
+    ],
+    "onReset": [],
+    "variableAfterReset": "1"
+  },
+  {
+    "server": "my84",
+    "version": "8.4.13",
+    "case": "com-init-db",
+    "global": "ON",
+    "runs": 5,
+    "onChange": [
+      "db_b"
+    ],
+    "onReset": [],
+    "variableAfterReset": "1"
+  },
+  {
+    "server": "my84",
+    "version": "8.4.13",
+    "case": "global-off",
+    "global": "OFF",
+    "runs": 5,
+    "onChange": [],
+    "onReset": [],
+    "variableAfterReset": "0"
+  },
+  {
+    "server": "my84",
+    "version": "8.4.13",
+    "case": "global-off-session-on",
+    "global": "OFF",
+    "runs": 5,
+    "onChange": [
+      "db_b"
+    ],
+    "onReset": [],
+    "variableAfterReset": "0"
+  },
+  {
+    "server": "ma114",
+    "version": "11.4.14-MariaDB-ubu2404",
+    "case": "use",
+    "global": "ON",
+    "runs": 5,
+    "onChange": [
+      "db_b"
+    ],
+    "onReset": [],
+    "variableAfterReset": "1"
+  },
+  {
+    "server": "ma114",
+    "version": "11.4.14-MariaDB-ubu2404",
+    "case": "com-init-db",
+    "global": "ON",
+    "runs": 5,
+    "onChange": [
+      "db_b"
+    ],
+    "onReset": [],
+    "variableAfterReset": "1"
+  },
+  {
+    "server": "ma114",
+    "version": "11.4.14-MariaDB-ubu2404",
+    "case": "global-off",
+    "global": "OFF",
+    "runs": 5,
+    "onChange": [],
+    "onReset": [],
+    "variableAfterReset": "0"
+  },
+  {
+    "server": "ma114",
+    "version": "11.4.14-MariaDB-ubu2404",
+    "case": "global-off-session-on",
+    "global": "OFF",
+    "runs": 5,
+    "onChange": [
+      "db_b"
+    ],
+    "onReset": [],
+    "variableAfterReset": "0"
+  }
+]

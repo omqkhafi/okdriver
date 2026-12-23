@@ -72,7 +72,7 @@ interface Step {
   id: string;
   runs: "transaction-open" | "always" | "reset-all";
   statement?: string;
-  with?: "connect-database";
+  with?: "connect-database" | "no-connect-database";
 }
 interface ReleaseSample {
   id: string;
@@ -82,7 +82,8 @@ interface ReleaseSample {
   defaults?: { key: string; input: string[] }[];
   settings?: [string, string][];
   database?: string;
-  statement?: string;
+  schemaChanged?: boolean;
+  closes?: boolean;
   error?: string;
   sends: { statement: string; parameters?: string[] }[];
 }
@@ -90,7 +91,7 @@ interface Release {
   ownership: { id: string }[];
   guard: { secondRelease: string; useAfterRelease: string };
   startupValues: { verify: string[]; onMismatch: string; refused?: { key: string; endpoints: string[]; error: string }[] };
-  statementReset?: { holders: string[]; endpoints: string[]; words: string[]; except: string[] };
+  closeOnSchemaChange?: { endpoints: string[]; variable: string };
   procedures: { id: string; endpoints: string[]; meets: string[]; steps: Step[] }[];
   refusals: { id: string; holders: string[]; endpoints: string[]; error: string }[];
   transactionSettings: { supported: boolean; statement?: string; meets?: string[]; error?: string };
@@ -111,27 +112,23 @@ export function releaseStatements(contract: Contract, sample: ReleaseSample): Re
   }
   const procedure = release.procedures.find((p) => p.endpoints.includes(sample.endpoint));
   if (procedure === undefined) return undefined;
-  // Driver-side steps and steps that run only on a condition have no statement a sample can state.
-  const resets = (): ReleaseSample["sends"] =>
-    procedure.steps.flatMap((step) => {
-      if (step.runs !== "reset-all" || step.statement === undefined) return [];
-      if (step.with === undefined) return [{ statement: step.statement }];
-      return sample.database === undefined ? [] : [{ statement: step.statement, parameters: [sample.database] }];
-    });
-  if (sample.statement !== undefined) {
-    const rule = release.statementReset;
-    const followed = rule !== undefined && rule.endpoints.includes(sample.endpoint) && startsWith(sample.statement, rule.words) && !startsWith(sample.statement, rule.except);
-    return [{ statement: sample.statement }, ...(followed ? resets() : [])];
-  }
   if (sample.reset === undefined || sample.transaction === undefined) return undefined;
   const end = sample.transaction === "none" ? [] : [{ statement: sample.transaction.toUpperCase() }];
-  return [...end, ...(sample.reset === "all" ? resets() : [])];
+  if (closesInstead(contract, sample) || sample.reset === "none") return end;
+  // Driver-side steps and steps that run only on a condition have no statement a sample can state.
+  const resets = procedure.steps.flatMap((step) => {
+    if (step.runs !== "reset-all" || step.statement === undefined) return [];
+    if (step.with === "connect-database") return sample.database === undefined ? [] : [{ statement: step.statement, parameters: [sample.database] }];
+    if (step.with === "no-connect-database" && sample.database !== undefined) return [];
+    return [{ statement: step.statement }];
+  });
+  return [...end, ...resets];
 }
 
-/** Whether the leading words of a statement are one of `words`. Comments and functions are not read. */
-function startsWith(statement: string, words: string[]): boolean {
-  const leading = statement.trim().toUpperCase().split(/\s+/);
-  return words.some((entry) => entry.split(" ").every((word, i) => leading[i] === word));
+/** Whether a release closes the connection: the schema changed and no database was given to return to. */
+function closesInstead(contract: Contract, sample: ReleaseSample): boolean {
+  const rule = contract.release.closeOnSchemaChange;
+  return rule !== undefined && rule.endpoints.includes(sample.endpoint) && sample.schemaChanged === true && sample.database === undefined;
 }
 
 /** The reference for `encoding`: it exists to check the examples in the data, not to be shipped. */
@@ -185,14 +182,9 @@ function checkRelease(contract: Contract, conditions: ReadonlySet<string>, add: 
     r.endpoints.forEach((id, j) => endpoint(`${at}/endpoints/${j}`, id));
     error(`${at}/error`, r.error);
   });
-  release.statementReset?.holders.forEach((id, i) => {
-    if (!holders.has(id)) add(`/release/statementReset/holders/${i}`, "unknown-holder", `${id} is not under ownership`);
-  });
-  release.statementReset?.endpoints.forEach((id, i) => {
-    endpoint(`/release/statementReset/endpoints/${i}`, id);
-    const mode = endpoints.get(id)?.mode;
-    if (mode === "transaction" || mode === "statement") add("/release/statementReset", "state-behind-pooler", `${id} is shared per transaction, so no session reset follows a statement`);
-  });
+  release.closeOnSchemaChange?.endpoints.forEach((id, i) => endpoint(`/release/closeOnSchemaChange/endpoints/${i}`, id));
+  const tracking = release.closeOnSchemaChange?.variable;
+  if (tracking !== undefined && !variables.has(tracking)) add("/release/closeOnSchemaChange/variable", "unknown-variable", `${tracking} is not a variable`);
 
   // Every endpoint has exactly one procedure, and behind a pooler that shares backends it only ends the transaction.
   for (const e of contract.endpoints) {
@@ -230,6 +222,7 @@ function checkRelease(contract: Contract, conditions: ReadonlySet<string>, add: 
       if (sample.sends.length > 0) add(`${at}/sends`, "release-sample-mismatch", "a refused call sends nothing");
       return;
     }
+    if ((sample.closes === true) !== closesInstead(contract, sample)) add(`${at}/closes`, "release-sample-mismatch", "a changed schema with no connect database closes the connection, and nothing else does");
     const expected = releaseStatements(contract, sample);
     if (JSON.stringify(expected) !== JSON.stringify(sample.sends)) add(`${at}/sends`, "release-sample-mismatch", `the contract sends ${JSON.stringify(expected)}`);
   });

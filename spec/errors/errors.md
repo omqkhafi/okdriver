@@ -72,6 +72,7 @@ The optional fields `schema`, `table`, `column`, `constraint` and `dataType` hol
 | session-default-not-applied | capability | from context | not-sent | never | ADR 064 decision 4; research/p2-t13 |
 | timezone-not-supported-by-pooler | capability | connect | not-sent | never | ADR 064 decision 4; research/p2-t13 |
 | listen-on-pooled-statement | capability | from context | not-sent | never | ADR 064 decision 6 |
+| session-statement-on-pooled-query | capability | from context | not-sent | never | ADR 064 decision 6 |
 
 ## d1
 

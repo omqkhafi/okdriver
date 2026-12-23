@@ -81,8 +81,8 @@
       "type": "object",
       "properties": {
         "action": {
-          "description": "send-startup: sent with the login. set-and-verify: set after the login and read back; a different value fails the connect. set-and-verify-on-opt-in: the same, only when the caller opts in.",
-          "enum": ["send-startup", "set-and-verify", "set-and-verify-on-opt-in"]
+          "description": "send-startup: sent with the login. set-and-verify: set after the login and read back; a different value fails the connect. set-and-verify-on-opt-in: the same, only when the caller opts in. set-and-verify-without-database: the same, only when no database was given at connect.",
+          "enum": ["send-startup", "set-and-verify", "set-and-verify-on-opt-in", "set-and-verify-without-database"]
         },
         "optIn": { "description": "Other values the caller may choose instead of value.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
         "value": { "$ref": "#/$defs/text" },
@@ -198,7 +198,7 @@
         "procedures": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/procedure" } },
         "refusals": { "type": "array", "items": { "$ref": "#/$defs/refusal" } },
         "transactionSettings": { "$ref": "#/$defs/transactionSettings" },
-        "statementReset": { "$ref": "#/$defs/statementReset" },
+        "closeOnSchemaChange": { "$ref": "#/$defs/closeOnSchemaChange" },
         "errors": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/releaseError" } },
         "samples": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/releaseSample" } }
       },
@@ -276,7 +276,7 @@
         "id": { "$ref": "#/$defs/slug" },
         "runs": { "description": "transaction-open: when the holder has a transaction open, whatever the reset option. always: on every release. reset-all: only with reset all.", "enum": ["transaction-open", "always", "reset-all"] },
         "statement": { "$ref": "#/$defs/text" },
-        "with": { "description": "The value the statement carries. Without one at connect, the step is not sent.", "enum": ["connect-database"] },
+        "with": { "description": "The value the statement carries. Without one at connect, the step is not sent.", "enum": ["connect-database", "no-connect-database"] },
         "condition": { "$ref": "#/$defs/text" },
         "note": { "$ref": "#/$defs/text" }
       },
@@ -298,17 +298,15 @@
       "required": ["id", "holders", "endpoints", "words", "except", "error"],
       "additionalProperties": false
     },
-    "statementReset": {
-      "description": "A statement whose leading words are one of words, and not one of except, is sent and then followed by the reset-all steps of its endpoint.",
+    "closeOnSchemaChange": {
+      "description": "On these endpoints a connection opened without a database, whose tracked schema changed, is closed at release instead of pooled.",
       "type": "object",
       "properties": {
-        "holders": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
         "endpoints": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
-        "words": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z]+( [A-Z]+)?$" } },
-        "except": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z]+( [A-Z]+)?$" } },
+        "variable": { "description": "What makes the server report the change.", "$ref": "#/$defs/slug" },
         "note": { "$ref": "#/$defs/text" }
       },
-      "required": ["holders", "endpoints", "words", "except"],
+      "required": ["endpoints", "variable"],
       "additionalProperties": false
     },
     "transactionSettings": {
@@ -336,7 +334,7 @@
       "additionalProperties": false
     },
     "releaseSample": {
-      "description": "A release (reset and transaction), the start of a transaction (settings), a pooled statement, or a refusal (error, which sends nothing). The checker derives sends from the data and compares.",
+      "description": "A release (reset and transaction), the start of a transaction (settings), or a refusal (error, which sends nothing). The checker derives sends from the data and compares.",
       "type": "object",
       "properties": {
         "id": { "$ref": "#/$defs/slug" },
@@ -355,7 +353,8 @@
         },
         "settings": { "type": "array", "items": { "type": "array", "minItems": 2, "items": { "type": "string" } } },
         "database": { "description": "The database given at connect.", "$ref": "#/$defs/text" },
-        "statement": { "description": "A pool.query statement; sends starts with it.", "$ref": "#/$defs/text" },
+        "schemaChanged": { "description": "The server reported another schema while the connection was held.", "enum": [true, false] },
+        "closes": { "description": "The connection is closed instead of pooled.", "enum": [true, false] },
         "error": { "$ref": "#/$defs/slug" },
         "sends": {
           "type": "array",

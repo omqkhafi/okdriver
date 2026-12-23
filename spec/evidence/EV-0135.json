@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0135",
+  "claim": "On MySQL 8.4.13 and MariaDB 11.4.14, a connection opened without a database is told of a USE or COM_INIT_DB through SESSION_TRACK_SCHEMA when session_track_schema is on. With it off globally nothing is reported, and COM_RESET_CONNECTION returns the session to the global value.",
+  "subject": "SESSION_TRACK_SCHEMA without a connect database",
+  "observed": {
+    "version": "MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T13 follow-up, research/p2-t13",
+    "repo_path": "research/p2-t13/README.md"
+  },
+  "how_checked": "5 runs per case on a direct connection; research/p2-t13/results/schema-tracking.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
