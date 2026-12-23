@@ -2,9 +2,9 @@
 
 ## Status
 
-Proposed
+Accepted
 
-Left Proposed at the stage 3 exit gate: the code contradicts decision 7. A MySQL or MariaDB connection opened without a database is not closed at release after `USE`: the family never sets `session_track_schema`, and on MySQL 8.4.13 and MariaDB 11.4.14 the next holder of the connection got the database the previous one chose. No test covers that path. Also not built, with no test: the refusal on a held connection behind a transaction pooler (decision 6), the startup values and their read-back (decision 4) and `tx({ settings })` (decision 9).
+Accepted once decision 7 was built: without a connect-time database, a MySQL or MariaDB connection whose schema changed is closed at release, on MySQL 8.4.13 and MariaDB 11.4.14 [V EV-0242]. The limits under "Not done" stand.
 
 Written in P2-T13 and revised in its follow-up, while still Proposed. It adds a `release` section to each session contract (ADR 063). No driver implements it. Spec area: session contract.
 
@@ -29,7 +29,7 @@ The one thing no study had measured is what a pooler does with `search_path` as 
    - `pool.query`, every endpoint: `SET` and `RESET` are refused with `session-statement-on-pooled-query`, which points to `tx({ settings })` or a held connection. A session value set there means nothing: the next statement can run on another connection, and no release follows to remove it.
    - `pool.query`, every endpoint: `LISTEN` is refused with `listen-on-pooled-statement`, which points to a dedicated listen connection. Notifications are lost when the connection goes back to the pool.
    - Behind a transaction or statement pooler, on `pool.tx` and a held connection: `SET`, `RESET` and `LISTEN` are refused with `session-state-refused`, and a release sends only the end of the transaction, with either `reset` option. **The guard is best effort, not a safety guarantee**: `set_config(..., false)` and functions that set state get through it.
-7. **MySQL and MariaDB.** Directly: the end of the transaction, `COM_RESET_CONNECTION`, `COM_INIT_DB` with the database given at connect, `SET NAMES utf8mb4`, `SET time_zone='+00:00'`, and the read-back of P2-T10, in one flight of the generic pipelining form (ADR 045), plus the tracking list if the driver changed it. `COM_INIT_DB` is there because `COM_RESET_CONNECTION` keeps the database that `USE` or `COM_INIT_DB` chose [V EV-0134]. **A connection opened without a database** has none to return to. The driver sets `session_track_schema=1` on it, at connect and again after each reset, so that the server reports a schema change [V EV-0135]. At release, if the schema changed, the driver ends the transaction and closes the connection instead of pooling it, with either `reset` option. Behind ProxySQL in transaction mode: only the end of the transaction. `SET` (other than `SET TRANSACTION`) and `USE` are refused there, and on `pool.query` directly.
+7. **MySQL and MariaDB.** Directly: the end of the transaction, `COM_RESET_CONNECTION`, `COM_INIT_DB` with the database given at connect, `SET NAMES utf8mb4`, `SET time_zone='+00:00'`, and the read-back of P2-T10, in one flight of the generic pipelining form (ADR 045), plus the tracking list if the driver changed it. `COM_INIT_DB` is there because `COM_RESET_CONNECTION` keeps the database that `USE` or `COM_INIT_DB` chose [V EV-0134]. **A connection opened without a database** has none to return to. The driver sets `session_track_schema=1` on it, at connect and again after each reset, so that the server reports a schema change [V EV-0135]. At release, if the schema changed, the driver ends the transaction and closes the connection instead of pooling it, with either `reset` option; `pool.tx` is a release like any other, and a committed transaction still resolves as committed. The driver reads the variable back after it sets it. Where it cannot watch the schema (the server or a proxy does not advertise `CLIENT_SESSION_TRACK`, refuses the variable or reads back another value), it cannot know, so it closes a connection that a caller held, at every release; a `pool.query` statement holds none and keeps its connection. Behind ProxySQL in transaction mode: only the end of the transaction. `SET` (other than `SET TRANSACTION`) and `USE` are refused there, and on `pool.query` directly.
 8. **SQLite.** An embedded handle has no server reset. A release rolls back an open transaction and closes statements and iterators. With `reset: "all"` it also detaches attached databases, drops temporary objects, and sets `busy_timeout`, `synchronous` and `foreign_keys` again. It **never touches `journal_mode`**, which belongs to the database file. This decision also changes ADR 046 decisions 6 and 12 in one point: `journal_mode` is set at open only on opt-in (ADR 063 decision 5).
 9. **Per-transaction settings** (PostgreSQL). `tx({ settings })` sends `BEGIN` and one `SELECT set_config($1, $2, true)` per setting in one flight. A failure names its statement by `batchIndex` (0 is `BEGIN`), and nothing behind it runs outside the transaction. On the other engines `tx` with settings is refused with `transaction-settings-unsupported`.
 10. **A failed reset is not a failed commit** (TX-03). The caller's commit resolves from the reply to `COMMIT`. A connection whose reset fails, or whose reply is lost, is discarded and not pooled.
@@ -40,6 +40,8 @@ The one thing no study had measured is what a pooler does with `search_path` as 
 - With `tx.commit()` the reset leaves in the commit's flight. A release outside a transaction is a flight of its own.
 - On PostgreSQL a caller who wants a session value takes a connection, or sets it per transaction.
 - A MySQL or MariaDB caller without a connect-time database who changes the schema loses that connection at release.
+- Where the schema cannot be watched, such a caller gets a new connection for every held one, `pool.tx` included.
+- Without a connect-time database, `SET session_track_schema=0` on a held connection, by the caller or a routine, turns the watch off unseen: a later `USE` is not reported. The next reset sets it again, and `reset: "none"` does not.
 - A caller behind Supavisor who sets `timezone` cannot connect, and sets it per transaction instead. The driver does not run queries under another zone than the one asked for.
 - What the first words do not show passes: `set_config(..., false)`, a function that sets state, advisory locks and temporary tables. Directly, a release with `reset: "all"` discards them; after `pool.query` nothing does, and behind a transaction pooler nothing can.
 - An undeclared, unannounced transaction pooler gets the direct procedure, and `DISCARD ALL` then reaches a backend that other clients use. ADR 058 accepts the same kind of residual risk for named statements.
@@ -54,13 +56,17 @@ The one thing no study had measured is what a pooler does with `search_path` as 
 
 ## Not done
 
+- **Decision 4:** the typed startup values as PostgreSQL startup parameters, their read-back, `session-default-not-applied` for them and the Supavisor `timezone` refusal. The MySQL and MariaDB pins of ADR 063 are built.
+- **Decision 6:** the refusal of `SET`, `RESET` and `LISTEN` on `pool.tx` and a held connection behind a transaction or statement pooler. The same part of decision 7 for `SET` and `USE` behind ProxySQL is not built either. A release there already sends only the end of the transaction.
+- **Decision 9:** `tx({ settings })`, and its refusal on the other engines.
 - **The dedicated `LISTEN` connection is a P2-T04 item.** `listen-on-pooled-statement` points to it, and its API is not designed.
 
 ## Evidence
 
 - `research/p2-t13/README.md`, EV-0130 to EV-0135.
+- `tests/contract/mysql.test.ts`, against MySQL 8.4.13 and MariaDB 11.4.14: the schema of the next holder with and without a connect-time database [V EV-0242]. The missing-capability case is checked on the core with packets by the protocol's definition, not against a server.
 - `bun test tools/gen-session` checks the four documents, their samples and planted faults. This shows the data is consistent, not that a driver or a server behaves as it says.
-- **Not measured:** the release flight itself on any engine, `COM_RESET_CONNECTION` or `COM_INIT_DB` through a pooler, and the SQLite steps on any binding. The `DISCARD ALL` transaction-block rule is PostgreSQL's documentation (<https://www.postgresql.org/docs/current/sql-discard.html>).
+- **Not measured:** the round trips of the release flight, `COM_RESET_CONNECTION` or `COM_INIT_DB` through a pooler, and the SQLite steps on any binding. The `DISCARD ALL` transaction-block rule is PostgreSQL's documentation (<https://www.postgresql.org/docs/current/sql-discard.html>).
 
 ## Basis
 

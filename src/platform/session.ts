@@ -55,14 +55,17 @@ export interface Session {
   idleSince: number;
   /** Set by the pool. Called once, when the session breaks. */
   onBroken: (() => void) | undefined;
+  /** `WireCore.reusable`. */
+  reusable?(held: boolean): boolean;
   send(request: Request): void;
   /** `target` absent: the oldest unanswered statement. */
   cancel(target?: Request): Promise<CancelOutcome>;
   /**
    * The release flight, written behind every statement already sent. `ending`: the caller has just
-   * written COMMIT or ROLLBACK. `done(false)` means that the session must not be pooled.
+   * written COMMIT or ROLLBACK. `held`: a caller had the connection. `done(false)` means that the session
+   * must not be pooled.
    */
-  settle(reset: ResetMode, ending: boolean, done: (reusable: boolean) => void): void;
+  settle(reset: ResetMode, ending: boolean, done: (reusable: boolean) => void, held?: boolean): void;
   ping(timeoutMs: number, done: (alive: boolean) => void): void;
   /** Absent where there is no server to ask. */
   probe?(): Promise<InFlightState>;

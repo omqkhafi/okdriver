@@ -149,6 +149,10 @@ export class WireSession implements Session, WireSink, TransportEvents {
     return this.core.endedAs;
   }
 
+  reusable(held: boolean): boolean {
+    return this.core.reusable?.(held) !== false;
+  }
+
   private constructor(private readonly i: WireSessionInit) {
     this.transport = i.openTransport();
     this.core = i.engine.newCore(this, this.transport, i.credentials);
@@ -425,33 +429,34 @@ export class WireSession implements Session, WireSink, TransportEvents {
 
   // Release, ping, close.
 
-  settle(reset: ResetMode, ending: boolean, done: (reusable: boolean) => void): void {
+  settle(reset: ResetMode, ending: boolean, done: (reusable: boolean) => void, held = false): void {
     if (this.dead !== undefined) return done(false);
     // Held statements are encoded when the fence drops. A command encoded now would be read as the
     // answer to one of them, so the release waits for the fence too.
-    if (this.#fence !== undefined) return void this.#fence.outcome.then(() => this.settle(reset, ending, done));
+    if (this.#fence !== undefined) return void this.#fence.outcome.then(() => this.settle(reset, ending, done, held));
     const pending = this.head !== undefined;
     // Statements still unanswered may open a transaction: wait for them behind a ping. No deadline: a
     // long statement is not a dead peer, and `look` finds a dead one.
-    if (pending && !ending) return this.behindAll((ok) => (ok ? this.settle(reset, false, done) : done(false)));
+    if (pending && !ending) return this.behindAll((ok) => (ok ? this.settle(reset, false, done, held) : done(false)));
     // Backends shared between clients, or a pooler whose mode nobody stated: end the transaction only.
     const { poolerMode, pooler } = this.serverInfo;
     const shared = poolerMode === "transaction" || poolerMode === "statement" || (poolerMode === "unknown" && pooler !== null);
-    const mode = shared ? "none" : reset;
+    // A session that goes no further is not reset: its transaction ends and it is closed.
+    const mode = shared || !this.reusable(held) ? "none" : reset;
     let steps: readonly Bytes[];
     try {
       steps = this.core.release(mode, !ending && this.txStatus !== "idle");
     } catch {
       return done(false);
     }
-    if (steps.length === 0 && !pending) return done(this.txStatus === "idle");
+    if (steps.length === 0 && !pending) return done(this.txStatus === "idle" && this.reusable(held));
     let left = steps.length;
     let ok = true;
     const step = (answered: boolean): void => {
       ok = ok && answered;
-      if (--left === 0) done(ok && this.dead === undefined && this.txStatus === "idle");
+      if (--left === 0) done(ok && this.dead === undefined && this.txStatus === "idle" && this.reusable(held));
     };
-    if (left === 0) return this.behindAll((alive) => done(alive && this.txStatus === "idle"));
+    if (left === 0) return this.behindAll((alive) => done(alive && this.txStatus === "idle" && this.reusable(held)));
     for (const bytes of steps) this.send(new Command(bytes, step));
   }
 

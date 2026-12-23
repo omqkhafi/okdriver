@@ -69,7 +69,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [061](061-error-taxonomy-format-and-mapping-tables.md) | Error taxonomy format: one schema, a data table per target, a generic resolver and generated mapping code | Proposed |
 | [062](062-type-contract-format-and-codec-generator.md) | Type contract format: one type file per engine, and codecs, tests and docs generated from it | Proposed |
 | [063](063-session-contract-format.md) | Session contract format: one JSON document per engine of session state, endpoint effects and samples | Accepted |
-| [064](064-release-and-session-reset-contract.md) | Release and session reset: who owns a connection, what a release sends, and what is refused | Proposed |
+| [064](064-release-and-session-reset-contract.md) | Release and session reset: who owns a connection, what a release sends, and what is refused | Accepted |
 | [065](065-platform-contracts-v0.md) | Platform contracts v0: members, cancel fence, handle generation, hot-path shapes and the allocation budget | Accepted |
 | [066](066-capability-model-and-generated-entry-capabilities.md) | One capability model, and frozen capabilities per entry generated from the feature records | Accepted |
 | [067](067-failure-semantics-on-the-platform-contracts.md) | Failure semantics on the platform contracts: ordering and release, a default queue deadline, a lost COMMIT and its lookup, the check of a silent statement | Accepted |
