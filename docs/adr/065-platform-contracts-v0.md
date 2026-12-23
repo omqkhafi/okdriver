@@ -36,26 +36,34 @@ ADR 044 names the contracts by class and leaves their members to P2. ADR 057 to 
 12. A `pool.query` that leaves a transaction open has it rolled back before the session is reused.
 13. A pooler whose mode nobody stated is treated as sharing backends: a release ends the transaction and sends no session reset.
 
+### MySQL and MariaDB login
+
+14. **One query reads the pins back** (ADR 063 decision 5): `SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone, CONNECTION_ID()`, after the login and in the same flight as the pins of a reset. A pin that is not as set breaks the connection; at login it is a connect error that is not retried. It costs one round trip at login and none on a query.
+15. **MySQL behind a proxy nobody declared** is found by two signals: the greeting version `5.5.30`, ProxySQL's default, and a `CONNECTION_ID()` that is not the greeting's connection id. Either makes it a pooler of mode `unknown` with `server-timeout-only`, whatever was declared. Equal ids leave the rule of the declaration. The cancel handle stays the greeting's id.
+    - ProxySQL 3.0.12 answers a lone `SELECT CONNECTION_ID()` with its own session id, equal to the greeting's (FS-24). The combined query above reaches the backend, with a default and with a configured version, on MySQL 8.4 and MariaDB 11.4 (checked by hand, output in PR #71; not in CI).
+    - MaxScale returns the backend's id (FS-24 finding 7). A declared MaxScale without connection sharing, which FS-24 found safe to cancel by the greeting's id, therefore gets `server-timeout-only` too.
+    - **Not seen:** a proxy that passes the backend's id through in both places, and one whose two numbers happen to be equal.
+
 ### Liveness
 
-14. No statement timeout by default. TCP keepalive is on, connect and login have a deadline, and a connection idle longer than `pingAfterIdleMs` is pinged before use (FS-22).
-15. **Design only:** `probeInFlight()` names the check of a silent in-flight statement. Nothing implements it.
-16. **Design only:** `LISTEN` has its own connection outside the pool: `listen(channel, onNotification, { onLost, signal })` resolving to a `ListenConnection` with `close()`. A lost connection is reported once and not reopened behind the caller's back (ADR 064).
+16. No statement timeout by default. TCP keepalive is on, connect and login have a deadline, and a connection idle longer than `pingAfterIdleMs` is pinged before use (FS-22).
+17. **Design only:** `probeInFlight()` names the check of a silent in-flight statement. Nothing implements it.
+18. **Design only:** `LISTEN` has its own connection outside the pool: `listen(channel, onNotification, { onLost, signal })` resolving to a `ListenConnection` with `close()`. A lost connection is reported once and not reopened behind the caller's back (ADR 064).
 
 ### Layout
 
-17. `src/entry/<name>` composes one engine with its transport (ADR 047). The external imports allowed are `node:net` in `transports`, and `bun:sqlite`, `node:sqlite` and `better-sqlite3` in `engines/sqlite` (ADR 046).
+19. `src/entry/<name>` composes one engine with its transport (ADR 047). The external imports allowed are `node:net` in `transports`, and `bun:sqlite`, `node:sqlite` and `better-sqlite3` in `engines/sqlite` (ADR 046).
 
 ### Allocation budget
 
-18. On PostgreSQL, `pool.query` may allocate at most 256 heap bytes per query more than a direct client (`research/p2-t04/rules.json`, frozen before the first run). Bun 1.5.0 and Node 24.24.0 pass [V EV-0140]. The Node cell with one caller passes by 8 bytes.
+20. On PostgreSQL, `pool.query` may allocate at most 256 heap bytes per query more than a direct client (`research/p2-t04/rules.json`, frozen before the first run). Bun 1.5.0 and Node 24.24.0 pass [V EV-0140]. The Node cell with one caller passes by 8 bytes.
 
 ## Consequences
 
 - A call with options builds a second class of request object, so that the usual call carries no field for them.
 - A closure inside a per-query method costs that method a scope object on every call, even when the closure is not built. Cold paths that close over variables are methods of their own.
 - The idle clock is `performance.now() | 0`, not `Date.now()`, which allocates a number on every release.
-- **MySQL behind a proxy nobody declared** keeps `server-request` when the greeting does not give it away. ProxySQL is recognised by its default greeting version only; a configured one is not.
+- **MySQL behind a proxy nobody declared** is detected by decision 15. A proxy that passes the backend's id through in both places still keeps `server-request`.
 - The MySQL family skeleton has no parameters and no passwords; the PostgreSQL skeleton logs in with trust only.
 
 ## Alternatives rejected

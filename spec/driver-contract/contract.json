@@ -154,6 +154,60 @@
       ]
     },
     {
+      "id": "connection.pins-verified",
+      "area": "connection",
+      "title": "Session pins are read back",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "After the login and after a reset the driver reads back the character set and time zone it set. A value that is not the one set breaks the connection; at login it is a connect error with retry never."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "063",
+        "065"
+      ]
+    },
+    {
+      "id": "connection.unasked-error-breaks",
+      "area": "connection",
+      "title": "An error nothing asked for breaks the connection",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A server error that arrives after the login with no command in flight breaks the connection with the condition protocol-violation."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
       "id": "handle.release-generation",
       "area": "handle",
       "title": "A release is accepted once",
@@ -488,6 +542,33 @@
       "checks": [
         {
           "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "051",
+        "065"
+      ]
+    },
+    {
+      "id": "capabilities.proxy-by-connection-id",
+      "area": "capabilities",
+      "title": "A second connection id reveals a proxy",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "When the CONNECTION_ID() read at login differs from the greeting's connection id, the connection reports a pooler of mode unknown and cancel server-timeout-only, whatever was declared. A proxy that gives the same id in both is not seen."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
           "description": "The contract test whose name starts with this id, under tests/contract."
         }
       ],
