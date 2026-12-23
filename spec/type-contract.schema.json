@@ -58,11 +58,13 @@
         "properties": {
           "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\[\\])?$" },
           "typeId": { "anyOf": [{ "type": "integer" }, { "type": "string", "minLength": 1 }] },
+          "parameterTypeId": { "type": "integer" },
           "format": { "enum": ["text", "binary", "value"] },
           "kind": { "enum": ["scalar", "array", "range"] },
           "element": { "type": "string" },
           "decode": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$" },
           "encode": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$" },
+          "textDecode": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$" },
           "output": { "type": "string", "minLength": 1 },
           "raw": { "enum": ["string", "bytes"] },
           "decimals": { "const": true },
@@ -79,6 +81,7 @@
               "properties": {
                 "name": { "type": "string", "pattern": "^[a-z]+$" },
                 "decode": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$" },
+                "textDecode": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$" },
                 "output": { "type": "string" }
               }
             }
@@ -93,6 +96,7 @@
               "properties": {
                 "name": { "type": "string", "minLength": 1 },
                 "wire": { "type": "string", "pattern": "^([0-9a-f]{2})*$" },
+                "textWire": { "type": "string", "pattern": "^([0-9a-f]{2})*$" },
                 "sql": { "type": "string" },
                 "input": { "$ref": "#/$defs/tagged" },
                 "expect": { "$ref": "#/$defs/tagged" },

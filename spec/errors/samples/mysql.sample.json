@@ -169,7 +169,7 @@
       }
     },
     {
-      "id": "server-text-removes-the-duplicated-value",
+      "id": "server-text-is-returned-unchanged",
       "table": "mysql",
       "raw": {
         "code": 1062,
@@ -182,27 +182,21 @@
         "tx": "idle",
         "call": {
           "includeServerText": true
-        },
-        "parameters": [
-          "PLANTED-hunter2"
-        ]
+        }
       },
-      "planted": [
-        "PLANTED-hunter2"
-      ],
       "expected": {
         "phase": "execute",
         "statementOutcome": "rejected-effects-possible",
         "transactionState": "none",
         "class": "constraint",
         "retry": "never",
-        "redacted": true,
+        "redacted": false,
         "message": "mysql error 1062: ER_DUP_ENTRY",
         "vendor": {
           "code": 1062,
           "sqlState": "23000"
         },
-        "serverMessage": "Duplicate entry '[redacted]' for key 'users.email'"
+        "serverMessage": "Duplicate entry 'PLANTED-hunter2' for key 'users.email'"
       }
     }
   ]

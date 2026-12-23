@@ -786,7 +786,7 @@
       }
     },
     {
-      "id": "server-text-removes-parameter-values",
+      "id": "server-text-is-returned-unchanged",
       "table": "postgres",
       "raw": {
         "code": "22P02",
@@ -799,14 +799,8 @@
         "tx": "idle",
         "call": {
           "includeServerText": true
-        },
-        "parameters": [
-          "PLANTED-hunter2"
-        ]
+        }
       },
-      "planted": [
-        "PLANTED-hunter2"
-      ],
       "expected": {
         "phase": "execute",
         "statementOutcome": "rejected-effects-possible",
@@ -819,7 +813,7 @@
           "code": "22P02",
           "sqlState": "22P02"
         },
-        "serverMessage": "invalid input syntax for type integer: \"[redacted]\""
+        "serverMessage": "invalid input syntax for type integer: \"PLANTED-hunter2\""
       }
     },
     {

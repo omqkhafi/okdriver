@@ -240,11 +240,7 @@
         "cancelReason": { "$ref": "#/$defs/cancelReason" },
         "batchIndex": { "type": "integer" },
         "client": { "$ref": "#/$defs/textOptions" },
-        "call": { "$ref": "#/$defs/textOptions" },
-        "parameters": {
-          "description": "The text of the bound parameter values. They are removed from any server text that is carried.",
-          "type": "array", "items": { "type": "string" }
-        }
+        "call": { "$ref": "#/$defs/textOptions" }
       },
       "required": ["phase", "sent", "tx"],
       "additionalProperties": false

@@ -8,7 +8,7 @@ import * as postgres from "../../spec/postgres/types/generated/codec.ts";
 import * as sqlite from "../../spec/sqlite/types/generated/codec.ts";
 import type { Json } from "../schema/validate.ts";
 import { checkTypes } from "./check.ts";
-import { jit } from "./generate.ts";
+import { hasTextRows, jit } from "./generate.ts";
 import { fromHex, random, revive, wireRow } from "./harness.ts";
 import { generateAll, load, readJson, REPO_ROOT, typePath } from "./index.ts";
 import { ENGINES, type Column, type Engine, type TypeFile } from "./model.ts";
@@ -75,6 +75,39 @@ describe("decided rules", () => {
   });
 });
 
+describe("composed parameters", () => {
+  const written = (encode: (v: unknown, out: Uint8Array, at: number) => number, v: unknown): string => {
+    const out = new Uint8Array(4096);
+    return new TextDecoder().decode(out.subarray(0, encode(v, out, 0)));
+  };
+  const range = { empty: false, lower: 1, upper: 5, lowerInclusive: true, upperInclusive: false };
+
+  test("an element or bound longer than the scratch buffer is written whole", () => {
+    const bytes = new Uint8Array(5000).fill(0xab);
+    const out = new Uint8Array(20000);
+    const end = postgres.encoders["bytea[]"]([bytes], out, 0);
+    expect(new TextDecoder().decode(out.subarray(0, end))).toBe(`{"\\\\x${"ab".repeat(5000)}"}`);
+  });
+
+  test("an array or a range that cannot be written writes nothing", () => {
+    const out = new Uint8Array(64).fill(0xaa);
+    let deep: unknown = 1;
+    for (let i = 0; i < 7; i++) deep = [deep];
+    const cyclic: unknown[] = [];
+    cyclic.push(cyclic);
+    for (const value of [[1, "2"], [1, , 3], [[1], 2], deep, cyclic]) expect(() => postgres.encoders["int4[]"](value, out, 0)).toThrow(postgres.CodecError);
+    expect(() => postgres.encoders.int4range({ ...range, upper: "5" }, out, 0)).toThrow(postgres.CodecError);
+    expect(out.every((b) => b === 0xaa)).toBe(true);
+  });
+
+  test("six dimensions are written", () => {
+    let six: unknown = 1;
+    for (let i = 0; i < 6; i++) six = [six];
+    expect(written(postgres.encoders["int4[]"], six)).toBe('{{{{{{"1"}}}}}}');
+    expect(written(postgres.encoders.int4range, range)).toBe('["1","5")');
+  });
+});
+
 describe("JIT and AOT give the same rows", () => {
   test.each(ENGINES)("%s", (engine: Engine) => {
     const file = load(engine);
@@ -86,13 +119,20 @@ describe("JIT and AOT give the same rows", () => {
         const args = rowsOf(file, shape.columns);
         expect(args.length).toBeGreaterThan(1);
         for (const row of args) expect(built(...row)).toStrictEqual(aot(...row));
+        if (!hasTextRows(file, shape.columns)) {
+          expect(module[`${raw ? "raw_text" : "text"}_${shape.name.replaceAll("-", "_")}`]).toBeUndefined();
+          continue;
+        }
+        const textAot = module[`${raw ? "raw_text" : "text"}_${shape.name.replaceAll("-", "_")}`]!;
+        const textBuilt = jit(file, shape.columns, module, raw, true);
+        for (const row of rowsOf(file, shape.columns, true)) expect(textBuilt(...row)).toStrictEqual(textAot(...row));
       }
     }
   });
 });
 
 /** A row per vector index, and one row of NULLs. */
-function rowsOf(file: TypeFile, columns: Column[]): unknown[][] {
+function rowsOf(file: TypeFile, columns: Column[], textRow = false): unknown[][] {
   const WIDE = ["tinyint", "smallint", "mediumint", "int", "bigint", "float", "double", "year"];
   const rows: unknown[][] = [];
   for (let index = -1; index < 4; index++) {
@@ -108,7 +148,7 @@ function rowsOf(file: TypeFile, columns: Column[]): unknown[][] {
     if (file.engine === "sqlite") rows.push([cells.map((c) => (c === null ? null : revive(c.input as any)))]);
     else {
       const fixed = columns.map((c) => WIDE.includes(c.type.replace("_unsigned", "")) && file.engine !== "postgres");
-      const bytes = wireRow(file.engine, cells.map((c) => (c === null ? null : fromHex(c.wire!))), fixed);
+      const bytes = wireRow(textRow ? "mysql-text" : file.engine, cells.map((c) => (c === null ? null : fromHex((textRow ? c.textWire : undefined) ?? c.wire!))), fixed);
       rows.push([bytes, 0, bytes.length]);
     }
   }
@@ -188,6 +228,30 @@ describe("property tests", () => {
       const end = m.e_varchar(value, out, 0);
       const n = m.lenenc(out, 0, end);
       expect([n, m.valueStart() + n]).toEqual([value.length, end]);
+    }
+  });
+
+  test.each([["mysql", mysql], ["mariadb", mariadb]] as const)("%s text integers and doubles", (_, m) => {
+    for (let i = 0; i < rounds; i++) {
+      const b = bytes(8);
+      for (const [decode, value] of [
+        [m.t_int, b.readInt32LE(0)],
+        [m.t_int_unsigned, b.readUInt32LE(0)],
+        [m.t_bigint, b.readBigInt64LE(0)],
+        [m.t_bigint_unsigned, b.readBigUInt64LE(0)],
+      ] as const) {
+        const text = Buffer.from(String(value));
+        expect(decode(text, 0, text.length)).toBe(value as never);
+      }
+      const double = b.readDoubleLE(0);
+      if (Number.isFinite(double)) {
+        const text = Buffer.from(String(double).replace("e+", "e"));
+        expect(m.t_double(text, 0, text.length)).toBe(double);
+      }
+    }
+    for (const [decode, text] of [[m.t_tinyint, "128"], [m.t_int_unsigned, "-1"], [m.t_bigint, "9223372036854775808"], [m.t_int, "1.0"], [m.t_double, "nan"], [m.t_date, "2024-1-1"]] as const) {
+      const raw = Buffer.from(text);
+      expect(() => decode(raw, 0, raw.length), text).toThrow(m.CodecError);
     }
   });
 

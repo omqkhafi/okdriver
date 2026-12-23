@@ -16,28 +16,17 @@ const FREE_TEXT = [
 const OBJECT_NAMES: readonly ObjectName[] = ["schema", "table", "column", "constraint", "dataType"];
 
 /**
- * The server text the caller asked for, with every bound parameter value removed. A value is removed
- * wherever it occurs, so a short one can blank more than itself. redacted says that text was withheld
- * or a value was removed.
+ * The server text the caller asked for, unchanged: it can hold parameter values and row data.
+ * redacted says that server text was withheld.
  */
 function serverText(raw: RawError, ctx: ErrorContext) {
-  const values = (ctx.parameters ?? [])
-    .filter((v) => v !== "")
-    .sort((a, b) => b.length - a.length)
-    .map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const pattern = values.length === 0 ? undefined : new RegExp(values.join("|"), "g");
   const carried: { serverMessage?: string; serverDetail?: string; serverHint?: string; serverWhere?: string } = {};
   let redacted = false;
   for (const [from, to, option] of FREE_TEXT) {
     const text = raw[from];
-    if (text === undefined) continue;
-    if ((ctx.call?.[option] ?? ctx.client?.[option]) !== true) {
-      redacted = true;
-      continue;
-    }
-    const cleaned = pattern === undefined ? text : text.replace(pattern, "[redacted]");
-    redacted ||= cleaned !== text;
-    if (cleaned !== "") carried[to] = cleaned;
+    if (text === undefined || text === "") continue;
+    if ((ctx.call?.[option] ?? ctx.client?.[option]) === true) carried[to] = text;
+    else redacted = true;
   }
   return { redacted, carried };
 }

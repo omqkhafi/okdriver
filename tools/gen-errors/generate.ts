@@ -87,7 +87,6 @@ export interface ErrorContext {
   readonly batchIndex?: number;
   readonly client?: TextOptions;
   readonly call?: TextOptions;
-  readonly parameters?: readonly string[];
 }
 
 export interface Variant {
@@ -260,13 +259,13 @@ ${markdown(["Field", "Values"], ["class", "phase", "statementOutcome", "transact
 
 ## Server text
 
-Off by default: an error holds the code and the condition name, and no server sentence. Each opt-in is set per client or per call, and the call wins. The values of the bound parameters are removed from carried text, and \`redacted\` is true when a value was removed or a text was withheld. A value that the driver did not bind (a literal in the SQL, another row's key, a user name) can still be in carried text.
+Off by default: an error holds the code and the condition name, and no server sentence. Each opt-in is set per client or per call, and the call wins. An opt-in returns the server's text unchanged: it may contain parameter values and row data, so treat it as sensitive. MySQL and MariaDB put values in the primary message. \`redacted\` is true when server text was withheld.
 
 ${markdown(
   ["Opt-in", "Carries", "Fields"],
   [
-    ["includeServerText", "the server's primary message", "serverMessage"],
-    ["includeServerDetail", "detail, hint and where, which can hold row values", "serverDetail, serverHint, serverWhere"],
+    ["includeServerText", "the server's primary message, which may contain parameter values and row data", "serverMessage"],
+    ["includeServerDetail", "detail, hint and where, which may contain parameter values and row data", "serverDetail, serverHint, serverWhere"],
   ],
 )}
 

@@ -89,7 +89,6 @@ export interface ErrorContext {
   readonly batchIndex?: number;
   readonly client?: TextOptions;
   readonly call?: TextOptions;
-  readonly parameters?: readonly string[];
 }
 
 export interface Variant {

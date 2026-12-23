@@ -29,7 +29,7 @@ Roadmap section 5 fixes seven error fields: `class`, `phase`, `statementOutcome`
    - `includeServerText` carries the primary message as `serverMessage`.
    - `includeServerDetail`, asked separately, carries `serverDetail`, `serverHint` and `serverWhere`, which can hold row values.
 
-   The values of the bound parameters are removed from carried text and replaced by `[redacted]`, wherever they occur. `redacted` is true when a value was removed or a text was withheld, whether or not the withheld text held a value: the mapper cannot tell. A code token taken from a message is emitted only if a table knows it exactly.
+   An opt-in returns the server's text unchanged. **It may contain parameter values and row data**, and a caller treats it as sensitive: MySQL and MariaDB put values in the primary message. Bound values are not removed from it. An earlier draft replaced them by `[redacted]`: a short value blanked unrelated text, and a value the server reformatted or truncated stayed, so the result looked safe and was not. `redacted` is true when server text was withheld, whether or not that text held a value: the mapper cannot tell. A code token taken from a message is emitted only if a table knows it exactly.
 
    Object names are five further optional fields: `schema`, `table`, `column`, `constraint` and `dataType`. They are identifiers and need no opt-in. PostgreSQL sends them as separate ErrorResponse fields, and they are mapped. A table says `objectNames: server-field` or `message-text`; on a `message-text` target (MySQL, MariaDB, SQLite and the service targets) each rule lists in `namesInMessage` the names that only its English message states. Those are marked and not parsed, and any other name cannot be had.
 4. **One resolver, tables as data.** `tools/gen-errors/resolve.ts` has no branch on a target name. A rule matches an exact code, an HTTP status, a part of the message or a code prefix; a numeric SQLite code falls back to its primary code; a service target adds its own rules to the SQLite rules, looked up by token. Variants change a rule by cancel reason, message part or endpoint role. An unlisted code is `internal` and never retried.
@@ -42,14 +42,13 @@ Roadmap section 5 fixes seven error fields: `class`, `phase`, `statementOutcome`
 ## Consequences
 - P2-T09 takes the field set and the tables from here; the generated file is a skeleton to build from, not the driver.
 - By default users see the code and the condition name, not the server's sentence.
-- Carried server text is not safe to log as a matter of course. Removing bound values is best effort: a literal in the SQL, another row's key, a user name, or a value the server reformats or truncates can remain. MySQL and MariaDB put key values in the primary message.
-- Removing a short parameter value can blank unrelated parts of a carried text.
+- Carried server text is not safe to log. It is returned as the server sent it and may contain parameter values and row data. Only the default, which carries none, is free of them.
 - Outside PostgreSQL the name fields stay empty until a parser is decided. The `namesInMessage` lists are not verified against a server.
 - A new code is one row. A new field or value is a schema change, and a breaking one raises the format number.
 - Replica conditions that rest on message text break when the server rewords it, and need an English `lc_messages`.
 
 ## Evidence
-- `bun test tools/gen-errors`: the documents pass the schema and the semantic rules, planted faults fail by name, hand-written samples for eight targets equal the resolver's output, planted values appear in no mapped error, and the generated files equal the regenerated output.
+- `bun test tools/gen-errors`: the documents pass the schema and the semantic rules, planted faults fail by name, hand-written samples for eight targets equal the resolver's output, planted values appear in no mapped error that did not ask for server text, and the generated files equal the regenerated output.
 - This shows that the tables and the resolver agree with the samples. No server was run: it is not evidence that a code, a message or a routine behaves as a `documented` or `expected` rule says.
 
 ## Basis

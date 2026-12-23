@@ -19,8 +19,10 @@ Format: `spec/type-contract.schema.json` (ADR 062). This is a specification; no 
 | `refuse-unsupported` | An encoder raises a typed error for a value it does not support. No value is stringified implicitly, so no [object Object] reaches a server. | `research/fs-23/README.md`, `docs/adr/059-encoder-safety.md` |
 | `per-shape-decoders` | A decoder is generated per result shape and allocates per row only the row and its values. The source is the same at build time and at run time (AOT and JIT). | `research/fs-01c/README.md`, `research/fs-09/README.md` |
 | `binary-list` | Binary for the fixed-width integers (TINYINT and INT included), FLOAT, DOUBLE, YEAR, DATE, DATETIME, TIME and TIMESTAMP. Text bytes for strings, DECIMAL, BIT, blobs, JSON, ENUM and SET. | `research/fs-09b/README.md` |
+| `one-off-text` | A one-off statement uses the text protocol, so the binary-listed types other than FLOAT are also read from their ASCII form. | `research/fs-09b/README.md` |
 | `float-binary` | A result with a FLOAT column is read through the binary protocol, even for a one-off statement: text FLOAT is wrong. | `research/fs-09b/README.md` |
 | `int64` | BIGINT decodes to bigint. Number is an opt-in that raises an error beyond 2^53-1. An encoder never rounds an integer. | `spec/needs/2026-12-weekly-research.md`, `research/fs-23/README.md` |
+| `parameter-type-code` | A parameter is bound with parameterTypeId where the type has one, else with typeId: the server refuses or loses INT24, YEAR, BIT and FLOAT codes with these value bytes. | `docs/adr/062-type-contract-format-and-codec-generator.md` |
 
 ## Raw cells
 
@@ -30,23 +32,23 @@ A cell is `string | Uint8Array | null`. Type id: Protocol column type code. Form
 
 | Type | Type id | Format | Output | Opt-in | Encoder | Vectors | Notes | Sources |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `tinyint` | 1 | binary | number |  | yes | 7 |  | `research/fs-09b/README.md` |
-| `tinyint_unsigned` | 1 | binary | number |  | yes | 7 |  | `research/fs-09b/README.md` |
-| `smallint` | 2 | binary | number |  | yes | 7 |  | `research/fs-09b/README.md` |
-| `smallint_unsigned` | 2 | binary | number |  | yes | 7 |  | `research/fs-09b/README.md` |
-| `mediumint` | 9 | binary | number |  | yes | 7 |  | `research/fs-09b/README.md` |
-| `mediumint_unsigned` | 9 | binary | number |  | yes | 7 |  | `research/fs-09b/README.md` |
-| `int` | 3 | binary | number |  | yes | 7 |  | `research/fs-09b/README.md` |
-| `int_unsigned` | 3 | binary | number |  | yes | 7 |  | `research/fs-09b/README.md` |
-| `bigint` | 8 | binary | bigint | number: number | yes | 18 |  | `research/fs-09b/README.md`, `spec/needs/2026-12-weekly-research.md` |
-| `bigint_unsigned` | 8 | binary | bigint | number: number | yes | 16 |  | `research/fs-09b/README.md`, `spec/needs/2026-12-weekly-research.md` |
-| `float` | 4 | binary | number |  | yes | 6 | needs the binary protocol | `research/fs-09b/README.md` |
-| `double` | 5 | binary | number |  | yes | 5 |  | `research/fs-09b/README.md` |
-| `year` | 13 | binary | number |  | yes | 4 |  | `research/fs-09b/README.md` |
-| `date` | 10 | binary | string |  | yes | 6 |  | `research/fs-09b/README.md` |
-| `datetime` | 12 | binary | string |  | yes | 7 |  | `research/fs-09b/README.md` |
-| `timestamp` | 7 | binary | string |  | yes | 7 |  | `research/fs-09b/README.md` |
-| `time` | 11 | binary | string |  | yes | 5 |  | `research/fs-09b/README.md` |
+| `tinyint` | 1 | binary | number |  | yes | 7 | also read from a text row | `research/fs-09b/README.md` |
+| `tinyint_unsigned` | 1 | binary | number |  | yes | 7 | also read from a text row | `research/fs-09b/README.md` |
+| `smallint` | 2 | binary | number |  | yes | 7 | also read from a text row | `research/fs-09b/README.md` |
+| `smallint_unsigned` | 2 | binary | number |  | yes | 7 | also read from a text row | `research/fs-09b/README.md` |
+| `mediumint` | 9 | binary | number |  | yes | 7 | also read from a text row; bound as type 3 | `research/fs-09b/README.md` |
+| `mediumint_unsigned` | 9 | binary | number |  | yes | 7 | also read from a text row; bound as type 3 | `research/fs-09b/README.md` |
+| `int` | 3 | binary | number |  | yes | 7 | also read from a text row | `research/fs-09b/README.md` |
+| `int_unsigned` | 3 | binary | number |  | yes | 7 | also read from a text row | `research/fs-09b/README.md` |
+| `bigint` | 8 | binary | bigint | number: number | yes | 18 | also read from a text row | `research/fs-09b/README.md`, `spec/needs/2026-12-weekly-research.md` |
+| `bigint_unsigned` | 8 | binary | bigint | number: number | yes | 16 | also read from a text row | `research/fs-09b/README.md`, `spec/needs/2026-12-weekly-research.md` |
+| `float` | 4 | binary | number |  | yes | 6 | needs the binary protocol; bound as type 5 | `research/fs-09b/README.md` |
+| `double` | 5 | binary | number |  | yes | 5 | also read from a text row | `research/fs-09b/README.md` |
+| `year` | 13 | binary | number |  | yes | 4 | also read from a text row; bound as type 2 | `research/fs-09b/README.md` |
+| `date` | 10 | binary | string |  | yes | 6 | also read from a text row | `research/fs-09b/README.md` |
+| `datetime` | 12 | binary | string |  | yes | 7 | also read from a text row | `research/fs-09b/README.md` |
+| `timestamp` | 7 | binary | string |  | yes | 7 | also read from a text row | `research/fs-09b/README.md` |
+| `time` | 11 | binary | string |  | yes | 5 | also read from a text row | `research/fs-09b/README.md` |
 | `decimal` | 246 | text | string |  | yes | 7 |  | `research/fs-09b/README.md` |
 | `varchar` | 253 | text | string |  | yes | 4 |  | `research/fs-09b/README.md` |
 | `char` | 254 | text | string |  | yes | 4 |  | `research/fs-09b/README.md` |
@@ -57,7 +59,7 @@ A cell is `string | Uint8Array | null`. Type id: Protocol column type code. Form
 | `binary` | 254 | text | Uint8Array |  | yes | 4 |  | `research/fs-09b/README.md` |
 | `varbinary` | 253 | text | Uint8Array |  | yes | 4 |  | `research/fs-09b/README.md` |
 | `blob` | 252 | text | Uint8Array |  | yes | 4 |  | `research/fs-09b/README.md` |
-| `bit` | 16 | text | Uint8Array |  | yes | 4 |  | `research/fs-09b/README.md` |
+| `bit` | 16 | text | Uint8Array |  | yes | 4 | bound as type 252 | `research/fs-09b/README.md` |
 | `uuid` | 254 | text | string |  | yes | 2 |  | `research/fs-09b/README.md` |
 | `inet6` | 254 | text | string |  | yes | 2 |  | `research/fs-09b/README.md` |
 
@@ -68,3 +70,4 @@ A cell is `string | Uint8Array | null`. Type id: Protocol column type code. Form
 | `scalars` | tinyint: tinyint, int: int, bigint: bigint, float: float, double: double, decimal: decimal, varchar: varchar |
 | `temporal` | date: date, datetime: datetime, time: time, timestamp: timestamp, year: year, blob: blob |
 | `opt-ins` | bigint: bigint:number, bigint_unsigned: bigint_unsigned:number, __proto__: int |
+| `one-off` | tinyint: tinyint, int: int, bigint: bigint, double: double, decimal: decimal, varchar: varchar |
