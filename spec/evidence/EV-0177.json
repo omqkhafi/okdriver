@@ -1,0 +1,22 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0177",
+  "claim": "MariaDB removes binary logs by binlog_expire_logs_seconds, expire_logs_days or max_binlog_total_size, but refuses an automatic purge until slave_connections_needed_for_purge replicas have processed a file (default 1, 0 on Galera).",
+  "subject": "MariaDB binary log purge",
+  "observed": {
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "MariaDB documentation, using and maintaining the binary log",
+    "url": "https://mariadb.com/docs/server/server-management/server-monitoring-logs/binary-log/using-and-maintaining-the-binary-log"
+  },
+  "how_checked": "Read the page. It does not name the versions that have the variable.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MariaDB"
+  }
+}

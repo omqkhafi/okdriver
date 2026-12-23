@@ -1,0 +1,581 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:okdriver:spec:change-stream:1",
+  "title": "OKDriver change stream, format 1: events, typed positions and recordings",
+  "description": "The change-stream contract's data (ADR 069): the events a reader hands to a consumer, the typed position of each engine, and a recording of a reader's deliveries. There is no engine-neutral position and no generic resume token. The shared core is the same in every engine; every ext object and the value set are typed per engine. Rules a schema cannot express are checked by tools/change-stream/check.ts.",
+  "anyOf": [{"$ref": "#/$defs/postgresRecording"}, {"$ref": "#/$defs/mysqlRecording"}, {"$ref": "#/$defs/mariadbRecording"}],
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "tableRef": {"type": "object", "properties": {"schema": {"$ref": "#/$defs/text"}, "name": {"$ref": "#/$defs/text"}}, "required": ["schema", "name"], "additionalProperties": false},
+    "columns": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+    "presentValue": {
+      "description": "A value the stream carries: int and dec are decimal strings, time is 'YYYY-MM-DD HH:MM:SS' with an optional fraction, bytes is lowercase hex.",
+      "type": "object",
+      "properties": {"t": {"enum": ["int", "dec", "text", "time", "bytes"]}, "v": {"type": "string"}},
+      "required": ["t", "v"],
+      "additionalProperties": false
+    },
+    "nullValue": {"type": "object", "properties": {"t": {"const": "null"}}, "required": ["t"], "additionalProperties": false},
+    "value": {"anyOf": [{"$ref": "#/$defs/nullValue"}, {"$ref": "#/$defs/presentValue"}]},
+    "incompleteValue": {
+      "description": "PostgreSQL only. unchanged: an unmodified out-of-line (TOAST) value that the server did not send. absent: a column that a key-only old row does not carry. Neither is NULL.",
+      "type": "object",
+      "properties": {"t": {"enum": ["unchanged", "absent"]}},
+      "required": ["t"],
+      "additionalProperties": false
+    },
+    "pgValue": {"anyOf": [{"$ref": "#/$defs/nullValue"}, {"$ref": "#/$defs/presentValue"}, {"$ref": "#/$defs/incompleteValue"}]},
+    "lsn": {"type": "string", "pattern": "^[0-9A-F]+/[0-9A-F]+$"},
+    "gtidSet": {"type": "string", "pattern": "^([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(:[0-9]+(-[0-9]+)?)+(,[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(:[0-9]+(-[0-9]+)?)+)*)?$"},
+    "mariaGtidState": {"type": "string", "pattern": "^([0-9]+-[0-9]+-[0-9]+(,[0-9]+-[0-9]+-[0-9]+)*)?$"},
+    "postgresEventPosition": {
+      "description": "Where an event sits in the WAL. It orders and identifies; it is not a place to resume from.",
+      "type": "object",
+      "properties": {"engine": {"const": "postgres"}, "lsn": {"$ref": "#/$defs/lsn"}},
+      "required": ["engine", "lsn"],
+      "additionalProperties": false
+    },
+    "postgresResumePosition": {
+      "description": "The end LSN of a commit record, or the start position of the slot. Only a commit's resume field and a start position have this type.",
+      "type": "object",
+      "properties": {"engine": {"const": "postgres"}, "lsn": {"$ref": "#/$defs/lsn"}},
+      "required": ["engine", "lsn"],
+      "additionalProperties": false
+    },
+    "mysqlEventPosition": {
+      "description": "Binlog file and end offset of the event. It is not a place to resume from: a file and an offset lose the transactions that another file or server holds.",
+      "type": "object",
+      "properties": {"engine": {"const": "mysql"}, "file": {"$ref": "#/$defs/text"}, "offset": {"type": "integer"}},
+      "required": ["engine", "file", "offset"],
+      "additionalProperties": false
+    },
+    "mariadbEventPosition": {
+      "description": "Binlog file and end offset of the event. It is not a place to resume from: a file and an offset lose the transactions that another file or server holds.",
+      "type": "object",
+      "properties": {"engine": {"const": "mariadb"}, "file": {"$ref": "#/$defs/text"}, "offset": {"type": "integer"}},
+      "required": ["engine", "file", "offset"],
+      "additionalProperties": false
+    },
+    "mysqlResumePosition": {
+      "description": "The executed GTID set after a commit. The set is the position; file and offset are only information.",
+      "type": "object",
+      "properties": {"engine": {"const": "mysql"}, "gtidSet": {"$ref": "#/$defs/gtidSet"}, "file": {"$ref": "#/$defs/text"}, "offset": {"type": "integer"}},
+      "required": ["engine", "gtidSet"],
+      "additionalProperties": false
+    },
+    "mariadbResumePosition": {
+      "description": "The GTID state after a commit, one domain-server-sequence per domain. file and offset are only information.",
+      "type": "object",
+      "properties": {"engine": {"const": "mariadb"}, "gtid": {"$ref": "#/$defs/mariaGtidState"}, "file": {"$ref": "#/$defs/text"}, "offset": {"type": "integer"}},
+      "required": ["engine", "gtid"],
+      "additionalProperties": false
+    },
+    "postgresBegin": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "begin"},
+        "pos": {"$ref": "#/$defs/postgresEventPosition"},
+        "txn": {"type": "object", "properties": {"id": {"type": "string", "pattern": "^[0-9]+$"}}, "required": ["id"], "additionalProperties": false},
+        "ext": {
+          "type": "object",
+          "properties": {"xid": {"type": "integer"}, "finalLsn": {"$ref": "#/$defs/lsn"}, "commitTimeUs": {"type": "integer"}},
+          "required": ["xid", "finalLsn", "commitTimeUs"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "txn", "ext"],
+      "additionalProperties": false
+    },
+    "postgresCommit": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "commit"},
+        "pos": {"$ref": "#/$defs/postgresEventPosition"},
+        "txn": {"type": "object", "properties": {"id": {"type": "string", "pattern": "^[0-9]+$"}}, "required": ["id"], "additionalProperties": false},
+        "time": {"type": "integer"},
+        "resume": {"$ref": "#/$defs/postgresResumePosition"},
+        "ext": {
+          "type": "object",
+          "properties": {"flags": {"type": "integer"}, "commitLsn": {"$ref": "#/$defs/lsn"}, "endLsn": {"$ref": "#/$defs/lsn"}, "commitTimeUs": {"type": "integer"}},
+          "required": ["flags", "commitLsn", "endLsn", "commitTimeUs"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "txn", "time", "resume", "ext"],
+      "additionalProperties": false
+    },
+    "postgresInsert": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "insert"},
+        "pos": {"$ref": "#/$defs/postgresEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "after": {"type": "array", "items": {"$ref": "#/$defs/pgValue"}},
+        "columns": {"$ref": "#/$defs/columns"},
+        "ext": {
+          "type": "object",
+          "properties": {"relid": {"type": "integer"}, "oldTupleKind": {"anyOf": [{"const": null}, {"enum": ["K", "O"]}]}},
+          "required": ["relid", "oldTupleKind"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "table", "after", "columns", "ext"],
+      "additionalProperties": false
+    },
+    "postgresUpdate": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "update"},
+        "pos": {"$ref": "#/$defs/postgresEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "before": {"type": "array", "items": {"$ref": "#/$defs/pgValue"}},
+        "after": {"type": "array", "items": {"$ref": "#/$defs/pgValue"}},
+        "columns": {"$ref": "#/$defs/columns"},
+        "ext": {
+          "type": "object",
+          "properties": {"relid": {"type": "integer"}, "oldTupleKind": {"anyOf": [{"const": null}, {"enum": ["K", "O"]}]}},
+          "required": ["relid", "oldTupleKind"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "table", "after", "columns", "ext"],
+      "additionalProperties": false
+    },
+    "postgresDelete": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "delete"},
+        "pos": {"$ref": "#/$defs/postgresEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "before": {"type": "array", "items": {"$ref": "#/$defs/pgValue"}},
+        "columns": {"$ref": "#/$defs/columns"},
+        "ext": {
+          "type": "object",
+          "properties": {"relid": {"type": "integer"}, "oldTupleKind": {"anyOf": [{"const": null}, {"enum": ["K", "O"]}]}},
+          "required": ["relid", "oldTupleKind"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "table", "before", "columns", "ext"],
+      "additionalProperties": false
+    },
+    "postgresRelation": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "relation"},
+        "pos": {"$ref": "#/$defs/postgresEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "columns": {"$ref": "#/$defs/columns"},
+        "ext": {
+          "type": "object",
+          "properties": {
+            "relid": {"type": "integer"},
+            "replicaIdentity": {"enum": ["d", "n", "f", "i"]},
+            "keyFlags": {"type": "array", "items": {"enum": [true, false]}},
+            "typeOids": {"type": "array", "items": {"type": "integer"}},
+            "typeName": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+            "typmods": {"type": "array", "items": {"type": "integer"}}
+          },
+          "required": ["relid", "replicaIdentity", "keyFlags", "typeOids", "typeName", "typmods"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "table", "columns", "ext"],
+      "additionalProperties": false
+    },
+    "postgresHeartbeat": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "heartbeat"},
+        "pos": {"$ref": "#/$defs/postgresEventPosition"},
+        "ext": {
+          "type": "object",
+          "properties": {"clockUs": {"type": "integer"}, "replyRequested": {"enum": [true, false]}},
+          "required": ["clockUs", "replyRequested"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "ext"],
+      "additionalProperties": false
+    },
+    "postgresEvent": {
+      "anyOf": [
+        {"$ref": "#/$defs/postgresBegin"},
+        {"$ref": "#/$defs/postgresCommit"},
+        {"$ref": "#/$defs/postgresInsert"},
+        {"$ref": "#/$defs/postgresUpdate"},
+        {"$ref": "#/$defs/postgresDelete"},
+        {"$ref": "#/$defs/postgresRelation"},
+        {"$ref": "#/$defs/postgresHeartbeat"}
+      ]
+    },
+    "postgresConnection": {
+      "type": "object",
+      "properties": {
+        "startPosition": {"$ref": "#/$defs/postgresResumePosition"},
+        "end": {"enum": ["cut", "stopped-by-consumer"]},
+        "cutState": {"enum": ["before-commit", "mid-txn", "after-commit", "between"]},
+        "events": {"type": "array", "items": {"$ref": "#/$defs/postgresEvent"}}
+      },
+      "required": ["startPosition", "end", "events"],
+      "additionalProperties": false
+    },
+    "postgresCase": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z]+(-[a-z]+)*$"},
+        "acknowledgeEvery": {"type": "integer"},
+        "connections": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/postgresConnection"}}
+      },
+      "required": ["id", "acknowledgeEvery", "connections"],
+      "additionalProperties": false
+    },
+    "postgresRecording": {
+      "type": "object",
+      "properties": {
+        "format": {"const": "okdriver-change-stream-recording/1"},
+        "engine": {"const": "postgres"},
+        "server": {"$ref": "#/$defs/text"},
+        "image": {"$ref": "#/$defs/text"},
+        "recorded": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "reader": {"$ref": "#/$defs/text"},
+        "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/postgresCase"}}
+      },
+      "required": ["format", "engine", "server", "image", "recorded", "reader", "cases"],
+      "additionalProperties": false
+    },
+    "mysqlBegin": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "begin"},
+        "pos": {"$ref": "#/$defs/mysqlEventPosition"},
+        "txn": {"type": "object", "properties": {"id": {"type": "string", "pattern": "^[0-9a-f-]{36}:[0-9]+$"}}, "required": ["id"], "additionalProperties": false},
+        "ext": {
+          "type": "object",
+          "properties": {
+            "headerTime": {"type": "integer"},
+            "transactionLength": {"type": "integer"},
+            "serverUuid": {"$ref": "#/$defs/text"},
+            "gno": {"type": "integer"},
+            "flags": {"type": "integer"},
+            "lastCommitted": {"type": "integer"},
+            "sequenceNumber": {"type": "integer"},
+            "immediateCommitTsUs": {"type": "integer"},
+            "originalCommitTsUs": {"type": "integer"},
+            "serverId": {"type": "integer"}
+          },
+          "required": ["headerTime", "transactionLength", "serverUuid", "gno", "flags", "lastCommitted", "sequenceNumber", "immediateCommitTsUs", "originalCommitTsUs", "serverId"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "txn", "ext"],
+      "additionalProperties": false
+    },
+    "mysqlCommit": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "commit"},
+        "pos": {"$ref": "#/$defs/mysqlEventPosition"},
+        "txn": {"type": "object", "properties": {"id": {"type": "string", "pattern": "^[0-9a-f-]{36}:[0-9]+$"}}, "required": ["id"], "additionalProperties": false},
+        "time": {"type": "integer"},
+        "resume": {"$ref": "#/$defs/mysqlResumePosition"},
+        "ext": {"type": "object", "properties": {"xid": {"type": "integer"}}, "required": [], "additionalProperties": false}
+      },
+      "required": ["kind", "pos", "txn", "time", "resume", "ext"],
+      "additionalProperties": false
+    },
+    "mysqlInsert": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "insert"},
+        "pos": {"$ref": "#/$defs/mysqlEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "after": {"type": "array", "items": {"$ref": "#/$defs/value"}},
+        "columns": {"$ref": "#/$defs/columns"},
+        "ext": {
+          "type": "object",
+          "properties": {"tableId": {"type": "integer"}, "typeCodes": {"type": "array", "items": {"type": "integer"}}, "typeMeta": {"type": "array", "items": {"type": "integer"}}},
+          "required": ["tableId", "typeCodes", "typeMeta"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "table", "after", "ext"],
+      "additionalProperties": false
+    },
+    "mysqlUpdate": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "update"},
+        "pos": {"$ref": "#/$defs/mysqlEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "before": {"type": "array", "items": {"$ref": "#/$defs/value"}},
+        "after": {"type": "array", "items": {"$ref": "#/$defs/value"}},
+        "columns": {"$ref": "#/$defs/columns"},
+        "ext": {
+          "type": "object",
+          "properties": {"tableId": {"type": "integer"}, "typeCodes": {"type": "array", "items": {"type": "integer"}}, "typeMeta": {"type": "array", "items": {"type": "integer"}}},
+          "required": ["tableId", "typeCodes", "typeMeta"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "table", "before", "after", "ext"],
+      "additionalProperties": false
+    },
+    "mysqlDelete": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "delete"},
+        "pos": {"$ref": "#/$defs/mysqlEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "before": {"type": "array", "items": {"$ref": "#/$defs/value"}},
+        "columns": {"$ref": "#/$defs/columns"},
+        "ext": {
+          "type": "object",
+          "properties": {"tableId": {"type": "integer"}, "typeCodes": {"type": "array", "items": {"type": "integer"}}, "typeMeta": {"type": "array", "items": {"type": "integer"}}},
+          "required": ["tableId", "typeCodes", "typeMeta"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "table", "before", "ext"],
+      "additionalProperties": false
+    },
+    "mysqlRelation": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "relation"},
+        "pos": {"$ref": "#/$defs/mysqlEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "columns": {"$ref": "#/$defs/columns"},
+        "ext": {
+          "type": "object",
+          "properties": {"ddl": {"$ref": "#/$defs/text"}, "ddlDb": {"type": "string"}, "threadId": {"type": "integer"}},
+          "required": ["ddl", "ddlDb", "threadId"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "ext"],
+      "additionalProperties": false
+    },
+    "mysqlHeartbeat": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "heartbeat"},
+        "pos": {"$ref": "#/$defs/mysqlEventPosition"},
+        "ext": {"type": "object", "properties": {"logFile": {"type": "string"}}, "required": ["logFile"], "additionalProperties": false}
+      },
+      "required": ["kind", "pos", "ext"],
+      "additionalProperties": false
+    },
+    "mysqlEvent": {
+      "anyOf": [
+        {"$ref": "#/$defs/mysqlBegin"},
+        {"$ref": "#/$defs/mysqlCommit"},
+        {"$ref": "#/$defs/mysqlInsert"},
+        {"$ref": "#/$defs/mysqlUpdate"},
+        {"$ref": "#/$defs/mysqlDelete"},
+        {"$ref": "#/$defs/mysqlRelation"},
+        {"$ref": "#/$defs/mysqlHeartbeat"}
+      ]
+    },
+    "mysqlConnection": {
+      "type": "object",
+      "properties": {
+        "startPosition": {"$ref": "#/$defs/mysqlResumePosition"},
+        "end": {"enum": ["cut", "stopped-by-consumer"]},
+        "cutState": {"enum": ["before-commit", "mid-txn", "after-commit", "between"]},
+        "events": {"type": "array", "items": {"$ref": "#/$defs/mysqlEvent"}}
+      },
+      "required": ["startPosition", "end", "events"],
+      "additionalProperties": false
+    },
+    "mysqlCase": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z]+(-[a-z]+)*$"},
+        "acknowledgeEvery": {"type": "integer"},
+        "connections": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/mysqlConnection"}}
+      },
+      "required": ["id", "acknowledgeEvery", "connections"],
+      "additionalProperties": false
+    },
+    "mysqlRecording": {
+      "type": "object",
+      "properties": {
+        "format": {"const": "okdriver-change-stream-recording/1"},
+        "engine": {"const": "mysql"},
+        "server": {"$ref": "#/$defs/text"},
+        "image": {"$ref": "#/$defs/text"},
+        "recorded": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "reader": {"$ref": "#/$defs/text"},
+        "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/mysqlCase"}}
+      },
+      "required": ["format", "engine", "server", "image", "recorded", "reader", "cases"],
+      "additionalProperties": false
+    },
+    "mariadbBegin": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "begin"},
+        "pos": {"$ref": "#/$defs/mariadbEventPosition"},
+        "txn": {"type": "object", "properties": {"id": {"type": "string", "pattern": "^[0-9]+-[0-9]+-[0-9]+$"}}, "required": ["id"], "additionalProperties": false},
+        "ext": {
+          "type": "object",
+          "properties": {
+            "domain": {"type": "integer"},
+            "serverId": {"type": "integer"},
+            "seq": {"type": "integer"},
+            "gtidFlags": {"type": "integer"},
+            "standalone": {"enum": [true, false]},
+            "ddl": {"enum": [true, false]},
+            "commitId": {"type": "integer"}
+          },
+          "required": ["domain", "serverId", "seq", "gtidFlags", "standalone", "ddl"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "txn", "ext"],
+      "additionalProperties": false
+    },
+    "mariadbCommit": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "commit"},
+        "pos": {"$ref": "#/$defs/mariadbEventPosition"},
+        "txn": {"type": "object", "properties": {"id": {"type": "string", "pattern": "^[0-9]+-[0-9]+-[0-9]+$"}}, "required": ["id"], "additionalProperties": false},
+        "time": {"type": "integer"},
+        "resume": {"$ref": "#/$defs/mariadbResumePosition"},
+        "ext": {"type": "object", "properties": {"xid": {"type": "integer"}}, "required": [], "additionalProperties": false}
+      },
+      "required": ["kind", "pos", "txn", "time", "resume", "ext"],
+      "additionalProperties": false
+    },
+    "mariadbInsert": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "insert"},
+        "pos": {"$ref": "#/$defs/mariadbEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "after": {"type": "array", "items": {"$ref": "#/$defs/value"}},
+        "columns": {"$ref": "#/$defs/columns"},
+        "ext": {
+          "type": "object",
+          "properties": {"tableId": {"type": "integer"}, "typeCodes": {"type": "array", "items": {"type": "integer"}}, "typeMeta": {"type": "array", "items": {"type": "integer"}}},
+          "required": ["tableId", "typeCodes", "typeMeta"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "table", "after", "ext"],
+      "additionalProperties": false
+    },
+    "mariadbUpdate": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "update"},
+        "pos": {"$ref": "#/$defs/mariadbEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "before": {"type": "array", "items": {"$ref": "#/$defs/value"}},
+        "after": {"type": "array", "items": {"$ref": "#/$defs/value"}},
+        "columns": {"$ref": "#/$defs/columns"},
+        "ext": {
+          "type": "object",
+          "properties": {"tableId": {"type": "integer"}, "typeCodes": {"type": "array", "items": {"type": "integer"}}, "typeMeta": {"type": "array", "items": {"type": "integer"}}},
+          "required": ["tableId", "typeCodes", "typeMeta"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "table", "before", "after", "ext"],
+      "additionalProperties": false
+    },
+    "mariadbDelete": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "delete"},
+        "pos": {"$ref": "#/$defs/mariadbEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "before": {"type": "array", "items": {"$ref": "#/$defs/value"}},
+        "columns": {"$ref": "#/$defs/columns"},
+        "ext": {
+          "type": "object",
+          "properties": {"tableId": {"type": "integer"}, "typeCodes": {"type": "array", "items": {"type": "integer"}}, "typeMeta": {"type": "array", "items": {"type": "integer"}}},
+          "required": ["tableId", "typeCodes", "typeMeta"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "table", "before", "ext"],
+      "additionalProperties": false
+    },
+    "mariadbRelation": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "relation"},
+        "pos": {"$ref": "#/$defs/mariadbEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "columns": {"$ref": "#/$defs/columns"},
+        "ext": {
+          "type": "object",
+          "properties": {"ddl": {"$ref": "#/$defs/text"}, "ddlDb": {"type": "string"}, "threadId": {"type": "integer"}},
+          "required": ["ddl", "ddlDb", "threadId"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "pos", "ext"],
+      "additionalProperties": false
+    },
+    "mariadbHeartbeat": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "heartbeat"},
+        "pos": {"$ref": "#/$defs/mariadbEventPosition"},
+        "ext": {"type": "object", "properties": {"logFile": {"type": "string"}}, "required": ["logFile"], "additionalProperties": false}
+      },
+      "required": ["kind", "pos", "ext"],
+      "additionalProperties": false
+    },
+    "mariadbEvent": {
+      "anyOf": [
+        {"$ref": "#/$defs/mariadbBegin"},
+        {"$ref": "#/$defs/mariadbCommit"},
+        {"$ref": "#/$defs/mariadbInsert"},
+        {"$ref": "#/$defs/mariadbUpdate"},
+        {"$ref": "#/$defs/mariadbDelete"},
+        {"$ref": "#/$defs/mariadbRelation"},
+        {"$ref": "#/$defs/mariadbHeartbeat"}
+      ]
+    },
+    "mariadbConnection": {
+      "type": "object",
+      "properties": {
+        "startPosition": {"$ref": "#/$defs/mariadbResumePosition"},
+        "end": {"enum": ["cut", "stopped-by-consumer"]},
+        "cutState": {"enum": ["before-commit", "mid-txn", "after-commit", "between"]},
+        "events": {"type": "array", "items": {"$ref": "#/$defs/mariadbEvent"}}
+      },
+      "required": ["startPosition", "end", "events"],
+      "additionalProperties": false
+    },
+    "mariadbCase": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z]+(-[a-z]+)*$"},
+        "acknowledgeEvery": {"type": "integer"},
+        "connections": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/mariadbConnection"}}
+      },
+      "required": ["id", "acknowledgeEvery", "connections"],
+      "additionalProperties": false
+    },
+    "mariadbRecording": {
+      "type": "object",
+      "properties": {
+        "format": {"const": "okdriver-change-stream-recording/1"},
+        "engine": {"const": "mariadb"},
+        "server": {"$ref": "#/$defs/text"},
+        "image": {"$ref": "#/$defs/text"},
+        "recorded": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "reader": {"$ref": "#/$defs/text"},
+        "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/mariadbCase"}}
+      },
+      "required": ["format", "engine", "server", "image", "recorded", "reader", "cases"],
+      "additionalProperties": false
+    }
+  }
+}

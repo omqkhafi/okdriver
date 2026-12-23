@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0173",
+  "claim": "START_REPLICATION for a logical slot starts at the requested LSN or the slot's confirmed_flush_lsn, whichever is greater.",
+  "subject": "PostgreSQL streaming replication protocol",
+  "observed": {
+    "version": "17",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "PostgreSQL 17 documentation, streaming replication protocol",
+    "url": "https://www.postgresql.org/docs/17/protocol-replication.html"
+  },
+  "how_checked": "Read the page.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "PostgreSQL"
+  }
+}

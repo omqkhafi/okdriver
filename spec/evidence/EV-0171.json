@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0171",
+  "claim": "Resuming from the engine's typed position lost no transaction and delivered no partial one over injected cuts on all three engines; acknowledging every third commit redelivered transactions; a position kept as one number was caught by duplicates or losses.",
+  "subject": "FS-11 resume after disconnect",
+  "observed": {
+    "version": "PostgreSQL 17.12 and 19.0, MySQL 8.4.13 and 9.7.4, MariaDB 10.11.20 and 11.8.10",
+    "date": "2026-12-02"
+  },
+  "source": {
+    "text": "FS-11, research/fs-11",
+    "repo_path": "research/fs-11/README.md"
+  },
+  "how_checked": "At least 300 injected cuts per server, compared with test_decoding, mysqlbinlog and mariadb-binlog; three planted faults per engine.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0176",
+  "claim": "MySQL removes binary log files after binlog_expire_logs_seconds, whose default is 2592000 (30 days).",
+  "subject": "MySQL binary log expiry",
+  "observed": {
+    "version": "8.4",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "MySQL 8.4 Reference Manual, binary logging options",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/replication-options-binary-log.html"
+  },
+  "how_checked": "Read the variable's entry.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MySQL"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0175",
+  "claim": "A MySQL source that has purged transactions a replica asks for by GTID sends ER_SOURCE_HAS_PURGED_REQUIRED_GTIDS, and replication does not start.",
+  "subject": "MySQL GTID auto-positioning",
+  "observed": {
+    "version": "8.4",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "MySQL 8.4 Reference Manual, GTID auto-positioning",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/replication-gtids-auto-positioning.html"
+  },
+  "how_checked": "Read the page.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MySQL"
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:okdriver:spec:change-stream-concerns:1",
+  "title": "OKDriver change-stream concerns, format 1",
+  "description": "Every concern of the change-stream contract: the shared rule and what each engine does (ADR 069). basis: recorded (seen in an FS-11 run or in the samples), documented (the server's documentation), decided (a rule of this contract, not tested), assumed (believed, not tested).",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "okdriver-change-stream-concerns/1"
+    },
+    "status": {
+      "enum": [
+        "draft"
+      ]
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "concerns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/concern"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "status",
+    "title",
+    "concerns"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "concern": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(-[a-z]+)*$"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "shared": {
+          "$ref": "#/$defs/text"
+        },
+        "engines": {
+          "type": "object",
+          "properties": {
+            "postgres": {
+              "$ref": "#/$defs/engineRule"
+            },
+            "mysql": {
+              "$ref": "#/$defs/engineRule"
+            },
+            "mariadb": {
+              "$ref": "#/$defs/engineRule"
+            }
+          },
+          "required": [
+            "postgres",
+            "mysql",
+            "mariadb"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "shared",
+        "engines"
+      ],
+      "additionalProperties": false
+    },
+    "engineRule": {
+      "type": "object",
+      "properties": {
+        "statement": {
+          "$ref": "#/$defs/text"
+        },
+        "basis": {
+          "enum": [
+            "recorded",
+            "documented",
+            "decided",
+            "assumed"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^EV-[0-9]{4}$"
+          }
+        }
+      },
+      "required": [
+        "statement",
+        "basis",
+        "evidence"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

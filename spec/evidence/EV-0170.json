@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0170",
+  "claim": "Of 14 candidate fields, 9 are common to pgoutput, the MySQL binlog and the MariaDB binlog as verified against independent oracles; the other 5 are engine extensions.",
+  "subject": "FS-11 change-stream event shape",
+  "observed": {
+    "version": "PostgreSQL 17.12 and 19.0, MySQL 8.4.13 and 9.7.4, MariaDB 10.11.20 and 11.8.10",
+    "date": "2026-12-02"
+  },
+  "source": {
+    "text": "FS-11, research/fs-11",
+    "repo_path": "research/fs-11/README.md"
+  },
+  "how_checked": "The frozen rule of research/fs-11/rules.json applied by script to the per-server field results.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

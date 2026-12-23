@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0172",
+  "claim": "The events the three FS-11 readers deliver, clean and across cuts in each transaction state, validate against spec/change-stream/change-stream.schema.json.",
+  "subject": "FS-11 readers and the change-stream schema",
+  "observed": {
+    "version": "PostgreSQL 19.0, MySQL 9.7.4, MariaDB 11.8.10 and 10.11.20",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "spec/change-stream/samples",
+    "repo_path": "spec/change-stream/README.md"
+  },
+  "how_checked": "The readers were run once per case through the recording proxy and their deliveries written to the samples; bun test tools/change-stream validates them. No oracle comparison and no measurement.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
