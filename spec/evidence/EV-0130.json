@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0130",
+  "claim": "On a direct connection, DISCARD ALL restores search_path, TimeZone and application_name to the values sent as startup parameters, and to the server's values when they were set by SET after login.",
+  "subject": "Startup parameters and DISCARD ALL",
+  "observed": {
+    "version": "PostgreSQL 19.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T13, research/p2-t13",
+    "repo_path": "research/p2-t13/README.md"
+  },
+  "how_checked": "5 runs per cell on one machine; research/p2-t13/results/results.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

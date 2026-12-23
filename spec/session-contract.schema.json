@@ -25,15 +25,16 @@
     },
     "liveness": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/liveness" } },
     "endpoints": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/endpoint" } },
+    "release": { "$ref": "#/$defs/release" },
     "releaseNeeds": {
-      "description": "What the release and reset procedure needs from this contract. The procedure itself belongs to P2-T13.",
+      "description": "What the release and reset procedure needs from this contract. The procedure is under release (ADR 064).",
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/releaseNeed" }
     },
     "samples": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/sample" } }
   },
-  "required": ["format", "engine", "status", "title", "variables", "sessionDefaults", "serverInfo", "liveness", "endpoints", "releaseNeeds", "samples"],
+  "required": ["format", "engine", "status", "title", "variables", "sessionDefaults", "serverInfo", "liveness", "endpoints", "releaseNeeds", "samples", "release"],
   "additionalProperties": false,
   "$defs": {
     "text": { "type": "string", "minLength": 1 },
@@ -80,9 +81,10 @@
       "type": "object",
       "properties": {
         "action": {
-          "description": "send-startup: sent with the login. set-and-verify: set after the login and read back; a different value fails the connect.",
-          "enum": ["send-startup", "set-and-verify"]
+          "description": "send-startup: sent with the login. set-and-verify: set after the login and read back; a different value fails the connect. set-and-verify-on-opt-in: the same, only when the caller opts in.",
+          "enum": ["send-startup", "set-and-verify", "set-and-verify-on-opt-in"]
         },
+        "optIn": { "description": "Other values the caller may choose instead of value.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
         "value": { "$ref": "#/$defs/text" },
         "statement": { "description": "The one statement that sets this variable together with every other variable naming it.", "$ref": "#/$defs/text" }
       },
@@ -183,6 +185,157 @@
         "sources": { "$ref": "#/$defs/sources" }
       },
       "required": ["variable", "sources"],
+      "additionalProperties": false
+    },
+    "release": {
+      "description": "Release and session reset (ADR 064): who releases, what is sent, what is refused.",
+      "type": "object",
+      "properties": {
+        "resetOptions": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "enum": ["all", "none"] } },
+        "ownership": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ownership" } },
+        "guard": { "$ref": "#/$defs/guard" },
+        "startupValues": { "$ref": "#/$defs/startupValues" },
+        "procedures": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/procedure" } },
+        "refusals": { "type": "array", "items": { "$ref": "#/$defs/refusal" } },
+        "transactionSettings": { "$ref": "#/$defs/transactionSettings" },
+        "errors": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/releaseError" } },
+        "samples": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/releaseSample" } }
+      },
+      "required": ["resetOptions", "ownership", "guard", "startupValues", "procedures", "refusals", "transactionSettings", "errors", "samples"],
+      "additionalProperties": false
+    },
+    "ownership": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "call": { "$ref": "#/$defs/text" },
+        "owner": { "enum": ["pool", "caller"] },
+        "release": { "enum": ["nothing-held", "driver-at-commit-or-rollback", "caller-calls-release"] },
+        "defaultReset": { "enum": ["all", "none"] },
+        "note": { "$ref": "#/$defs/text" }
+      },
+      "required": ["id", "call", "owner", "release", "defaultReset"],
+      "additionalProperties": false
+    },
+    "guard": {
+      "type": "object",
+      "properties": {
+        "mechanism": { "const": "generation-counter" },
+        "allocatesPerAcquire": { "const": false },
+        "secondRelease": { "$ref": "#/$defs/slug" },
+        "useAfterRelease": { "$ref": "#/$defs/slug" },
+        "note": { "$ref": "#/$defs/text" }
+      },
+      "required": ["mechanism", "allocatesPerAcquire", "secondRelease", "useAfterRelease"],
+      "additionalProperties": false
+    },
+    "startupValues": {
+      "description": "How the reset target gets onto a connection, and which values are read back.",
+      "type": "object",
+      "properties": {
+        "appliedAs": { "enum": ["startup-parameter", "set-after-login", "pragma"] },
+        "verify": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
+        "verifyUnless": { "$ref": "#/$defs/text" },
+        "onMismatch": { "$ref": "#/$defs/slug" },
+        "note": { "$ref": "#/$defs/text" }
+      },
+      "required": ["appliedAs", "verify", "onMismatch"],
+      "additionalProperties": false
+    },
+    "procedure": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "endpoints": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
+        "flights": { "description": "one: every statement is written before a reply is read.", "enum": ["one", "not-applicable"] },
+        "meets": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
+        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } }
+      },
+      "required": ["id", "endpoints", "flights", "meets", "steps"],
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "runs": { "description": "transaction-open: when the holder has a transaction open, whatever the reset option. always: on every release. reset-all: only with reset all.", "enum": ["transaction-open", "always", "reset-all"] },
+        "statement": { "$ref": "#/$defs/text" },
+        "forEach": { "enum": ["session-default"] },
+        "condition": { "$ref": "#/$defs/text" },
+        "note": { "$ref": "#/$defs/text" }
+      },
+      "required": ["id", "runs"],
+      "additionalProperties": false
+    },
+    "refusal": {
+      "description": "A statement whose leading words are one of words, and not one of except, is not sent. Only the leading words are read, so a function call that sets state is not seen.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "holders": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
+        "endpoints": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
+        "words": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z]+( [A-Z]+)?$" } },
+        "except": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z]+( [A-Z]+)?$" } },
+        "error": { "$ref": "#/$defs/slug" }
+      },
+      "required": ["id", "holders", "endpoints", "words", "except", "error"],
+      "additionalProperties": false
+    },
+    "transactionSettings": {
+      "type": "object",
+      "properties": {
+        "supported": { "enum": [true, false] },
+        "statement": { "$ref": "#/$defs/text" },
+        "flight": { "enum": ["with-begin"] },
+        "errorField": { "$ref": "#/$defs/text" },
+        "meets": { "type": "array", "items": { "$ref": "#/$defs/slug" } },
+        "error": { "$ref": "#/$defs/slug" }
+      },
+      "required": ["supported"],
+      "additionalProperties": false
+    },
+    "releaseError": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "when": { "$ref": "#/$defs/text" },
+        "phase": { "enum": ["connect", "before-send"] },
+        "condition": { "description": "The condition of spec/errors/taxonomy.json, where one exists.", "$ref": "#/$defs/slug" }
+      },
+      "required": ["id", "when", "phase"],
+      "additionalProperties": false
+    },
+    "releaseSample": {
+      "description": "A release (reset and transaction), the start of a transaction (settings), or a refusal (error, which sends nothing). The checker derives sends from the data and compares.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "title": { "$ref": "#/$defs/text" },
+        "endpoint": { "$ref": "#/$defs/slug" },
+        "reset": { "enum": ["all", "none"] },
+        "transaction": { "enum": ["commit", "rollback", "none"] },
+        "defaults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": { "key": { "$ref": "#/$defs/text" }, "input": { "type": "array", "minItems": 1, "items": { "type": "string" } } },
+            "required": ["key", "input"],
+            "additionalProperties": false
+          }
+        },
+        "settings": { "type": "array", "items": { "type": "array", "minItems": 2, "items": { "type": "string" } } },
+        "error": { "$ref": "#/$defs/slug" },
+        "sends": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": { "statement": { "$ref": "#/$defs/text" }, "parameters": { "type": "array", "items": { "type": "string" } } },
+            "required": ["statement"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["id", "title", "endpoint", "sends"],
       "additionalProperties": false
     },
     "releaseNeed": {

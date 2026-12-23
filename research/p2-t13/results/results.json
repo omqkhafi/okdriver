@@ -1,0 +1,3067 @@
+{
+ "runsPerCell": 5,
+ "settings": {
+  "search_path": {
+   "a": "\"app\", \"public\"",
+   "b": "\"other\""
+  },
+  "TimeZone": {
+   "a": "Asia/Riyadh",
+   "b": "America/New_York"
+  },
+  "application_name": {
+   "a": "okd-a",
+   "b": "okd-b"
+  }
+ },
+ "results": [
+  {
+   "target": "direct",
+   "name": "search_path",
+   "delivery": "startup",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"app\", \"public\"",
+      "pid": "79",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "80",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"app\", \"public\"",
+      "pid": "79",
+      "reported": "\"app\", \"public\""
+     },
+     "afterDiscardAll": {
+      "value": "\"app\", \"public\"",
+      "pid": "79",
+      "reported": "\"app\", \"public\""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"app\", \"public\"",
+      "pid": "83",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "84",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"app\", \"public\"",
+      "pid": "83",
+      "reported": "\"app\", \"public\""
+     },
+     "afterDiscardAll": {
+      "value": "\"app\", \"public\"",
+      "pid": "83",
+      "reported": "\"app\", \"public\""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"app\", \"public\"",
+      "pid": "87",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "88",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"app\", \"public\"",
+      "pid": "87",
+      "reported": "\"app\", \"public\""
+     },
+     "afterDiscardAll": {
+      "value": "\"app\", \"public\"",
+      "pid": "87",
+      "reported": "\"app\", \"public\""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"app\", \"public\"",
+      "pid": "91",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "92",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"app\", \"public\"",
+      "pid": "91",
+      "reported": "\"app\", \"public\""
+     },
+     "afterDiscardAll": {
+      "value": "\"app\", \"public\"",
+      "pid": "91",
+      "reported": "\"app\", \"public\""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"app\", \"public\"",
+      "pid": "95",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "96",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"app\", \"public\"",
+      "pid": "95",
+      "reported": "\"app\", \"public\""
+     },
+     "afterDiscardAll": {
+      "value": "\"app\", \"public\"",
+      "pid": "95",
+      "reported": "\"app\", \"public\""
+     }
+    }
+   ]
+  },
+  {
+   "target": "direct",
+   "name": "search_path",
+   "delivery": "set",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "99",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "100",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "99",
+      "reported": "app, public"
+     },
+     "afterDiscardAll": {
+      "value": "\"$user\", public",
+      "pid": "99",
+      "reported": "\"$user\", public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "103",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "104",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "103",
+      "reported": "app, public"
+     },
+     "afterDiscardAll": {
+      "value": "\"$user\", public",
+      "pid": "103",
+      "reported": "\"$user\", public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "107",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "108",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "107",
+      "reported": "app, public"
+     },
+     "afterDiscardAll": {
+      "value": "\"$user\", public",
+      "pid": "107",
+      "reported": "\"$user\", public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "111",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "112",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "111",
+      "reported": "app, public"
+     },
+     "afterDiscardAll": {
+      "value": "\"$user\", public",
+      "pid": "111",
+      "reported": "\"$user\", public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "115",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "116",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "115",
+      "reported": "app, public"
+     },
+     "afterDiscardAll": {
+      "value": "\"$user\", public",
+      "pid": "115",
+      "reported": "\"$user\", public"
+     }
+    }
+   ]
+  },
+  {
+   "target": "direct",
+   "name": "TimeZone",
+   "delivery": "startup",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "119",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "120",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "119",
+      "reported": "Asia/Riyadh"
+     },
+     "afterDiscardAll": {
+      "value": "Asia/Riyadh",
+      "pid": "119",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "123",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "124",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "123",
+      "reported": "Asia/Riyadh"
+     },
+     "afterDiscardAll": {
+      "value": "Asia/Riyadh",
+      "pid": "123",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "127",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "128",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "127",
+      "reported": "Asia/Riyadh"
+     },
+     "afterDiscardAll": {
+      "value": "Asia/Riyadh",
+      "pid": "127",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "131",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "132",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "131",
+      "reported": "Asia/Riyadh"
+     },
+     "afterDiscardAll": {
+      "value": "Asia/Riyadh",
+      "pid": "131",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "135",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "136",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "135",
+      "reported": "Asia/Riyadh"
+     },
+     "afterDiscardAll": {
+      "value": "Asia/Riyadh",
+      "pid": "135",
+      "reported": "Asia/Riyadh"
+     }
+    }
+   ]
+  },
+  {
+   "target": "direct",
+   "name": "TimeZone",
+   "delivery": "set",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "139",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "140",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "139",
+      "reported": "Asia/Riyadh"
+     },
+     "afterDiscardAll": {
+      "value": "Etc/UTC",
+      "pid": "139",
+      "reported": "Etc/UTC"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "143",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "144",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "143",
+      "reported": "Asia/Riyadh"
+     },
+     "afterDiscardAll": {
+      "value": "Etc/UTC",
+      "pid": "143",
+      "reported": "Etc/UTC"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "147",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "148",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "147",
+      "reported": "Asia/Riyadh"
+     },
+     "afterDiscardAll": {
+      "value": "Etc/UTC",
+      "pid": "147",
+      "reported": "Etc/UTC"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "151",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "152",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "151",
+      "reported": "Asia/Riyadh"
+     },
+     "afterDiscardAll": {
+      "value": "Etc/UTC",
+      "pid": "151",
+      "reported": "Etc/UTC"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "155",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "156",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "155",
+      "reported": "Asia/Riyadh"
+     },
+     "afterDiscardAll": {
+      "value": "Etc/UTC",
+      "pid": "155",
+      "reported": "Etc/UTC"
+     }
+    }
+   ]
+  },
+  {
+   "target": "direct",
+   "name": "application_name",
+   "delivery": "startup",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "159",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "160",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "159",
+      "reported": "okd-a"
+     },
+     "afterDiscardAll": {
+      "value": "okd-a",
+      "pid": "159",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "163",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "164",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "163",
+      "reported": "okd-a"
+     },
+     "afterDiscardAll": {
+      "value": "okd-a",
+      "pid": "163",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "167",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "168",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "167",
+      "reported": "okd-a"
+     },
+     "afterDiscardAll": {
+      "value": "okd-a",
+      "pid": "167",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "171",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "172",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "171",
+      "reported": "okd-a"
+     },
+     "afterDiscardAll": {
+      "value": "okd-a",
+      "pid": "171",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "175",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "176",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "175",
+      "reported": "okd-a"
+     },
+     "afterDiscardAll": {
+      "value": "okd-a",
+      "pid": "175",
+      "reported": "okd-a"
+     }
+    }
+   ]
+  },
+  {
+   "target": "direct",
+   "name": "application_name",
+   "delivery": "set",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "179",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "180",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "179",
+      "reported": "okd-a"
+     },
+     "afterDiscardAll": {
+      "value": "",
+      "pid": "179",
+      "reported": ""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "183",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "184",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "183",
+      "reported": "okd-a"
+     },
+     "afterDiscardAll": {
+      "value": "",
+      "pid": "183",
+      "reported": ""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "187",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "188",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "187",
+      "reported": "okd-a"
+     },
+     "afterDiscardAll": {
+      "value": "",
+      "pid": "187",
+      "reported": ""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "191",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "192",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "191",
+      "reported": "okd-a"
+     },
+     "afterDiscardAll": {
+      "value": "",
+      "pid": "191",
+      "reported": ""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "195",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "196",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "195",
+      "reported": "okd-a"
+     },
+     "afterDiscardAll": {
+      "value": "",
+      "pid": "195",
+      "reported": ""
+     }
+    }
+   ]
+  },
+  {
+   "target": "pgbouncer",
+   "name": "search_path",
+   "delivery": "startup",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "200",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "200",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "200",
+      "reported": "\"app\", \"public\""
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "203",
+      "reported": "\"app\", \"public\""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "204",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "204",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "204",
+      "reported": "\"app\", \"public\""
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "207",
+      "reported": "\"app\", \"public\""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "208",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "208",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "208",
+      "reported": "\"app\", \"public\""
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "211",
+      "reported": "\"app\", \"public\""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "212",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "212",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "212",
+      "reported": "\"app\", \"public\""
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "215",
+      "reported": "\"app\", \"public\""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "216",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "216",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "216",
+      "reported": "\"app\", \"public\""
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "219",
+      "reported": "\"app\", \"public\""
+     }
+    }
+   ]
+  },
+  {
+   "target": "pgbouncer",
+   "name": "search_path",
+   "delivery": "set",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "220",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "220",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "220",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "223",
+      "reported": "app, public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "224",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "224",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "224",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "227",
+      "reported": "app, public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "228",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "228",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "228",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "231",
+      "reported": "app, public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "232",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "232",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "232",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "235",
+      "reported": "app, public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "236",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "236",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "236",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "239",
+      "reported": "app, public"
+     }
+    }
+   ]
+  },
+  {
+   "target": "pgbouncer",
+   "name": "TimeZone",
+   "delivery": "startup",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "240",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "240",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "240",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "243",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "244",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "244",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "244",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "247",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "248",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "248",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "248",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "251",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "252",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "252",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "252",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "255",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "256",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "256",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "256",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "259",
+      "reported": "Asia/Riyadh"
+     }
+    }
+   ]
+  },
+  {
+   "target": "pgbouncer",
+   "name": "TimeZone",
+   "delivery": "set",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "260",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "260",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "260",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "263",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "264",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "264",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "264",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "267",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "268",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "268",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "268",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "271",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "272",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "272",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "272",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "275",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "276",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "276",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "276",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "279",
+      "reported": "Asia/Riyadh"
+     }
+    }
+   ]
+  },
+  {
+   "target": "pgbouncer",
+   "name": "application_name",
+   "delivery": "startup",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "280",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "280",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "280",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "283",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "284",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "284",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "284",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "287",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "288",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "288",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "288",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "291",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "292",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "292",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "292",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "295",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "296",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "296",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "296",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "299",
+      "reported": "okd-a"
+     }
+    }
+   ]
+  },
+  {
+   "target": "pgbouncer",
+   "name": "application_name",
+   "delivery": "set",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "300",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "300",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "300",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "303",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "304",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "304",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "304",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "307",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "308",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "308",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "308",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "311",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "312",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "312",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "312",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "315",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "316",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "316",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "316",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "319",
+      "reported": "okd-a"
+     }
+    }
+   ]
+  },
+  {
+   "target": "pgbouncer-ignore",
+   "name": "search_path",
+   "delivery": "startup",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"$user\", public",
+      "pid": "322",
+      "reported": "\"$user\", public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "322",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"$user\", public",
+      "pid": "322",
+      "reported": "\"$user\", public"
+     },
+     "afterKill": {
+      "value": "\"$user\", public",
+      "pid": "325",
+      "reported": "\"$user\", public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"$user\", public",
+      "pid": "326",
+      "reported": "\"$user\", public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "326",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"$user\", public",
+      "pid": "326",
+      "reported": "\"$user\", public"
+     },
+     "afterKill": {
+      "value": "\"$user\", public",
+      "pid": "329",
+      "reported": "\"$user\", public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"$user\", public",
+      "pid": "330",
+      "reported": "\"$user\", public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "330",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"$user\", public",
+      "pid": "330",
+      "reported": "\"$user\", public"
+     },
+     "afterKill": {
+      "value": "\"$user\", public",
+      "pid": "333",
+      "reported": "\"$user\", public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"$user\", public",
+      "pid": "334",
+      "reported": "\"$user\", public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "334",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"$user\", public",
+      "pid": "334",
+      "reported": "\"$user\", public"
+     },
+     "afterKill": {
+      "value": "\"$user\", public",
+      "pid": "337",
+      "reported": "\"$user\", public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"$user\", public",
+      "pid": "339",
+      "reported": "\"$user\", public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "339",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"$user\", public",
+      "pid": "339",
+      "reported": "\"$user\", public"
+     },
+     "afterKill": {
+      "value": "\"$user\", public",
+      "pid": "342",
+      "reported": "\"$user\", public"
+     }
+    }
+   ]
+  },
+  {
+   "target": "pgbouncer-ignore",
+   "name": "search_path",
+   "delivery": "set",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "343",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "343",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "343",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "346",
+      "reported": "app, public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "347",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "347",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "347",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "350",
+      "reported": "app, public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "351",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "351",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "351",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "354",
+      "reported": "app, public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "355",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "355",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "355",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "358",
+      "reported": "app, public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "359",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "359",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "app, public",
+      "pid": "359",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "app, public",
+      "pid": "362",
+      "reported": "app, public"
+     }
+    }
+   ]
+  },
+  {
+   "target": "pgbouncer-ignore",
+   "name": "TimeZone",
+   "delivery": "startup",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "363",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "363",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "363",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "366",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "367",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "367",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "367",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "370",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "371",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "371",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "371",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "374",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "375",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "375",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "375",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "378",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "379",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "379",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "379",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "382",
+      "reported": "Asia/Riyadh"
+     }
+    }
+   ]
+  },
+  {
+   "target": "pgbouncer-ignore",
+   "name": "TimeZone",
+   "delivery": "set",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "383",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "383",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "383",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "386",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "387",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "387",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "387",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "390",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "391",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "391",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "391",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "394",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "395",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "395",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "395",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "398",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "399",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "399",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Asia/Riyadh",
+      "pid": "399",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Asia/Riyadh",
+      "pid": "402",
+      "reported": "Asia/Riyadh"
+     }
+    }
+   ]
+  },
+  {
+   "target": "pgbouncer-ignore",
+   "name": "application_name",
+   "delivery": "startup",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "403",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "403",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "403",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "406",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "407",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "407",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "407",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "410",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "411",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "411",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "411",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "414",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "415",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "415",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "415",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "418",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "419",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "419",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "419",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "422",
+      "reported": "okd-a"
+     }
+    }
+   ]
+  },
+  {
+   "target": "pgbouncer-ignore",
+   "name": "application_name",
+   "delivery": "set",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "423",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "423",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "423",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "426",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "427",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "427",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "427",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "430",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "431",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "431",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "431",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "434",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "435",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "435",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "435",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "438",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "440",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "",
+      "pid": "440",
+      "reported": ""
+     },
+     "afterOther": {
+      "value": "okd-a",
+      "pid": "440",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "okd-a",
+      "pid": "443",
+      "reported": "okd-a"
+     }
+    }
+   ]
+  },
+  {
+   "target": "supavisor",
+   "name": "search_path",
+   "delivery": "startup",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"app\", \"public\"",
+      "pid": "454",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "456",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"app\", \"public\"",
+      "pid": "454",
+      "reported": "\"app\", \"public\""
+     },
+     "afterKill": {
+      "value": "\"app\", \"public\"",
+      "pid": "461",
+      "reported": "\"app\", \"public\""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"app\", \"public\"",
+      "pid": "470",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "472",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"app\", \"public\"",
+      "pid": "470",
+      "reported": "\"app\", \"public\""
+     },
+     "afterKill": {
+      "value": "\"app\", \"public\"",
+      "pid": "477",
+      "reported": "\"app\", \"public\""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"app\", \"public\"",
+      "pid": "486",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "488",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"app\", \"public\"",
+      "pid": "486",
+      "reported": "\"app\", \"public\""
+     },
+     "afterKill": {
+      "value": "\"app\", \"public\"",
+      "pid": "493",
+      "reported": "\"app\", \"public\""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"app\", \"public\"",
+      "pid": "502",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "504",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"app\", \"public\"",
+      "pid": "502",
+      "reported": "\"app\", \"public\""
+     },
+     "afterKill": {
+      "value": "\"app\", \"public\"",
+      "pid": "509",
+      "reported": "\"app\", \"public\""
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "\"app\", \"public\"",
+      "pid": "518",
+      "reported": "\"app\", \"public\""
+     },
+     "other": {
+      "value": "\"$user\", public",
+      "pid": "520",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "\"app\", \"public\"",
+      "pid": "518",
+      "reported": "\"app\", \"public\""
+     },
+     "afterKill": {
+      "value": "\"app\", \"public\"",
+      "pid": "526",
+      "reported": "\"app\", \"public\""
+     }
+    }
+   ]
+  },
+  {
+   "target": "supavisor",
+   "name": "search_path",
+   "delivery": "set",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "534",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "app, public",
+      "pid": "534",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "other",
+      "pid": "534",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "\"$user\", public",
+      "pid": "537",
+      "reported": "app, public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "542",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "app, public",
+      "pid": "542",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "other",
+      "pid": "542",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "\"$user\", public",
+      "pid": "545",
+      "reported": "app, public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "550",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "app, public",
+      "pid": "550",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "other",
+      "pid": "550",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "\"$user\", public",
+      "pid": "553",
+      "reported": "app, public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "558",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "app, public",
+      "pid": "558",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "other",
+      "pid": "558",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "\"$user\", public",
+      "pid": "561",
+      "reported": "app, public"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "\"$user\", public",
+     "first": {
+      "value": "app, public",
+      "pid": "566",
+      "reported": "app, public"
+     },
+     "other": {
+      "value": "app, public",
+      "pid": "566",
+      "reported": "\"$user\", public"
+     },
+     "afterOther": {
+      "value": "other",
+      "pid": "566",
+      "reported": "app, public"
+     },
+     "afterKill": {
+      "value": "\"$user\", public",
+      "pid": "569",
+      "reported": "app, public"
+     }
+    }
+   ]
+  },
+  {
+   "target": "supavisor",
+   "name": "TimeZone",
+   "delivery": "startup",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Etc/UTC",
+      "pid": "574",
+      "reported": "Etc/UTC"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "574",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Etc/UTC",
+      "pid": "574",
+      "reported": "Etc/UTC"
+     },
+     "afterKill": {
+      "value": "Etc/UTC",
+      "pid": "577",
+      "reported": "Etc/UTC"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Etc/UTC",
+      "pid": "582",
+      "reported": "Etc/UTC"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "582",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Etc/UTC",
+      "pid": "582",
+      "reported": "Etc/UTC"
+     },
+     "afterKill": {
+      "value": "Etc/UTC",
+      "pid": "585",
+      "reported": "Etc/UTC"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Etc/UTC",
+      "pid": "590",
+      "reported": "Etc/UTC"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "590",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Etc/UTC",
+      "pid": "590",
+      "reported": "Etc/UTC"
+     },
+     "afterKill": {
+      "value": "Etc/UTC",
+      "pid": "593",
+      "reported": "Etc/UTC"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Etc/UTC",
+      "pid": "598",
+      "reported": "Etc/UTC"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "598",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Etc/UTC",
+      "pid": "598",
+      "reported": "Etc/UTC"
+     },
+     "afterKill": {
+      "value": "Etc/UTC",
+      "pid": "601",
+      "reported": "Etc/UTC"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Etc/UTC",
+      "pid": "606",
+      "reported": "Etc/UTC"
+     },
+     "other": {
+      "value": "Etc/UTC",
+      "pid": "606",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "Etc/UTC",
+      "pid": "606",
+      "reported": "Etc/UTC"
+     },
+     "afterKill": {
+      "value": "Etc/UTC",
+      "pid": "609",
+      "reported": "Etc/UTC"
+     }
+    }
+   ]
+  },
+  {
+   "target": "supavisor",
+   "name": "TimeZone",
+   "delivery": "set",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "614",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Asia/Riyadh",
+      "pid": "614",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "America/New_York",
+      "pid": "614",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Etc/UTC",
+      "pid": "617",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "622",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Asia/Riyadh",
+      "pid": "622",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "America/New_York",
+      "pid": "622",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Etc/UTC",
+      "pid": "625",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "630",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Asia/Riyadh",
+      "pid": "630",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "America/New_York",
+      "pid": "630",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Etc/UTC",
+      "pid": "633",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "638",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Asia/Riyadh",
+      "pid": "638",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "America/New_York",
+      "pid": "638",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Etc/UTC",
+      "pid": "641",
+      "reported": "Asia/Riyadh"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "Etc/UTC",
+     "first": {
+      "value": "Asia/Riyadh",
+      "pid": "646",
+      "reported": "Asia/Riyadh"
+     },
+     "other": {
+      "value": "Asia/Riyadh",
+      "pid": "646",
+      "reported": "Etc/UTC"
+     },
+     "afterOther": {
+      "value": "America/New_York",
+      "pid": "646",
+      "reported": "Asia/Riyadh"
+     },
+     "afterKill": {
+      "value": "Etc/UTC",
+      "pid": "649",
+      "reported": "Asia/Riyadh"
+     }
+    }
+   ]
+  },
+  {
+   "target": "supavisor",
+   "name": "application_name",
+   "delivery": "startup",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "Supavisor",
+      "pid": "654",
+      "reported": "Supavisor"
+     },
+     "other": {
+      "value": "Supavisor",
+      "pid": "654",
+      "reported": "Supavisor"
+     },
+     "afterOther": {
+      "value": "Supavisor",
+      "pid": "654",
+      "reported": "Supavisor"
+     },
+     "afterKill": {
+      "value": "Supavisor",
+      "pid": "657",
+      "reported": "Supavisor"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "Supavisor",
+      "pid": "662",
+      "reported": "Supavisor"
+     },
+     "other": {
+      "value": "Supavisor",
+      "pid": "662",
+      "reported": "Supavisor"
+     },
+     "afterOther": {
+      "value": "Supavisor",
+      "pid": "662",
+      "reported": "Supavisor"
+     },
+     "afterKill": {
+      "value": "Supavisor",
+      "pid": "665",
+      "reported": "Supavisor"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "Supavisor",
+      "pid": "671",
+      "reported": "Supavisor"
+     },
+     "other": {
+      "value": "Supavisor",
+      "pid": "671",
+      "reported": "Supavisor"
+     },
+     "afterOther": {
+      "value": "Supavisor",
+      "pid": "671",
+      "reported": "Supavisor"
+     },
+     "afterKill": {
+      "value": "Supavisor",
+      "pid": "674",
+      "reported": "Supavisor"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "Supavisor",
+      "pid": "679",
+      "reported": "Supavisor"
+     },
+     "other": {
+      "value": "Supavisor",
+      "pid": "679",
+      "reported": "Supavisor"
+     },
+     "afterOther": {
+      "value": "Supavisor",
+      "pid": "679",
+      "reported": "Supavisor"
+     },
+     "afterKill": {
+      "value": "Supavisor",
+      "pid": "682",
+      "reported": "Supavisor"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "Supavisor",
+      "pid": "688",
+      "reported": "Supavisor"
+     },
+     "other": {
+      "value": "Supavisor",
+      "pid": "688",
+      "reported": "Supavisor"
+     },
+     "afterOther": {
+      "value": "Supavisor",
+      "pid": "688",
+      "reported": "Supavisor"
+     },
+     "afterKill": {
+      "value": "Supavisor",
+      "pid": "690",
+      "reported": "Supavisor"
+     }
+    }
+   ]
+  },
+  {
+   "target": "supavisor",
+   "name": "application_name",
+   "delivery": "set",
+   "runs": [
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "695",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "okd-a",
+      "pid": "695",
+      "reported": "Supavisor"
+     },
+     "afterOther": {
+      "value": "okd-b",
+      "pid": "695",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "Supavisor",
+      "pid": "698",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "703",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "okd-a",
+      "pid": "703",
+      "reported": "Supavisor"
+     },
+     "afterOther": {
+      "value": "okd-b",
+      "pid": "703",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "Supavisor",
+      "pid": "706",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "711",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "okd-a",
+      "pid": "711",
+      "reported": "Supavisor"
+     },
+     "afterOther": {
+      "value": "okd-b",
+      "pid": "711",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "Supavisor",
+      "pid": "714",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "719",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "okd-a",
+      "pid": "719",
+      "reported": "Supavisor"
+     },
+     "afterOther": {
+      "value": "okd-b",
+      "pid": "719",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "Supavisor",
+      "pid": "722",
+      "reported": "okd-a"
+     }
+    },
+    {
+     "login": "ok",
+     "serverDefault": "",
+     "first": {
+      "value": "okd-a",
+      "pid": "727",
+      "reported": "okd-a"
+     },
+     "other": {
+      "value": "okd-a",
+      "pid": "727",
+      "reported": "Supavisor"
+     },
+     "afterOther": {
+      "value": "okd-b",
+      "pid": "727",
+      "reported": "okd-a"
+     },
+     "afterKill": {
+      "value": "Supavisor",
+      "pid": "730",
+      "reported": "okd-a"
+     }
+    }
+   ]
+  }
+ ]
+}

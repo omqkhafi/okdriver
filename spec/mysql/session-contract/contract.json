@@ -537,5 +537,253 @@
         "research/fs-18/README.md"
       ]
     }
-  ]
+  ],
+  "release": {
+    "resetOptions": [
+      "all",
+      "none"
+    ],
+    "ownership": [
+      {
+        "id": "pool-statement",
+        "call": "pool.query",
+        "owner": "pool",
+        "release": "nothing-held",
+        "defaultReset": "none",
+        "note": "A standalone statement holds no connection and may share one (ADR 058), so no release can undo what it sets."
+      },
+      {
+        "id": "pool-transaction",
+        "call": "pool.tx",
+        "owner": "pool",
+        "release": "driver-at-commit-or-rollback",
+        "defaultReset": "all",
+        "note": "tx.commit() and a rollback release the connection in the same flight."
+      },
+      {
+        "id": "reserved-handle",
+        "call": "conn.query and conn.tx, on a handle taken from the pool",
+        "owner": "caller",
+        "release": "caller-calls-release",
+        "defaultReset": "all",
+        "note": "conn.* never releases or resets; conn.tx().commit() keeps the connection. release({ reset }) gives it back."
+      }
+    ],
+    "guard": {
+      "mechanism": "generation-counter",
+      "allocatesPerAcquire": false,
+      "secondRelease": "handle-released",
+      "useAfterRelease": "handle-released",
+      "note": "The connection carries a number that a release increments. A holder keeps the number it was given; a release or a statement with another number sends nothing."
+    },
+    "startupValues": {
+      "appliedAs": "set-after-login",
+      "verify": [
+        "character-set-client",
+        "character-set-connection",
+        "character-set-results",
+        "time-zone"
+      ],
+      "onMismatch": "session-default-not-applied",
+      "note": "The pins of ADR 063, sent after the login and after every reset, then read back."
+    },
+    "procedures": [
+      {
+        "id": "own-backend",
+        "endpoints": [
+          "direct"
+        ],
+        "flights": "one",
+        "meets": [
+          "reset-connection-then-repin",
+          "tracking-list",
+          "discard-objects"
+        ],
+        "steps": [
+          {
+            "id": "end-transaction",
+            "runs": "transaction-open",
+            "statement": "COMMIT or ROLLBACK"
+          },
+          {
+            "id": "reset-connection",
+            "runs": "reset-all",
+            "statement": "COM_RESET_CONNECTION"
+          },
+          {
+            "id": "set-names",
+            "runs": "reset-all",
+            "statement": "SET NAMES utf8mb4"
+          },
+          {
+            "id": "set-time-zone",
+            "runs": "reset-all",
+            "statement": "SET time_zone='+00:00'"
+          },
+          {
+            "id": "set-tracking-list",
+            "runs": "reset-all",
+            "condition": "the driver changed session_track_system_variables"
+          },
+          {
+            "id": "verify",
+            "runs": "reset-all",
+            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone"
+          },
+          {
+            "id": "forget-statements",
+            "runs": "reset-all",
+            "note": "COM_RESET_CONNECTION closes prepared statements, so the driver forgets their ids."
+          }
+        ]
+      },
+      {
+        "id": "transaction-pooler",
+        "endpoints": [
+          "proxysql-transaction"
+        ],
+        "flights": "one",
+        "meets": [
+          "discard-objects"
+        ],
+        "steps": [
+          {
+            "id": "end-transaction",
+            "runs": "transaction-open",
+            "statement": "COMMIT or ROLLBACK"
+          }
+        ]
+      }
+    ],
+    "refusals": [
+      {
+        "id": "shared-statement",
+        "holders": [
+          "pool-statement"
+        ],
+        "endpoints": [
+          "direct"
+        ],
+        "words": [
+          "SET",
+          "USE"
+        ],
+        "except": [
+          "SET TRANSACTION"
+        ],
+        "error": "session-state-refused"
+      },
+      {
+        "id": "behind-transaction-pooler",
+        "holders": [
+          "pool-statement",
+          "pool-transaction",
+          "reserved-handle"
+        ],
+        "endpoints": [
+          "proxysql-transaction"
+        ],
+        "words": [
+          "SET",
+          "USE"
+        ],
+        "except": [
+          "SET TRANSACTION"
+        ],
+        "error": "session-state-refused"
+      }
+    ],
+    "transactionSettings": {
+      "supported": false,
+      "error": "transaction-settings-unsupported"
+    },
+    "errors": [
+      {
+        "id": "handle-released",
+        "when": "release is called again, or a statement is run, on a handle that was released",
+        "phase": "before-send"
+      },
+      {
+        "id": "session-state-refused",
+        "when": "a statement that would set session state is run where no release can undo it",
+        "phase": "before-send",
+        "condition": "unsupported-capability"
+      },
+      {
+        "id": "session-default-not-applied",
+        "when": "a pinned value read back after the login or a reset differs",
+        "phase": "connect"
+      },
+      {
+        "id": "transaction-settings-unsupported",
+        "when": "tx is given settings on an engine without transaction-local settings",
+        "phase": "before-send",
+        "condition": "unsupported-capability"
+      }
+    ],
+    "samples": [
+      {
+        "id": "commit-resets-and-repins",
+        "title": "COMMIT, COM_RESET_CONNECTION and the pins",
+        "endpoint": "direct",
+        "reset": "all",
+        "transaction": "commit",
+        "sends": [
+          {
+            "statement": "COMMIT"
+          },
+          {
+            "statement": "COM_RESET_CONNECTION"
+          },
+          {
+            "statement": "SET NAMES utf8mb4"
+          },
+          {
+            "statement": "SET time_zone='+00:00'"
+          },
+          {
+            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone"
+          }
+        ]
+      },
+      {
+        "id": "reset-none-still-rolls-back",
+        "title": "reset none never hands on an open transaction",
+        "endpoint": "direct",
+        "reset": "none",
+        "transaction": "rollback",
+        "sends": [
+          {
+            "statement": "ROLLBACK"
+          }
+        ]
+      },
+      {
+        "id": "pooled-commit-is-only-commit",
+        "title": "No session reset behind ProxySQL in transaction mode",
+        "endpoint": "proxysql-transaction",
+        "reset": "all",
+        "transaction": "commit",
+        "sends": [
+          {
+            "statement": "COMMIT"
+          }
+        ]
+      },
+      {
+        "id": "second-release",
+        "title": "A second release sends nothing",
+        "endpoint": "direct",
+        "error": "handle-released",
+        "sends": []
+      },
+      {
+        "id": "tx-settings-refused",
+        "title": "Per-transaction settings are refused",
+        "endpoint": "direct",
+        "error": "transaction-settings-unsupported",
+        "sends": []
+      }
+    ]
+  }
 }
