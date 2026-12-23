@@ -4,6 +4,7 @@ import { writeFileSync } from "node:fs";
 import { connect } from "node:net";
 import { PostgresCore } from "../../../src/engines/postgres/core.ts";
 import { codecs } from "../../../src/engines/postgres/codecs.ts";
+import { seal } from "../../../src/platform/credentials.ts";
 import type { RowMode, WireSink } from "../../../src/platform/contracts/index.ts";
 
 const [, host, port, user, database] = /^(.+):(\d+)\/(.+)\/(.+)$/.exec(process.argv[2] ?? "") ?? [];
@@ -53,7 +54,7 @@ async function record(name: string, steps: readonly Step[]): Promise<void> {
     },
     reply: (b) => void socket.write(b),
   };
-  const core = new PostgresCore(sink, allocator, { user: user!, database: database! }, codecs);
+  const core = new PostgresCore(sink, allocator, seal({ user: user!, database: database! }), codecs);
   socket.on("data", (b) => {
     chunks.push(Buffer.from(b));
     core.receive(b as Buffer, 0, b.length);

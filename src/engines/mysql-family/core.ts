@@ -67,7 +67,8 @@ type Step = "greeting" | "auth" | "pins" | "head" | "columns" | "rows" | "status
 
 export class MysqlFamilyCore implements WireCore {
   private step: Step = "greeting";
-  private carry: Bytes | null = null;
+  // `#` below: bytes, rows and server errors of a statement in flight stay out of inspection output.
+  #carry: Bytes | null = null;
   private threadId: number | null = null;
   private version = "";
   private tx: TxStatus = "unknown";
@@ -79,10 +80,10 @@ export class MysqlFamilyCore implements WireCore {
   private readonly definitions: Bytes[] = [];
   private unchanged = false;
   private cached: readonly Field[] = NO_FIELDS;
-  private rows: unknown[] | null = null;
+  #rows: unknown[] | null = null;
   private decodeError: CodecFailure | undefined;
   /** A server error, kept until the server has said what it left of the transaction. */
-  private refusal: ServerError | undefined;
+  #refusal: ServerError | undefined;
   /** How the next answers are read, oldest first. `verify` is the core's own read-back of the pins. */
   private mode: RowMode | "verify" | undefined;
   private readonly modes: (RowMode | "verify")[] = [];
@@ -161,12 +162,12 @@ export class MysqlFamilyCore implements WireCore {
   }
 
   receive(buf: Bytes, start: number, end: number): void {
-    const carried = this.carry;
+    const carried = this.#carry;
     if (carried !== null) {
       const joined = this.bytes.alloc(carried.length + end - start);
       joined.set(carried, 0);
       joined.set(buf.subarray(start, end), carried.length);
-      this.carry = null;
+      this.#carry = null;
       buf = joined;
       start = 0;
       end = joined.length;
@@ -183,7 +184,7 @@ export class MysqlFamilyCore implements WireCore {
     if (off < end) {
       const rest = this.bytes.alloc(end - off);
       rest.set(buf.subarray(off, end), 0);
-      this.carry = rest;
+      this.#carry = rest;
     }
   }
 
@@ -330,7 +331,7 @@ export class MysqlFamilyCore implements WireCore {
     const kind = b[s] as number;
     if (kind === 0xfe && e - s < MAX_PACKET) {
       this.status(b, s);
-      return this.decodeError === undefined ? this.answer(this.cached, this.rows ?? [], null) : this.failed(this.decodeError);
+      return this.decodeError === undefined ? this.answer(this.cached, this.#rows ?? [], null) : this.failed(this.decodeError);
     }
     if (kind === 0xff) return this.refused(this.serverError(b, s, e));
     const mode = this.mode as RowMode;
@@ -357,13 +358,13 @@ export class MysqlFamilyCore implements WireCore {
         else (row as Record<string, unknown>)[name] = value;
       } else (row as unknown[])[i] = value;
     }
-    if (this.rows === null) this.rows = [row];
-    else this.rows.push(row);
+    if (this.#rows === null) this.#rows = [row];
+    else this.#rows.push(row);
   }
 
   private done(): void {
     this.step = "head";
-    this.rows = null;
+    this.#rows = null;
     this.decodeError = undefined;
     this.mode = this.modes.length === 0 ? undefined : this.modes.shift();
   }
@@ -385,7 +386,7 @@ export class MysqlFamilyCore implements WireCore {
       this.done();
       return this.sink.failure(error, "unknown", false);
     }
-    this.refusal = error;
+    this.#refusal = error;
     this.step = "status";
     this.sink.reply(this.command(0x0e));
   }
@@ -393,8 +394,8 @@ export class MysqlFamilyCore implements WireCore {
   private asked(b: Bytes, s: number): void {
     if (b[s] === 0x00) this.status(b, s);
     else this.tx = "unknown";
-    const refusal = this.refusal;
-    this.refusal = undefined;
+    const refusal = this.#refusal;
+    this.#refusal = undefined;
     this.failed(refusal);
   }
 

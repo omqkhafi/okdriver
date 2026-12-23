@@ -2,6 +2,7 @@
 // each tells its sink. Test and benchmark code.
 import { codecs } from "../../../src/engines/postgres/codecs.ts";
 import { PostgresCore } from "../../../src/engines/postgres/core.ts";
+import { seal } from "../../../src/platform/credentials.ts";
 import type { ByteAllocator, Bytes, RowMode, WireSink } from "../../../src/platform/contracts/index.ts";
 import { GeneratedPostgresCore } from "./postgres-core.ts";
 
@@ -14,7 +15,7 @@ export interface Receiver {
 export type Make = (sink: WireSink, modes: readonly RowMode[]) => Receiver;
 
 export const hand: Make = (sink, modes) => {
-  const core = new PostgresCore(sink, allocator, { user: "u" }, codecs);
+  const core = new PostgresCore(sink, allocator, seal({ user: "u" }), codecs);
   for (const mode of modes) core.query("select", [], mode);
   return core;
 };

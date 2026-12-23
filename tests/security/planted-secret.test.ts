@@ -4,13 +4,15 @@
 // and real SQLite, so CI runs all of it. Result rows are the one place a cell belongs, and are not scanned.
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import net from "node:net";
+import { setTimeout as sleep } from "node:timers/promises";
 import { inspect } from "node:util";
 import { createPool as mariadbPool, mariadb } from "../../src/entry/mariadb/index.ts";
 import { createPool as mysqlPool, mysql } from "../../src/entry/mysql/index.ts";
 import { createPool as pgPool, postgres } from "../../src/entry/postgres/index.ts";
 import { createPool as sqlitePool } from "../../src/entry/sqlite/index.ts";
+import { createEmbeddedPool } from "../../src/platform/create-pool.ts";
 import { seal } from "../../src/platform/credentials.ts";
-import { AbortError, CommitOutcomeUnknownError, DriverError, type Connection, type Pool, type PoolOptions } from "../../src/platform/contracts/index.ts";
+import { AbortError, CommitOutcomeUnknownError, DriverError, NO_CAPABILITIES, type Connection, type EmbeddedEngine, type Pool, type PoolOptions } from "../../src/platform/contracts/index.ts";
 import { mysqlPeer, postgresPeer, type Login, type Peer, type Planted } from "./peers.ts";
 
 /** Made at run time, so that no source text holds a value that a scan could find. */
@@ -68,6 +70,14 @@ function leaks(text: string): string[] {
       [secret, Buffer.from(secret).toString("base64"), Buffer.from(secret).toString("hex")].some((form) => text.includes(form)),
     )
     .map(([kind]) => kind);
+}
+
+/** Deep inspection of a driver object, with every option that shows more. */
+function inspected(object: unknown): string {
+  const forced = { depth: Infinity, showHidden: true, getters: true, breakLength: Infinity, maxArrayLength: Infinity, maxStringLength: Infinity } as const;
+  const all = [renderings(strings(object)), inspect(object), inspect(object, forced), inspect(object, { ...forced, customInspect: false }), json(object)];
+  if (process.versions.bun !== undefined) all.push(Bun.inspect(object, { depth: 100 }));
+  return all.join("\n");
 }
 
 /** Everything written to the console or the standard streams. The skeletons log nothing. */
@@ -205,7 +215,7 @@ for (const target of wire) {
       const { peer, pool } = await setup();
       const conn = await pool.connect();
       const running = clean(conn.query("hang"));
-      await Bun.sleep(20);
+      await sleep(20);
       expect(await conn.cancel()).toBe("canceled");
       expect(await running).toBeInstanceOf(AbortError);
       expect(peer.cancels).toBe(1);
@@ -223,7 +233,7 @@ for (const target of wire) {
       const queued = new AbortController();
       const first = clean(pool.query("hang", [], { signal: running.signal }));
       const second = clean(pool.query(failing, params, { signal: queued.signal }));
-      await Bun.sleep(20);
+      await sleep(20);
       queued.abort(reason);
       expect((await second).condition).toBe("abort-while-queued");
       cleanStatus(pool);
@@ -233,7 +243,7 @@ for (const target of wire) {
       const pooled = await setup({ endpointProfile: { pooler: "other", mode: "transaction" } });
       const detach = new AbortController();
       const detached = clean(pooled.pool.query("silent", [], { signal: detach.signal }));
-      await Bun.sleep(20);
+      await sleep(20);
       detach.abort(reason);
       expect((await detached).condition).toBe("abort-after-send");
       await pooled.pool.close(10);
@@ -244,6 +254,44 @@ for (const target of wire) {
       await clean(pool.query("drop", params));
       if (isPostgres) expect((await clean(pool.query("junk", params))).class).toBe("protocol");
       cleanStatus(pool);
+    });
+
+    test("G6: a statement that waits or is unanswered shows no parameter and no row", async () => {
+      const { pool } = await setup({ max: 1 });
+      const pending: Promise<unknown>[] = [];
+      const ask = (promise: Promise<unknown>): void => void pending.push(promise.catch(() => {}));
+      // Waiting for the first connection, then sent and unanswered with a second one queued behind it.
+      ask(pool.query(isPostgres ? "silent" : `silent '${planted.param}'`, params));
+      if (isPostgres) expect(leaks(inspected(pool))).toEqual([]);
+      await sleep(20);
+      ask(pool.query("select 1", params));
+      if (isPostgres) expect(leaks(inspected(pool))).toEqual([]);
+      await pool.close(10);
+      await Promise.all(pending);
+
+      for (const statement of isPostgres ? ["stall-row", "stall-error", "half-row"] : ["stall-row", "half-row"]) {
+        const stalled = await setup();
+        const conn = await stalled.pool.connect();
+        ask(conn.query(statement, params));
+        await sleep(20);
+        expect(leaks(inspected(stalled.pool))).toEqual([]);
+        expect(leaks(inspected(conn))).toEqual([]);
+        await stalled.pool.close(10);
+        await Promise.all(pending);
+      }
+
+      if (!isPostgres) return;
+      // Held behind a cancel fence: not yet written.
+      const fenced = await setup();
+      const conn = await fenced.pool.connect();
+      ask(conn.query("hang", params));
+      await sleep(20);
+      ask(conn.cancel());
+      ask(conn.query("select 1", params));
+      expect(leaks(inspected(fenced.pool))).toEqual([]);
+      expect(leaks(inspected(conn))).toEqual([]);
+      await Promise.all(pending);
+      conn.release();
     });
 
     test("CommitOutcomeUnknownError and its token", async () => {
@@ -301,6 +349,40 @@ describe("planted secrets: sqlite", () => {
   });
 });
 
+describe("planted secrets: an engine in this process that answers later", () => {
+  test("G6: a running and a queued statement show no parameter", async () => {
+    let answer: (() => void) | undefined;
+    const engine: EmbeddedEngine = {
+      id: "later",
+      class: "embedded",
+      contractVersion: "0.1.0",
+      transactions: { begin: "BEGIN", commit: "COMMIT", rollback: "ROLLBACK" },
+      newCore: () => ({
+        open: async () => ({ version: "1", params: {} }),
+        execute: () => new Promise((resolve) => (answer = () => resolve({ fields: [], rows: [], affectedRows: 0 }))),
+        txStatus: () => "idle",
+        reset: () => {},
+        close: () => {},
+      }),
+      capabilities: () => NO_CAPABILITIES,
+      pooler: () => null,
+      mapError: () => ({ class: "internal", phase: "execute", statementOutcome: "not-sent", transactionState: "none", retry: "never", redacted: false, message: "later" }),
+    };
+    const pool = createEmbeddedPool(engine, {});
+    open.push(pool);
+    const conn = await pool.connect();
+    const running = conn.query("select ?", [planted.param]);
+    const queued = conn.query("select ?", [planted.param]);
+    expect(leaks(inspected(pool))).toEqual([]);
+    expect(leaks(inspected(conn))).toEqual([]);
+    answer!();
+    await running;
+    answer!();
+    await queued;
+    conn.release();
+  });
+});
+
 // The two leaks that P2-T08 found (docs/security/threat-model.md, G1 and G2).
 describe("planted secrets: closed gaps", () => {
   test("G1: a library error's message is not copied, also where it quotes a cell", () => {
@@ -321,12 +403,10 @@ describe("planted secrets: closed gaps", () => {
     open.push(pool);
     const conn = await pool.connect();
     for (const object of [pool, conn]) {
-      const forced = { depth: Infinity, showHidden: true, getters: true } as const;
-      const all = [renderings(strings(object)), inspect(object), inspect(object, forced), inspect(object, { ...forced, customInspect: false }), json(object)];
-      if (process.versions.bun !== undefined) all.push(Bun.inspect(object, { depth: 100 }));
-      expect(leaks(all.join("\n"))).toEqual([]);
+      const all = inspected(object);
+      expect(leaks(all)).toEqual([]);
       // The peer's cancel secret is 7.
-      expect(all.join("\n")).not.toMatch(/secret"?: ?7\b/);
+      expect(all).not.toMatch(/secret"?: ?7\b/);
     }
     conn.release();
   });

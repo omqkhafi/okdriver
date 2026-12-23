@@ -58,7 +58,8 @@ const undecodable = (index: number, field: Field | undefined): CodecFailure => (
 
 export class PostgresCore implements WireCore {
   private starting = true;
-  private carry: Bytes | null = null;
+  // `#` below: bytes, rows and server errors of a statement in flight stay out of inspection output.
+  #carry: Bytes | null = null;
   private readonly params: Record<string, string> = {};
   /** A credential: `#` keeps it out of inspection output. */
   #key: CancelKey | null = null;
@@ -67,9 +68,9 @@ export class PostgresCore implements WireCore {
   private decoders: Decoder[] = [];
   /** The last RowDescription body. The same bytes again reuse its fields and decoders (rule 6). */
   private description: Bytes | null = null;
-  private rows: unknown[] | null = null;
+  #rows: unknown[] | null = null;
   private affected: number | null = null;
-  private error: ServerError | CodecFailure | undefined;
+  #error: ServerError | CodecFailure | undefined;
   /** Row modes of the commands in flight, oldest in its own field (rule 7). */
   private mode: RowMode | undefined;
   private readonly modes: RowMode[] = [];
@@ -199,13 +200,13 @@ export class PostgresCore implements WireCore {
   }
 
   receive(buf: Bytes, start: number, end: number): void {
-    const carried = this.carry;
+    const carried = this.#carry;
     if (carried !== null) {
       // A message split across reads: join it once.
       const joined = this.bytes.alloc(carried.length + end - start);
       joined.set(carried, 0);
       joined.set(buf.subarray(start, end), carried.length);
-      this.carry = null;
+      this.#carry = null;
       buf = joined;
       start = 0;
       end = joined.length;
@@ -222,7 +223,7 @@ export class PostgresCore implements WireCore {
     if (off < end) {
       const rest = this.bytes.alloc(end - off);
       rest.set(buf.subarray(off, end), 0);
-      this.carry = rest;
+      this.#carry = rest;
     }
   }
 
@@ -251,7 +252,7 @@ export class PostgresCore implements WireCore {
       case 0x45: { // ErrorResponse
         const f = errorFields(b, s, e);
         const error: ServerError = { kind: "server", severity: f.V ?? f.S ?? "", code: f.C ?? "", message: f.M ?? "" };
-        this.error = error;
+        this.#error = error;
         // After FATAL the server closes and no ReadyForQuery follows.
         if (this.starting || error.severity === "FATAL" || error.severity === "PANIC") this.sink.failure(error, "unknown", true);
         return;
@@ -286,12 +287,12 @@ export class PostgresCore implements WireCore {
       this.sink.loggedIn({ version: this.params.server_version ?? "", params: this.params }, tx);
       return;
     }
-    const error = this.error;
-    const rows = this.rows ?? [];
+    const error = this.#error;
+    const rows = this.#rows ?? [];
     const fields = this.fields;
     const affectedRows = this.affected;
-    this.error = undefined;
-    this.rows = null;
+    this.#error = undefined;
+    this.#rows = null;
     this.fields = NO_FIELDS;
     this.affected = null;
     this.mode = this.modes.length === 0 ? undefined : this.modes.shift();
@@ -321,12 +322,12 @@ export class PostgresCore implements WireCore {
         else (row as unknown[])[i] = value;
       }
     } catch {
-      this.error = undecodable(i, fields[i]);
+      this.#error = undecodable(i, fields[i]);
       return;
     }
     // `[row]` holds one row exactly; a push into an empty array reserves room for seventeen.
-    if (this.rows === null) this.rows = [row];
-    else this.rows.push(row);
+    if (this.#rows === null) this.#rows = [row];
+    else this.#rows.push(row);
   }
 
   private same(b: Bytes, s: number, e: number): boolean {

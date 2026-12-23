@@ -5,7 +5,7 @@ import { AbortError, CommitOutcomeUnknownError, DriverError } from "./contracts/
 import type { ConnectionPool, SessionWaiter } from "./connection-pool.ts";
 import type { Admission, Coordinator } from "./coordinator.ts";
 import { closed, CONDITIONS, fail } from "./failures.ts";
-import type { Request, Session } from "./session.ts";
+import { NO_PARAMS, type Request, type Session } from "./session.ts";
 import { unwatch, watch, type Abortable } from "./signals.ts";
 
 const NONE: readonly Param[] = Object.freeze([]);
@@ -38,14 +38,24 @@ const keep = (resolve: Resolve, reject: Reject): void => {
 class PoolQuery implements Request, Abortable {
   /** undefined: not admitted. null: admitted, no session yet. */
   private session: Session | null | undefined = undefined;
+  /** `#`: a statement that waits still holds its values, and inspection must not reach them. */
+  #params: readonly Param[];
 
   constructor(
     private readonly pool: DriverPool,
     readonly sql: string,
-    readonly params: readonly Param[],
+    params: readonly Param[],
     /** undefined once the caller is detached. */
     private resolve: Resolve | undefined,
-  ) {}
+  ) {
+    this.#params = params;
+  }
+
+  takeParams(): readonly Param[] {
+    const params = this.#params;
+    this.#params = NO_PARAMS;
+    return params;
+  }
 
   // What `OptionedPoolQuery` overrides: a call without options carries no field for them.
   get mode(): RowMode {
@@ -137,15 +147,23 @@ class OptionedPoolQuery extends PoolQuery {
 /** A statement on a held session. */
 class HeldQuery implements Request, Abortable {
   private detached = false;
+  #params: readonly Param[];
   constructor(
     private readonly session: Session,
     readonly sql: string,
-    readonly params: readonly Param[],
+    params: readonly Param[],
     readonly mode: RowMode,
     readonly signal: AbortSignal | undefined,
     private readonly resolve: Resolve,
     private readonly reject: Reject,
-  ) {}
+  ) {
+    this.#params = params;
+  }
+  takeParams(): readonly Param[] {
+    const params = this.#params;
+    this.#params = NO_PARAMS;
+    return params;
+  }
   aborted(): void {
     void this.session.cancel(this);
   }

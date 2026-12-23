@@ -1,6 +1,6 @@
 // The generated reader with the semantics of src/engines/postgres/core.ts on top: what each message
 // means, copied from there so that the two differ only in who parses. Receive side only.
-import type { ByteAllocator, Bytes, CodecRegistry, Decoder, Field, RowMode, TxStatus, WireSink } from "../../../src/platform/contracts/index.ts";
+import type { ByteAllocator, Bytes, CodecFailure, CodecRegistry, Decoder, Field, RowMode, TxStatus, WireSink } from "../../../src/platform/contracts/index.ts";
 import type { CancelKey, ServerError, UnsupportedAuth } from "../../../src/engines/postgres/core.ts";
 import { PostgresBackendReader } from "../generated/postgres-backend.ts";
 
@@ -24,7 +24,9 @@ export function coreOn(base: Base = PostgresBackendReader as unknown as Base) {
     description: Bytes | null = null;
     rows: unknown[] | null = null;
     affected: number | null = null;
-    error: ServerError | Error | undefined;
+    error: ServerError | CodecFailure | undefined;
+    /** The column being decoded, for the failure that names it. */
+    column = 0;
     mode: RowMode | undefined;
     readonly modes: RowMode[] = [];
 
@@ -110,6 +112,7 @@ export function coreOn(base: Base = PostgresBackendReader as unknown as Base) {
     }
 
     protected itemDataRowColumns(row: Row, i: number, b: Bytes, start: number, length: number): void {
+      this.column = i;
       const mode = this.mode as RowMode;
       let value: unknown = null;
       if (length >= 0) value = mode === "raw" ? b.toString("utf8", start, start + length) : (this.decoders[i] as Decoder)(b, start, start + length);
@@ -122,8 +125,10 @@ export function coreOn(base: Base = PostgresBackendReader as unknown as Base) {
       else this.rows.push(row);
     }
 
-    protected failedDataRowColumns(e: unknown): void {
-      this.error = e instanceof Error ? e : new Error(String(e));
+    // The library's error can quote the cell, so it is not kept (ADR 068 decision 7).
+    protected failedDataRowColumns(): void {
+      const field = this.fields[this.column];
+      this.error = { kind: "codec", direction: "decode", index: this.column, ...(field === undefined ? {} : { type: `OID ${field.typeId}` }), reason: "the value is not in the form its type needs" };
     }
 
     protected onCommandComplete(b: Bytes, tagStart: number, tagEnd: number): void {

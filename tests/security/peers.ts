@@ -73,7 +73,8 @@ const pgRow = (oid: number, value: string): Buffer[] => [
 /**
  * Statements by their SQL text: `fail` errors, `cell` returns the cell as text, `badint` returns it as an
  * int8, `hang` waits for a cancel, `silent` never answers, `drop` and `COMMIT` cut the connection, `junk`
- * breaks the protocol.
+ * breaks the protocol. `stall-row`, `stall-error` and `half-row` answer in part and then say nothing: a
+ * whole row, an error, or half of a row, with the answer's end missing.
  */
 export async function postgresPeer(planted: Planted, login: Login = "ok"): Promise<Peer> {
   /** Connections with a statement that waits for a cancel request, by process id. */
@@ -124,6 +125,9 @@ export async function postgresPeer(planted: Planted, login: Login = "ok"): Promi
         else if (statement === "cell") reply(...pgRow(25, planted.cell));
         else if (statement === "badint") reply(...pgRow(20, planted.cell));
         else if (statement === "hang") hanging.set(mine, () => (hanging.delete(mine), reply(pgError("ERROR", "57014", planted))));
+        else if (statement === "stall-row") socket.write(Buffer.concat(pgRow(25, planted.cell).slice(0, 2)));
+        else if (statement === "stall-error") socket.write(pgError("ERROR", "23505", planted));
+        else if (statement === "half-row") socket.write(Buffer.concat(pgRow(25, planted.cell).slice(0, 2)).subarray(0, -1));
         else if (statement === "junk") socket.write(Buffer.concat([Buffer.from("D"), int32(1), Buffer.from(quote(planted))]));
         else if (statement !== "silent") reply(pgDone("OK"));
       }
@@ -198,6 +202,8 @@ export async function mysqlPeer(planted: Planted, login: Login = "ok"): Promise<
             socket.write(ok(1));
           } else if (sql.startsWith("fail")) socket.write(err(1, 1062, "23000", quote(planted)));
           else if (sql === "cell") socket.write(resultSet([["v", 253]], [planted.cell]));
+          else if (sql === "stall-row") socket.write(resultSet([["v", 253]], [planted.cell]).subarray(0, -11));
+          else if (sql === "half-row") socket.write(resultSet([["v", 253]], [planted.cell]).subarray(0, -12));
           else if (sql === "badint") socket.write(resultSet([["v", 8]], [planted.cell]));
           else if (sql === "hang") hanging.set(mine, () => (hanging.delete(mine), socket.write(err(1, 1317, "70100", quote(planted)))));
           else if (sql !== "silent") socket.write(ok(1, inTransaction ? 3 : 2));

@@ -14,12 +14,11 @@ import {
   type TxStatus,
 } from "./contracts/index.ts";
 import { fail } from "./failures.ts";
-import type { Request, Session } from "./session.ts";
+import { NO_PARAMS, type Request, type Session } from "./session.ts";
 
 /** A marker behind the statements already asked for; the library never sees it. */
 class Barrier implements Request {
   readonly sql = "";
-  readonly params = [] as const;
   readonly mode = "array" as const;
   readonly signal = undefined;
   constructor(private readonly then: (ok: boolean) => void) {}
@@ -28,6 +27,9 @@ class Barrier implements Request {
   }
   fail(): void {
     this.then(false);
+  }
+  takeParams() {
+    return NO_PARAMS;
   }
   detach(): void {}
 }
@@ -83,7 +85,7 @@ export class EmbeddedSession implements Session {
       }
       let answer: Result | Promise<Result>;
       try {
-        answer = this.core.execute(r.sql, r.params, r.mode);
+        answer = this.core.execute(r.sql, r.takeParams(), r.mode);
       } catch (e) {
         this.failed(r, e);
         continue;

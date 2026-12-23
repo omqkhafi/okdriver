@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0165",
+  "claim": "No inspection of a pool or connection handle shows a parameter value or a row of a statement that waits or is unanswered, in the states the planted-secret test drives; the allocation added per query with one caller is 228 B on Bun and 252 B on Node, the same as before the change, under the 256 B margin.",
+  "subject": "Values in flight in the P2-T04 skeletons",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, PostgreSQL 16",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T08",
+    "repo_path": "tests/security/planted-secret.test.ts"
+  },
+  "how_checked": "bun test tests/security and node tests/security/node-run.mjs; the G6 tests failed against the sources before the change. research/p2-t04/scripts/run.ts before and after.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

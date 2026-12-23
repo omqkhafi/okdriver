@@ -41,7 +41,7 @@ This describes the P2-T04 skeletons and the rules that later code must meet. The
 | T1 | A password reaches an error, stats or `serverInfo` | logs | Driver errors are built from fixed text, the engine name and the vendor code; the transport's error is dropped | PS: connect failure, authentication failure [V EV-0160] |
 | T2 | A parameter or cell reaches an output through server text | logs, malicious server | Server text is matched and never copied (ADR 061 decision 3); no `cause` with the raw error | PS: server error, cancel, abort, SQLite |
 | T3 | A value reaches an output through a library's own error (a decoder, an encoder) | malicious server | A driver error never takes its message or its `cause` from a library (ADR 068 decision 7) | PS: the G1 test, a bad cell, a `bigint` SQLite cannot bind |
-| T4 | A value reaches logs through a driver object that the application prints | logs | Credentials are sealed (ADR 068 decision 8). Values in flight are not yet hidden | PS: the two G2 tests. **Gap G6** for values in flight |
+| T4 | A value reaches logs through a driver object that the application prints | logs | Credentials are sealed (ADR 068 decision 8). Values in flight are dropped once encoded and otherwise in `#` fields (decision 9) | PS: the G2 and G6 tests |
 | T5 | A lost COMMIT report carries data | logs | The token is the engine id and a transaction id (ADR 067) | PS: `CommitOutcomeUnknownError` |
 | T6 | The driver logs on its own | logs | The driver writes nothing to the console or the streams. A later diagnostic channel follows ADR 068 decision 3 | PS: console and stream capture, over the paths it drives |
 | T7 | A value becomes SQL, or bytes nobody encoded reach the wire | caller input | No client-side interpolation (ADR 035, 052); encoder safety (ADR 059) | ADR 035: the MySQL skeleton refuses parameters. ADR 059: codec tests of P2-T07; the skeleton encoders are not fuzzed |
@@ -81,9 +81,8 @@ A declaration and the login can only restrict a capability, never widen it (ADR 
 | G3 | SQLSTATE, `server_version` and names from the server are passed on unchecked | Check the form of codes and bound the length of the rest |
 | G4 | PostgreSQL accepts any message length and buffers until it arrives | A maximum message size |
 | G5 | A PostgreSQL server that asks for nothing is accepted even with a password configured | The authentication allowlist, with the authentication task |
-| G6 | While a statement is unanswered, deep inspection of a pool or handle reaches its parameters and the rows read so far | Keep values in flight behind `#` fields, measured against the allocation gate |
 
-G1 (a library's message copied into an error) and G2 (the password reachable by inspection) are closed: ADR 068 decisions 7 and 8 [V EV-0164].
+G1 (a library's message copied into an error), G2 (the password reachable by inspection) and G6 (values in flight reachable by inspection) are closed: ADR 068 decisions 7 to 9 [V EV-0164, EV-0165].
 
 ## Not covered
 

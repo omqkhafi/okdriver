@@ -2,6 +2,7 @@
 // Cores are built outside the measured part; only `receive` is measured.
 import { codecs } from "../../../src/engines/postgres/codecs.ts";
 import { PostgresCore } from "../../../src/engines/postgres/core.ts";
+import { seal } from "../../../src/platform/credentials.ts";
 import type { ByteAllocator, RowMode, WireSink } from "../../../src/platform/contracts/index.ts";
 import { fixed, recorded, small } from "../harness/chunks.ts";
 import { GeneratedPostgresCore } from "../harness/postgres-core.ts";
@@ -36,7 +37,7 @@ const sink: WireSink = {
 type Core = { receive(b: Buffer, s: number, e: number): void };
 const make: { [side: string]: () => Core } = {
   hand: () => {
-    const core = new PostgresCore(sink, allocator, { user: "u" }, codecs);
+    const core = new PostgresCore(sink, allocator, seal({ user: "u" }), codecs);
     for (const mode of modes) core.query("", [], mode as RowMode);
     return core;
   },
