@@ -1,0 +1,959 @@
+{
+  "$schema": "../contract.schema.json",
+  "format": "okdriver-contract/1",
+  "contractVersion": "0.1.0",
+  "status": "draft",
+  "title": "OKDriver Driver Contract: platform contracts v0",
+  "description": "The first draft, ADR 065. It covers the platform contracts and what the engine skeletons show; it is not the whole driver.",
+  "engines": [
+    "postgres",
+    "mysql",
+    "mariadb",
+    "sqlite"
+  ],
+  "behaviours": [
+    {
+      "id": "result-modes.default-row-plain-object",
+      "area": "result-modes",
+      "title": "A row is a plain object by default",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "Without a row mode, each row is a plain object keyed by column name; the array mode gives the same values by position."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "034",
+        "065"
+      ]
+    },
+    {
+      "id": "result-modes.raw-cells",
+      "area": "result-modes",
+      "title": "Raw cells carry a type id and a format",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "In the raw mode a cell is the server's text or bytes, null for SQL NULL, and every field names a type id and a format."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "059",
+        "065"
+      ]
+    },
+    {
+      "id": "parameters.bound-not-interpolated",
+      "area": "parameters",
+      "title": "Parameters are bound",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "A parameter value reaches the server as a bound value and never as SQL text; the MySQL family skeleton has no parameters and refuses them before anything is sent."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "035",
+        "065"
+      ]
+    },
+    {
+      "id": "errors.typed-and-no-server-text",
+      "area": "errors",
+      "title": "Errors are typed and carry no server text",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "A failure is a DriverError with a class, a phase, a statement outcome, a transaction state and a retry advice; by default its message holds no server text and it has no cause."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "061",
+        "065"
+      ]
+    },
+    {
+      "id": "connection.single-socket",
+      "area": "connection",
+      "title": "One connection object owns one socket",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A connection owns exactly one socket for its whole life. After the socket is lost its state is broken, every later call fails with class connection, and it is never reconnected."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "handle.release-generation",
+      "area": "handle",
+      "title": "A release is accepted once",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "A handle carries the generation of its checkout. A second release or discard, or a statement after release, fails with the condition handle-released, sends nothing, and does not touch the connection the next holder has."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "064",
+        "065"
+      ]
+    },
+    {
+      "id": "transaction.commit-and-rollback",
+      "area": "transaction",
+      "title": "A transaction commits or rolls back with its callback",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "transaction(fn) commits when fn resolves and rolls back when it rejects."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "transaction.end-is-last",
+      "area": "transaction",
+      "title": "Nothing is added to a transaction after it ends",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "A statement sent after the callback ended is refused; one sent and not awaited before the end is part of what ends."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "transaction.status-from-server",
+      "area": "transaction",
+      "title": "Transaction status comes from the engine",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "txStatus reports what the server or the engine said last, never what the driver guessed from SQL text."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "transaction.failed-never-commits",
+      "area": "transaction",
+      "title": "A commit is never reported for a failed transaction",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "forked",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ],
+        "forks": [
+          {
+            "engine": "postgres",
+            "statement": "the transaction is rolled back and the call fails with transaction state rolled-back."
+          },
+          {
+            "engine": "mysql",
+            "statement": "the server keeps the transaction open and it commits what succeeded."
+          },
+          {
+            "engine": "mariadb",
+            "statement": "the server keeps the transaction open and it commits what succeeded."
+          },
+          {
+            "engine": "sqlite",
+            "statement": "the engine keeps the transaction open and it commits what succeeded."
+          }
+        ]
+      },
+      "observable": {
+        "statement": "When a statement failed inside transaction(fn) and fn still resolved:"
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "transaction.cancel-state",
+      "area": "transaction",
+      "title": "What a cancel leaves of a transaction",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "forked",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ],
+        "forks": [
+          {
+            "engine": "postgres",
+            "statement": "the transaction is failed: txStatus is failed and only a rollback is accepted by the server."
+          },
+          {
+            "engine": "mysql",
+            "statement": "the transaction stays open: txStatus is in-transaction and the caller decides to roll back."
+          },
+          {
+            "engine": "mariadb",
+            "statement": "the transaction stays open: txStatus is in-transaction and the caller decides to roll back."
+          }
+        ]
+      },
+      "observable": {
+        "statement": "After a server cancel inside a transaction:"
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "release.reset-rolls-back",
+      "area": "release",
+      "title": "Release never hands over an open transaction",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "After release, with either reset mode, the next holder sees an idle connection and the uncommitted writes are gone."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "064",
+        "065"
+      ]
+    },
+    {
+      "id": "release.pool-never-returns-open-transaction",
+      "area": "release",
+      "title": "A pooled query leaves no transaction behind",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "A pool.query that leaves a transaction open has it rolled back before the session goes to anyone else."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "064",
+        "065"
+      ]
+    },
+    {
+      "id": "waiters.every-waiter-settles",
+      "area": "waiters",
+      "title": "Every waiter settles",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "Every admitted or queued call resolves or rejects: on abort, on queue timeout, on close, on a dead peer and on a fatal server error. A statement written behind the one that died fails with class connection."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "044",
+        "065"
+      ]
+    },
+    {
+      "id": "pool.stats",
+      "area": "pool",
+      "title": "Pool counters",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "stats() reports size, idle, busy, connecting and waiting at the moment of the call."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "capabilities.frozen-per-connection",
+      "area": "capabilities",
+      "title": "Capabilities are fixed at login",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "A connection's capabilities and serverInfo are frozen at login. What the login says can only restrict what the declaration said."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "051",
+        "065"
+      ]
+    },
+    {
+      "id": "cancel.shared-signal-one-listener",
+      "area": "cancel",
+      "title": "One abort listener per signal",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "Any number of calls sharing one AbortSignal attach one listener to it, and none stays after they settle."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "cancel.sole-statement-only",
+      "area": "cancel",
+      "title": "A server cancel is sent only for a sole statement",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A server cancel is requested only when the target is the one statement in flight on its connection."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "cancel.handle-greeting-id",
+      "area": "cancel",
+      "title": "The cancel handle is the login's",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "forked",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ],
+        "forks": [
+          {
+            "engine": "postgres",
+            "statement": "the BackendKeyData of the login."
+          },
+          {
+            "engine": "mysql",
+            "statement": "the connection id of the greeting, used by KILL QUERY on a second connection."
+          },
+          {
+            "engine": "mariadb",
+            "statement": "the connection id of the greeting, used by KILL QUERY on a second connection."
+          }
+        ]
+      },
+      "observable": {
+        "statement": "The cancel handle is the key the server gave at login: the CancelRequest key data, or the greeting's connection id and never CONNECTION_ID()."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "cancel.detach-typed-abort-error",
+      "area": "cancel",
+      "title": "A detached caller gets a typed AbortError",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "When no server cancel is sent for a written statement, the caller gets an AbortError with statement outcome unknown, the result is discarded when it arrives, and the connection keeps its place until the server answers."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "cancel.fence",
+      "area": "cancel",
+      "title": "No later statement can be hit by a cancel",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "From the moment a cancel is requested, nothing more is written to the connection until the target and the cancel request are both answered."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "cancel.reports-real-outcome",
+      "area": "cancel",
+      "title": "A cancel reports what happened",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "cancel() answers canceled only when the server reported the cancel error for the target, and completed when the target ended otherwise; detached, not-sent and idle name the cases where the server was not asked."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "cancel.bounded-wait-discards-the-connection",
+      "area": "cancel",
+      "title": "A cancel that does not come back costs the connection",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "When the cancel request is not answered within cancelTimeoutMs, or fails, the connection is discarded and every statement on it settles."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "cancel.capability-per-endpoint",
+      "area": "cancel",
+      "title": "Cancel capability depends on the endpoint",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "forked",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ],
+        "forks": [
+          {
+            "engine": "postgres",
+            "statement": "server-request directly and behind PgBouncer; server-timeout-only behind any other pooler."
+          },
+          {
+            "engine": "mysql",
+            "statement": "server-request directly and behind MaxScale without connection sharing; server-timeout-only behind any other pooler."
+          },
+          {
+            "engine": "mariadb",
+            "statement": "server-request directly and behind MaxScale without connection sharing; server-timeout-only behind any other pooler."
+          }
+        ]
+      },
+      "observable": {
+        "statement": "The cancel capability of a connection is:"
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "liveness.no-default-statement-timeout",
+      "area": "liveness",
+      "title": "No statement timeout unless asked",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres"
+        ]
+      },
+      "observable": {
+        "statement": "The driver sets no statement timeout by default."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "liveness.connect-deadline",
+      "area": "liveness",
+      "title": "Connect and login have a deadline",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "Connecting and logging in fail with connect-failed after connectTimeoutMs."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "liveness.ping-after-idle",
+      "area": "liveness",
+      "title": "An idle connection is checked before use",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A connection idle longer than pingAfterIdleMs is pinged before a statement is written to it; a connection that does not answer is discarded and another serves the call."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "liveness.keepalive-on",
+      "area": "liveness",
+      "title": "TCP keepalive is on",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "The TCP transport enables keepalive on every socket."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "Design only: no test yet; the task that implements it adds one."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "liveness.terminal-error-listener",
+      "area": "liveness",
+      "title": "A socket error is never unhandled",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A transport keeps an error listener on its socket for the whole life of the socket, so a late error settles waiters and never ends the process."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "Design only: no test yet; the task that implements it adds one."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "liveness.in-flight-suspect-check",
+      "area": "liveness",
+      "title": "A silent in-flight statement can be checked",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "probeInFlight() names the check of a connection whose statement has been silent for long: a second connection asks the server whether the statement still runs."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "Design only: no test yet; the task that implements it adds one."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "065"
+      ]
+    },
+    {
+      "id": "listen.dedicated-connection",
+      "area": "listen",
+      "title": "LISTEN has its own connection",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres"
+        ]
+      },
+      "observable": {
+        "statement": "listen() opens a connection outside the pool that only listens, delivers notifications to a callback, reports its own loss and is closed by its caller."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "Design only: no test yet; the task that implements it adds one."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "064",
+        "065"
+      ]
+    },
+    {
+      "id": "hot-path.allocation-budget",
+      "area": "hot-path",
+      "title": "A pooled query allocates what a direct client allocates",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres"
+        ]
+      },
+      "observable": {
+        "statement": "On PostgreSQL, the heap bytes per query of pool.query exceed those of a direct client by no more than the margin frozen in research/p2-t04/rules.json."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "research/p2-t04: the allocation harness, which exits non-zero over the margin."
+        }
+      ],
+      "evidence": [
+        "research/p2-t04/README.md"
+      ],
+      "adrs": [
+        "065"
+      ]
+    }
+  ]
+}
