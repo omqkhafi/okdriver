@@ -121,6 +121,61 @@ export function bytes(b: Uint8Array, s: number, e: number): Uint8Array {
   return copyBytes(b, s, e);
 }
 
+// Text protocol: the same value as the server's ASCII, one per column (FS-09b). A shape with a FLOAT
+// column has no text decoder.
+
+function matched(b: Uint8Array, s: number, e: number, pattern: RegExp, what: string): string {
+  const value = utf8(b, s, e);
+  return pattern.test(value) ? value : fail("malformed", `not ${what}`);
+}
+/** Digits of any length, so that ZEROFILL reads; the range is the column type's. */
+const INTEGER = /^-?\d+$/;
+function textInteger(min: number, max: number): (b: Uint8Array, s: number, e: number) => number {
+  return (b, s, e) => {
+    const n = Number(matched(b, s, e, INTEGER, "an integer"));
+    return n < min || n > max ? fail("out-of-range", "outside the column type") : n;
+  };
+}
+export const textInt1 = textInteger(-128, 127);
+export const textUint1 = textInteger(0, 255);
+export const textInt2 = textInteger(-32768, 32767);
+export const textUint2 = textInteger(0, 65535);
+export const textInt4 = textInteger(-2147483648, 2147483647);
+export const textUint4 = textInteger(0, 4294967295);
+function textBig(min: bigint, max: bigint): (b: Uint8Array, s: number, e: number) => bigint {
+  return (b, s, e) => {
+    const n = BigInt(matched(b, s, e, INTEGER, "an integer"));
+    return n < min || n > max ? fail("out-of-range", "outside the column type") : n;
+  };
+}
+export const textInt8 = textBig(-9223372036854775808n, 9223372036854775807n);
+export const textUint8 = textBig(0n, 18446744073709551615n);
+export function textInt8Number(b: Uint8Array, s: number, e: number): number {
+  return toSafeNumber(textInt8(b, s, e));
+}
+export function textUint8Number(b: Uint8Array, s: number, e: number): number {
+  return toSafeNumber(textUint8(b, s, e));
+}
+export function textDouble(b: Uint8Array, s: number, e: number): number {
+  const n = Number(matched(b, s, e, /^-?\d+(?:\.\d+)?(?:e-?\d+)?$/, "a double"));
+  return Number.isFinite(n) ? n : fail("out-of-range", "double");
+}
+export function textDate(b: Uint8Array, s: number, e: number): string {
+  return matched(b, s, e, /^\d{4}-\d\d-\d\d$/, "a date");
+}
+export function textDatetime(b: Uint8Array, s: number, e: number): string {
+  return matched(b, s, e, /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?:\.\d{1,6})?$/, "a datetime");
+}
+export function textTime(b: Uint8Array, s: number, e: number): string {
+  return matched(b, s, e, /^-?\d{2,3}:\d\d:\d\d(?:\.\d{1,6})?$/, "a time");
+}
+
+/** A text row has no header and no bitmap: 0xfb is NULL, anything else a length-encoded string. */
+export function textNull(b: Uint8Array, o: number, end: number): boolean {
+  if (o >= end) fail("malformed", "truncated row");
+  return b[o] === 0xfb;
+}
+
 let lenencStart = 0;
 /** Reads a length-encoded length at `o`, leaves the value start in `valueStart()`. */
 export function lenenc(b: Uint8Array, o: number, end: number): number {

@@ -6,6 +6,8 @@ export interface Vector {
   name: string;
   expect: Tagged;
   wire?: string;
+  /** MySQL and MariaDB: the value bytes of a text-protocol row, for a binary-listed type. */
+  textWire?: string;
   sql?: string;
   input?: Tagged;
   decimals?: number;
@@ -21,6 +23,8 @@ export interface EncodeVector {
 export interface TypeEntry {
   name: string;
   typeId: number | string;
+  /** MySQL and MariaDB: the type code a parameter is bound with, where it is not `typeId`. */
+  parameterTypeId?: number;
   format: "text" | "binary" | "value";
   kind: "scalar" | "array" | "range";
   element?: string;
@@ -33,7 +37,8 @@ export interface TypeEntry {
   declared?: string[];
   verification?: string;
   sources: string[];
-  optIns?: { name: string; decode: string; output: string }[];
+  textDecode?: string;
+  optIns?: { name: string; decode: string; textDecode?: string; output: string }[];
   vectors: Vector[];
   encodeVectors?: EncodeVector[];
 }

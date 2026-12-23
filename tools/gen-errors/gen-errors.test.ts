@@ -84,11 +84,14 @@ describe("mapping rules", () => {
     expect(cases.some((c) => Array.isArray(c.planted) && JSON.stringify(c.raw).includes(c.planted[0] as string))).toBe(true);
   });
 
-  test("parameter values are removed literally, longest first, and empty ones are ignored", () => {
-    const context = { phase: "execute", sent: true, tx: "idle", call: { includeServerText: true } } as const;
-    const error = mapPostgresError({ code: "22000", message: "got a.c and a.c+1 not abc" }, { ...context, parameters: ["", "a.c", "a.c+1"] });
-    expect(error.serverMessage).toBe("got [redacted] and [redacted] not abc");
-    expect(error.redacted).toBe(true);
+  test("an opt-in returns the server text unchanged, and redacted says that text was withheld", () => {
+    const raw = { code: "22000", message: "got 'a' for $1 = 'a'", detail: "Key (k)=(a)", hint: "a", where: "a" };
+    const context = { phase: "execute", sent: true, tx: "idle" } as const;
+    const all = mapPostgresError(raw, { ...context, call: { includeServerText: true, includeServerDetail: true } });
+    expect([all.serverMessage, all.serverDetail, all.serverHint, all.serverWhere]).toEqual([raw.message, raw.detail, raw.hint, raw.where]);
+    expect(all.redacted).toBe(false);
+    expect(mapPostgresError(raw, { ...context, call: { includeServerText: true } }).redacted).toBe(true);
+    expect(mapPostgresError({ code: "22000" }, context).redacted).toBe(false);
   });
 
   test("a connect failure without attempts is refused (CP-05)", () => {

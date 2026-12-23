@@ -248,6 +248,61 @@ export function bytes(b: Uint8Array, s: number, e: number): Uint8Array {
   return copyBytes(b, s, e);
 }
 
+// Text protocol: the same value as the server's ASCII, one per column (FS-09b). A shape with a FLOAT
+// column has no text decoder.
+
+function matched(b: Uint8Array, s: number, e: number, pattern: RegExp, what: string): string {
+  const value = utf8(b, s, e);
+  return pattern.test(value) ? value : fail("malformed", `not ${what}`);
+}
+/** Digits of any length, so that ZEROFILL reads; the range is the column type's. */
+const INTEGER = /^-?\d+$/;
+function textInteger(min: number, max: number): (b: Uint8Array, s: number, e: number) => number {
+  return (b, s, e) => {
+    const n = Number(matched(b, s, e, INTEGER, "an integer"));
+    return n < min || n > max ? fail("out-of-range", "outside the column type") : n;
+  };
+}
+export const textInt1 = textInteger(-128, 127);
+export const textUint1 = textInteger(0, 255);
+export const textInt2 = textInteger(-32768, 32767);
+export const textUint2 = textInteger(0, 65535);
+export const textInt4 = textInteger(-2147483648, 2147483647);
+export const textUint4 = textInteger(0, 4294967295);
+function textBig(min: bigint, max: bigint): (b: Uint8Array, s: number, e: number) => bigint {
+  return (b, s, e) => {
+    const n = BigInt(matched(b, s, e, INTEGER, "an integer"));
+    return n < min || n > max ? fail("out-of-range", "outside the column type") : n;
+  };
+}
+export const textInt8 = textBig(-9223372036854775808n, 9223372036854775807n);
+export const textUint8 = textBig(0n, 18446744073709551615n);
+export function textInt8Number(b: Uint8Array, s: number, e: number): number {
+  return toSafeNumber(textInt8(b, s, e));
+}
+export function textUint8Number(b: Uint8Array, s: number, e: number): number {
+  return toSafeNumber(textUint8(b, s, e));
+}
+export function textDouble(b: Uint8Array, s: number, e: number): number {
+  const n = Number(matched(b, s, e, /^-?\d+(?:\.\d+)?(?:e-?\d+)?$/, "a double"));
+  return Number.isFinite(n) ? n : fail("out-of-range", "double");
+}
+export function textDate(b: Uint8Array, s: number, e: number): string {
+  return matched(b, s, e, /^\d{4}-\d\d-\d\d$/, "a date");
+}
+export function textDatetime(b: Uint8Array, s: number, e: number): string {
+  return matched(b, s, e, /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?:\.\d{1,6})?$/, "a datetime");
+}
+export function textTime(b: Uint8Array, s: number, e: number): string {
+  return matched(b, s, e, /^-?\d{2,3}:\d\d:\d\d(?:\.\d{1,6})?$/, "a time");
+}
+
+/** A text row has no header and no bitmap: 0xfb is NULL, anything else a length-encoded string. */
+export function textNull(b: Uint8Array, o: number, end: number): boolean {
+  if (o >= end) fail("malformed", "truncated row");
+  return b[o] === 0xfb;
+}
+
 let lenencStart = 0;
 /** Reads a length-encoded length at `o`, leaves the value start in `valueStart()`. */
 export function lenenc(b: Uint8Array, o: number, end: number): number {
@@ -394,40 +449,58 @@ export function encodeTime(v: unknown, out: Uint8Array, at: number): number {
 // Types
 
 export const d_tinyint = int1;
+export const t_tinyint = textInt1;
 export const e_tinyint = encodeInt1;
 export const d_tinyint_unsigned = uint1;
+export const t_tinyint_unsigned = textUint1;
 export const e_tinyint_unsigned = encodeUint1;
 export const d_smallint = int2;
+export const t_smallint = textInt2;
 export const e_smallint = encodeInt2;
 export const d_smallint_unsigned = uint2;
+export const t_smallint_unsigned = textUint2;
 export const e_smallint_unsigned = encodeUint2;
 export const d_mediumint = int4;
+export const t_mediumint = textInt4;
 export const e_mediumint = encodeInt3;
 export const d_mediumint_unsigned = uint4;
+export const t_mediumint_unsigned = textUint4;
 export const e_mediumint_unsigned = encodeUint3;
 export const d_int = int4;
+export const t_int = textInt4;
 export const e_int = encodeInt4;
 export const d_int_unsigned = uint4;
+export const t_int_unsigned = textUint4;
 export const e_int_unsigned = encodeUint4;
 export const d_bigint = int8;
 export const d_bigint__number = int8Number;
+export const t_bigint = textInt8;
+export const t_bigint__number = textInt8Number;
 export const e_bigint = encodeInt8;
 export const d_bigint_unsigned = uint8;
 export const d_bigint_unsigned__number = uint8Number;
+export const t_bigint_unsigned = textUint8;
+export const t_bigint_unsigned__number = textUint8Number;
 export const e_bigint_unsigned = encodeUint8;
 export const d_float = float4;
 export const e_float = encodeDouble;
 export const d_double = float8;
+export const t_double = textDouble;
 export const e_double = encodeDouble;
 export const d_year = uint2;
+export const t_year = textUint2;
 export const e_year = encodeYear;
 export const d_date = date;
+export const t_date = textDate;
 export const e_date = encodeDate;
 export const d_datetime = datetime;
+export const t_datetime = textDatetime;
 export const e_datetime = encodeDatetime;
 export const d_timestamp = datetime;
+export const t_timestamp = textDatetime;
 export const e_timestamp = encodeDatetime;
 export const d_time = time;
+export const t_time = textTime;
 export const e_time = encodeTime;
 export const d_decimal = decimal;
 export const e_decimal = encodeDecimal;
@@ -472,6 +545,37 @@ export const decoders = {
   "datetime": d_datetime,
   "timestamp": d_timestamp,
   "time": d_time,
+  "decimal": d_decimal,
+  "varchar": d_varchar,
+  "char": d_char,
+  "text": d_text,
+  "enum": d_enum,
+  "set": d_set,
+  "json": d_json,
+  "binary": d_binary,
+  "varbinary": d_varbinary,
+  "blob": d_blob,
+  "bit": d_bit,
+};
+export const textDecoders = {
+  "tinyint": t_tinyint,
+  "tinyint_unsigned": t_tinyint_unsigned,
+  "smallint": t_smallint,
+  "smallint_unsigned": t_smallint_unsigned,
+  "mediumint": t_mediumint,
+  "mediumint_unsigned": t_mediumint_unsigned,
+  "int": t_int,
+  "int_unsigned": t_int_unsigned,
+  "bigint": t_bigint,
+  "bigint:number": t_bigint__number,
+  "bigint_unsigned": t_bigint_unsigned,
+  "bigint_unsigned:number": t_bigint_unsigned__number,
+  "double": t_double,
+  "year": t_year,
+  "date": t_date,
+  "datetime": t_datetime,
+  "timestamp": t_timestamp,
+  "time": t_time,
   "decimal": d_decimal,
   "varchar": d_varchar,
   "char": d_char,
@@ -609,6 +713,41 @@ export const columns_temporal = Object.freeze([
   Object.freeze({ name: "year", typeId: 13, format: 1 }),
   Object.freeze({ name: "blob", typeId: 252, format: 0 }),
 ]);
+export function text_temporal(b: Uint8Array, at: number, end: number) {
+  let o = at;
+  let v0 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v0 = t_date(b, s, o); }
+  let v1 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v1 = t_datetime(b, s, o); }
+  let v2 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v2 = t_time(b, s, o); }
+  let v3 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v3 = t_timestamp(b, s, o); }
+  let v4 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v4 = t_year(b, s, o); }
+  let v5 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v5 = d_blob(b, s, o); }
+  if (o !== end) fail("malformed", "trailing bytes");
+  return {["date"]: v0, ["datetime"]: v1, ["time"]: v2, ["timestamp"]: v3, ["year"]: v4, ["blob"]: v5};
+}
+export function raw_text_temporal(b: Uint8Array, at: number, end: number) {
+  let o = at;
+  let v0 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v0 = utf8(b, s, o); }
+  let v1 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v1 = utf8(b, s, o); }
+  let v2 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v2 = utf8(b, s, o); }
+  let v3 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v3 = utf8(b, s, o); }
+  let v4 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v4 = utf8(b, s, o); }
+  let v5 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v5 = copyBytes(b, s, o); }
+  if (o !== end) fail("malformed", "trailing bytes");
+  return [v0, v1, v2, v3, v4, v5];
+}
+export const columns_text_temporal = Object.freeze(columns_temporal.map((c) => Object.freeze({ ...c, format: 0 })));
 export function decode_opt_ins(b: Uint8Array, at: number, end: number) {
   if (end - at < 2 || b[at] !== 0) fail("malformed", "row header");
   let o = at + 2;
@@ -638,3 +777,105 @@ export const columns_opt_ins = Object.freeze([
   Object.freeze({ name: "bigint_unsigned", typeId: 8, format: 1 }),
   Object.freeze({ name: "__proto__", typeId: 3, format: 1 }),
 ]);
+export function text_opt_ins(b: Uint8Array, at: number, end: number) {
+  let o = at;
+  let v0 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v0 = t_bigint__number(b, s, o); }
+  let v1 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v1 = t_bigint_unsigned__number(b, s, o); }
+  let v2 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v2 = t_int(b, s, o); }
+  if (o !== end) fail("malformed", "trailing bytes");
+  return {["bigint"]: v0, ["bigint_unsigned"]: v1, ["__proto__"]: v2};
+}
+export function raw_text_opt_ins(b: Uint8Array, at: number, end: number) {
+  let o = at;
+  let v0 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v0 = utf8(b, s, o); }
+  let v1 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v1 = utf8(b, s, o); }
+  let v2 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v2 = utf8(b, s, o); }
+  if (o !== end) fail("malformed", "trailing bytes");
+  return [v0, v1, v2];
+}
+export const columns_text_opt_ins = Object.freeze(columns_opt_ins.map((c) => Object.freeze({ ...c, format: 0 })));
+export function decode_one_off(b: Uint8Array, at: number, end: number) {
+  if (end - at < 2 || b[at] !== 0) fail("malformed", "row header");
+  let o = at + 2;
+  let v0 = null;
+  if (!isNull(b, at, 0)) { const s = o; o = fixed(o, 1, end); v0 = d_tinyint(b, s, o); }
+  let v1 = null;
+  if (!isNull(b, at, 1)) { const s = o; o = fixed(o, 4, end); v1 = d_int(b, s, o); }
+  let v2 = null;
+  if (!isNull(b, at, 2)) { const s = o; o = fixed(o, 8, end); v2 = d_bigint(b, s, o); }
+  let v3 = null;
+  if (!isNull(b, at, 3)) { const s = o; o = fixed(o, 8, end); v3 = d_double(b, s, o); }
+  let v4 = null;
+  if (!isNull(b, at, 4)) { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v4 = d_decimal(b, s, o); }
+  let v5 = null;
+  if (!isNull(b, at, 5)) { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v5 = d_varchar(b, s, o); }
+  if (o !== end) fail("malformed", "trailing bytes");
+  return {["tinyint"]: v0, ["int"]: v1, ["bigint"]: v2, ["double"]: v3, ["decimal"]: v4, ["varchar"]: v5};
+}
+export function raw_one_off(b: Uint8Array, at: number, end: number) {
+  if (end - at < 2 || b[at] !== 0) fail("malformed", "row header");
+  let o = at + 2;
+  let v0 = null;
+  if (!isNull(b, at, 0)) { const s = o; o = fixed(o, 1, end); v0 = copyBytes(b, s, o); }
+  let v1 = null;
+  if (!isNull(b, at, 1)) { const s = o; o = fixed(o, 4, end); v1 = copyBytes(b, s, o); }
+  let v2 = null;
+  if (!isNull(b, at, 2)) { const s = o; o = fixed(o, 8, end); v2 = copyBytes(b, s, o); }
+  let v3 = null;
+  if (!isNull(b, at, 3)) { const s = o; o = fixed(o, 8, end); v3 = copyBytes(b, s, o); }
+  let v4 = null;
+  if (!isNull(b, at, 4)) { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v4 = utf8(b, s, o); }
+  let v5 = null;
+  if (!isNull(b, at, 5)) { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v5 = utf8(b, s, o); }
+  if (o !== end) fail("malformed", "trailing bytes");
+  return [v0, v1, v2, v3, v4, v5];
+}
+export const columns_one_off = Object.freeze([
+  Object.freeze({ name: "tinyint", typeId: 1, format: 1 }),
+  Object.freeze({ name: "int", typeId: 3, format: 1 }),
+  Object.freeze({ name: "bigint", typeId: 8, format: 1 }),
+  Object.freeze({ name: "double", typeId: 5, format: 1 }),
+  Object.freeze({ name: "decimal", typeId: 246, format: 0 }),
+  Object.freeze({ name: "varchar", typeId: 253, format: 0 }),
+]);
+export function text_one_off(b: Uint8Array, at: number, end: number) {
+  let o = at;
+  let v0 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v0 = t_tinyint(b, s, o); }
+  let v1 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v1 = t_int(b, s, o); }
+  let v2 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v2 = t_bigint(b, s, o); }
+  let v3 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v3 = t_double(b, s, o); }
+  let v4 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v4 = d_decimal(b, s, o); }
+  let v5 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v5 = d_varchar(b, s, o); }
+  if (o !== end) fail("malformed", "trailing bytes");
+  return {["tinyint"]: v0, ["int"]: v1, ["bigint"]: v2, ["double"]: v3, ["decimal"]: v4, ["varchar"]: v5};
+}
+export function raw_text_one_off(b: Uint8Array, at: number, end: number) {
+  let o = at;
+  let v0 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v0 = utf8(b, s, o); }
+  let v1 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v1 = utf8(b, s, o); }
+  let v2 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v2 = utf8(b, s, o); }
+  let v3 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v3 = utf8(b, s, o); }
+  let v4 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v4 = utf8(b, s, o); }
+  let v5 = null;
+  if (textNull(b, o, end)) o++; else { const n = lenenc(b, o, end); const s = valueStart(); o = s + n; v5 = utf8(b, s, o); }
+  if (o !== end) fail("malformed", "trailing bytes");
+  return [v0, v1, v2, v3, v4, v5];
+}
+export const columns_text_one_off = Object.freeze(columns_one_off.map((c) => Object.freeze({ ...c, format: 0 })));

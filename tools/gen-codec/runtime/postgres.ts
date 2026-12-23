@@ -285,3 +285,66 @@ export function encodeBytea(v: unknown, out: Uint8Array, at: number): number {
   }
   return at + 2 + bytes.length * 2;
 }
+
+// Arrays and ranges as text literals, built from the element encoder's own text. Every element and
+// bound is quoted, so no value can end the literal or read as NULL.
+
+type Encode = (v: unknown, out: Uint8Array, at: number) => number;
+
+/** The text an encoder writes, whatever its size. */
+function written(encode: Encode, v: unknown): string {
+  for (let size = 64; ; size *= 2) {
+    const out = new Uint8Array(size);
+    try {
+      return utf8(out, 0, encode(v, out, 0));
+    } catch (error) {
+      if ((error as { code?: unknown }).code !== "buffer-too-small") throw error;
+    }
+  }
+}
+const quoted = (text: string): string => `"${text.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
+
+/** PostgreSQL arrays are rectangular and have at most 6 dimensions; an empty one has none. */
+function literal(element: Encode, value: unknown[], lengths: number[], d: number): string {
+  if (value.length !== lengths[d]) fail("unsupported-value", "a nested array is rectangular");
+  const parts: string[] = [];
+  for (let i = 0; i < value.length; i++) {
+    const item = value[i];
+    if (d + 1 < lengths.length) {
+      if (!Array.isArray(item)) fail("unsupported-value", "a nested array is rectangular");
+      parts.push(literal(element, item as unknown[], lengths, d + 1));
+    } else parts.push(item === null ? "NULL" : quoted(written(element, item)));
+  }
+  return `{${parts.join(",")}}`;
+}
+
+export function arrayParameter(element: Encode): Encode {
+  return (v, out, at) => {
+    if (!Array.isArray(v)) fail("unsupported-value", "expected an array");
+    const lengths: number[] = [];
+    for (let level: unknown = v; Array.isArray(level); level = level[0]) {
+      lengths.push(level.length);
+      if (lengths.length > 6) fail("unsupported-value", "more than 6 dimensions");
+    }
+    if (lengths.length > 1 && lengths.includes(0)) fail("unsupported-value", "an empty nested array");
+    const text = literal(element, v as unknown[], lengths, 0);
+    return writeUtf8(text, utf8Length(text), out, at);
+  };
+}
+
+export function rangeParameter(element: Encode): Encode {
+  return (v, out, at) => {
+    if (typeof v !== "object" || v === null) fail("unsupported-value", "expected a range");
+    const { empty, lower, upper, lowerInclusive, upperInclusive } = v as Partial<Range<unknown>>;
+    if (typeof empty !== "boolean" || typeof lowerInclusive !== "boolean" || typeof upperInclusive !== "boolean") fail("unsupported-value", "expected a range");
+    if (lower === undefined || upper === undefined) fail("unsupported-value", "an unbounded side is null");
+    if (empty) {
+      if (lower !== null || upper !== null || lowerInclusive || upperInclusive) fail("unsupported-value", "an empty range has no bounds");
+      return writeAscii("empty", out, at);
+    }
+    if ((lower === null && lowerInclusive) || (upper === null && upperInclusive)) fail("unsupported-value", "an unbounded side is not inclusive");
+    const bound = (side: unknown): string => (side === null ? "" : quoted(written(element, side)));
+    const text = `${lowerInclusive ? "[" : "("}${bound(lower)},${bound(upper)}${upperInclusive ? "]" : ")"}`;
+    return writeUtf8(text, utf8Length(text), out, at);
+  };
+}

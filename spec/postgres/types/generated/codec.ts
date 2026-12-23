@@ -413,6 +413,69 @@ export function encodeBytea(v: unknown, out: Uint8Array, at: number): number {
   return at + 2 + bytes.length * 2;
 }
 
+// Arrays and ranges as text literals, built from the element encoder's own text. Every element and
+// bound is quoted, so no value can end the literal or read as NULL.
+
+type Encode = (v: unknown, out: Uint8Array, at: number) => number;
+
+/** The text an encoder writes, whatever its size. */
+function written(encode: Encode, v: unknown): string {
+  for (let size = 64; ; size *= 2) {
+    const out = new Uint8Array(size);
+    try {
+      return utf8(out, 0, encode(v, out, 0));
+    } catch (error) {
+      if ((error as { code?: unknown }).code !== "buffer-too-small") throw error;
+    }
+  }
+}
+const quoted = (text: string): string => `"${text.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
+
+/** PostgreSQL arrays are rectangular and have at most 6 dimensions; an empty one has none. */
+function literal(element: Encode, value: unknown[], lengths: number[], d: number): string {
+  if (value.length !== lengths[d]) fail("unsupported-value", "a nested array is rectangular");
+  const parts: string[] = [];
+  for (let i = 0; i < value.length; i++) {
+    const item = value[i];
+    if (d + 1 < lengths.length) {
+      if (!Array.isArray(item)) fail("unsupported-value", "a nested array is rectangular");
+      parts.push(literal(element, item as unknown[], lengths, d + 1));
+    } else parts.push(item === null ? "NULL" : quoted(written(element, item)));
+  }
+  return `{${parts.join(",")}}`;
+}
+
+export function arrayParameter(element: Encode): Encode {
+  return (v, out, at) => {
+    if (!Array.isArray(v)) fail("unsupported-value", "expected an array");
+    const lengths: number[] = [];
+    for (let level: unknown = v; Array.isArray(level); level = level[0]) {
+      lengths.push(level.length);
+      if (lengths.length > 6) fail("unsupported-value", "more than 6 dimensions");
+    }
+    if (lengths.length > 1 && lengths.includes(0)) fail("unsupported-value", "an empty nested array");
+    const text = literal(element, v as unknown[], lengths, 0);
+    return writeUtf8(text, utf8Length(text), out, at);
+  };
+}
+
+export function rangeParameter(element: Encode): Encode {
+  return (v, out, at) => {
+    if (typeof v !== "object" || v === null) fail("unsupported-value", "expected a range");
+    const { empty, lower, upper, lowerInclusive, upperInclusive } = v as Partial<Range<unknown>>;
+    if (typeof empty !== "boolean" || typeof lowerInclusive !== "boolean" || typeof upperInclusive !== "boolean") fail("unsupported-value", "expected a range");
+    if (lower === undefined || upper === undefined) fail("unsupported-value", "an unbounded side is null");
+    if (empty) {
+      if (lower !== null || upper !== null || lowerInclusive || upperInclusive) fail("unsupported-value", "an empty range has no bounds");
+      return writeAscii("empty", out, at);
+    }
+    if ((lower === null && lowerInclusive) || (upper === null && upperInclusive)) fail("unsupported-value", "an unbounded side is not inclusive");
+    const bound = (side: unknown): string => (side === null ? "" : quoted(written(element, side)));
+    const text = `${lowerInclusive ? "[" : "("}${bound(lower)},${bound(upper)}${upperInclusive ? "]" : ")"}`;
+    return writeUtf8(text, utf8Length(text), out, at);
+  };
+}
+
 // Types
 
 export const d_int4 = int4;
@@ -440,19 +503,33 @@ export const e_interval = encodeInterval;
 export const d_bytea = bytea;
 export const e_bytea = encodeBytea;
 export const d_int4_array = (b: Uint8Array, s: number, e: number) => array(b, s, e, 23, d_int4);
+export const e_int4_array = arrayParameter(e_int4);
 export const d_int8_array = (b: Uint8Array, s: number, e: number) => array(b, s, e, 20, d_int8);
+export const e_int8_array = arrayParameter(e_int8);
 export const d_float8_array = (b: Uint8Array, s: number, e: number) => array(b, s, e, 701, d_float8);
+export const e_float8_array = arrayParameter(e_float8);
 export const d_date_array = (b: Uint8Array, s: number, e: number) => array(b, s, e, 1082, d_date);
+export const e_date_array = arrayParameter(e_date);
 export const d_timestamp_array = (b: Uint8Array, s: number, e: number) => array(b, s, e, 1114, d_timestamp);
+export const e_timestamp_array = arrayParameter(e_timestamp);
 export const d_timestamptz_array = (b: Uint8Array, s: number, e: number) => array(b, s, e, 1184, d_timestamptz);
+export const e_timestamptz_array = arrayParameter(e_timestamptz);
 export const d_timetz_array = (b: Uint8Array, s: number, e: number) => array(b, s, e, 1266, d_timetz);
+export const e_timetz_array = arrayParameter(e_timetz);
 export const d_interval_array = (b: Uint8Array, s: number, e: number) => array(b, s, e, 1186, d_interval);
+export const e_interval_array = arrayParameter(e_interval);
 export const d_bytea_array = (b: Uint8Array, s: number, e: number) => array(b, s, e, 17, d_bytea);
+export const e_bytea_array = arrayParameter(e_bytea);
 export const d_int4range = (b: Uint8Array, s: number, e: number) => range(b, s, e, d_int4);
+export const e_int4range = rangeParameter(e_int4);
 export const d_int8range = (b: Uint8Array, s: number, e: number) => range(b, s, e, d_int8);
+export const e_int8range = rangeParameter(e_int8);
 export const d_daterange = (b: Uint8Array, s: number, e: number) => range(b, s, e, d_date);
+export const e_daterange = rangeParameter(e_date);
 export const d_tsrange = (b: Uint8Array, s: number, e: number) => range(b, s, e, d_timestamp);
+export const e_tsrange = rangeParameter(e_timestamp);
 export const d_tstzrange = (b: Uint8Array, s: number, e: number) => range(b, s, e, d_timestamptz);
+export const e_tstzrange = rangeParameter(e_timestamptz);
 
 export const decoders = {
   "int4": d_int4,
@@ -495,6 +572,20 @@ export const encoders = {
   "timetz": e_timetz,
   "interval": e_interval,
   "bytea": e_bytea,
+  "int4[]": e_int4_array,
+  "int8[]": e_int8_array,
+  "float8[]": e_float8_array,
+  "date[]": e_date_array,
+  "timestamp[]": e_timestamp_array,
+  "timestamptz[]": e_timestamptz_array,
+  "timetz[]": e_timetz_array,
+  "interval[]": e_interval_array,
+  "bytea[]": e_bytea_array,
+  "int4range": e_int4range,
+  "int8range": e_int8range,
+  "daterange": e_daterange,
+  "tsrange": e_tsrange,
+  "tstzrange": e_tstzrange,
 };
 
 // Shapes

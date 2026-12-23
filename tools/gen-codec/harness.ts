@@ -100,8 +100,10 @@ export function checkEncode(errors: ErrorClass, encode: unknown, value: Tagged, 
 
 const HOSTILE: unknown[] = [undefined, {}, [], Symbol("s"), () => 1, new Date(0), true, { toString: () => "1" }, Object.create(null), new Map()];
 
-export function checkHostile(errors: ErrorClass, encode: unknown, valueLevel: boolean): void {
+/** `takesEmptyArray`: `[]` is a value of an array encoder. */
+export function checkHostile(errors: ErrorClass, encode: unknown, valueLevel: boolean, takesEmptyArray = false): void {
   for (const value of HOSTILE) {
+    if (takesEmptyArray && Array.isArray(value)) continue;
     const out = new Uint8Array(64).fill(FILL);
     codeOf(errors, () => (valueLevel ? (encode as (v: unknown) => unknown)(value) : (encode as Encoder)(value, out, 0)));
     expect(untouched(out)).toBe(true);
@@ -155,6 +157,11 @@ export function wireRow(engine: string, cells: (Uint8Array | null)[], fixed: boo
     for (const cell of cells) {
       const n = cell === null ? -1 : cell.length;
       out.push((n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255, ...(cell ?? []));
+    }
+  } else if (engine === "mysql-text") {
+    for (const cell of cells) {
+      if (cell === null) out.push(0xfb);
+      else out.push(cell.length, ...cell);
     }
   } else {
     const bitmap = new Array<number>((cells.length + 9) >> 3).fill(0);

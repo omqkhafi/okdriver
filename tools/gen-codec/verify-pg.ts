@@ -58,13 +58,18 @@ for (const type of file.types) {
     if (encoders === undefined) break;
     const { revive } = await import("./harness.ts");
     const out = new Uint8Array(4096);
-    const encode = encoders[type.name as keyof typeof encoders];
+    const encode = encoders[type.name as keyof typeof encoders] as (v: unknown, out: Uint8Array, at: number) => number;
     const sent = new TextDecoder().decode(out.subarray(0, encode(revive(vector.value), out, 0)));
     const wire = Buffer.from(sent).toString("hex");
     if (write) vector.wire = wire;
     else if (vector.wire !== wire) failures.push(`${type.name} ${vector.name}: the encoder writes ${sent}`);
     const query = `SELECT encode(${send(type, `${literal(sent)}::${type.name}`)}, 'hex')`;
-    if (new Set(SETTINGS.map((settings) => psql(settings, query))).size !== 1) failures.push(`${type.name} ${vector.name}: the server reads ${sent} differently under other settings`);
+    const read = SETTINGS.map((settings) => psql(settings, query));
+    if (new Set(read).size !== 1) failures.push(`${type.name} ${vector.name}: the server reads ${sent} differently under other settings`);
+    // Where a decode vector has the same value, the server must read the literal as its `sql`.
+    const sql = type.vectors.find((v) => JSON.stringify(v.expect) === JSON.stringify(vector.value))?.sql;
+    if (sql !== undefined && read[0] !== psql(SETTINGS[0] as string, `SELECT encode(${send(type, sql)}, 'hex')`)) failures.push(`${type.name} ${vector.name}: the server does not read ${sent} as ${sql}`);
+    else if (sql === undefined && type.kind !== "scalar") failures.push(`${type.name} ${vector.name}: no server value to compare with`);
     checked++;
   }
 }

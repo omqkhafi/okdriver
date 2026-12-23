@@ -188,46 +188,102 @@ describe("postgres int4[]", () => {
   test("decodes empty", () => checkDecode(CodecError, decoders["int4[]"], "000000000000000000000017", {"array":[]}));
   test("decodes two-dims", () => checkDecode(CodecError, decoders["int4[]"], "000000020000000000000017000000020000000100000002000000010000000400000001000000040000000200000004000000030000000400000004", {"array":[{"array":[{"number":"1"},{"number":"2"}]},{"array":[{"number":"3"},{"number":"4"}]}]}));
   test("decodes lower-bound", () => checkDecode(CodecError, decoders["int4[]"], "000000010000000000000017000000020000000000000004000000010000000400000002", {"error":"out-of-range"}));
+  test("encodes nulls", () => checkEncode(CodecError, encoders["int4[]"], {"array":[{"number":"1"},null,{"number":"-3"}]}, {"wire":"7b2231222c4e554c4c2c222d33227d"}));
+  test("encodes empty", () => checkEncode(CodecError, encoders["int4[]"], {"array":[]}, {"wire":"7b7d"}));
+  test("encodes two-dims", () => checkEncode(CodecError, encoders["int4[]"], {"array":[{"array":[{"number":"1"},{"number":"2"}]},{"array":[{"number":"3"},{"number":"4"}]}]}, {"wire":"7b7b2231222c2232227d2c7b2233222c2234227d7d"}));
+  test("encodes not-an-array", () => checkEncode(CodecError, encoders["int4[]"], {"string":"{}"}, {"error":"unsupported-value"}));
+  test("encodes ragged", () => checkEncode(CodecError, encoders["int4[]"], {"array":[{"array":[{"string":"a"}]},{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes empty-nested", () => checkEncode(CodecError, encoders["int4[]"], {"array":[{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes bad-element", () => checkEncode(CodecError, encoders["int4[]"], {"array":[{"string":"not-a-value"}]}, {"error":"unsupported-value"}));
+  test("refuses unsupported values", () => checkHostile(CodecError, encoders["int4[]"], false, true));
   test("survives damaged input", () => checkMutations(CodecError, decoders["int4[]"], [["00000001000000010000001700000003000000010000000400000001ffffffff00000004fffffffd",6],["000000000000000000000017",6],["000000020000000000000017000000020000000100000002000000010000000400000001000000040000000200000004000000030000000400000004",6],["000000010000000000000017000000020000000000000004000000010000000400000002",6]]));
 });
 
 describe("postgres int8[]", () => {
   test("decodes boundaries", () => checkDecode(CodecError, decoders["int8[]"], "0000000100000000000000140000000200000001000000080020000000000001000000088000000000000000", {"array":[{"bigint":"9007199254740993"},{"bigint":"-9223372036854775808"}]}));
+  test("encodes boundaries", () => checkEncode(CodecError, encoders["int8[]"], {"array":[{"bigint":"9007199254740993"},{"bigint":"-9223372036854775808"}]}, {"wire":"7b2239303037313939323534373430393933222c222d39323233333732303336383534373735383038227d"}));
+  test("encodes not-an-array", () => checkEncode(CodecError, encoders["int8[]"], {"string":"{}"}, {"error":"unsupported-value"}));
+  test("encodes ragged", () => checkEncode(CodecError, encoders["int8[]"], {"array":[{"array":[{"string":"a"}]},{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes empty-nested", () => checkEncode(CodecError, encoders["int8[]"], {"array":[{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes bad-element", () => checkEncode(CodecError, encoders["int8[]"], {"array":[{"string":"not-a-value"}]}, {"error":"unsupported-value"}));
+  test("refuses unsupported values", () => checkHostile(CodecError, encoders["int8[]"], false, true));
   test("survives damaged input", () => checkMutations(CodecError, decoders["int8[]"], [["0000000100000000000000140000000200000001000000080020000000000001000000088000000000000000",6]]));
 });
 
 describe("postgres float8[]", () => {
   test("decodes non-finite", () => checkDecode(CodecError, decoders["float8[]"], "0000000100000000000002bd0000000400000001000000087ff8000000000000000000087ff000000000000000000008fff0000000000000000000088000000000000000", {"array":[{"number":"NaN"},{"number":"Infinity"},{"number":"-Infinity"},{"number":"-0"}]}));
+  test("encodes non-finite", () => checkEncode(CodecError, encoders["float8[]"], {"array":[{"number":"NaN"},{"number":"Infinity"},{"number":"-Infinity"},{"number":"-0"}]}, {"wire":"7b224e614e222c22496e66696e697479222c222d496e66696e697479222c222d30227d"}));
+  test("encodes not-an-array", () => checkEncode(CodecError, encoders["float8[]"], {"string":"{}"}, {"error":"unsupported-value"}));
+  test("encodes ragged", () => checkEncode(CodecError, encoders["float8[]"], {"array":[{"array":[{"string":"a"}]},{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes empty-nested", () => checkEncode(CodecError, encoders["float8[]"], {"array":[{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes bad-element", () => checkEncode(CodecError, encoders["float8[]"], {"array":[{"string":"not-a-value"}]}, {"error":"unsupported-value"}));
+  test("refuses unsupported values", () => checkHostile(CodecError, encoders["float8[]"], false, true));
   test("survives damaged input", () => checkMutations(CodecError, decoders["float8[]"], [["0000000100000000000002bd0000000400000001000000087ff8000000000000000000087ff000000000000000000008fff0000000000000000000088000000000000000",6]]));
 });
 
 describe("postgres date[]", () => {
   test("decodes mixed", () => checkDecode(CodecError, decoders["date[]"], "00000001000000010000043a00000004000000010000000400000000000000047fffffffffffffff00000004fff4dbf8", {"array":[{"string":"2000-01-01"},{"string":"infinity"},null,{"string":"0001-12-31 BC"}]}));
+  test("encodes mixed", () => checkEncode(CodecError, encoders["date[]"], {"array":[{"string":"2000-01-01"},{"string":"infinity"},null,{"string":"0001-12-31 BC"}]}, {"wire":"7b22323030302d30312d3031222c22696e66696e697479222c4e554c4c2c22303030312d31322d3331204243227d"}));
+  test("encodes not-an-array", () => checkEncode(CodecError, encoders["date[]"], {"string":"{}"}, {"error":"unsupported-value"}));
+  test("encodes ragged", () => checkEncode(CodecError, encoders["date[]"], {"array":[{"array":[{"string":"a"}]},{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes empty-nested", () => checkEncode(CodecError, encoders["date[]"], {"array":[{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes bad-element", () => checkEncode(CodecError, encoders["date[]"], {"array":[{"string":"not-a-value"}]}, {"error":"unsupported-value"}));
+  test("refuses unsupported values", () => checkHostile(CodecError, encoders["date[]"], false, true));
   test("survives damaged input", () => checkMutations(CodecError, decoders["date[]"], [["00000001000000010000043a00000004000000010000000400000000000000047fffffffffffffff00000004fff4dbf8",6]]));
 });
 
 describe("postgres timestamp[]", () => {
   test("decodes mixed", () => checkDecode(CodecError, decoders["timestamp[]"], "00000001000000000000045a0000000200000001000000080002b643f86edb20000000088000000000000000", {"array":[{"string":"2024-03-10 02:30:00.5"},{"string":"-infinity"}]}));
+  test("encodes mixed", () => checkEncode(CodecError, encoders["timestamp[]"], {"array":[{"string":"2024-03-10 02:30:00.5"},{"string":"-infinity"}]}, {"wire":"7b22323032342d30332d31302030323a33303a30302e35222c222d696e66696e697479227d"}));
+  test("encodes not-an-array", () => checkEncode(CodecError, encoders["timestamp[]"], {"string":"{}"}, {"error":"unsupported-value"}));
+  test("encodes ragged", () => checkEncode(CodecError, encoders["timestamp[]"], {"array":[{"array":[{"string":"a"}]},{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes empty-nested", () => checkEncode(CodecError, encoders["timestamp[]"], {"array":[{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes bad-element", () => checkEncode(CodecError, encoders["timestamp[]"], {"array":[{"string":"not-a-value"}]}, {"error":"unsupported-value"}));
+  test("refuses unsupported values", () => checkHostile(CodecError, encoders["timestamp[]"], false, true));
   test("survives damaged input", () => checkMutations(CodecError, decoders["timestamp[]"], [["00000001000000000000045a0000000200000001000000080002b643f86edb20000000088000000000000000",6]]));
 });
 
 describe("postgres timestamptz[]", () => {
   test("decodes offset", () => checkDecode(CodecError, decoders["timestamptz[]"], "0000000100000000000004a00000000100000001000000080002b64174ac4e00", {"array":[{"string":"2024-03-09 23:30:00+00"}]}));
+  test("encodes offset", () => checkEncode(CodecError, encoders["timestamptz[]"], {"array":[{"string":"2024-03-09 23:30:00+00"}]}, {"wire":"7b22323032342d30332d30392032333a33303a30302b3030227d"}));
+  test("encodes not-an-array", () => checkEncode(CodecError, encoders["timestamptz[]"], {"string":"{}"}, {"error":"unsupported-value"}));
+  test("encodes ragged", () => checkEncode(CodecError, encoders["timestamptz[]"], {"array":[{"array":[{"string":"a"}]},{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes empty-nested", () => checkEncode(CodecError, encoders["timestamptz[]"], {"array":[{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes bad-element", () => checkEncode(CodecError, encoders["timestamptz[]"], {"array":[{"string":"not-a-value"}]}, {"error":"unsupported-value"}));
+  test("refuses unsupported values", () => checkHostile(CodecError, encoders["timestamptz[]"], false, true));
   test("survives damaged input", () => checkMutations(CodecError, decoders["timestamptz[]"], [["0000000100000000000004a00000000100000001000000080002b64174ac4e00",6]]));
 });
 
 describe("postgres timetz[]", () => {
   test("decodes offset", () => checkDecode(CodecError, decoders["timetz[]"], "0000000100000000000004f200000001000000010000000c000000036c8bc080ffffb2a8", {"array":[{"string":"04:05:06+05:30"}]}));
+  test("encodes offset", () => checkEncode(CodecError, encoders["timetz[]"], {"array":[{"string":"04:05:06+05:30"}]}, {"wire":"7b2230343a30353a30362b30353a3330227d"}));
+  test("encodes not-an-array", () => checkEncode(CodecError, encoders["timetz[]"], {"string":"{}"}, {"error":"unsupported-value"}));
+  test("encodes ragged", () => checkEncode(CodecError, encoders["timetz[]"], {"array":[{"array":[{"string":"a"}]},{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes empty-nested", () => checkEncode(CodecError, encoders["timetz[]"], {"array":[{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes bad-element", () => checkEncode(CodecError, encoders["timetz[]"], {"array":[{"string":"not-a-value"}]}, {"error":"unsupported-value"}));
+  test("refuses unsupported values", () => checkHostile(CodecError, encoders["timetz[]"], false, true));
   test("survives damaged input", () => checkMutations(CodecError, decoders["timetz[]"], [["0000000100000000000004f200000001000000010000000c000000036c8bc080ffffb2a8",6]]));
 });
 
 describe("postgres interval[]", () => {
   test("decodes parts", () => checkDecode(CodecError, decoders["interval[]"], "0000000100000000000004a20000000200000001000000100000000000000000fffffffe000000010000001000000000000f42400000000000000000", {"array":[{"interval":{"months":1,"days":-2,"microseconds":"0"}},{"interval":{"months":0,"days":0,"microseconds":"1000000"}}]}));
+  test("encodes parts", () => checkEncode(CodecError, encoders["interval[]"], {"array":[{"interval":{"months":1,"days":-2,"microseconds":"0"}},{"interval":{"months":0,"days":0,"microseconds":"1000000"}}]}, {"wire":"7b222b31206d6f6e746873202d322064617973202b30206d6963726f7365636f6e6473222c222b30206d6f6e746873202b302064617973202b31303030303030206d6963726f7365636f6e6473227d"}));
+  test("encodes not-an-array", () => checkEncode(CodecError, encoders["interval[]"], {"string":"{}"}, {"error":"unsupported-value"}));
+  test("encodes ragged", () => checkEncode(CodecError, encoders["interval[]"], {"array":[{"array":[{"string":"a"}]},{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes empty-nested", () => checkEncode(CodecError, encoders["interval[]"], {"array":[{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes bad-element", () => checkEncode(CodecError, encoders["interval[]"], {"array":[{"string":"not-a-value"}]}, {"error":"unsupported-value"}));
+  test("refuses unsupported values", () => checkHostile(CodecError, encoders["interval[]"], false, true));
   test("survives damaged input", () => checkMutations(CodecError, decoders["interval[]"], [["0000000100000000000004a20000000200000001000000100000000000000000fffffffe000000010000001000000000000f42400000000000000000",6]]));
 });
 
 describe("postgres bytea[]", () => {
   test("decodes bytes", () => checkDecode(CodecError, decoders["bytea[]"], "00000001000000010000001100000002000000010000000200ffffffffff", {"array":[{"bytes":"00ff"},null]}));
+  test("encodes bytes", () => checkEncode(CodecError, encoders["bytea[]"], {"array":[{"bytes":"00ff"},null]}, {"wire":"7b225c5c7830306666222c4e554c4c7d"}));
+  test("encodes not-an-array", () => checkEncode(CodecError, encoders["bytea[]"], {"string":"{}"}, {"error":"unsupported-value"}));
+  test("encodes ragged", () => checkEncode(CodecError, encoders["bytea[]"], {"array":[{"array":[{"string":"a"}]},{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes empty-nested", () => checkEncode(CodecError, encoders["bytea[]"], {"array":[{"array":[]}]}, {"error":"unsupported-value"}));
+  test("encodes bad-element", () => checkEncode(CodecError, encoders["bytea[]"], {"array":[{"string":"not-a-value"}]}, {"error":"unsupported-value"}));
+  test("refuses unsupported values", () => checkHostile(CodecError, encoders["bytea[]"], false, true));
   test("survives damaged input", () => checkMutations(CodecError, decoders["bytea[]"], [["00000001000000010000001100000002000000010000000200ffffffffff",6]]));
 });
 
@@ -235,26 +291,53 @@ describe("postgres int4range", () => {
   test("decodes half-open", () => checkDecode(CodecError, decoders["int4range"], "0200000004000000010000000400000005", {"range":{"empty":false,"lower":{"number":"1"},"upper":{"number":"5"},"lowerInclusive":true,"upperInclusive":false}}));
   test("decodes empty", () => checkDecode(CodecError, decoders["int4range"], "01", {"range":{"empty":true,"lower":null,"upper":null,"lowerInclusive":false,"upperInclusive":false}}));
   test("decodes unbounded", () => checkDecode(CodecError, decoders["int4range"], "18", {"range":{"empty":false,"lower":null,"upper":null,"lowerInclusive":false,"upperInclusive":false}}));
+  test("encodes half-open", () => checkEncode(CodecError, encoders["int4range"], {"range":{"empty":false,"lower":{"number":"1"},"upper":{"number":"5"},"lowerInclusive":true,"upperInclusive":false}}, {"wire":"5b2231222c22352229"}));
+  test("encodes empty", () => checkEncode(CodecError, encoders["int4range"], {"range":{"empty":true,"lower":null,"upper":null,"lowerInclusive":false,"upperInclusive":false}}, {"wire":"656d707479"}));
+  test("encodes unbounded", () => checkEncode(CodecError, encoders["int4range"], {"range":{"empty":false,"lower":null,"upper":null,"lowerInclusive":false,"upperInclusive":false}}, {"wire":"282c29"}));
+  test("encodes not-a-range", () => checkEncode(CodecError, encoders["int4range"], {"string":"empty"}, {"error":"unsupported-value"}));
+  test("encodes empty-with-bound", () => checkEncode(CodecError, encoders["int4range"], {"range":{"empty":true,"lower":{"number":"1"},"upper":null,"lowerInclusive":false,"upperInclusive":false}}, {"error":"unsupported-value"}));
+  test("encodes inclusive-unbounded", () => checkEncode(CodecError, encoders["int4range"], {"range":{"empty":false,"lower":null,"upper":null,"lowerInclusive":true,"upperInclusive":false}}, {"error":"unsupported-value"}));
+  test("refuses unsupported values", () => checkHostile(CodecError, encoders["int4range"], false));
   test("survives damaged input", () => checkMutations(CodecError, decoders["int4range"], [["0200000004000000010000000400000005",6],["01",6],["18",6]]));
 });
 
 describe("postgres int8range", () => {
   test("decodes boundaries", () => checkDecode(CodecError, decoders["int8range"], "02000000080008000000000000000000080020000000000001", {"range":{"empty":false,"lower":{"bigint":"2251799813685248"},"upper":{"bigint":"9007199254740993"},"lowerInclusive":true,"upperInclusive":false}}));
+  test("encodes boundaries", () => checkEncode(CodecError, encoders["int8range"], {"range":{"empty":false,"lower":{"bigint":"2251799813685248"},"upper":{"bigint":"9007199254740993"},"lowerInclusive":true,"upperInclusive":false}}, {"wire":"5b2232323531373939383133363835323438222c22393030373139393235343734303939332229"}));
+  test("encodes not-a-range", () => checkEncode(CodecError, encoders["int8range"], {"string":"empty"}, {"error":"unsupported-value"}));
+  test("encodes empty-with-bound", () => checkEncode(CodecError, encoders["int8range"], {"range":{"empty":true,"lower":{"bigint":"2251799813685248"},"upper":null,"lowerInclusive":false,"upperInclusive":false}}, {"error":"unsupported-value"}));
+  test("encodes inclusive-unbounded", () => checkEncode(CodecError, encoders["int8range"], {"range":{"empty":false,"lower":null,"upper":null,"lowerInclusive":true,"upperInclusive":false}}, {"error":"unsupported-value"}));
+  test("refuses unsupported values", () => checkHostile(CodecError, encoders["int8range"], false));
   test("survives damaged input", () => checkMutations(CodecError, decoders["int8range"], [["02000000080008000000000000000000080020000000000001",6]]));
 });
 
 describe("postgres daterange", () => {
   test("decodes to-infinity", () => checkDecode(CodecError, decoders["daterange"], "060000000400000000000000047fffffff", {"range":{"empty":false,"lower":{"string":"2000-01-01"},"upper":{"string":"infinity"},"lowerInclusive":true,"upperInclusive":true}}));
+  test("encodes to-infinity", () => checkEncode(CodecError, encoders["daterange"], {"range":{"empty":false,"lower":{"string":"2000-01-01"},"upper":{"string":"infinity"},"lowerInclusive":true,"upperInclusive":true}}, {"wire":"5b22323030302d30312d3031222c22696e66696e697479225d"}));
+  test("encodes not-a-range", () => checkEncode(CodecError, encoders["daterange"], {"string":"empty"}, {"error":"unsupported-value"}));
+  test("encodes empty-with-bound", () => checkEncode(CodecError, encoders["daterange"], {"range":{"empty":true,"lower":{"string":"2000-01-01"},"upper":null,"lowerInclusive":false,"upperInclusive":false}}, {"error":"unsupported-value"}));
+  test("encodes inclusive-unbounded", () => checkEncode(CodecError, encoders["daterange"], {"range":{"empty":false,"lower":null,"upper":null,"lowerInclusive":true,"upperInclusive":false}}, {"error":"unsupported-value"}));
+  test("refuses unsupported values", () => checkHostile(CodecError, encoders["daterange"], false));
   test("survives damaged input", () => checkMutations(CodecError, decoders["daterange"], [["060000000400000000000000047fffffff",6]]));
 });
 
 describe("postgres tsrange", () => {
   test("decodes closed", () => checkDecode(CodecError, decoders["tsrange"], "0600000008000000000000000000000008000000141dd76000", {"range":{"empty":false,"lower":{"string":"2000-01-01 00:00:00"},"upper":{"string":"2000-01-02 00:00:00"},"lowerInclusive":true,"upperInclusive":true}}));
+  test("encodes closed", () => checkEncode(CodecError, encoders["tsrange"], {"range":{"empty":false,"lower":{"string":"2000-01-01 00:00:00"},"upper":{"string":"2000-01-02 00:00:00"},"lowerInclusive":true,"upperInclusive":true}}, {"wire":"5b22323030302d30312d30312030303a30303a3030222c22323030302d30312d30322030303a30303a3030225d"}));
+  test("encodes not-a-range", () => checkEncode(CodecError, encoders["tsrange"], {"string":"empty"}, {"error":"unsupported-value"}));
+  test("encodes empty-with-bound", () => checkEncode(CodecError, encoders["tsrange"], {"range":{"empty":true,"lower":{"string":"2000-01-01 00:00:00"},"upper":null,"lowerInclusive":false,"upperInclusive":false}}, {"error":"unsupported-value"}));
+  test("encodes inclusive-unbounded", () => checkEncode(CodecError, encoders["tsrange"], {"range":{"empty":false,"lower":null,"upper":null,"lowerInclusive":true,"upperInclusive":false}}, {"error":"unsupported-value"}));
+  test("refuses unsupported values", () => checkHostile(CodecError, encoders["tsrange"], false));
   test("survives damaged input", () => checkMutations(CodecError, decoders["tsrange"], [["0600000008000000000000000000000008000000141dd76000",6]]));
 });
 
 describe("postgres tstzrange", () => {
   test("decodes unbounded-lower", () => checkDecode(CodecError, decoders["tstzrange"], "08000000080000000000000000", {"range":{"empty":false,"lower":null,"upper":{"string":"2000-01-01 00:00:00+00"},"lowerInclusive":false,"upperInclusive":false}}));
+  test("encodes unbounded-lower", () => checkEncode(CodecError, encoders["tstzrange"], {"range":{"empty":false,"lower":null,"upper":{"string":"2000-01-01 00:00:00+00"},"lowerInclusive":false,"upperInclusive":false}}, {"wire":"282c22323030302d30312d30312030303a30303a30302b30302229"}));
+  test("encodes not-a-range", () => checkEncode(CodecError, encoders["tstzrange"], {"string":"empty"}, {"error":"unsupported-value"}));
+  test("encodes empty-with-bound", () => checkEncode(CodecError, encoders["tstzrange"], {"range":{"empty":true,"lower":{"string":"2000-01-01 00:00:00+00"},"upper":null,"lowerInclusive":false,"upperInclusive":false}}, {"error":"unsupported-value"}));
+  test("encodes inclusive-unbounded", () => checkEncode(CodecError, encoders["tstzrange"], {"range":{"empty":false,"lower":null,"upper":null,"lowerInclusive":true,"upperInclusive":false}}, {"error":"unsupported-value"}));
+  test("refuses unsupported values", () => checkHostile(CodecError, encoders["tstzrange"], false));
   test("survives damaged input", () => checkMutations(CodecError, decoders["tstzrange"], [["08000000080000000000000000",6]]));
 });
 

@@ -60,6 +60,13 @@
       ]
     },
     {
+      "id": "one-off-text",
+      "statement": "A one-off statement uses the text protocol, so the binary-listed types other than FLOAT are also read from their ASCII form.",
+      "sources": [
+        "research/fs-09b/README.md"
+      ]
+    },
+    {
       "id": "float-binary",
       "statement": "A result with a FLOAT column is read through the binary protocol, even for a one-off statement: text FLOAT is wrong.",
       "sources": [
@@ -72,6 +79,13 @@
       "sources": [
         "spec/needs/2026-12-weekly-research.md",
         "research/fs-23/README.md"
+      ]
+    },
+    {
+      "id": "parameter-type-code",
+      "statement": "A parameter is bound with parameterTypeId where the type has one, else with typeId: the server refuses or loses INT24, YEAR, BIT and FLOAT codes with these value bytes.",
+      "sources": [
+        "docs/adr/062-type-contract-format-and-codec-generator.md"
       ]
     }
   ],
@@ -94,21 +108,24 @@
           "expect": {
             "number": "-128"
           },
-          "wire": "80"
+          "wire": "80",
+          "textWire": "2d313238"
         },
         {
           "name": "max",
           "expect": {
             "number": "127"
           },
-          "wire": "7f"
+          "wire": "7f",
+          "textWire": "313237"
         },
         {
           "name": "zero",
           "expect": {
             "number": "0"
           },
-          "wire": "00"
+          "wire": "00",
+          "textWire": "30"
         }
       ],
       "encodeVectors": [
@@ -140,7 +157,8 @@
           },
           "error": "out-of-range"
         }
-      ]
+      ],
+      "textDecode": "textInt1"
     },
     {
       "name": "tinyint_unsigned",
@@ -160,21 +178,24 @@
           "expect": {
             "number": "0"
           },
-          "wire": "00"
+          "wire": "00",
+          "textWire": "30"
         },
         {
           "name": "max",
           "expect": {
             "number": "255"
           },
-          "wire": "ff"
+          "wire": "ff",
+          "textWire": "323535"
         },
         {
           "name": "zero",
           "expect": {
             "number": "0"
           },
-          "wire": "00"
+          "wire": "00",
+          "textWire": "30"
         }
       ],
       "encodeVectors": [
@@ -206,7 +227,8 @@
           },
           "error": "out-of-range"
         }
-      ]
+      ],
+      "textDecode": "textUint1"
     },
     {
       "name": "smallint",
@@ -226,21 +248,24 @@
           "expect": {
             "number": "-32768"
           },
-          "wire": "0080"
+          "wire": "0080",
+          "textWire": "2d3332373638"
         },
         {
           "name": "max",
           "expect": {
             "number": "32767"
           },
-          "wire": "ff7f"
+          "wire": "ff7f",
+          "textWire": "3332373637"
         },
         {
           "name": "zero",
           "expect": {
             "number": "0"
           },
-          "wire": "0000"
+          "wire": "0000",
+          "textWire": "30"
         }
       ],
       "encodeVectors": [
@@ -272,7 +297,8 @@
           },
           "error": "out-of-range"
         }
-      ]
+      ],
+      "textDecode": "textInt2"
     },
     {
       "name": "smallint_unsigned",
@@ -292,21 +318,24 @@
           "expect": {
             "number": "0"
           },
-          "wire": "0000"
+          "wire": "0000",
+          "textWire": "30"
         },
         {
           "name": "max",
           "expect": {
             "number": "65535"
           },
-          "wire": "ffff"
+          "wire": "ffff",
+          "textWire": "3635353335"
         },
         {
           "name": "zero",
           "expect": {
             "number": "0"
           },
-          "wire": "0000"
+          "wire": "0000",
+          "textWire": "30"
         }
       ],
       "encodeVectors": [
@@ -338,7 +367,8 @@
           },
           "error": "out-of-range"
         }
-      ]
+      ],
+      "textDecode": "textUint2"
     },
     {
       "name": "mediumint",
@@ -358,21 +388,24 @@
           "expect": {
             "number": "-8388608"
           },
-          "wire": "000080ff"
+          "wire": "000080ff",
+          "textWire": "2d38333838363038"
         },
         {
           "name": "max",
           "expect": {
             "number": "8388607"
           },
-          "wire": "ffff7f00"
+          "wire": "ffff7f00",
+          "textWire": "38333838363037"
         },
         {
           "name": "zero",
           "expect": {
             "number": "0"
           },
-          "wire": "00000000"
+          "wire": "00000000",
+          "textWire": "30"
         }
       ],
       "encodeVectors": [
@@ -404,7 +437,9 @@
           },
           "error": "out-of-range"
         }
-      ]
+      ],
+      "textDecode": "textInt4",
+      "parameterTypeId": 3
     },
     {
       "name": "mediumint_unsigned",
@@ -424,21 +459,24 @@
           "expect": {
             "number": "0"
           },
-          "wire": "00000000"
+          "wire": "00000000",
+          "textWire": "30"
         },
         {
           "name": "max",
           "expect": {
             "number": "16777215"
           },
-          "wire": "ffffff00"
+          "wire": "ffffff00",
+          "textWire": "3136373737323135"
         },
         {
           "name": "zero",
           "expect": {
             "number": "0"
           },
-          "wire": "00000000"
+          "wire": "00000000",
+          "textWire": "30"
         }
       ],
       "encodeVectors": [
@@ -470,7 +508,9 @@
           },
           "error": "out-of-range"
         }
-      ]
+      ],
+      "textDecode": "textUint4",
+      "parameterTypeId": 3
     },
     {
       "name": "int",
@@ -490,21 +530,24 @@
           "expect": {
             "number": "-2147483648"
           },
-          "wire": "00000080"
+          "wire": "00000080",
+          "textWire": "2d32313437343833363438"
         },
         {
           "name": "max",
           "expect": {
             "number": "2147483647"
           },
-          "wire": "ffffff7f"
+          "wire": "ffffff7f",
+          "textWire": "32313437343833363437"
         },
         {
           "name": "zero",
           "expect": {
             "number": "0"
           },
-          "wire": "00000000"
+          "wire": "00000000",
+          "textWire": "30"
         }
       ],
       "encodeVectors": [
@@ -536,7 +579,8 @@
           },
           "error": "out-of-range"
         }
-      ]
+      ],
+      "textDecode": "textInt4"
     },
     {
       "name": "int_unsigned",
@@ -556,21 +600,24 @@
           "expect": {
             "number": "0"
           },
-          "wire": "00000000"
+          "wire": "00000000",
+          "textWire": "30"
         },
         {
           "name": "max",
           "expect": {
             "number": "4294967295"
           },
-          "wire": "ffffffff"
+          "wire": "ffffffff",
+          "textWire": "34323934393637323935"
         },
         {
           "name": "zero",
           "expect": {
             "number": "0"
           },
-          "wire": "00000000"
+          "wire": "00000000",
+          "textWire": "30"
         }
       ],
       "encodeVectors": [
@@ -602,7 +649,8 @@
           },
           "error": "out-of-range"
         }
-      ]
+      ],
+      "textDecode": "textUint4"
     },
     {
       "name": "bigint",
@@ -628,7 +676,8 @@
             "number": {
               "error": "out-of-range"
             }
-          }
+          },
+          "textWire": "2d39323233333732303336383534373735383038"
         },
         {
           "name": "max",
@@ -640,7 +689,8 @@
             "number": {
               "error": "out-of-range"
             }
-          }
+          },
+          "textWire": "39323233333732303336383534373735383037"
         },
         {
           "name": "zero",
@@ -652,7 +702,8 @@
             "number": {
               "number": "0"
             }
-          }
+          },
+          "textWire": "30"
         },
         {
           "name": "2^51-1",
@@ -664,7 +715,8 @@
             "number": {
               "number": "2251799813685247"
             }
-          }
+          },
+          "textWire": "32323531373939383133363835323437"
         },
         {
           "name": "2^51",
@@ -676,7 +728,8 @@
             "number": {
               "number": "2251799813685248"
             }
-          }
+          },
+          "textWire": "32323531373939383133363835323438"
         },
         {
           "name": "2^51+1",
@@ -688,7 +741,8 @@
             "number": {
               "number": "2251799813685249"
             }
-          }
+          },
+          "textWire": "32323531373939383133363835323439"
         },
         {
           "name": "2^52-1",
@@ -700,7 +754,8 @@
             "number": {
               "number": "4503599627370495"
             }
-          }
+          },
+          "textWire": "34353033353939363237333730343935"
         },
         {
           "name": "2^52",
@@ -712,7 +767,8 @@
             "number": {
               "number": "4503599627370496"
             }
-          }
+          },
+          "textWire": "34353033353939363237333730343936"
         },
         {
           "name": "2^52+1",
@@ -724,7 +780,8 @@
             "number": {
               "number": "4503599627370497"
             }
-          }
+          },
+          "textWire": "34353033353939363237333730343937"
         },
         {
           "name": "2^53-1",
@@ -736,7 +793,8 @@
             "number": {
               "number": "9007199254740991"
             }
-          }
+          },
+          "textWire": "39303037313939323534373430393931"
         },
         {
           "name": "2^53",
@@ -748,7 +806,8 @@
             "number": {
               "error": "out-of-range"
             }
-          }
+          },
+          "textWire": "39303037313939323534373430393932"
         },
         {
           "name": "2^53+1",
@@ -760,7 +819,8 @@
             "number": {
               "error": "out-of-range"
             }
-          }
+          },
+          "textWire": "39303037313939323534373430393933"
         },
         {
           "name": "-(2^53-1)",
@@ -772,7 +832,8 @@
             "number": {
               "number": "-9007199254740991"
             }
-          }
+          },
+          "textWire": "2d39303037313939323534373430393931"
         },
         {
           "name": "-(2^53+1)",
@@ -784,7 +845,8 @@
             "number": {
               "error": "out-of-range"
             }
-          }
+          },
+          "textWire": "2d39303037313939323534373430393933"
         }
       ],
       "encodeVectors": [
@@ -821,9 +883,11 @@
         {
           "name": "number",
           "decode": "int8Number",
-          "output": "number"
+          "output": "number",
+          "textDecode": "textInt8Number"
         }
-      ]
+      ],
+      "textDecode": "textInt8"
     },
     {
       "name": "bigint_unsigned",
@@ -849,7 +913,8 @@
             "number": {
               "number": "0"
             }
-          }
+          },
+          "textWire": "30"
         },
         {
           "name": "max",
@@ -861,7 +926,8 @@
             "number": {
               "error": "out-of-range"
             }
-          }
+          },
+          "textWire": "3138343436373434303733373039353531363135"
         },
         {
           "name": "zero",
@@ -873,7 +939,8 @@
             "number": {
               "number": "0"
             }
-          }
+          },
+          "textWire": "30"
         },
         {
           "name": "2^51-1",
@@ -885,7 +952,8 @@
             "number": {
               "number": "2251799813685247"
             }
-          }
+          },
+          "textWire": "32323531373939383133363835323437"
         },
         {
           "name": "2^51",
@@ -897,7 +965,8 @@
             "number": {
               "number": "2251799813685248"
             }
-          }
+          },
+          "textWire": "32323531373939383133363835323438"
         },
         {
           "name": "2^51+1",
@@ -909,7 +978,8 @@
             "number": {
               "number": "2251799813685249"
             }
-          }
+          },
+          "textWire": "32323531373939383133363835323439"
         },
         {
           "name": "2^52-1",
@@ -921,7 +991,8 @@
             "number": {
               "number": "4503599627370495"
             }
-          }
+          },
+          "textWire": "34353033353939363237333730343935"
         },
         {
           "name": "2^52",
@@ -933,7 +1004,8 @@
             "number": {
               "number": "4503599627370496"
             }
-          }
+          },
+          "textWire": "34353033353939363237333730343936"
         },
         {
           "name": "2^52+1",
@@ -945,7 +1017,8 @@
             "number": {
               "number": "4503599627370497"
             }
-          }
+          },
+          "textWire": "34353033353939363237333730343937"
         },
         {
           "name": "2^53-1",
@@ -957,7 +1030,8 @@
             "number": {
               "number": "9007199254740991"
             }
-          }
+          },
+          "textWire": "39303037313939323534373430393931"
         },
         {
           "name": "2^53",
@@ -969,7 +1043,8 @@
             "number": {
               "error": "out-of-range"
             }
-          }
+          },
+          "textWire": "39303037313939323534373430393932"
         },
         {
           "name": "2^53+1",
@@ -981,7 +1056,8 @@
             "number": {
               "error": "out-of-range"
             }
-          }
+          },
+          "textWire": "39303037313939323534373430393933"
         }
       ],
       "encodeVectors": [
@@ -1018,9 +1094,11 @@
         {
           "name": "number",
           "decode": "uint8Number",
-          "output": "number"
+          "output": "number",
+          "textDecode": "textUint8Number"
         }
-      ]
+      ],
+      "textDecode": "textUint8"
     },
     {
       "name": "float",
@@ -1051,11 +1129,11 @@
           "wire": "cdcccc3d"
         },
         {
-          "name": "negative-zero",
+          "name": "zero",
           "expect": {
-            "number": "-0"
+            "number": "0"
           },
-          "wire": "00000080"
+          "wire": "00000000"
         }
       ],
       "encodeVectors": [
@@ -1080,7 +1158,8 @@
           },
           "error": "out-of-range"
         }
-      ]
+      ],
+      "parameterTypeId": 5
     },
     {
       "name": "double",
@@ -1100,14 +1179,16 @@
           "expect": {
             "number": "0.1"
           },
-          "wire": "9a9999999999b93f"
+          "wire": "9a9999999999b93f",
+          "textWire": "302e31"
         },
         {
           "name": "smallest",
           "expect": {
             "number": "5e-324"
           },
-          "wire": "0100000000000000"
+          "wire": "0100000000000000",
+          "textWire": "35652d333234"
         }
       ],
       "encodeVectors": [
@@ -1132,7 +1213,8 @@
           },
           "error": "unsupported-value"
         }
-      ]
+      ],
+      "textDecode": "textDouble"
     },
     {
       "name": "year",
@@ -1152,14 +1234,16 @@
           "expect": {
             "number": "2024"
           },
-          "wire": "e807"
+          "wire": "e807",
+          "textWire": "32303234"
         },
         {
           "name": "zero",
           "expect": {
             "number": "0"
           },
-          "wire": "0000"
+          "wire": "0000",
+          "textWire": "30303030"
         }
       ],
       "encodeVectors": [
@@ -1177,7 +1261,9 @@
           },
           "error": "out-of-range"
         }
-      ]
+      ],
+      "textDecode": "textUint2",
+      "parameterTypeId": 2
     },
     {
       "name": "date",
@@ -1197,21 +1283,24 @@
           "expect": {
             "string": "2024-02-29"
           },
-          "wire": "e807021d"
+          "wire": "e807021d",
+          "textWire": "323032342d30322d3239"
         },
         {
           "name": "zero",
           "expect": {
             "string": "0000-00-00"
           },
-          "wire": ""
+          "wire": "",
+          "textWire": "303030302d30302d3030"
         },
         {
           "name": "max",
           "expect": {
             "string": "9999-12-31"
           },
-          "wire": "0f270c1f"
+          "wire": "0f270c1f",
+          "textWire": "393939392d31322d3331"
         }
       ],
       "encodeVectors": [
@@ -1236,7 +1325,8 @@
           },
           "error": "unsupported-value"
         }
-      ]
+      ],
+      "textDecode": "textDate"
     },
     {
       "name": "datetime",
@@ -1258,7 +1348,8 @@
             "string": "2024-03-10 00:00:00"
           },
           "wire": "e807030a",
-          "decimals": 0
+          "decimals": 0,
+          "textWire": "323032342d30332d31302030303a30303a3030"
         },
         {
           "name": "seconds",
@@ -1266,7 +1357,8 @@
             "string": "2024-03-10 02:30:05"
           },
           "wire": "e807030a021e05",
-          "decimals": 0
+          "decimals": 0,
+          "textWire": "323032342d30332d31302030323a33303a3035"
         },
         {
           "name": "micros",
@@ -1274,7 +1366,8 @@
             "string": "2024-03-10 02:30:05.000007"
           },
           "wire": "e807030a021e0507000000",
-          "decimals": 6
+          "decimals": 6,
+          "textWire": "323032342d30332d31302030323a33303a30352e303030303037"
         },
         {
           "name": "millis",
@@ -1282,7 +1375,8 @@
             "string": "2024-03-10 02:30:05.120"
           },
           "wire": "e807030a021e05c0d40100",
-          "decimals": 3
+          "decimals": 3,
+          "textWire": "323032342d30332d31302030323a33303a30352e313230"
         },
         {
           "name": "zero",
@@ -1290,7 +1384,8 @@
             "string": "0000-00-00 00:00:00.000000"
           },
           "wire": "",
-          "decimals": 6
+          "decimals": 6,
+          "textWire": "303030302d30302d30302030303a30303a30302e303030303030"
         }
       ],
       "encodeVectors": [
@@ -1308,7 +1403,8 @@
           },
           "error": "unsupported-value"
         }
-      ]
+      ],
+      "textDecode": "textDatetime"
     },
     {
       "name": "timestamp",
@@ -1330,7 +1426,8 @@
             "string": "2024-03-10 00:00:00"
           },
           "wire": "e807030a",
-          "decimals": 0
+          "decimals": 0,
+          "textWire": "323032342d30332d31302030303a30303a3030"
         },
         {
           "name": "seconds",
@@ -1338,7 +1435,8 @@
             "string": "2024-03-10 02:30:05"
           },
           "wire": "e807030a021e05",
-          "decimals": 0
+          "decimals": 0,
+          "textWire": "323032342d30332d31302030323a33303a3035"
         },
         {
           "name": "micros",
@@ -1346,7 +1444,8 @@
             "string": "2024-03-10 02:30:05.000007"
           },
           "wire": "e807030a021e0507000000",
-          "decimals": 6
+          "decimals": 6,
+          "textWire": "323032342d30332d31302030323a33303a30352e303030303037"
         },
         {
           "name": "millis",
@@ -1354,7 +1453,8 @@
             "string": "2024-03-10 02:30:05.120"
           },
           "wire": "e807030a021e05c0d40100",
-          "decimals": 3
+          "decimals": 3,
+          "textWire": "323032342d30332d31302030323a33303a30352e313230"
         },
         {
           "name": "zero",
@@ -1362,7 +1462,8 @@
             "string": "0000-00-00 00:00:00.000000"
           },
           "wire": "",
-          "decimals": 6
+          "decimals": 6,
+          "textWire": "303030302d30302d30302030303a30303a30302e303030303030"
         }
       ],
       "encodeVectors": [
@@ -1380,7 +1481,8 @@
           },
           "error": "unsupported-value"
         }
-      ]
+      ],
+      "textDecode": "textDatetime"
     },
     {
       "name": "time",
@@ -1402,7 +1504,8 @@
             "string": "00:00:00"
           },
           "wire": "",
-          "decimals": 0
+          "decimals": 0,
+          "textWire": "30303a30303a3030"
         },
         {
           "name": "negative",
@@ -1410,7 +1513,8 @@
             "string": "-838:59:59"
           },
           "wire": "0122000000163b3b",
-          "decimals": 0
+          "decimals": 0,
+          "textWire": "2d3833383a35393a3539"
         },
         {
           "name": "micros",
@@ -1418,7 +1522,8 @@
             "string": "25:00:00.500000"
           },
           "wire": "000100000001000020a10700",
-          "decimals": 6
+          "decimals": 6,
+          "textWire": "32353a30303a30302e353030303030"
         }
       ],
       "encodeVectors": [
@@ -1436,7 +1541,8 @@
           },
           "error": "out-of-range"
         }
-      ]
+      ],
+      "textDecode": "textTime"
     },
     {
       "name": "decimal",
@@ -1520,7 +1626,7 @@
         {
           "name": "utf8",
           "expect": {
-            "string": "h\u00e9\ud83d\ude00"
+            "string": "hé😀"
           },
           "wire": "68c3a9f09f9880"
         },
@@ -1536,7 +1642,7 @@
         {
           "name": "utf8",
           "value": {
-            "string": "h\u00e9"
+            "string": "hé"
           },
           "wire": "0368c3a9"
         },
@@ -1565,7 +1671,7 @@
         {
           "name": "utf8",
           "expect": {
-            "string": "h\u00e9\ud83d\ude00"
+            "string": "hé😀"
           },
           "wire": "68c3a9f09f9880"
         },
@@ -1581,7 +1687,7 @@
         {
           "name": "utf8",
           "value": {
-            "string": "h\u00e9"
+            "string": "hé"
           },
           "wire": "0368c3a9"
         },
@@ -1610,7 +1716,7 @@
         {
           "name": "utf8",
           "expect": {
-            "string": "h\u00e9\ud83d\ude00"
+            "string": "hé😀"
           },
           "wire": "68c3a9f09f9880"
         },
@@ -1626,7 +1732,7 @@
         {
           "name": "utf8",
           "value": {
-            "string": "h\u00e9"
+            "string": "hé"
           },
           "wire": "0368c3a9"
         },
@@ -1655,7 +1761,7 @@
         {
           "name": "utf8",
           "expect": {
-            "string": "h\u00e9\ud83d\ude00"
+            "string": "hé😀"
           },
           "wire": "68c3a9f09f9880"
         },
@@ -1671,7 +1777,7 @@
         {
           "name": "utf8",
           "value": {
-            "string": "h\u00e9"
+            "string": "hé"
           },
           "wire": "0368c3a9"
         },
@@ -1700,7 +1806,7 @@
         {
           "name": "utf8",
           "expect": {
-            "string": "h\u00e9\ud83d\ude00"
+            "string": "hé😀"
           },
           "wire": "68c3a9f09f9880"
         },
@@ -1716,7 +1822,7 @@
         {
           "name": "utf8",
           "value": {
-            "string": "h\u00e9"
+            "string": "hé"
           },
           "wire": "0368c3a9"
         },
@@ -1923,11 +2029,11 @@
           "wire": "00ff80"
         },
         {
-          "name": "empty",
+          "name": "zero",
           "expect": {
-            "bytes": ""
+            "bytes": "00"
           },
-          "wire": ""
+          "wire": "00"
         }
       ],
       "encodeVectors": [
@@ -1945,7 +2051,8 @@
           },
           "error": "unsupported-value"
         }
-      ]
+      ],
+      "parameterTypeId": 252
     },
     {
       "name": "uuid",
@@ -2092,6 +2199,35 @@
         {
           "name": "__proto__",
           "type": "int"
+        }
+      ]
+    },
+    {
+      "name": "one-off",
+      "columns": [
+        {
+          "name": "tinyint",
+          "type": "tinyint"
+        },
+        {
+          "name": "int",
+          "type": "int"
+        },
+        {
+          "name": "bigint",
+          "type": "bigint"
+        },
+        {
+          "name": "double",
+          "type": "double"
+        },
+        {
+          "name": "decimal",
+          "type": "decimal"
+        },
+        {
+          "name": "varchar",
+          "type": "varchar"
         }
       ]
     }
