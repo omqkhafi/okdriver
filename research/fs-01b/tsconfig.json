@@ -1,0 +1,13 @@
+{
+  // FS-01b research only. Not part of the root solution. Run with: bunx tsc -p research/fs-01b/tsconfig.json
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "noEmit": true,
+    "types": ["bun"],
+    "typeRoots": ["../../node_modules/@types", "../../node_modules"]
+  },
+  "include": ["./src/**/*.ts", "./scripts/**/*.ts"]
+}

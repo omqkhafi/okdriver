@@ -1,0 +1,39 @@
+{
+  "study": "FS-01b",
+  "note": "Frozen before the first recorded run; results/rules.sha256 holds its hash and run.ts and summarize.ts refuse a different file.",
+  "pairedRatio": "rung / direct (side B / side A) of one pair, wall and CPU microseconds per query",
+  "estimate": "median of the paired ratios over all pairs of a cell; cell = runtime x scenario x metric",
+  "interval": { "level": 0.95, "method": "percentile bootstrap, processes then pairs within a process", "resamples": 10000, "seed": 20261223 },
+  "rule": { "maxUpper": 1.05, "maxWidth": 0.1 },
+  "cellVerdict": "width (hi - lo) > maxWidth: inconclusive; else hi <= maxUpper: no-measurable-overhead; else lo > maxUpper: measurable; else inconclusive",
+  "nullCheck": "A/A (direct against direct): every cell of a runtime must contain 1.00 with width <= maxWidth, or every rung is inconclusive on that runtime",
+  "rungVerdict": "over the 4 cells of a runtime (and the 8 of both): any measurable cell makes it measurable; it passes only if every cell is no-measurable-overhead; else inconclusive",
+  "outcome": {
+    "a": "every candidate rung passes on both runtimes",
+    "b": "both null checks hold, no rung is inconclusive, and not every candidate rung passes (name the passing rungs, possibly none, and the cost)",
+    "c": "a null check fails or a candidate rung is inconclusive (name the exact cause)"
+  },
+  "candidates": {
+    "2-wirecore": ["WireCore"],
+    "4-coord-pool": ["ExecutionCoordinator", "ConnectionPool"],
+    "5-full": ["Engine descriptor + capability model", "Error taxonomy + ErrorMapper", "CodecRegistry", "Session"]
+  },
+  "notCandidates": { "3-transport": "Transport failed the structural test (ADR 044 decision 1); measured because rungs are cumulative" },
+  "rungsAreCumulative": "a candidate is judged on its rung against direct, as in FS-01",
+  "run": {
+    "processesPerComparison": 8,
+    "pairsPerProcess": 16,
+    "scenarios": [
+      { "id": 1, "connections": 1, "callers": 1, "queries": 3000, "warmup": 500 },
+      { "id": 2, "connections": 8, "callers": 64, "queries": 10000, "warmup": 1000 }
+    ],
+    "processWarmup": "both sides twice, twice the segment length, discarded",
+    "connections": "fresh per segment, warmed up, then timed",
+    "gc": "forced before each timed segment",
+    "order": "ABBA: the side that runs first alternates per pair, and the starting side per process",
+    "comparisonOrder": "shuffled per round with a seeded generator",
+    "clientCpus": "0,1",
+    "serverCpus": "2,3"
+  },
+  "pilot": "Before freezing, only A/A (direct against direct) was timed, to choose segment length and pair count. The byte proof ran every rung without timing it."
+}
