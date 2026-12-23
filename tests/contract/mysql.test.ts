@@ -209,6 +209,8 @@ for (const { name, engine, createPool, literal, at } of engines) {
         conn.release({ reset: "all" });
         // Closed, not reset: only the goodbye is written.
         expect([fault.sent.map((packet) => packet.charCodeAt(4)), fault.closed]).toEqual([[0x01], 1]);
+        // The fault is for one transport: it is set again for the next.
+        fault.next = { rewrite };
         const second = await where(pool);
         expect(second.id).not.toBe(first.id);
         // The commit is reported, and the connection that made it is closed.
