@@ -1,0 +1,211 @@
+{
+ "target": "proxysql-ma114",
+ "cell": "pipeline",
+ "serverVersion": "11.4.14-MariaDB-ubu2404",
+ "proxy": "ProxySQL 3.0.12",
+ "startedAt": "2026-12-23T13:20:19.597Z",
+ "finishedAt": "2026-12-23T13:20:59.049Z",
+ "protocolSha256": "0e98771605bb01cedbf3c98ccd2d2d3540956258c07a1f72adfe7bbe54dc1717",
+ "rulesSha256": "b888a7a3eed3389c431619927df3a9e29e2e9209d93d21d588084b3dc25c5dfc",
+ "rows": [
+  {
+   "cell": "pipeline",
+   "variant": "F1",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 150,
+   "sent": 131,
+   "notSent": 19,
+   "onTarget": 50,
+   "late": 76,
+   "absorbed": 0,
+   "noEffect": 5,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": {
+    "p50": 0.24,
+    "p99": 0.85,
+    "max": 0.86
+   },
+   "medianRtMs": 2.8
+  },
+  {
+   "cell": "pipeline",
+   "variant": "F1",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 150,
+   "sent": 135,
+   "notSent": 15,
+   "onTarget": 77,
+   "late": 52,
+   "absorbed": 0,
+   "noEffect": 6,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": {
+    "p50": 0.28,
+    "p99": 0.84,
+    "max": 0.92
+   },
+   "medianRtMs": 10.96
+  },
+  {
+   "cell": "pipeline",
+   "variant": "F1",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 150,
+   "sent": 133,
+   "notSent": 17,
+   "onTarget": 0,
+   "late": 133,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": {
+    "p50": 0.23,
+    "p99": 0.75,
+    "max": 0.92
+   },
+   "medianRtMs": 2.7
+  },
+  {
+   "cell": "pipeline",
+   "variant": "F1",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 150,
+   "sent": 137,
+   "notSent": 13,
+   "onTarget": 0,
+   "late": 137,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": {
+    "p50": 0.24,
+    "p99": 0.77,
+    "max": 0.89
+   },
+   "medianRtMs": 11.06
+  },
+  {
+   "cell": "pipeline",
+   "variant": "F1",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 150,
+   "sent": 135,
+   "notSent": 15,
+   "onTarget": 0,
+   "late": 135,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": {
+    "p50": 0.23,
+    "p99": 0.8,
+    "max": 1.25
+   },
+   "medianRtMs": 2.68
+  },
+  {
+   "cell": "pipeline",
+   "variant": "F1",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 150,
+   "sent": 141,
+   "notSent": 9,
+   "onTarget": 0,
+   "late": 141,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": {
+    "p50": 0.32,
+    "p99": 0.9,
+    "max": 1
+   },
+   "medianRtMs": 10.85
+  }
+ ],
+ "examples": [
+  {
+   "variant": "F1",
+   "sql": "SELECT SUM(SLEEP(0.000667)) FROM t3",
+   "pipelined": true,
+   "offsetMs": 1.095666516618803,
+   "cancelDelayMs": 0,
+   "events": [
+    "1.27 kill sent",
+    "1.54 kill done ok",
+    "3.03 target answered clean",
+    "4.47 pipelined next answered killed"
+   ]
+  },
+  {
+   "variant": "F1",
+   "sql": "SELECT SUM(SLEEP(0.000667)) FROM t3",
+   "pipelined": true,
+   "offsetMs": 1.7330131132621318,
+   "cancelDelayMs": 0,
+   "events": [
+    "1.74 kill sent",
+    "2.01 kill done ok",
+    "2.89 target answered clean",
+    "3.47 pipelined next answered killed"
+   ]
+  },
+  {
+   "variant": "F1",
+   "sql": "SELECT SUM(SLEEP(0.000667)) FROM t3",
+   "pipelined": true,
+   "offsetMs": 1.5161813871469347,
+   "cancelDelayMs": 0,
+   "events": [
+    "1.52 kill sent",
+    "1.80 kill done ok",
+    "2.95 target answered clean",
+    "3.53 pipelined next answered killed"
+   ]
+  },
+  {
+   "variant": "F1",
+   "sql": "SELECT SUM(SLEEP(0.000667)) FROM t3",
+   "pipelined": true,
+   "offsetMs": 2.5844041103264317,
+   "cancelDelayMs": 0,
+   "events": [
+    "2.62 kill sent",
+    "2.80 kill done ok",
+    "3.05 target answered clean",
+    "4.51 pipelined next answered killed"
+   ]
+  },
+  {
+   "variant": "F1",
+   "sql": "SELECT SUM(SLEEP(0.000667)) FROM t3",
+   "pipelined": true,
+   "offsetMs": 2.1248388515319676,
+   "cancelDelayMs": 0,
+   "events": [
+    "2.13 kill sent",
+    "2.33 kill done ok",
+    "3.06 target answered clean",
+    "3.95 pipelined next answered killed"
+   ]
+  }
+ ]
+}

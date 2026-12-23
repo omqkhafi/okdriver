@@ -1,0 +1,182 @@
+{
+ "target": "proxysql-ma114",
+ "cell": "cross",
+ "serverVersion": "11.4.14-MariaDB-ubu2404",
+ "proxy": "ProxySQL 3.0.12",
+ "startedAt": "2026-12-23T13:23:14.435Z",
+ "finishedAt": "2026-12-23T13:24:27.456Z",
+ "protocolSha256": "0e98771605bb01cedbf3c98ccd2d2d3540956258c07a1f72adfe7bbe54dc1717",
+ "rulesSha256": "b888a7a3eed3389c431619927df3a9e29e2e9209d93d21d588084b3dc25c5dfc",
+ "rows": [
+  {
+   "cell": "cross",
+   "variant": "F0",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 400,
+   "sent": 397,
+   "notSent": 3,
+   "onTarget": 97,
+   "late": 22,
+   "absorbed": 0,
+   "noEffect": 278,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.08,
+    "max": 0.13
+   },
+   "cancelMs": {
+    "p50": 0.29,
+    "p99": 1.28,
+    "max": 2.53
+   },
+   "medianRtMs": 11.21,
+   "medianRtSharedMs": 11.06,
+   "otherStatements": 5082,
+   "otherClientHits": 5,
+   "otherLost": 0,
+   "serverThreadsOfBothClients": 1
+  },
+  {
+   "cell": "cross",
+   "variant": "F0",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 100,
+   "notSent": 0,
+   "onTarget": 9,
+   "late": 8,
+   "absorbed": 0,
+   "noEffect": 83,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.03,
+    "max": 0.03
+   },
+   "cancelMs": {
+    "p50": 0.26,
+    "p99": 1.09,
+    "max": 1.09
+   },
+   "medianRtMs": 10.99,
+   "medianRtSharedMs": 11.07,
+   "otherStatements": 1738,
+   "otherClientHits": 4,
+   "otherLost": 0,
+   "serverThreadsOfBothClients": 1
+  },
+  {
+   "cell": "cross",
+   "variant": "F0",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 100,
+   "notSent": 0,
+   "onTarget": 0,
+   "late": 19,
+   "absorbed": 0,
+   "noEffect": 81,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.04,
+    "max": 0.04
+   },
+   "cancelMs": {
+    "p50": 0.26,
+    "p99": 1.39,
+    "max": 1.39
+   },
+   "medianRtMs": 10.96,
+   "medianRtSharedMs": 11.01,
+   "otherStatements": 2013,
+   "otherClientHits": 4,
+   "otherLost": 0,
+   "serverThreadsOfBothClients": 1
+  }
+ ],
+ "examples": [
+  {
+   "variant": "F0",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 10.291651871581562,
+   "cancelDelayMs": 0,
+   "events": [
+    "10.30 kill sent",
+    "10.65 kill done ok",
+    "11.56 target answered clean",
+    "11.57 next sent",
+    "12.66 next answered killed",
+    "12.67 sentinel sent",
+    "43.92 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 10.721017645383254,
+   "cancelDelayMs": 0,
+   "events": [
+    "10.78 kill sent",
+    "11.00 kill done ok",
+    "11.89 target answered clean",
+    "11.90 next sent",
+    "12.79 next answered killed",
+    "12.80 sentinel sent",
+    "43.89 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 10.569051007335075,
+   "cancelDelayMs": 0,
+   "events": [
+    "10.58 kill sent",
+    "10.97 kill done ok",
+    "11.05 target answered clean",
+    "11.06 next sent",
+    "13.07 next answered killed",
+    "13.08 sentinel sent",
+    "44.20 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 10.856792524168268,
+   "cancelDelayMs": 0,
+   "events": [
+    "10.86 kill sent",
+    "11.14 kill done ok",
+    "11.31 target answered clean",
+    "11.32 next sent",
+    "13.14 next answered killed",
+    "13.15 sentinel sent",
+    "44.32 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 8.960530479033478,
+   "cancelDelayMs": 0,
+   "events": [
+    "8.97 kill sent",
+    "10.45 kill done ok",
+    "10.93 target answered clean",
+    "10.93 next sent",
+    "11.83 next answered killed",
+    "11.83 sentinel sent",
+    "42.97 sentinel answered clean"
+   ]
+  }
+ ]
+}

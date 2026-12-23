@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0126",
+  "claim": "MySQL max_execution_time does not stop UPDATE or INSERT ... SELECT, while MariaDB max_statement_time stops them as well as SELECT.",
+  "subject": "MySQL and MariaDB statement timeouts",
+  "observed": {
+    "version": "MySQL 8.4.13 and 9.7.4, MariaDB 11.4.14 and 13.1.2",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-24 study, research/fs-24/README.md",
+    "repo_path": "research/fs-24/README.md"
+  },
+  "how_checked": "FS-24 behaviour cell: with a 200 ms limit, MySQL ran the UPDATE and INSERT ... SELECT to completion; MariaDB answered error 1969 for both.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MariaDB and MySQL"
+  }
+}

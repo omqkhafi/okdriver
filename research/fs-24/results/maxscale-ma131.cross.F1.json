@@ -1,0 +1,106 @@
+{
+ "target": "maxscale-ma131",
+ "cell": "cross",
+ "serverVersion": "13.1.2-MariaDB-ubu2604",
+ "proxy": "MaxScale 24.02.9",
+ "startedAt": "2026-12-23T14:00:15.159Z",
+ "finishedAt": "2026-12-23T14:01:05.932Z",
+ "protocolSha256": "0e98771605bb01cedbf3c98ccd2d2d3540956258c07a1f72adfe7bbe54dc1717",
+ "rulesSha256": "b888a7a3eed3389c431619927df3a9e29e2e9209d93d21d588084b3dc25c5dfc",
+ "rows": [
+  {
+   "cell": "cross",
+   "variant": "F1",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 400,
+   "sent": 348,
+   "notSent": 52,
+   "onTarget": 177,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 171,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.04,
+    "p99": 1.92,
+    "max": 2.54
+   },
+   "cancelMs": {
+    "p50": 1.78,
+    "p99": 3.18,
+    "max": 2007.05
+   },
+   "medianRtMs": 11.58,
+   "medianRtSharedMs": 10.97,
+   "otherStatements": 9488,
+   "otherClientHits": 0,
+   "otherLost": 0,
+   "serverThreadsOfBothClients": 4
+  },
+  {
+   "cell": "cross",
+   "variant": "F1",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 83,
+   "notSent": 17,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 83,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 5.06,
+    "p99": 7.46,
+    "max": 7.46
+   },
+   "cancelMs": {
+    "p50": 7.05,
+    "p99": 8.02,
+    "max": 8.02
+   },
+   "medianRtMs": 11.29,
+   "medianRtSharedMs": 10.91,
+   "otherStatements": 2673,
+   "otherClientHits": 0,
+   "otherLost": 0,
+   "serverThreadsOfBothClients": 4
+  },
+  {
+   "cell": "cross",
+   "variant": "F1",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 92,
+   "notSent": 8,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 92,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 19.54,
+    "p99": 21.63,
+    "max": 21.63
+   },
+   "cancelMs": {
+    "p50": 21.85,
+    "p99": 24.05,
+    "max": 24.05
+   },
+   "medianRtMs": 11.15,
+   "medianRtSharedMs": 10.83,
+   "otherStatements": 3914,
+   "otherClientHits": 0,
+   "otherLost": 0,
+   "serverThreadsOfBothClients": 4
+  }
+ ],
+ "examples": []
+}

@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0122",
+  "claim": "ProxySQL answers KILL QUERY with OK before the server has received it, so a late KILL can interrupt a later statement of the same client or a statement of another client on the shared backend even when the client waits for that OK.",
+  "subject": "ProxySQL KILL handling",
+  "observed": {
+    "version": "ProxySQL 3.0.12",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-24 study, research/fs-24/README.md",
+    "repo_path": "research/fs-24/README.md"
+  },
+  "how_checked": "FS-24: with the KILL delayed 20 ms between ProxySQL and the server the client still got OK within 1 ms; late hits of 1,319 to 1,743 in 3,043 to 3,287 kills per server, and 10 to 19 interrupted statements of a second client per server, pool size 1.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "ProxySQL"
+  }
+}

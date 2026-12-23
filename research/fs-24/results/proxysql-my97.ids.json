@@ -1,0 +1,22 @@
+{
+ "target": "proxysql-my97",
+ "cell": "ids",
+ "serverVersion": "9.7.4",
+ "proxy": "ProxySQL 3.0.12",
+ "startedAt": "2026-12-23T14:01:54.439Z",
+ "finishedAt": "2026-12-23T14:01:56.534Z",
+ "protocolSha256": "0e98771605bb01cedbf3c98ccd2d2d3540956258c07a1f72adfe7bbe54dc1717",
+ "rulesSha256": "b888a7a3eed3389c431619927df3a9e29e2e9209d93d21d588084b3dc25c5dfc",
+ "rows": [
+  {
+   "cell": "ids",
+   "sessions": 30,
+   "connectionIdEqualsGreetingId": 30,
+   "strangerWithThatGreetingId": false,
+   "killByConnectionId": {
+    "own killed, kill ok": 20
+   }
+  }
+ ],
+ "examples": []
+}

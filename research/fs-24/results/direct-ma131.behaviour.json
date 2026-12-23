@@ -1,0 +1,143 @@
+{
+ "target": "direct-ma131",
+ "cell": "behaviour",
+ "serverVersion": "13.1.2-MariaDB-ubu2604",
+ "proxy": null,
+ "startedAt": "2026-12-23T13:33:34.281Z",
+ "finishedAt": "2026-12-23T13:33:37.070Z",
+ "protocolSha256": "0e98771605bb01cedbf3c98ccd2d2d3540956258c07a1f72adfe7bbe54dc1717",
+ "rulesSha256": "b888a7a3eed3389c431619927df3a9e29e2e9209d93d21d588084b3dc25c5dfc",
+ "rows": [
+  {
+   "cell": "behaviour",
+   "name": "one-row SLEEP",
+   "kill": "KILL QUERY",
+   "killAnswer": "ok, 0 affected",
+   "statement": "error 1317 70100 \"Query execution was interrupted\"",
+   "next": "ok, 1 row(s): 1"
+  },
+  {
+   "cell": "behaviour",
+   "name": "SLEEP over 3 rows",
+   "kill": "KILL QUERY",
+   "killAnswer": "ok, 0 affected",
+   "statement": "error 1317 70100 \"Query execution was interrupted\"",
+   "next": "ok, 1 row(s): 1"
+  },
+  {
+   "cell": "behaviour",
+   "name": "rows streaming",
+   "kill": "KILL QUERY",
+   "killAnswer": "ok, 0 affected",
+   "statement": "error 1317 70100 \"Query execution was interrupted\"",
+   "next": "ok, 1 row(s): 1"
+  },
+  {
+   "cell": "behaviour",
+   "name": "UPDATE",
+   "kill": "KILL QUERY",
+   "killAnswer": "ok, 0 affected",
+   "statement": "error 1317 70100 \"Query execution was interrupted\"",
+   "next": "ok, 1 row(s): 1"
+  },
+  {
+   "cell": "behaviour",
+   "name": "rows changed by the killed UPDATE (autocommit)",
+   "statement": "ok, 1 row(s): 0"
+  },
+  {
+   "cell": "behaviour",
+   "name": "row lock wait",
+   "kill": "KILL QUERY",
+   "killAnswer": "ok, 0 affected",
+   "statement": "error 1317 70100 \"Query execution was interrupted\"",
+   "next": "ok, 1 row(s): 1"
+  },
+  {
+   "cell": "behaviour",
+   "name": "SOFT",
+   "kill": "KILL SOFT QUERY",
+   "killAnswer": "ok, 0 affected",
+   "statement": "error 1317 70100 \"Query execution was interrupted\"",
+   "next": "ok, 1 row(s): 1"
+  },
+  {
+   "cell": "behaviour",
+   "name": "HARD",
+   "kill": "KILL HARD QUERY",
+   "killAnswer": "ok, 0 affected",
+   "statement": "error 1317 70100 \"Query execution was interrupted\"",
+   "next": "ok, 1 row(s): 1"
+  },
+  {
+   "cell": "behaviour",
+   "name": "statement inside a transaction",
+   "kill": "KILL QUERY",
+   "killAnswer": "ok, 0 affected",
+   "statement": "error 1317 70100 \"Query execution was interrupted\"",
+   "next": "ok, 1 row(s): 1"
+  },
+  {
+   "cell": "behaviour",
+   "name": "after it",
+   "statement": "in a transaction",
+   "next": "ok, 1 affected"
+  },
+  {
+   "cell": "behaviour",
+   "name": "committed rows of that transaction",
+   "statement": "ok, 1 row(s): 1,2"
+  },
+  {
+   "cell": "behaviour",
+   "name": "prepared execute, then the same handle",
+   "statement": "error 1317",
+   "next": "ok 0"
+  },
+  {
+   "cell": "behaviour",
+   "name": "KILL QUERY of an unknown id",
+   "statement": "error 1094 HY000 \"Unknown thread id: 999999999\""
+  },
+  {
+   "cell": "behaviour",
+   "name": "KILL QUERY of another user's connection",
+   "statement": "error 1095 HY000 \"You are not owner of thread 103\""
+  },
+  {
+   "cell": "behaviour",
+   "name": "KILL QUERY ID of an unknown query id",
+   "statement": "error 1957 HY000 \"Unknown query id: 999999999\""
+  },
+  {
+   "cell": "behaviour",
+   "name": "another user's processlist lookup",
+   "statement": "ok, 0 row(s)"
+  },
+  {
+   "cell": "behaviour",
+   "name": "timeout: SELECT",
+   "statement": "error 1969 70100 \"Query was interrupted: execution time limit 0.2 sec exceeded\"",
+   "next": "ok, 1 row(s): 1"
+  },
+  {
+   "cell": "behaviour",
+   "name": "timeout: one-row SLEEP",
+   "statement": "error 1969 70100 \"Query was interrupted: execution time limit 0.2 sec exceeded\"",
+   "next": "ok, 1 row(s): 1"
+  },
+  {
+   "cell": "behaviour",
+   "name": "timeout: UPDATE",
+   "statement": "error 1969 70100 \"Query was interrupted: execution time limit 0.2 sec exceeded\"",
+   "next": "ok, 1 row(s): 1"
+  },
+  {
+   "cell": "behaviour",
+   "name": "timeout: INSERT ... SELECT",
+   "statement": "error 1969 70100 \"Query was interrupted: execution time limit 0.2 sec exceeded\"",
+   "next": "ok, 1 row(s): 1"
+  }
+ ],
+ "examples": []
+}

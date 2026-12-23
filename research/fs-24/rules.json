@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "study": "FS-24",
+  "status": "frozen before any recorded run (results/freeze.json). Exploratory probes of the servers and proxies and smoke runs of the harness (--smoke, written to the ignored work/) preceded it: they had shown that a KILL QUERY on an idle connection is dropped on all four servers.",
+  "lateHit": "error 1317, or SUM(SLEEP) other than 0 on a statement that answered without an error, on any statement after the canceled one (the two sentinels, a later trial's target that sent no kill, the statement after an idle kill), or on another client's statement",
+  "notLate": "an interrupt on the target; an interrupt on the F2 marker statement",
+  "hardLine": "one late hit, or one hit on another client's statement, fails that variant on that target. No noise allowance.",
+  "decidingCells": "direct: sweep, idle. Behind a proxy: sweep, idle, cross.",
+  "descriptiveCells": {
+    "reach": "whether a kill reaches the statement at all, and whether the KILL passes the delay hop",
+    "pipeline": "boundary probe: the next statement is already on the wire, outside every fence's precondition; F5 is also run in it",
+    "behaviour": "error codes, transaction state, reuse",
+    "ids": "which id KILL takes behind a proxy"
+  },
+  "reaches": "a fence passes a target only if KILL reaches the statement there at all: reach cell, F1, at least one interrupted target. A target where it never does has no server cancel, whatever its late count",
+  "precondition": "F1, F2 and F4 apply when the canceled statement is the only one dispatched and unanswered on the connection",
+  "outcomes": {
+    "a": "F1 or F2 has 0 late hits on every required target",
+    "b": "not (a), and every required target passes F1 or F2: name which fence each needs",
+    "c": "a required target fails both F1 and F2: there is no safe server cancel there (give the sequence); the capability there is server-timeout-only (MySQL max_execution_time, MariaDB max_statement_time)"
+  },
+  "maxScale": "optional targets are judged by the same line and reported; they do not change the outcome",
+  "mariadbOnly": "F3 to F5 are reported for MariaDB; they cannot be the common fence",
+  "preference": "among fences with the same result, the fewer round trips: F1, then F2"
+}

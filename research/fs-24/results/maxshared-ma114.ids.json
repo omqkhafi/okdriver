@@ -1,0 +1,22 @@
+{
+ "target": "maxshared-ma114",
+ "cell": "ids",
+ "serverVersion": "11.4.14-MariaDB-ubu2404",
+ "proxy": "MaxScale 24.02.9",
+ "startedAt": "2026-12-23T14:19:18.657Z",
+ "finishedAt": "2026-12-23T14:19:28.871Z",
+ "protocolSha256": "0e98771605bb01cedbf3c98ccd2d2d3540956258c07a1f72adfe7bbe54dc1717",
+ "rulesSha256": "b888a7a3eed3389c431619927df3a9e29e2e9209d93d21d588084b3dc25c5dfc",
+ "rows": [
+  {
+   "cell": "ids",
+   "sessions": 30,
+   "connectionIdEqualsGreetingId": 0,
+   "strangerWithThatGreetingId": false,
+   "killByConnectionId": {
+    "own clean, kill ok": 20
+   }
+  }
+ ],
+ "examples": []
+}

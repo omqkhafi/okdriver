@@ -1,0 +1,85 @@
+{
+ "target": "maxscale-ma131",
+ "cell": "reach",
+ "serverVersion": "13.1.2-MariaDB-ubu2604",
+ "proxy": "MaxScale 24.02.9",
+ "startedAt": "2026-12-23T13:52:28.260Z",
+ "finishedAt": "2026-12-23T13:52:49.314Z",
+ "protocolSha256": "0e98771605bb01cedbf3c98ccd2d2d3540956258c07a1f72adfe7bbe54dc1717",
+ "rulesSha256": "b888a7a3eed3389c431619927df3a9e29e2e9209d93d21d588084b3dc25c5dfc",
+ "rows": [
+  {
+   "cell": "reach",
+   "variant": "F0",
+   "trials": 50,
+   "sent": 50,
+   "notSent": 0,
+   "onTarget": 50,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": null,
+   "answers": {
+    "killed 1317 / kill ok": 50
+   },
+   "killsAtHop": 50,
+   "cancelToErrorMs": {
+    "p50": 2.3,
+    "p99": 3.27,
+    "max": 3.27
+   }
+  },
+  {
+   "cell": "reach",
+   "variant": "F1",
+   "trials": 50,
+   "sent": 50,
+   "notSent": 0,
+   "onTarget": 50,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": null,
+   "answers": {
+    "killed 1317 / kill ok": 50
+   },
+   "killsAtHop": 50,
+   "cancelToErrorMs": {
+    "p50": 2.19,
+    "p99": 3.38,
+    "max": 3.38
+   }
+  },
+  {
+   "cell": "reach",
+   "variant": "F2",
+   "trials": 50,
+   "sent": 50,
+   "notSent": 0,
+   "onTarget": 50,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": null,
+   "answers": {
+    "killed 1317 / kill ok": 50
+   },
+   "killsAtHop": 50,
+   "cancelToErrorMs": {
+    "p50": 2.15,
+    "p99": 4.63,
+    "max": 4.63
+   }
+  }
+ ],
+ "examples": []
+}

@@ -1,0 +1,187 @@
+{
+ "target": "proxysql-my84",
+ "cell": "cross",
+ "serverVersion": "8.4.13",
+ "proxy": "ProxySQL 3.0.12",
+ "startedAt": "2026-12-23T13:56:20.914Z",
+ "finishedAt": "2026-12-23T13:57:33.035Z",
+ "protocolSha256": "0e98771605bb01cedbf3c98ccd2d2d3540956258c07a1f72adfe7bbe54dc1717",
+ "rulesSha256": "b888a7a3eed3389c431619927df3a9e29e2e9209d93d21d588084b3dc25c5dfc",
+ "rows": [
+  {
+   "cell": "cross",
+   "variant": "F1",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 400,
+   "sent": 386,
+   "notSent": 14,
+   "onTarget": 85,
+   "late": 15,
+   "absorbed": 0,
+   "noEffect": 286,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.21,
+    "max": 0.75
+   },
+   "cancelMs": {
+    "p50": 0.27,
+    "p99": 1.05,
+    "max": 1.32
+   },
+   "medianRtMs": 11.4,
+   "medianRtSharedMs": 11.61,
+   "otherStatements": 5771,
+   "otherClientHits": 5,
+   "otherLost": 0,
+   "serverThreadsOfBothClients": 1
+  },
+  {
+   "cell": "cross",
+   "variant": "F1",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 100,
+   "notSent": 0,
+   "onTarget": 9,
+   "late": 14,
+   "absorbed": 0,
+   "noEffect": 77,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.02,
+    "p99": 0.07,
+    "max": 0.07
+   },
+   "cancelMs": {
+    "p50": 0.3,
+    "p99": 1.03,
+    "max": 1.03
+   },
+   "medianRtMs": 11.26,
+   "medianRtSharedMs": 11.31,
+   "otherStatements": 1583,
+   "otherClientHits": 6,
+   "otherLost": 0,
+   "serverThreadsOfBothClients": 1
+  },
+  {
+   "cell": "cross",
+   "variant": "F1",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 100,
+   "notSent": 0,
+   "onTarget": 0,
+   "late": 25,
+   "absorbed": 0,
+   "noEffect": 75,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.02,
+    "p99": 0.07,
+    "max": 0.07
+   },
+   "cancelMs": {
+    "p50": 0.3,
+    "p99": 1.2,
+    "max": 1.2
+   },
+   "medianRtMs": 11.39,
+   "medianRtSharedMs": 11.34,
+   "otherStatements": 2021,
+   "otherClientHits": 8,
+   "otherLost": 0,
+   "serverThreadsOfBothClients": 1
+  }
+ ],
+ "examples": [
+  {
+   "variant": "F1",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 11.075787494555115,
+   "cancelDelayMs": 0,
+   "events": [
+    "11.08 kill sent",
+    "11.38 kill answered ok",
+    "11.38 kill done ok",
+    "12.95 target answered clean",
+    "12.99 next sent",
+    "13.55 next answered killed",
+    "13.57 sentinel sent",
+    "44.66 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F1",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 10.603023550603538,
+   "cancelDelayMs": 0,
+   "events": [
+    "10.62 kill sent",
+    "11.00 kill answered ok",
+    "11.00 kill done ok",
+    "12.26 target answered clean",
+    "12.27 next sent",
+    "14.11 next answered killed",
+    "14.15 sentinel sent",
+    "45.26 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F1",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 9.480022815768606,
+   "cancelDelayMs": 0,
+   "events": [
+    "9.49 kill sent",
+    "9.81 kill answered ok",
+    "9.81 kill done ok",
+    "10.96 target answered clean",
+    "10.97 next sent",
+    "12.03 next answered killed",
+    "12.04 sentinel sent",
+    "43.01 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F1",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 9.164531398112885,
+   "cancelDelayMs": 0,
+   "events": [
+    "9.19 kill sent",
+    "9.63 kill answered ok",
+    "9.63 kill done ok",
+    "10.96 target answered clean",
+    "10.97 next sent",
+    "11.99 next answered killed",
+    "12.00 sentinel sent",
+    "43.04 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F1",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 10.398913998170755,
+   "cancelDelayMs": 0,
+   "events": [
+    "10.41 kill sent",
+    "10.87 kill answered ok",
+    "10.87 kill done ok",
+    "11.57 target answered clean",
+    "11.57 next sent",
+    "13.09 next answered killed",
+    "13.10 sentinel sent",
+    "43.97 sentinel answered clean"
+   ]
+  }
+ ]
+}

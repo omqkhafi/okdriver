@@ -1,0 +1,338 @@
+{
+ "target": "proxysql-my97",
+ "cell": "sweep",
+ "serverVersion": "9.7.4",
+ "proxy": "ProxySQL 3.0.12",
+ "startedAt": "2026-12-23T14:09:27.744Z",
+ "finishedAt": "2026-12-23T14:11:45.634Z",
+ "protocolSha256": "0e98771605bb01cedbf3c98ccd2d2d3540956258c07a1f72adfe7bbe54dc1717",
+ "rulesSha256": "b888a7a3eed3389c431619927df3a9e29e2e9209d93d21d588084b3dc25c5dfc",
+ "rows": [
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 0,
+   "durationMs": 0,
+   "trials": 600,
+   "sent": 556,
+   "notSent": 44,
+   "onTarget": 0,
+   "late": 498,
+   "absorbed": 0,
+   "noEffect": 58,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.57,
+    "p99": 1.61,
+    "max": 2.59
+   },
+   "cancelMs": {
+    "p50": 0.32,
+    "p99": 1.21,
+    "max": 2.4
+   },
+   "medianRtMs": 0.36
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 600,
+   "sent": 557,
+   "notSent": 43,
+   "onTarget": 188,
+   "late": 212,
+   "absorbed": 27,
+   "noEffect": 130,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.37,
+    "p99": 0.93,
+    "max": 4.05
+   },
+   "cancelMs": {
+    "p50": 0.31,
+    "p99": 0.98,
+    "max": 1.43
+   },
+   "medianRtMs": 2.99
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 600,
+   "sent": 525,
+   "notSent": 75,
+   "onTarget": 221,
+   "late": 176,
+   "absorbed": 23,
+   "noEffect": 105,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.36,
+    "p99": 0.88,
+    "max": 1.36
+   },
+   "cancelMs": {
+    "p50": 0.36,
+    "p99": 0.85,
+    "max": 0.97
+   },
+   "medianRtMs": 11.41
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 5,
+   "durationMs": 0,
+   "trials": 100,
+   "sent": 90,
+   "notSent": 10,
+   "onTarget": 0,
+   "late": 84,
+   "absorbed": 0,
+   "noEffect": 6,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.46,
+    "p99": 1.28,
+    "max": 1.28
+   },
+   "cancelMs": {
+    "p50": 0.31,
+    "p99": 0.95,
+    "max": 0.95
+   },
+   "medianRtMs": 0.21
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 100,
+   "sent": 98,
+   "notSent": 2,
+   "onTarget": 0,
+   "late": 92,
+   "absorbed": 0,
+   "noEffect": 6,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.32,
+    "p99": 1.16,
+    "max": 1.16
+   },
+   "cancelMs": {
+    "p50": 0.28,
+    "p99": 0.89,
+    "max": 0.89
+   },
+   "medianRtMs": 2.78
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 95,
+   "notSent": 5,
+   "onTarget": 0,
+   "late": 90,
+   "absorbed": 0,
+   "noEffect": 5,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.35,
+    "p99": 1.32,
+    "max": 1.32
+   },
+   "cancelMs": {
+    "p50": 0.37,
+    "p99": 0.96,
+    "max": 0.96
+   },
+   "medianRtMs": 11.02
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 20,
+   "durationMs": 0,
+   "trials": 100,
+   "sent": 99,
+   "notSent": 1,
+   "onTarget": 0,
+   "late": 97,
+   "absorbed": 0,
+   "noEffect": 2,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.46,
+    "p99": 1.19,
+    "max": 1.19
+   },
+   "cancelMs": {
+    "p50": 0.4,
+    "p99": 1.12,
+    "max": 1.12
+   },
+   "medianRtMs": 0.2
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 100,
+   "sent": 100,
+   "notSent": 0,
+   "onTarget": 0,
+   "late": 98,
+   "absorbed": 0,
+   "noEffect": 2,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.42,
+    "p99": 0.96,
+    "max": 0.96
+   },
+   "cancelMs": {
+    "p50": 0.35,
+    "p99": 1.05,
+    "max": 1.05
+   },
+   "medianRtMs": 2.85
+  },
+  {
+   "cell": "sweep",
+   "variant": "F2",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 99,
+   "notSent": 1,
+   "onTarget": 0,
+   "late": 94,
+   "absorbed": 0,
+   "noEffect": 5,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.47,
+    "p99": 1.05,
+    "max": 1.05
+   },
+   "cancelMs": {
+    "p50": 0.43,
+    "p99": 1.05,
+    "max": 1.05
+   },
+   "medianRtMs": 11.33
+  }
+ ],
+ "examples": [
+  {
+   "variant": "F2",
+   "sql": "SELECT SUM(SLEEP(0.000000)) FROM t3",
+   "offsetMs": 0.2855373346339911,
+   "cancelDelayMs": 0,
+   "events": [
+    "0.45 kill sent",
+    "0.85 target answered clean",
+    "1.46 kill answered ok",
+    "1.46 kill done ok",
+    "1.62 marker sent",
+    "2.46 marker answered clean",
+    "2.47 next sent",
+    "3.56 next answered killed",
+    "3.57 sentinel sent",
+    "35.00 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F2",
+   "sql": "SELECT SUM(SLEEP(0.000000)) FROM t3",
+   "offsetMs": 0.8289095772849395,
+   "cancelDelayMs": 0,
+   "events": [
+    "0.84 kill sent",
+    "1.09 kill answered ok",
+    "1.09 kill done ok",
+    "1.60 target answered clean",
+    "1.76 marker sent",
+    "2.53 marker answered clean",
+    "2.56 next sent",
+    "3.88 next answered killed",
+    "3.89 sentinel sent",
+    "35.47 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F2",
+   "sql": "SELECT SUM(SLEEP(0.000000)) FROM t3",
+   "offsetMs": 0.25276310720015316,
+   "cancelDelayMs": 0,
+   "events": [
+    "0.28 kill sent",
+    "0.59 kill answered ok",
+    "0.59 kill done ok",
+    "1.48 target answered clean",
+    "1.49 marker sent",
+    "1.90 marker answered clean",
+    "1.91 next sent",
+    "2.47 next answered killed",
+    "2.48 sentinel sent",
+    "34.08 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F2",
+   "sql": "SELECT SUM(SLEEP(0.000000)) FROM t3",
+   "offsetMs": 0.07544531831983477,
+   "cancelDelayMs": 0,
+   "events": [
+    "0.26 kill sent",
+    "0.73 kill answered ok",
+    "0.73 kill done ok",
+    "1.61 target answered clean",
+    "1.64 marker sent",
+    "2.07 marker answered clean",
+    "2.09 next sent",
+    "2.76 next answered killed",
+    "2.77 sentinel sent",
+    "34.33 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F2",
+   "sql": "SELECT SUM(SLEEP(0.000000)) FROM t3",
+   "offsetMs": 0.4516337204258889,
+   "cancelDelayMs": 0,
+   "events": [
+    "0.46 kill sent",
+    "0.75 kill answered ok",
+    "0.75 kill done ok",
+    "0.98 target answered clean",
+    "0.99 marker sent",
+    "1.76 marker answered clean",
+    "1.77 next sent",
+    "2.67 next answered killed",
+    "2.68 sentinel sent",
+    "34.23 sentinel answered clean"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "study": "FS-24",
+  "question": "Does a fence after KILL QUERY keep a late kill from reaching a later statement, per MySQL and MariaDB version, directly and behind ProxySQL and MaxScale?",
+  "baseCommit": "34950e7 (origin/main)",
+  "targets": ["direct-my84", "direct-my97", "direct-ma114", "direct-ma131", "proxysql-my84", "proxysql-my97", "proxysql-ma114", "proxysql-ma131", "maxscale-ma114", "maxscale-ma131", "maxshared-ma114", "maxshared-ma131"],
+  "requiredTargets": ["direct-my84", "direct-my97", "direct-ma114", "direct-ma131", "proxysql-my84", "proxysql-my97", "proxysql-ma114", "proxysql-ma131"],
+  "optionalTargets": "MaxScale: default (maxscale-*) and with connection sharing (maxshared-*), MariaDB only",
+  "variants": {
+    "F0": "baseline: the next statement is sent as soon as the target has answered",
+    "F1": "wait for the KILL connection's answer to KILL QUERY <thread id>, and the target's answer, then send the next statement",
+    "F2": "F1, then a marker statement DO 1 whose outcome is ignored, then the next statement",
+    "F3": "MariaDB, direct: look up the thread's query id in information_schema.processlist, KILL QUERY ID; no wait",
+    "F4": "F3, and wait for the lookup and the KILL to be answered",
+    "F5": "MariaDB, direct: look up the query id by a unique comment in the target's text, KILL QUERY ID; no wait"
+  },
+  "seed": 24,
+  "workers": { "direct": 4, "proxied": 1 },
+  "cancelDelaysMs": [0, 5, 20],
+  "cancelDelayHop": "in front of the server: client to server when direct, proxy to server otherwise; only KILL and lookup packets are delayed",
+  "durationsMs": [0, 2, 10],
+  "offsetBeforeMs": 4,
+  "offsetAfterMs": 0.5,
+  "nextStatement": "SELECT SUM(SLEEP(0.01)) FROM t3 (3 rows), twice after each target",
+  "examplesPerRun": 5,
+  "reach": { "n": 50, "durationMs": 300, "atMs": 100 },
+  "idle": { "n": 100 },
+  "sweep": { "natural": 600, "delayed": 100 },
+  "cross": { "durationMs": 10, "otherSleepSeconds": 0.0007, "natural": 400, "delayed": 100, "maxshared": { "natural": 100, "delayed": 25, "why": "a queued statement waits about 1 s for the shared connection" } },
+  "pipeline": { "durationsMs": [2, 10], "n": 150 },
+  "cells": {
+    "direct": ["reach", "idle", "sweep", "pipeline", "behaviour"],
+    "proxied": ["reach", "idle", "sweep", "cross", "pipeline", "ids"]
+  },
+  "stepCapMinutes": 15
+}
