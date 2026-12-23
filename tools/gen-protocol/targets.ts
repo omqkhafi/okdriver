@@ -22,6 +22,7 @@ export const POSTGRES_BACKEND: Target = {
     ErrorResponse: ["fields", "fields.code", "fields.value"],
     CopyInResponse: [],
   },
+  hot: ["DataRow", "RowDescription", "CommandComplete", "ReadyForQuery"],
   cached: ["RowDescription"],
   guarded: ["DataRow"],
 };

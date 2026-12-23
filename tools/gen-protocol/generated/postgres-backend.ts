@@ -37,48 +37,53 @@ export abstract class PostgresBackendReader<TRowDescriptionFields = unknown, TDa
 
   private dispatch(type: number, b: Bytes, s: number, e: number): void {
     switch (type) {
-      case 0x52: return this.readAuthentication(b, s, e); // R
-      case 0x4b: return this.readBackendKeyData(b, s, e); // K
-      case 0x53: return this.readParameterStatus(b, s, e); // S
-      case 0x5a: return this.readReadyForQuery(b, s, e); // Z
-      case 0x54: return this.readRowDescription(b, s, e); // T
       case 0x44: return this.readDataRow(b, s, e); // D
-      case 0x43: return this.readCommandComplete(b, s, e); // C
+      case 0x54: return this.readRowDescription(b, s, e); // T
+      case 0x43: { // C CommandComplete
+        let o = s;
+        const tagStart = o;
+        const tagEnd = e - 1;
+        this.onCommandComplete(b, tagStart, tagEnd);
+        return;
+      }
+      case 0x5a: { // Z ReadyForQuery
+        let o = s;
+        const status = b[o]!;
+        this.onReadyForQuery(status);
+        return;
+      }
+      case 0x52: { // R Authentication
+        let o = s;
+        const code = ((b[o]! << 24) | (b[o + 1]! << 16) | (b[o + 2]! << 8) | b[o + 3]!);
+        this.onAuthentication(code);
+        return;
+      }
+      case 0x4b: { // K BackendKeyData
+        let o = s;
+        const pid = ((b[o]! << 24) | (b[o + 1]! << 16) | (b[o + 2]! << 8) | b[o + 3]!);
+        o += 4;
+        const secret = ((b[o]! << 24) | (b[o + 1]! << 16) | (b[o + 2]! << 8) | b[o + 3]!);
+        this.onBackendKeyData(pid, secret);
+        return;
+      }
+      case 0x53: { // S ParameterStatus
+        let o = s;
+        const nameStart = o;
+        const nameEnd = b.indexOf(0, o);
+        o = nameEnd + 1;
+        const valueStart = o;
+        const valueEnd = e - 1;
+        this.onParameterStatus(b, nameStart, nameEnd, valueStart, valueEnd);
+        return;
+      }
       case 0x45: return this.readErrorResponse(b, s, e); // E
-      case 0x47: return this.readCopyInResponse(b, s, e); // G
+      case 0x47: { // G CopyInResponse
+        this.onCopyInResponse();
+        return;
+      }
       default:
         return;
     }
-  }
-
-  private readAuthentication(b: Bytes, s: number, e: number): void {
-    let o = s;
-    const code = ((b[o]! << 24) | (b[o + 1]! << 16) | (b[o + 2]! << 8) | b[o + 3]!);
-    this.onAuthentication(code);
-  }
-
-  private readBackendKeyData(b: Bytes, s: number, e: number): void {
-    let o = s;
-    const pid = ((b[o]! << 24) | (b[o + 1]! << 16) | (b[o + 2]! << 8) | b[o + 3]!);
-    o += 4;
-    const secret = ((b[o]! << 24) | (b[o + 1]! << 16) | (b[o + 2]! << 8) | b[o + 3]!);
-    this.onBackendKeyData(pid, secret);
-  }
-
-  private readParameterStatus(b: Bytes, s: number, e: number): void {
-    let o = s;
-    const nameStart = o;
-    const nameEnd = b.indexOf(0, o);
-    o = nameEnd + 1;
-    const valueStart = o;
-    const valueEnd = e - 1;
-    this.onParameterStatus(b, nameStart, nameEnd, valueStart, valueEnd);
-  }
-
-  private readReadyForQuery(b: Bytes, s: number, e: number): void {
-    let o = s;
-    const status = b[o]!;
-    this.onReadyForQuery(status);
   }
 
   private readRowDescription(b: Bytes, s: number, e: number): void {
@@ -120,13 +125,6 @@ export abstract class PostgresBackendReader<TRowDescriptionFields = unknown, TDa
     this.endDataRowColumns(columnsList);
   }
 
-  private readCommandComplete(b: Bytes, s: number, e: number): void {
-    let o = s;
-    const tagStart = o;
-    const tagEnd = e - 1;
-    this.onCommandComplete(b, tagStart, tagEnd);
-  }
-
   private readErrorResponse(b: Bytes, s: number, e: number): void {
     let o = s;
     const fieldsList = this.beginErrorResponseFields();
@@ -140,10 +138,6 @@ export abstract class PostgresBackendReader<TRowDescriptionFields = unknown, TDa
     }
     o += 1;
     this.endErrorResponseFields(fieldsList);
-  }
-
-  private readCopyInResponse(b: Bytes, s: number, e: number): void {
-    this.onCopyInResponse();
   }
 
   protected abstract onAuthentication(code: number): void;

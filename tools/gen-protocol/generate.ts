@@ -1,7 +1,7 @@
 // Emits a TypeScript reader for one direction of a message table (ADR 070). Pure: the output depends
 // on the table text and the target, and on nothing else (no clock, no random numbers, no environment,
 // no directory listing). Dispatch is a `switch` on the tag, each message has its own straight-line
-// reader, and a reader works on (bytes, start, end) of the transport's buffer: no view, no tuple and no
+// reader (written into its case when it has no loop), and a reader works on (bytes, start, end) of the transport's buffer: no view, no tuple and no
 // string is built per message. What a value means is the job of the subclass that extends the reader.
 import { createHash } from "node:crypto";
 import { select, type Field, type Table } from "./model.ts";
@@ -20,6 +20,11 @@ export interface Target {
    * named gets no reader and no handler. Fields that are not named are stepped over or not read.
    */
   readonly consume: { readonly [message: string]: readonly string[] };
+  /**
+   * The messages to test for first, most frequent first: a `switch` compares its cases in order. The
+   * others follow in table order.
+   */
+  readonly hot?: readonly string[];
   /** Messages whose reader first asks the subclass whether it has seen these exact bytes. */
   readonly cached?: readonly string[];
   /** Messages whose repeat reports a throwing handler to the subclass instead of the socket. */
@@ -63,11 +68,19 @@ export function generate(tableText: string, target: Target, plant?: Plant): stri
   const used = messages.filter((m) => target.consume[m.name] !== undefined);
   const hooks: Hooks = { message: "", declarations: [], generics: [] };
   const readers = used.map((m) => reader(m.name, m.fields, target, { ...hooks, message: m.name }, plant));
-  const tagged = used.filter((m) => m.tag !== undefined);
+  const rank = (name: string): number => (target.hot?.includes(name) ? target.hot.indexOf(name) : Number.MAX_SAFE_INTEGER);
+  const tagged = used.filter((m) => m.tag !== undefined).sort((a, b) => rank(a.name) - rank(b.name));
+  const inlined = new Set<string>();
   const cases = tagged.map((m, i) => {
     // PLANT mis-dispatch: two neighbours trade their tags.
     const tag = plant === "mis-dispatch" && i < 2 ? tagged[1 - i]!.tag! : m.tag!;
-    return `      case 0x${tag.charCodeAt(0).toString(16).padStart(2, "0")}: return this.read${m.name}(b, s, e); // ${tag}`;
+    const label = `      case 0x${tag.charCodeAt(0).toString(16).padStart(2, "0")}:`;
+    // A reader with no loop is written into its case: one call less per message.
+    const at = readers[used.indexOf(m)]!;
+    const body = at.split("\n").slice(1, -1);
+    if (body.some((l) => /\b(for|while) \(/.test(l))) return `${label} return this.read${m.name}(b, s, e); // ${tag}`;
+    inlined.add(at);
+    return `${label} { // ${tag} ${m.name}\n${body.map((l) => `    ${l}`).join("\n")}\n        return;\n      }`;
   });
   const sha = createHash("sha256").update(tableText).digest("hex");
   const stamp = plant === "nondeterministic" ? `\n// build ${Date.now()}-${Math.random().toString(36).slice(2)}` : "";
@@ -117,7 +130,7 @@ ${cases.join("\n")}
     }
   }
 
-${[...readers, ...used.filter((m) => m.tag === undefined).map((m) => `  /** Untagged: the caller frames it. */\n  untagged${m.name}(b: Bytes, s: number, e: number): void {\n    this.read${m.name}(b, s, e);\n  }`)].join("\n\n")}
+${[...readers.filter((r) => !inlined.has(r)), ...used.filter((m) => m.tag === undefined).map((m) => `  /** Untagged: the caller frames it. */\n  untagged${m.name}(b: Bytes, s: number, e: number): void {\n    this.read${m.name}(b, s, e);\n  }`)].join("\n\n")}
 
 ${hooks.declarations.join("\n")}
 }

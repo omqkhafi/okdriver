@@ -39,11 +39,39 @@ export abstract class PostgresFrontendReader<TStartupParameters = unknown, TPars
     switch (type) {
       case 0x50: return this.readParse(b, s, e); // P
       case 0x42: return this.readBind(b, s, e); // B
-      case 0x44: return this.readDescribe(b, s, e); // D
-      case 0x45: return this.readExecute(b, s, e); // E
-      case 0x53: return this.readSync(b, s, e); // S
-      case 0x66: return this.readCopyFail(b, s, e); // f
-      case 0x58: return this.readTerminate(b, s, e); // X
+      case 0x44: { // D Describe
+        let o = s;
+        const kind = b[o]!;
+        o += 1;
+        const nameStart = o;
+        const nameEnd = e - 1;
+        this.onDescribe(b, kind, nameStart, nameEnd);
+        return;
+      }
+      case 0x45: { // E Execute
+        let o = s;
+        const portalStart = o;
+        const portalEnd = b.indexOf(0, o);
+        o = portalEnd + 1;
+        const maxRows = ((b[o]! << 24) | (b[o + 1]! << 16) | (b[o + 2]! << 8) | b[o + 3]!);
+        this.onExecute(b, portalStart, portalEnd, maxRows);
+        return;
+      }
+      case 0x53: { // S Sync
+        this.onSync();
+        return;
+      }
+      case 0x66: { // f CopyFail
+        let o = s;
+        const messageStart = o;
+        const messageEnd = e - 1;
+        this.onCopyFail(b, messageStart, messageEnd);
+        return;
+      }
+      case 0x58: { // X Terminate
+        this.onTerminate();
+        return;
+      }
       default:
         return;
     }
@@ -133,39 +161,6 @@ export abstract class PostgresFrontendReader<TStartupParameters = unknown, TPars
       this.itemBindResultFormats(resultFormatsList, i, format);
     }
     this.endBindResultFormats(resultFormatsList);
-  }
-
-  private readDescribe(b: Bytes, s: number, e: number): void {
-    let o = s;
-    const kind = b[o]!;
-    o += 1;
-    const nameStart = o;
-    const nameEnd = e - 1;
-    this.onDescribe(b, kind, nameStart, nameEnd);
-  }
-
-  private readExecute(b: Bytes, s: number, e: number): void {
-    let o = s;
-    const portalStart = o;
-    const portalEnd = b.indexOf(0, o);
-    o = portalEnd + 1;
-    const maxRows = ((b[o]! << 24) | (b[o + 1]! << 16) | (b[o + 2]! << 8) | b[o + 3]!);
-    this.onExecute(b, portalStart, portalEnd, maxRows);
-  }
-
-  private readSync(b: Bytes, s: number, e: number): void {
-    this.onSync();
-  }
-
-  private readCopyFail(b: Bytes, s: number, e: number): void {
-    let o = s;
-    const messageStart = o;
-    const messageEnd = e - 1;
-    this.onCopyFail(b, messageStart, messageEnd);
-  }
-
-  private readTerminate(b: Bytes, s: number, e: number): void {
-    this.onTerminate();
   }
 
   /** Untagged: the caller frames it. */

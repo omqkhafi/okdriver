@@ -110,3 +110,4 @@ ADRs 001–041 were copied from the roadmap. They carry only Status, Decision, B
 | [065](065-platform-contracts-v0.md) | Platform contracts v0: members, cancel fence, handle generation, hot-path shapes and the allocation budget | Proposed |
 | [066](066-capability-model-and-generated-entry-capabilities.md) | One capability model, and frozen capabilities per entry generated from the feature records | Proposed |
 | [067](067-failure-semantics-on-the-platform-contracts.md) | Failure semantics on the platform contracts: ordering and release, a default queue deadline, a lost COMMIT and its lookup, the check of a silent statement | Proposed |
+| [070](070-protocol-message-tables-and-generator.md) | Protocol message tables as data and the reader generator; the generated PostgreSQL reader is not adopted yet | Proposed |
