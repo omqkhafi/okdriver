@@ -1,0 +1,36 @@
+{
+  "format": "okdriver-errors/1",
+  "kind": "samples",
+  "engine": "d1",
+  "cases": [
+    {
+      "id": "code-token-read-from-the-message",
+      "table": "d1",
+      "raw": {
+        "message": "D1_ERROR: UNIQUE constraint failed: t.a PLANTED-hunter2 SQLITE_HUNTER: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_UNIQUE)"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle"
+      },
+      "planted": [
+        "PLANTED-hunter2",
+        "HUNTER"
+      ],
+      "expected": {
+        "class": "constraint",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": true,
+        "message": "d1 error SQLITE_CONSTRAINT: SQLITE_CONSTRAINT",
+        "vendor": {
+          "code": "SQLITE_CONSTRAINT"
+        },
+        "classSource": "message-token"
+      }
+    }
+  ]
+}

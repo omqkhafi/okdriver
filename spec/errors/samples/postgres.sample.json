@@ -1,0 +1,609 @@
+{
+  "format": "okdriver-errors/1",
+  "kind": "samples",
+  "engine": "postgres",
+  "cases": [
+    {
+      "id": "unique-violation-redacts-values",
+      "table": "postgres",
+      "raw": {
+        "code": "23505",
+        "message": "duplicate key value violates unique constraint \"users_email_key\" PLANTED-hunter2",
+        "detail": "Key (email)=(PLANTED-hunter2) already exists.",
+        "hint": "PLANTED-hunter2",
+        "where": "portal parameter $1 = 'PLANTED-hunter2'",
+        "routine": "_bt_check_unique",
+        "file": "nbtinsert.c",
+        "line": "663"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "class": "constraint",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "open",
+        "retry": "never",
+        "redacted": true,
+        "message": "postgres error 23505: unique_violation",
+        "vendor": {
+          "code": "23505",
+          "sqlState": "23505",
+          "routine": "_bt_check_unique",
+          "file": "nbtinsert.c",
+          "line": "663"
+        }
+      }
+    },
+    {
+      "id": "serialization-failure-retries-in-new-transaction",
+      "table": "postgres",
+      "raw": {
+        "code": "40001"
+      },
+      "context": {
+        "phase": "commit",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "expected": {
+        "class": "serialization",
+        "phase": "commit",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "open",
+        "retry": "safe-in-new-transaction",
+        "redacted": false,
+        "message": "postgres error 40001: serialization_failure",
+        "vendor": {
+          "code": "40001",
+          "sqlState": "40001"
+        }
+      }
+    },
+    {
+      "id": "deadlock-in-batch",
+      "table": "postgres",
+      "raw": {
+        "code": "40P01"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "failed",
+        "batchIndex": 2
+      },
+      "expected": {
+        "class": "deadlock",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "failed-open",
+        "retry": "safe-in-new-transaction",
+        "redacted": false,
+        "message": "postgres error 40P01: deadlock_detected",
+        "vendor": {
+          "code": "40P01",
+          "sqlState": "40P01"
+        },
+        "batchIndex": 2
+      }
+    },
+    {
+      "id": "query-canceled-by-own-deadline",
+      "table": "postgres",
+      "raw": {
+        "code": "57014"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle",
+        "cancelReason": "deadline"
+      },
+      "expected": {
+        "class": "timeout",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": false,
+        "message": "postgres error 57014: query_canceled",
+        "vendor": {
+          "code": "57014",
+          "sqlState": "57014"
+        }
+      }
+    },
+    {
+      "id": "query-canceled-by-caller",
+      "table": "postgres",
+      "raw": {
+        "code": "57014",
+        "message": "canceling statement due to user request"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle",
+        "cancelReason": "caller"
+      },
+      "expected": {
+        "class": "cancelled",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": true,
+        "message": "postgres error 57014: query_canceled",
+        "vendor": {
+          "code": "57014",
+          "sqlState": "57014"
+        }
+      }
+    },
+    {
+      "id": "query-canceled-by-statement-timeout",
+      "table": "postgres",
+      "raw": {
+        "code": "57014",
+        "message": "canceling statement due to statement timeout"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle"
+      },
+      "expected": {
+        "class": "timeout",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": true,
+        "message": "postgres error 57014: query_canceled",
+        "vendor": {
+          "code": "57014",
+          "sqlState": "57014"
+        }
+      }
+    },
+    {
+      "id": "replica-read-only",
+      "table": "postgres",
+      "raw": {
+        "code": "25006"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle",
+        "endpointRole": "replica"
+      },
+      "expected": {
+        "class": "capability",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "caller-decides",
+        "redacted": false,
+        "message": "postgres error 25006: read_only_sql_transaction",
+        "vendor": {
+          "code": "25006",
+          "sqlState": "25006"
+        },
+        "replica": "read-only"
+      }
+    },
+    {
+      "id": "replica-unlogged-relation",
+      "table": "postgres",
+      "raw": {
+        "code": "0A000",
+        "message": "cannot access temporary or unlogged relations during recovery"
+      },
+      "context": {
+        "phase": "prepare",
+        "sent": true,
+        "tx": "idle",
+        "endpointRole": "replica"
+      },
+      "expected": {
+        "class": "capability",
+        "phase": "prepare",
+        "statementOutcome": "rejected-no-effects",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": true,
+        "message": "postgres error 0A000: feature_not_supported",
+        "vendor": {
+          "code": "0A000",
+          "sqlState": "0A000"
+        },
+        "replica": "unlogged-relation"
+      }
+    },
+    {
+      "id": "replica-relation-not-replayed",
+      "table": "postgres",
+      "raw": {
+        "code": "42P01"
+      },
+      "context": {
+        "phase": "prepare",
+        "sent": true,
+        "tx": "idle",
+        "endpointRole": "replica"
+      },
+      "expected": {
+        "class": "syntax",
+        "phase": "prepare",
+        "statementOutcome": "rejected-no-effects",
+        "transactionState": "none",
+        "retry": "caller-decides",
+        "redacted": false,
+        "message": "postgres error 42P01: undefined_table",
+        "vendor": {
+          "code": "42P01",
+          "sqlState": "42P01"
+        },
+        "replica": "not-replayed"
+      }
+    },
+    {
+      "id": "replica-recovery-conflict",
+      "table": "postgres",
+      "raw": {
+        "code": "40001",
+        "message": "canceling statement due to conflict with recovery"
+      },
+      "context": {
+        "phase": "fetch",
+        "sent": true,
+        "tx": "idle",
+        "endpointRole": "replica"
+      },
+      "expected": {
+        "class": "serialization",
+        "phase": "fetch",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "safe-in-new-transaction",
+        "redacted": true,
+        "message": "postgres error 40001: serialization_failure",
+        "vendor": {
+          "code": "40001",
+          "sqlState": "40001"
+        },
+        "replica": "recovery-conflict"
+      }
+    },
+    {
+      "id": "replica-recovery-conflict-deadlock",
+      "table": "postgres",
+      "raw": {
+        "code": "40P01",
+        "message": "canceling statement due to conflict with recovery"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle",
+        "endpointRole": "replica"
+      },
+      "expected": {
+        "class": "deadlock",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "safe-in-new-transaction",
+        "redacted": true,
+        "message": "postgres error 40P01: deadlock_detected",
+        "vendor": {
+          "code": "40P01",
+          "sqlState": "40P01"
+        },
+        "replica": "recovery-conflict"
+      }
+    },
+    {
+      "id": "admin-shutdown-in-flight",
+      "table": "postgres",
+      "raw": {
+        "code": "57P01"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "expected": {
+        "class": "connection",
+        "phase": "execute",
+        "statementOutcome": "unknown",
+        "transactionState": "unknown",
+        "retry": "never",
+        "redacted": false,
+        "message": "postgres error 57P01: admin_shutdown",
+        "vendor": {
+          "code": "57P01",
+          "sqlState": "57P01"
+        }
+      }
+    },
+    {
+      "id": "connection-exception-before-send",
+      "table": "postgres",
+      "raw": {
+        "code": "08006"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": false,
+        "tx": "idle"
+      },
+      "expected": {
+        "class": "connection",
+        "phase": "execute",
+        "statementOutcome": "not-sent",
+        "transactionState": "none",
+        "retry": "safe",
+        "redacted": false,
+        "message": "postgres error 08006: connection_exception",
+        "vendor": {
+          "code": "08006",
+          "sqlState": "08006"
+        }
+      }
+    },
+    {
+      "id": "bad-password",
+      "table": "postgres",
+      "raw": {
+        "code": "28P01",
+        "message": "password authentication failed for user \"PLANTED-hunter2\""
+      },
+      "context": {
+        "phase": "auth",
+        "sent": true,
+        "tx": "idle"
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "class": "auth",
+        "phase": "auth",
+        "statementOutcome": "not-sent",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": true,
+        "message": "postgres error 28P01: invalid_authorization_specification",
+        "vendor": {
+          "code": "28P01",
+          "sqlState": "28P01"
+        }
+      }
+    },
+    {
+      "id": "invalid-text-representation-redacts-values",
+      "table": "postgres",
+      "raw": {
+        "code": "22P02",
+        "message": "invalid input syntax for type integer: \"PLANTED-hunter2\""
+      },
+      "context": {
+        "phase": "bind",
+        "sent": true,
+        "tx": "idle"
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "class": "data",
+        "phase": "bind",
+        "statementOutcome": "rejected-no-effects",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": true,
+        "message": "postgres error 22P02: data_exception",
+        "vendor": {
+          "code": "22P02",
+          "sqlState": "22P02"
+        }
+      }
+    },
+    {
+      "id": "unlisted-code",
+      "table": "postgres",
+      "raw": {
+        "code": "F0000"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle"
+      },
+      "expected": {
+        "class": "internal",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": false,
+        "message": "postgres error F0000: unclassified",
+        "vendor": {
+          "code": "F0000",
+          "sqlState": "F0000"
+        }
+      }
+    },
+    {
+      "id": "abort-after-send-detached",
+      "condition": "abort-after-send",
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "expected": {
+        "class": "cancelled",
+        "phase": "execute",
+        "statementOutcome": "unknown",
+        "transactionState": "unknown",
+        "retry": "never",
+        "redacted": false,
+        "message": "aborted after send; the caller is detached and the outcome is unknown"
+      }
+    },
+    {
+      "id": "abort-while-queued",
+      "condition": "abort-while-queued",
+      "context": {
+        "phase": "queue",
+        "sent": false,
+        "tx": "idle"
+      },
+      "expected": {
+        "class": "cancelled",
+        "phase": "queue",
+        "statementOutcome": "not-sent",
+        "transactionState": "none",
+        "retry": "caller-decides",
+        "redacted": false,
+        "message": "aborted while waiting for admission"
+      }
+    },
+    {
+      "id": "dead-peer-statement",
+      "condition": "dead-peer-in-flight",
+      "context": {
+        "phase": "fetch",
+        "sent": true,
+        "tx": "idle"
+      },
+      "expected": {
+        "class": "connection",
+        "phase": "fetch",
+        "statementOutcome": "unknown",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": false,
+        "message": "the peer is dead; the outcome of the statement is unknown"
+      }
+    },
+    {
+      "id": "dead-peer-waiter",
+      "condition": "dead-peer-waiter",
+      "context": {
+        "phase": "queue",
+        "sent": false,
+        "tx": "idle"
+      },
+      "expected": {
+        "class": "connection",
+        "phase": "queue",
+        "statementOutcome": "not-sent",
+        "transactionState": "none",
+        "retry": "safe",
+        "redacted": false,
+        "message": "the connection died before the statement was sent"
+      }
+    },
+    {
+      "id": "commit-outcome-unknown",
+      "condition": "commit-outcome-unknown",
+      "context": {
+        "phase": "commit",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "expected": {
+        "class": "connection",
+        "phase": "commit",
+        "statementOutcome": "unknown",
+        "transactionState": "unknown",
+        "retry": "never",
+        "redacted": false,
+        "message": "the connection was lost around COMMIT; the outcome is unknown"
+      }
+    },
+    {
+      "id": "connect-lists-every-attempt",
+      "condition": "connect-failed",
+      "context": {
+        "phase": "connect",
+        "sent": false,
+        "tx": "idle"
+      },
+      "attempts": [
+        {
+          "host": "db-a.test",
+          "port": 5432,
+          "cause": {
+            "class": "connection",
+            "message": "connection refused"
+          }
+        },
+        {
+          "host": "db-b.test",
+          "port": 5432,
+          "cause": {
+            "class": "timeout",
+            "message": "connect deadline passed"
+          }
+        }
+      ],
+      "expected": {
+        "class": "connection",
+        "phase": "connect",
+        "statementOutcome": "not-sent",
+        "transactionState": "none",
+        "retry": "safe",
+        "redacted": false,
+        "message": "every connect attempt failed",
+        "attempts": [
+          {
+            "host": "db-a.test",
+            "port": 5432,
+            "cause": {
+              "class": "connection",
+              "message": "connection refused"
+            }
+          },
+          {
+            "host": "db-b.test",
+            "port": 5432,
+            "cause": {
+              "class": "timeout",
+              "message": "connect deadline passed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "integer-beyond-2-53-in-result",
+      "condition": "decode-refused",
+      "context": {
+        "phase": "fetch",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "expected": {
+        "class": "data",
+        "phase": "fetch",
+        "statementOutcome": "applied",
+        "transactionState": "open",
+        "retry": "never",
+        "redacted": false,
+        "message": "a result value cannot be returned exactly, such as an integer beyond 2^53-1 or a non-UTF-8 string"
+      }
+    }
+  ]
+}

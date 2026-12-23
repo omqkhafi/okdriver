@@ -1,0 +1,198 @@
+{
+  "format": "okdriver-errors/1",
+  "kind": "samples",
+  "engine": "mariadb",
+  "cases": [
+    {
+      "id": "duplicate-entry-redacts-the-key-value",
+      "table": "mariadb",
+      "raw": {
+        "code": 1062,
+        "sqlState": "23000",
+        "message": "Duplicate entry 'PLANTED-hunter2' for key 'users.email'"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle"
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "class": "constraint",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": true,
+        "message": "mariadb error 1062: ER_DUP_ENTRY",
+        "vendor": {
+          "code": 1062,
+          "sqlState": "23000"
+        }
+      }
+    },
+    {
+      "id": "deadlock-rolls-the-transaction-back",
+      "table": "mariadb",
+      "raw": {
+        "code": 1213,
+        "sqlState": "40001"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "expected": {
+        "class": "deadlock",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "rolled-back",
+        "retry": "safe-in-new-transaction",
+        "redacted": false,
+        "message": "mariadb error 1213: ER_LOCK_DEADLOCK",
+        "vendor": {
+          "code": 1213,
+          "sqlState": "40001"
+        }
+      }
+    },
+    {
+      "id": "lock-wait-timeout",
+      "table": "mariadb",
+      "raw": {
+        "code": 1205,
+        "sqlState": "HY000"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "expected": {
+        "class": "timeout",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "open",
+        "retry": "caller-decides",
+        "redacted": false,
+        "message": "mariadb error 1205: ER_LOCK_WAIT_TIMEOUT",
+        "vendor": {
+          "code": 1205,
+          "sqlState": "HY000"
+        }
+      }
+    },
+    {
+      "id": "kill-query-from-own-deadline",
+      "table": "mariadb",
+      "raw": {
+        "code": 1317,
+        "sqlState": "70100"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle",
+        "cancelReason": "deadline"
+      },
+      "expected": {
+        "class": "timeout",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": false,
+        "message": "mariadb error 1317: ER_QUERY_INTERRUPTED",
+        "vendor": {
+          "code": 1317,
+          "sqlState": "70100"
+        }
+      }
+    },
+    {
+      "id": "access-denied",
+      "table": "mariadb",
+      "raw": {
+        "code": 1045,
+        "sqlState": "28000",
+        "message": "Access denied for user 'PLANTED-hunter2'@'host'"
+      },
+      "context": {
+        "phase": "auth",
+        "sent": true,
+        "tx": "idle"
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "class": "auth",
+        "phase": "auth",
+        "statementOutcome": "not-sent",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": true,
+        "message": "mariadb error 1045: ER_ACCESS_DENIED_ERROR",
+        "vendor": {
+          "code": 1045,
+          "sqlState": "28000"
+        }
+      }
+    },
+    {
+      "id": "statement-time-limit",
+      "table": "mariadb",
+      "raw": {
+        "code": 1969,
+        "sqlState": "70100"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle"
+      },
+      "expected": {
+        "class": "timeout",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": false,
+        "message": "mariadb error 1969: ER_STATEMENT_TIMEOUT",
+        "vendor": {
+          "code": 1969,
+          "sqlState": "70100"
+        }
+      }
+    },
+    {
+      "id": "snapshot-conflict",
+      "table": "mariadb",
+      "raw": {
+        "code": 1020,
+        "sqlState": "HY000"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "expected": {
+        "class": "serialization",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "open",
+        "retry": "safe-in-new-transaction",
+        "redacted": false,
+        "message": "mariadb error 1020: ER_CHECKREAD",
+        "vendor": {
+          "code": 1020,
+          "sqlState": "HY000"
+        }
+      }
+    }
+  ]
+}

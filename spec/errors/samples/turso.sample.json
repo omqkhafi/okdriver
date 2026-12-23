@@ -1,0 +1,61 @@
+{
+  "format": "okdriver-errors/1",
+  "kind": "samples",
+  "engine": "turso",
+  "cases": [
+    {
+      "id": "class-read-from-english-text",
+      "table": "turso",
+      "raw": {
+        "code": "GenericFailure",
+        "message": "step failed: UNIQUE constraint failed: t.a PLANTED-hunter2"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle"
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "class": "constraint",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": true,
+        "message": "turso error GenericFailure: constraint_failed",
+        "vendor": {
+          "code": "GenericFailure"
+        },
+        "classSource": "message-text"
+      }
+    },
+    {
+      "id": "unknown-text-stays-internal",
+      "table": "turso",
+      "raw": {
+        "code": "GenericFailure",
+        "message": "something else"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle"
+      },
+      "expected": {
+        "class": "internal",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": true,
+        "message": "turso error GenericFailure: unclassified",
+        "vendor": {
+          "code": "GenericFailure"
+        }
+      }
+    }
+  ]
+}

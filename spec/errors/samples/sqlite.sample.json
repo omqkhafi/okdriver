@@ -1,0 +1,132 @@
+{
+  "format": "okdriver-errors/1",
+  "kind": "samples",
+  "engine": "sqlite",
+  "cases": [
+    {
+      "id": "extended-constraint-code-uses-the-primary",
+      "table": "sqlite",
+      "raw": {
+        "code": 2067,
+        "message": "UNIQUE constraint failed: t.a PLANTED-hunter2"
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "class": "constraint",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "open",
+        "retry": "never",
+        "redacted": true,
+        "message": "sqlite error 2067: SQLITE_CONSTRAINT",
+        "vendor": {
+          "code": 2067
+        }
+      }
+    },
+    {
+      "id": "busy",
+      "table": "sqlite",
+      "raw": {
+        "code": 5
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle"
+      },
+      "expected": {
+        "class": "resource",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "caller-decides",
+        "redacted": false,
+        "message": "sqlite error 5: SQLITE_BUSY",
+        "vendor": {
+          "code": 5
+        }
+      }
+    },
+    {
+      "id": "busy-snapshot",
+      "table": "sqlite",
+      "raw": {
+        "code": 517
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "expected": {
+        "class": "serialization",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "open",
+        "retry": "safe-in-new-transaction",
+        "redacted": false,
+        "message": "sqlite error 517: SQLITE_BUSY_SNAPSHOT",
+        "vendor": {
+          "code": 517
+        }
+      }
+    },
+    {
+      "id": "interrupt-from-own-deadline",
+      "table": "sqlite",
+      "raw": {
+        "code": 9
+      },
+      "context": {
+        "phase": "execute",
+        "sent": true,
+        "tx": "idle",
+        "cancelReason": "deadline"
+      },
+      "expected": {
+        "class": "timeout",
+        "phase": "execute",
+        "statementOutcome": "rejected-effects-possible",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": false,
+        "message": "sqlite error 9: SQLITE_INTERRUPT",
+        "vendor": {
+          "code": 9
+        }
+      }
+    },
+    {
+      "id": "io-error-leaves-the-outcome-unknown",
+      "table": "sqlite",
+      "raw": {
+        "code": 778
+      },
+      "context": {
+        "phase": "commit",
+        "sent": true,
+        "tx": "in-tx"
+      },
+      "expected": {
+        "class": "resource",
+        "phase": "commit",
+        "statementOutcome": "unknown",
+        "transactionState": "open",
+        "retry": "never",
+        "redacted": false,
+        "message": "sqlite error 778: SQLITE_IOERR",
+        "vendor": {
+          "code": 778
+        }
+      }
+    }
+  ]
+}

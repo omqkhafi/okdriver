@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:okdriver:spec:error-taxonomy:1",
+  "title": "OKDriver error taxonomy documents, format 1",
+  "description": "The format of the three error documents under spec/errors/: the taxonomy (conditions a driver raises itself), a mapping table per target (vendor code to taxonomy fields) and samples (input and expected error). The enums in $defs are the vocabulary. Rules a schema cannot express are checked by tools/gen-errors/check.ts. ADR 061.",
+  "anyOf": [{ "$ref": "#/$defs/taxonomy" }, { "$ref": "#/$defs/table" }, { "$ref": "#/$defs/samples" }],
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "slug": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "boolean": { "enum": [true, false] },
+    "class": {
+      "enum": ["connection", "auth", "tls", "protocol", "syntax", "constraint", "serialization", "deadlock", "timeout", "cancelled", "resource", "capability", "internal", "data"]
+    },
+    "phase": { "enum": ["connect", "auth", "prepare", "bind", "execute", "fetch", "commit", "close", "queue"] },
+    "statementOutcome": {
+      "enum": ["not-sent", "rejected-no-effects", "rejected-effects-possible", "applied", "partially-applied", "unknown"]
+    },
+    "transactionState": {
+      "enum": ["none", "open", "committed", "rolled-back", "implicitly-committed", "failed-open", "unknown"]
+    },
+    "retry": { "enum": ["safe", "safe-in-new-transaction", "never", "caller-decides"] },
+    "replica": { "enum": ["read-only", "unlogged-relation", "not-replayed", "recovery-conflict"] },
+    "classSource": { "enum": ["message-token", "message-text"] },
+    "cancel": { "enum": ["server-request", "server-timeout-only", "local-only", "none"] },
+    "cancelResult": { "enum": ["canceled", "completed"] },
+    "cancelReason": { "enum": ["caller", "deadline"] },
+    "endpointRole": { "enum": ["primary", "replica", "unknown"] },
+    "observedTx": { "enum": ["idle", "in-tx", "failed", "unknown"] },
+    "verification": { "enum": ["observed", "documented", "expected"] },
+    "code": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "integer" }] },
+    "vendor": {
+      "description": "The engine's own values, untouched. routine, file and line are the PostgreSQL error fields of the same name (ER-01).",
+      "type": "object",
+      "properties": {
+        "code": { "$ref": "#/$defs/code" },
+        "sqlState": { "$ref": "#/$defs/text" },
+        "routine": { "$ref": "#/$defs/text" },
+        "file": { "$ref": "#/$defs/text" },
+        "line": { "$ref": "#/$defs/text" }
+      },
+      "required": ["code"],
+      "additionalProperties": false
+    },
+    "attempt": {
+      "type": "object",
+      "properties": {
+        "host": { "$ref": "#/$defs/text" },
+        "port": { "type": "integer" },
+        "cause": {
+          "type": "object",
+          "properties": {
+            "class": { "$ref": "#/$defs/class" },
+            "message": { "$ref": "#/$defs/text" },
+            "vendor": { "$ref": "#/$defs/vendor" }
+          },
+          "required": ["class", "message"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["host", "port", "cause"],
+      "additionalProperties": false
+    },
+    "error": {
+      "description": "A mapped error. The first seven fields are the roadmap section 5 fields.",
+      "type": "object",
+      "properties": {
+        "class": { "$ref": "#/$defs/class" },
+        "phase": { "$ref": "#/$defs/phase" },
+        "statementOutcome": { "$ref": "#/$defs/statementOutcome" },
+        "transactionState": { "$ref": "#/$defs/transactionState" },
+        "retry": { "$ref": "#/$defs/retry" },
+        "vendor": { "$ref": "#/$defs/vendor" },
+        "redacted": { "$ref": "#/$defs/boolean" },
+        "message": { "$ref": "#/$defs/text" },
+        "batchIndex": { "type": "integer" },
+        "replica": { "$ref": "#/$defs/replica" },
+        "classSource": { "$ref": "#/$defs/classSource" },
+        "attempts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/attempt" } }
+      },
+      "required": ["class", "phase", "statementOutcome", "transactionState", "retry", "redacted", "message"],
+      "additionalProperties": false
+    },
+    "condition": {
+      "description": "An error the driver raises itself, with no vendor code. Without phase or transactionState, the value comes from the context.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "class": { "$ref": "#/$defs/class" },
+        "phase": { "$ref": "#/$defs/phase" },
+        "statementOutcome": { "$ref": "#/$defs/statementOutcome" },
+        "transactionState": { "$ref": "#/$defs/transactionState" },
+        "retry": { "$ref": "#/$defs/retry" },
+        "message": { "$ref": "#/$defs/text" },
+        "needsAttempts": { "$ref": "#/$defs/boolean" },
+        "source": { "$ref": "#/$defs/text" }
+      },
+      "required": ["id", "class", "statementOutcome", "retry", "message", "source"],
+      "additionalProperties": false
+    },
+    "taxonomy": {
+      "type": "object",
+      "properties": {
+        "format": { "const": "okdriver-errors/1" },
+        "kind": { "const": "taxonomy" },
+        "additions": {
+          "description": "Each value or field added to the roadmap section 5 list, with its source.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": { "addition": { "$ref": "#/$defs/text" }, "source": { "$ref": "#/$defs/text" } },
+            "required": ["addition", "source"],
+            "additionalProperties": false
+          }
+        },
+        "conditions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } }
+      },
+      "required": ["format", "kind", "additions", "conditions"],
+      "additionalProperties": false
+    },
+    "match": {
+      "description": "Exactly one of code, prefix, messageIncludes or httpStatus. token is the symbolic name of a numeric SQLite code, for targets that give only the name.",
+      "type": "object",
+      "properties": {
+        "code": { "$ref": "#/$defs/code" },
+        "token": { "$ref": "#/$defs/text" },
+        "prefix": { "$ref": "#/$defs/text" },
+        "messageIncludes": { "$ref": "#/$defs/text" },
+        "httpStatus": { "type": "integer" }
+      },
+      "additionalProperties": false
+    },
+    "variant": {
+      "description": "Overrides that apply when every condition in when holds. The first matching variant wins.",
+      "type": "object",
+      "properties": {
+        "when": {
+          "type": "object",
+          "properties": {
+            "cancelReason": { "$ref": "#/$defs/cancelReason" },
+            "messageIncludes": { "$ref": "#/$defs/text" },
+            "endpointRole": { "$ref": "#/$defs/endpointRole" }
+          },
+          "additionalProperties": false
+        },
+        "class": { "$ref": "#/$defs/class" },
+        "retry": { "$ref": "#/$defs/retry" },
+        "replica": { "$ref": "#/$defs/replica" },
+        "statementOutcome": { "$ref": "#/$defs/statementOutcome" }
+      },
+      "required": ["when"],
+      "additionalProperties": false
+    },
+    "rule": {
+      "type": "object",
+      "properties": {
+        "match": { "$ref": "#/$defs/match" },
+        "name": { "$ref": "#/$defs/text" },
+        "class": { "$ref": "#/$defs/class" },
+        "retry": { "$ref": "#/$defs/retry" },
+        "statementOutcome": { "$ref": "#/$defs/statementOutcome" },
+        "transactionState": { "description": "Applies only when a transaction was open.", "$ref": "#/$defs/transactionState" },
+        "replica": { "$ref": "#/$defs/replica" },
+        "variants": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/variant" } },
+        "verification": { "$ref": "#/$defs/verification" }
+      },
+      "required": ["match", "name", "class", "verification"],
+      "additionalProperties": false
+    },
+    "table": {
+      "type": "object",
+      "properties": {
+        "format": { "const": "okdriver-errors/1" },
+        "kind": { "const": "table" },
+        "target": { "$ref": "#/$defs/slug" },
+        "codeKind": { "enum": ["sqlstate", "errno", "result-code", "token"] },
+        "inherits": { "$ref": "#/$defs/slug" },
+        "tokenInMessage": { "description": "The target puts the code token in the message.", "$ref": "#/$defs/boolean" },
+        "classSource": { "description": "Where the class of this target comes from English text: a code token taken from the message, or the words of the message.", "$ref": "#/$defs/classSource" },
+        "cancel": { "$ref": "#/$defs/cancel" },
+        "poolerCancel": { "type": "object", "additionalProperties": { "$ref": "#/$defs/cancel" } },
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+      },
+      "required": ["format", "kind", "target", "codeKind", "rules"],
+      "additionalProperties": false
+    },
+    "raw": {
+      "description": "What an engine core hands to the mapper.",
+      "type": "object",
+      "properties": {
+        "code": { "$ref": "#/$defs/code" },
+        "sqlState": { "$ref": "#/$defs/text" },
+        "httpStatus": { "type": "integer" },
+        "message": { "$ref": "#/$defs/text" },
+        "detail": { "$ref": "#/$defs/text" },
+        "hint": { "$ref": "#/$defs/text" },
+        "where": { "$ref": "#/$defs/text" },
+        "routine": { "$ref": "#/$defs/text" },
+        "file": { "$ref": "#/$defs/text" },
+        "line": { "$ref": "#/$defs/text" }
+      },
+      "additionalProperties": false
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "phase": { "$ref": "#/$defs/phase" },
+        "sent": { "$ref": "#/$defs/boolean" },
+        "tx": { "$ref": "#/$defs/observedTx" },
+        "endpointRole": { "$ref": "#/$defs/endpointRole" },
+        "cancelReason": { "$ref": "#/$defs/cancelReason" },
+        "batchIndex": { "type": "integer" }
+      },
+      "required": ["phase", "sent", "tx"],
+      "additionalProperties": false
+    },
+    "case": {
+      "description": "Either table and raw, or condition. planted holds values that must appear nowhere in the mapped error.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "table": { "$ref": "#/$defs/slug" },
+        "raw": { "$ref": "#/$defs/raw" },
+        "condition": { "$ref": "#/$defs/slug" },
+        "context": { "$ref": "#/$defs/context" },
+        "attempts": { "type": "array", "items": { "$ref": "#/$defs/attempt" } },
+        "planted": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } },
+        "expected": { "$ref": "#/$defs/error" }
+      },
+      "required": ["id", "context", "expected"],
+      "additionalProperties": false
+    },
+    "samples": {
+      "type": "object",
+      "properties": {
+        "format": { "const": "okdriver-errors/1" },
+        "kind": { "const": "samples" },
+        "engine": { "$ref": "#/$defs/slug" },
+        "cases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/case" } }
+      },
+      "required": ["format", "kind", "engine", "cases"],
+      "additionalProperties": false
+    }
+  }
+}

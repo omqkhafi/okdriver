@@ -1,0 +1,35 @@
+{
+  "format": "okdriver-errors/1",
+  "kind": "samples",
+  "engine": "durable-objects",
+  "cases": [
+    {
+      "id": "syntax-error-token",
+      "table": "durable-objects",
+      "raw": {
+        "message": "near \"PLANTED-hunter2\": syntax error: SQLITE_ERROR"
+      },
+      "context": {
+        "phase": "prepare",
+        "sent": true,
+        "tx": "idle"
+      },
+      "planted": [
+        "PLANTED-hunter2"
+      ],
+      "expected": {
+        "class": "syntax",
+        "phase": "prepare",
+        "statementOutcome": "rejected-no-effects",
+        "transactionState": "none",
+        "retry": "never",
+        "redacted": true,
+        "message": "durable-objects error SQLITE_ERROR: SQLITE_ERROR",
+        "vendor": {
+          "code": "SQLITE_ERROR"
+        },
+        "classSource": "message-token"
+      }
+    }
+  ]
+}

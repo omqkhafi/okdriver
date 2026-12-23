@@ -1,0 +1,15 @@
+{
+  "format": "okdriver-errors/1",
+  "kind": "table",
+  "target": "libsql",
+  "codeKind": "token",
+  "inherits": "sqlite",
+  "cancel": "local-only",
+  "rules": [
+    { "match": { "code": "SQL_PARSE_ERROR" }, "name": "SQL_PARSE_ERROR", "class": "syntax", "verification": "observed" },
+    { "match": { "code": "TRANSACTION_TIMEOUT" }, "name": "TRANSACTION_TIMEOUT", "class": "timeout", "statementOutcome": "unknown", "transactionState": "unknown", "verification": "observed" },
+    { "match": { "code": "STREAM_EXPIRED" }, "name": "STREAM_EXPIRED", "class": "connection", "statementOutcome": "unknown", "transactionState": "unknown", "verification": "observed" },
+    { "match": { "code": "AUTH_JWT_INVALID" }, "name": "AUTH_JWT_INVALID", "class": "auth", "verification": "observed" },
+    { "match": { "httpStatus": 401 }, "name": "HTTP_401", "class": "auth", "verification": "observed" }
+  ]
+}
