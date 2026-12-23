@@ -21,6 +21,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "check:session": "bun test tools/gen-session",
     "gen:matrix": "bun tools/gen-matrix/index.ts",
     "typecheck": "tsc -b",
     "typecheck:tests": "tsc -p tests/tsconfig.json",

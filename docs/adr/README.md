@@ -66,6 +66,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [058](058-cross-caller-sharing-depth-policy-named-statements.md) | Cross-caller sharing on by default, the depth policy per endpoint kind, and named statements as a direct-connection opt-in | Accepted |
 | [059](059-encoder-safety.md) | Encoder safety: no byte that an encoder did not write reaches the wire | Accepted |
 | [060](060-platform-open-to-more-engines.md) | The platform is open to more engines | Accepted |
+| [063](063-session-contract-format.md) | Session contract format: one JSON document per engine of session state, endpoint effects and samples | Proposed |
 
 ## Template
 

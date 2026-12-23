@@ -1,0 +1,501 @@
+{
+  "$schema": "../../session-contract.schema.json",
+  "format": "okdriver-session-contract/1",
+  "engine": "mysql",
+  "status": "draft",
+  "title": "MySQL session contract",
+  "description": "Draft. It states what a driver must do with session state; no driver implements it yet. A pair or aspect that an endpoint does not list is unverified.",
+  "variables": [
+    {
+      "id": "character-set-results",
+      "name": "character_set_results",
+      "kind": "setting",
+      "roles": [
+        "startup",
+        "reported",
+        "tracked",
+        "refused"
+      ],
+      "report": "session-track",
+      "connect": {
+        "action": "set-and-verify",
+        "value": "utf8mb4"
+      },
+      "refuse": {
+        "values": [
+          "utf16",
+          "utf32",
+          "ucs2",
+          "latin1"
+        ],
+        "when": "The session reports the value, or it is asked for."
+      },
+      "decoding": "pinned",
+      "resetTarget": "startup-value",
+      "sources": [
+        "research/fs-09b/README.md",
+        "research/fs-18/README.md"
+      ]
+    },
+    {
+      "id": "time-zone",
+      "name": "time_zone",
+      "kind": "setting",
+      "roles": [
+        "startup",
+        "reported",
+        "tracked"
+      ],
+      "report": "session-track",
+      "connect": {
+        "action": "set-and-verify",
+        "value": "+00:00"
+      },
+      "decoding": "pinned",
+      "resetTarget": "startup-value",
+      "note": "TIMESTAMP is converted to this zone in both protocols.",
+      "sources": [
+        "research/fs-09b/README.md",
+        "research/fs-18/README.md"
+      ]
+    },
+    {
+      "id": "result-collation",
+      "name": "character set of a result column",
+      "kind": "result-property",
+      "roles": [
+        "refused"
+      ],
+      "report": "not-applicable",
+      "refuse": {
+        "values": [
+          "utf16",
+          "utf32",
+          "ucs2",
+          "latin1"
+        ],
+        "when": "A column definition names one of these character sets."
+      },
+      "decoding": "pinned",
+      "resetTarget": "server-default",
+      "sources": [
+        "research/fs-09b/README.md"
+      ]
+    },
+    {
+      "id": "character-set-client",
+      "name": "character_set_client",
+      "kind": "setting",
+      "roles": [
+        "reported",
+        "tracked"
+      ],
+      "report": "session-track",
+      "decoding": "none",
+      "resetTarget": "server-default",
+      "sources": [
+        "research/fs-18/README.md"
+      ],
+      "note": "Not pinned: the brief pins the result character set and the time zone only. An init_connect can change it after the login (ADR 063, not decided)."
+    },
+    {
+      "id": "character-set-connection",
+      "name": "character_set_connection",
+      "kind": "setting",
+      "roles": [
+        "reported",
+        "tracked"
+      ],
+      "report": "session-track",
+      "decoding": "none",
+      "resetTarget": "server-default",
+      "sources": [
+        "research/fs-18/README.md"
+      ]
+    },
+    {
+      "id": "sql-mode",
+      "name": "sql_mode",
+      "kind": "setting",
+      "roles": [
+        "tracked"
+      ],
+      "report": "none",
+      "decoding": "none",
+      "resetTarget": "server-default",
+      "note": "Not in the default tracked list. PAD_CHAR_TO_FULL_LENGTH changes CHAR values and no result shows it.",
+      "sources": [
+        "research/fs-18/README.md",
+        "research/fs-09b/README.md"
+      ]
+    },
+    {
+      "id": "autocommit",
+      "name": "autocommit",
+      "kind": "setting",
+      "roles": [
+        "reported",
+        "tracked"
+      ],
+      "report": "session-track",
+      "decoding": "none",
+      "resetTarget": "server-default",
+      "sources": [
+        "research/fs-18/README.md"
+      ]
+    },
+    {
+      "id": "session-track-list",
+      "name": "session_track_system_variables",
+      "kind": "setting",
+      "roles": [
+        "tracked"
+      ],
+      "report": "none",
+      "decoding": "none",
+      "resetTarget": "server-default",
+      "note": "A stored routine can empty it, after which no change is reported. A reset returns it to the global value and reports nothing.",
+      "sources": [
+        "research/fs-18/README.md"
+      ]
+    },
+    {
+      "id": "named-lock",
+      "name": "GET_LOCK locks",
+      "kind": "object",
+      "roles": [
+        "tracked"
+      ],
+      "report": "not-applicable",
+      "decoding": "none",
+      "resetTarget": "discarded",
+      "sources": [
+        "spec/needs/2026-12-sibling-backlog.md"
+      ]
+    },
+    {
+      "id": "temp-table",
+      "name": "temporary tables",
+      "kind": "object",
+      "roles": [
+        "tracked"
+      ],
+      "report": "not-applicable",
+      "decoding": "none",
+      "resetTarget": "discarded",
+      "sources": [
+        "spec/needs/2026-12-sibling-backlog.md"
+      ]
+    },
+    {
+      "id": "user-variable",
+      "name": "user variables",
+      "kind": "object",
+      "roles": [
+        "tracked"
+      ],
+      "report": "not-applicable",
+      "decoding": "none",
+      "resetTarget": "discarded",
+      "sources": [
+        "spec/needs/2026-12-sibling-backlog.md"
+      ]
+    },
+    {
+      "id": "prepared-statement",
+      "name": "prepared statements",
+      "kind": "object",
+      "roles": [
+        "tracked"
+      ],
+      "report": "not-applicable",
+      "decoding": "none",
+      "resetTarget": "discarded",
+      "sources": [
+        "docs/adr/045-mysql-family-sharing-boundary.md"
+      ]
+    }
+  ],
+  "sessionDefaults": [],
+  "serverInfo": [
+    {
+      "field": "serverVersion",
+      "from": "the handshake",
+      "sources": [
+        "docs/adr/045-mysql-family-sharing-boundary.md"
+      ]
+    },
+    {
+      "field": "pooler",
+      "values": [
+        "none",
+        "proxysql",
+        "unknown"
+      ],
+      "from": "the user declaration; unknown without one",
+      "sources": [
+        "research/fs-09b/README.md"
+      ]
+    },
+    {
+      "field": "poolerMode",
+      "values": [
+        "direct",
+        "session",
+        "transaction",
+        "statement",
+        "unknown"
+      ],
+      "from": "the user declaration; unknown without one",
+      "sources": [
+        "research/fs-09b/README.md"
+      ]
+    }
+  ],
+  "liveness": [
+    {
+      "id": "tcp-keepalive",
+      "default": "on",
+      "valueMs": 60000,
+      "basis": "judgement",
+      "note": "The delay, always passed. 5 s was the only delay run.",
+      "sources": [
+        "research/fs-22/README.md"
+      ]
+    },
+    {
+      "id": "connect-deadline",
+      "default": "on",
+      "basis": "not-decided",
+      "note": "Covers TCP connect and login. That one is needed is measured; the value is not decided.",
+      "sources": [
+        "research/fs-22/README.md"
+      ]
+    },
+    {
+      "id": "acquire-ping",
+      "default": "on",
+      "basis": "not-decided",
+      "note": "The ping is COM_PING. Sent only when the connection was idle longer than a threshold that is not decided.",
+      "sources": [
+        "research/fs-22/README.md"
+      ]
+    },
+    {
+      "id": "acquire-ping-timeout",
+      "default": "on",
+      "valueMs": 3000,
+      "basis": "judgement",
+      "note": "Measured on an idle loopback server only.",
+      "sources": [
+        "research/fs-22/README.md"
+      ]
+    },
+    {
+      "id": "idle-ping-timer",
+      "default": "off",
+      "basis": "judgement",
+      "sources": [
+        "research/fs-22/README.md"
+      ]
+    },
+    {
+      "id": "statement-timeout",
+      "default": "off",
+      "basis": "judgement",
+      "note": "No driver default. A caller sets a per-operation timeout.",
+      "sources": [
+        "research/fs-22/README.md"
+      ]
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "direct",
+      "pooler": "none",
+      "mode": "direct",
+      "stateAcrossTransactions": "kept",
+      "cancel": "unverified",
+      "namedStatements": "unverified",
+      "effects": [],
+      "note": "Cancel and statement policy on this family are not decided here.",
+      "sources": [
+        "research/fs-18/README.md"
+      ]
+    },
+    {
+      "id": "proxysql-transaction",
+      "pooler": "proxysql",
+      "mode": "transaction",
+      "version": "3.0.12",
+      "detect": "Not determined",
+      "stateAcrossTransactions": "not-kept",
+      "cancel": "unverified",
+      "namedStatements": "unverified",
+      "effects": [
+        {
+          "variable": "character-set-results",
+          "handover": "isolated",
+          "report": "not-reported",
+          "note": "No session-state tracking was forwarded.",
+          "sources": [
+            "research/fs-09b/README.md"
+          ]
+        },
+        {
+          "variable": "time-zone",
+          "handover": "isolated",
+          "report": "not-reported",
+          "note": "No session-state tracking was forwarded.",
+          "sources": [
+            "research/fs-09b/README.md"
+          ]
+        }
+      ],
+      "note": "Multiplexing with one backend per server; another client's SET did not reach the first client.",
+      "sources": [
+        "research/fs-09b/README.md"
+      ]
+    }
+  ],
+  "releaseNeeds": [
+    {
+      "id": "reset-connection-then-repin",
+      "need": "COM_RESET_CONNECTION returns the server defaults and reports nothing, so the pins are set and verified again after it.",
+      "sources": [
+        "research/fs-18/README.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md"
+      ]
+    },
+    {
+      "id": "tracking-list",
+      "need": "COM_RESET_CONNECTION returns the tracked list to the global value; a changed list is set again.",
+      "sources": [
+        "research/fs-18/README.md"
+      ]
+    },
+    {
+      "id": "discard-objects",
+      "need": "Every variable with reset target discarded must not reach the next owner of the connection.",
+      "sources": [
+        "docs/adr/057-sibling-project-needs-enter-scope.md"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "id": "pinned-result-character-set",
+      "title": "The result character set is pinned and verified",
+      "endpoint": "direct",
+      "given": "The server or an init_connect leaves another character set in force after the login.",
+      "driver": "pins-and-verifies",
+      "facts": [
+        {
+          "variable": "character-set-results"
+        }
+      ],
+      "sources": [
+        "research/fs-18/README.md",
+        "research/fs-09b/README.md"
+      ]
+    },
+    {
+      "id": "pinned-time-zone",
+      "title": "TIMESTAMP is read only under UTC",
+      "endpoint": "direct",
+      "given": "The session time_zone is +03:00 or America/New_York.",
+      "driver": "pins-and-verifies",
+      "facts": [
+        {
+          "variable": "time-zone"
+        }
+      ],
+      "sources": [
+        "research/fs-09b/README.md"
+      ]
+    },
+    {
+      "id": "refuse-utf16-results",
+      "title": "A utf16 result set is refused",
+      "endpoint": "direct",
+      "given": "MySQL JSON comes back with NUL bytes under utf16.",
+      "driver": "refuses",
+      "value": "utf16",
+      "facts": [
+        {
+          "variable": "character-set-results"
+        }
+      ],
+      "sources": [
+        "research/fs-09b/README.md"
+      ]
+    },
+    {
+      "id": "refuse-latin1-results",
+      "title": "A latin1 result set is refused",
+      "endpoint": "direct",
+      "given": "Characters outside latin1 arrive as question marks.",
+      "driver": "refuses",
+      "value": "latin1",
+      "facts": [
+        {
+          "variable": "character-set-results"
+        }
+      ],
+      "sources": [
+        "research/fs-09b/README.md"
+      ]
+    },
+    {
+      "id": "refuse-latin1-column",
+      "title": "A column that reports a refused character set is refused",
+      "endpoint": "direct",
+      "given": "A column definition names utf32.",
+      "driver": "refuses",
+      "value": "utf32",
+      "facts": [
+        {
+          "variable": "result-collation"
+        }
+      ],
+      "sources": [
+        "research/fs-09b/README.md"
+      ]
+    },
+    {
+      "id": "proxysql-reports-nothing",
+      "title": "ProxySQL forwards no session tracking",
+      "endpoint": "proxysql-transaction",
+      "given": "The application changes time_zone behind ProxySQL.",
+      "driver": "does-not-rely",
+      "facts": [
+        {
+          "variable": "time-zone",
+          "report": "not-reported"
+        },
+        {
+          "variable": "character-set-results",
+          "report": "not-reported"
+        }
+      ],
+      "sources": [
+        "research/fs-09b/README.md"
+      ]
+    },
+    {
+      "id": "init-connect-changes-state-after-login",
+      "title": "The handshake state is not the starting state",
+      "endpoint": "direct",
+      "given": "On MySQL the handshake OK packet reports no state, and init_connect set gbk after it.",
+      "driver": "pins-and-verifies",
+      "facts": [
+        {
+          "variable": "character-set-results"
+        }
+      ],
+      "sources": [
+        "research/fs-18/README.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { trackedFiles } from "../evidence/load.ts";
+import { parseStrictJson } from "../gen-matrix/strict-json.ts";
+import { readJson } from "../schema/meta.ts";
+import { checkSchema, formatIssue, type Json } from "../schema/validate.ts";
+import { checkSessionContract, contractPath, type SessionReason } from "./check.ts";
+
+const ROOT = resolve(import.meta.dir, "../..");
+const SCHEMA = readJson(join(ROOT, "spec/session-contract.schema.json"));
+const ENGINES = ["postgres", "mysql", "mariadb"];
+const FILES = new Set(trackedFiles(ROOT));
+
+type Doc = { [key: string]: any }; // test documents are edited freely, then checked
+const load = (engine: string): Doc => structuredClone(readJson(join(ROOT, contractPath(engine)))) as Doc;
+const check = (engine: string, doc: Doc) => checkSessionContract({ schema: SCHEMA, path: contractPath(engine), document: doc as Json, trackedFiles: FILES });
+const reasons = (engine: string, doc: Doc): SessionReason[] => check(engine, doc).map((i) => i.reason);
+const byId = (list: Doc[], id: string): Doc => list.find((x) => x.id === id) as Doc;
+
+describe("the session contracts", () => {
+  test("the schema is one the checker accepts", () => {
+    expect(checkSchema(SCHEMA).map((i) => formatIssue(i))).toEqual([]);
+  });
+
+  for (const engine of ENGINES) {
+    test(`${engine} is valid, has no duplicate key and names only tracked sources`, () => {
+      const parsed = parseStrictJson(readFileSync(join(ROOT, contractPath(engine)), "utf8"));
+      expect(parsed).toMatchObject({ ok: true, duplicates: [] });
+      expect(check(engine, load(engine)).map((i) => formatIssue(i))).toEqual([]);
+    });
+  }
+});
+
+// The cases the task names, asserted on the data so that an edit cannot quietly drop one.
+describe("decided values", () => {
+  for (const engine of ["mysql", "mariadb"]) {
+    test(`${engine} pins utf8mb4 and +00:00 and refuses the four character sets (FS-09b)`, () => {
+      const { variables, samples } = load(engine);
+      expect(byId(variables, "character-set-results").connect).toEqual({ action: "set-and-verify", value: "utf8mb4" });
+      expect(byId(variables, "time-zone").connect).toEqual({ action: "set-and-verify", value: "+00:00" });
+      for (const id of ["character-set-results", "result-collation"]) {
+        expect(byId(variables, id).refuse.values).toEqual(["utf16", "utf32", "ucs2", "latin1"]);
+      }
+      expect(samples.map((s: Doc) => s.id)).toContain("init-connect-changes-state-after-login");
+    });
+  }
+
+  test("PostgreSQL decoding reads none of DateStyle, IntervalStyle and bytea_output (FS-21)", () => {
+    const { variables, samples } = load("postgres");
+    for (const id of ["date-style", "interval-style", "bytea-output"]) expect(byId(variables, id).decoding).toBe("independent");
+    expect(byId(variables, "bytea-output").report).toBe("none");
+    for (const id of ["supavisor-stale-date-style", "bytea-output-never-reported", "supavisor-drops-startup-settings"]) expect(byId(samples, id)).toBeDefined();
+  });
+
+  test("Supavisor cancel is server-timeout-only in every mode (FS-19)", () => {
+    const modes = load("postgres").endpoints.filter((e: Doc) => e.pooler === "supavisor");
+    expect(modes.map((e: Doc) => e.cancel)).toEqual(["server-timeout-only", "server-timeout-only", "server-timeout-only"]);
+  });
+
+  for (const engine of ENGINES) {
+    test(`${engine}: liveness defaults (FS-22)`, () => {
+      const { liveness } = load(engine);
+      expect(Object.fromEntries(liveness.map((l: Doc) => [l.id, l.default]))).toMatchObject({
+        "tcp-keepalive": "on",
+        "connect-deadline": "on",
+        "acquire-ping": "on",
+        "statement-timeout": "off",
+      });
+    });
+  }
+});
+
+describe("planted faults fail by name", () => {
+  const plants: [string, string, (doc: Doc) => void, SessionReason][] = [
+    ["an unknown field", "postgres", (d) => (d.extra = "x"), "unknown-property"],
+    ["a duplicate variable", "postgres", (d) => d.variables.push(structuredClone(d.variables[1])), "duplicate-id"],
+    ["a pooler mode left out", "postgres", (d) => (d.endpoints = d.endpoints.filter((e: Doc) => e.id !== "odyssey-statement")), "missing-pooler-mode"],
+    ["a pooler in mode direct", "postgres", (d) => (d.endpoints[1].mode = "direct"), "direct-mismatch"],
+    ["an effect on no variable", "postgres", (d) => (byId(d.endpoints, "pgbouncer-transaction").effects[0].variable = "nope"), "unknown-variable"],
+    ["an effect that says nothing", "postgres", (d) => byId(d.endpoints, "pgbouncer-transaction").effects.push({ variable: "role", sources: ["README.md"] }), "effect-without-fact"],
+    ["a sample that says more than the endpoint", "postgres", (d) => (byId(d.samples, "supavisor-stale-date-style").facts[0].report = "accurate"), "fact-not-in-effect"],
+    ["a sample on no endpoint", "postgres", (d) => (d.samples[0].endpoint = "nope"), "unknown-endpoint"],
+    ["a wrong escaping example", "postgres", (d) => (d.sessionDefaults[0].examples[2].encoded = '"my schema", "a"b"'), "encoding-mismatch"],
+    ["a NUL in a default", "postgres", (d) => d.sessionDefaults[1].examples.push({ input: ["a\0b"], encoded: "a\0b" }), "encoding-mismatch"],
+    ["a list sent verbatim", "postgres", (d) => (d.sessionDefaults[0].encoding = "verbatim"), "encoding-type-mismatch"],
+    ["a source that is not a file", "mysql", (d) => (d.variables[0].sources = ["research/nope.md"]), "missing-source"],
+    ["a pin the driver also refuses", "mysql", (d) => (byId(d.variables, "character-set-results").connect.value = "latin1"), "pinned-value-refused"],
+    ["a pin without a value", "mariadb", (d) => delete byId(d.variables, "time-zone").connect.value, "pin-without-value"],
+    ["refusing without the role", "mariadb", (d) => (byId(d.variables, "result-collation").roles = ["tracked"]), "refuse-mismatch"],
+    ["a refusal sample for an allowed value", "mariadb", (d) => (byId(d.samples, "refuse-utf16-results").value = "utf8mb4"), "sample-unsupported"],
+    ["a pin sample for an unpinned variable", "mysql", (d) => d.samples[0].facts.push({ variable: "character-set-client" }), "sample-unsupported"],
+    ["a reset to a startup value nothing sends", "postgres", (d) => (byId(d.variables, "role").resetTarget = "startup-value"), "reset-without-startup-role"],
+  ];
+  for (const [name, engine, plant, reason] of plants) {
+    test(name, () => {
+      const doc = load(engine);
+      plant(doc);
+      expect(reasons(engine, doc)).toContain(reason);
+    });
+  }
+
+  test("a contract in the wrong folder", () => {
+    const issues = checkSessionContract({ schema: SCHEMA, path: contractPath("mysql"), document: load("mariadb") as Json, trackedFiles: FILES });
+    expect(issues.map((i) => i.reason)).toEqual(["path-mismatch"]);
+  });
+});
