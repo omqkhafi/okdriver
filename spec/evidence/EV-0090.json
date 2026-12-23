@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0090",
+  "claim": "On Bun 1.5.0 with one caller on one PostgreSQL 19.0 loopback connection, every rung of the FS-01 contract ladder costs more than 1.05 times the direct client in both wall and CPU time, the full path 1.146 (95% CI 1.109 to 1.177) wall and 1.345 (1.301 to 1.380) CPU.",
+  "subject": "FS-01 provisional contracts on the PostgreSQL hot path",
+  "observed": {
+    "version": "Bun 1.5.0, PostgreSQL 19.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-01b, research/fs-01b",
+    "repo_path": "research/fs-01b/README.md"
+  },
+  "how_checked": "128 interleaved pairs per cell under research/fs-01b/rules.json; direct-against-direct passed in all four Bun cells; research/fs-01b/results/summary.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
