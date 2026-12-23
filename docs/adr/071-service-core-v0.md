@@ -2,7 +2,9 @@
 
 ## Status
 
-Proposed
+Accepted
+
+Accepted at the stage 3 exit gate: the service suites run in CI against a libSQL server, Turso, and D1 and Durable Objects on workerd [V EV-0240]. The limits under "Not done" stand.
 
 Written in P2-T04b. It adds to ADR 065 and closes the first item of its "Not done", and the service part of ADR 066's. It takes up FS-23's proposals 1 to 9. Spec area: Driver Contract (`service.*`).
 
@@ -69,7 +71,7 @@ A libSQL token is sealed as a password is (ADR 068). `http` and `ws` URLs are re
 
 - A caller of D1 who needs rows and a count of one statement writes `RETURNING`, or two calls that are not one atomic unit.
 - The same statement gives `number` on D1 and `bigint` on libSQL.
-- The CI jobs that run `bun test` now run D1, Durable Objects (miniflare) and Turso, and need `node`. libSQL needs a server and is skipped.
+- The CI jobs that run `bun test` now run D1, Durable Objects (miniflare) and Turso, and need `node`. libSQL needs a server: the `contract` job runs it against one, and `checks` skips it.
 - Two development dependencies are added: `miniflare` and `@tursodatabase/database`. The driver has no runtime dependency.
 
 ## Alternatives rejected

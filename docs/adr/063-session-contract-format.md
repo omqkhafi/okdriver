@@ -2,7 +2,9 @@
 
 ## Status
 
-Proposed
+Accepted
+
+Accepted at the stage 3 exit gate: the four documents are checked in CI, and the MySQL and MariaDB pins are read back on real servers [V EV-0239]. This confirms the `client_encoding` item under "Not decided here".
 
 Written in P2-T10. It decides the format and records what earlier studies and ADRs already say about session state. No driver implements it. Spec area: session contract.
 
@@ -38,7 +40,7 @@ What a driver may assume about a connection depends on settings it sends, settin
 
 ## Not decided here
 
-- **`client_encoding`.** The PostgreSQL document sends `UTF8` and refuses another reported value. No task or earlier ADR states it; it is added here because text is decoded as UTF-8. It waits for confirmation with this ADR.
+- **`client_encoding`.** The PostgreSQL document sends `UTF8` and refuses another reported value. No task or earlier ADR states it; it is added here because text is decoded as UTF-8. It was confirmed with this ADR's acceptance. The PostgreSQL skeleton sends `UTF8` and does not yet refuse another reported value.
 - What the driver does when the application changes a pinned value later, and how `TIMESTAMP` stays safe behind a proxy that reports nothing.
 - `PAD_CHAR_TO_FULL_LENGTH`, which pads `CHAR` values and is not visible in a result.
 - How session defaults are applied behind a pooler that refuses or drops a startup parameter. P2-T13 measured `search_path`, `TimeZone` and `application_name` and decided it in ADR 064.

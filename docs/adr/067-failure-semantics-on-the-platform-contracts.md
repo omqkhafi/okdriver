@@ -2,7 +2,9 @@
 
 ## Status
 
-Proposed
+Accepted
+
+Accepted at the stage 3 exit gate: its failure tests run in CI on real PostgreSQL, MySQL and MariaDB [V EV-0238, EV-0239]. The limits under "Not done" stand.
 
 Written in P2-T09; decisions 20 to 22 added later. It adds to ADR 065 and closes two items of its "Not done": refusing session statements on a pooled query, and the in-flight check that was design only. It takes up what ADR 064 left to this task (a release with a statement unanswered) and the API that ADR 057 gave to ADR 049. Spec area: Driver Contract.
 
@@ -59,7 +61,7 @@ The backlog rows CX-03, CP-01 to CP-03, TX-01, TX-03, ST-01 and PF-03 are failur
     | Anything else, such as `CALL`, also with 1213 or 1205 | `unknown` |
 
     The first words of the statement name the row, because neither the flags nor the tracker tell a commit from a rollback [V EV-0155]. A function or a trigger cannot commit; a procedure can, so a deadlock behind `CALL` is not read as a rollback [V EV-0158]. The DDL row comes first: a metadata lock timeout behind the implicit commit is also 1205, and `rolled-back` would invite a second run of committed writes. The retry class stays only with `rolled-back`.
-14. **MySQL and MariaDB do not pipeline inside `transaction()`** (`serialTransactions`): a statement is written when the one before it is answered. Without that, a statement asked next to the victim is already on the wire and runs as autocommit. An abort while it waits fails it with `abort-before-send`.
+14. **MySQL and MariaDB do not pipeline inside `transaction()`** (capability `pipelining` without `pipeliningInTransaction`, ADR 066): a statement is written when the one before it is answered. Without that, a statement asked next to the victim is already on the wire and runs as autocommit. An abort while it waits fails it with `abort-before-send`.
 15. **A held connection with a hand-written `BEGIN`** has no transaction handle. `txStatus` is right (`idle` after the server ended it) and nothing is refused; later statements run as autocommit.
 
 ### A new transaction in place of this one (MySQL, MariaDB)
@@ -120,7 +122,7 @@ The backlog rows CX-03, CP-01 to CP-03, TX-01, TX-03, ST-01 and PF-03 are failur
 - `research/p2-t09/README.md`, EV-0150 to EV-0159. The allocation gate with the tracker is EV-0159.
 - `tests/contract/postgres-reply.test.ts`: decisions 20 to 22 on real PostgreSQL 19.0; EV-0200, EV-0201.
 - `tests/contract/transaction-ended.test.ts`: decisions 11 to 15 on real MySQL 8.4.13 and MariaDB 11.4.14, and the status flag on packets given to the real core.
-- `tests/contract/failures.test.ts`: real PostgreSQL 19.0, MySQL 8.4.13 and MariaDB 11.4.14 under Bun. CI skips it. Poolers, TLS, Node as the test runtime and real network faults were not run; faults are injected on the client's transport or done by the server.
+- `tests/contract/failures.test.ts`: real PostgreSQL 19.0, MySQL 8.4.13 and MariaDB 11.4.14 under Bun. The CI job `contract` runs it. Poolers, TLS, Node as the test runtime and real network faults were not run; faults are injected on the client's transport or done by the server.
 
 ## Basis
 

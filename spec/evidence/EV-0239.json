@@ -1,0 +1,22 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0239",
+  "claim": "In CI the MySQL and MariaDB contract suites pass against real servers: 40 tests pass on each, none is skipped, none fails.",
+  "subject": "Contract suites on MySQL and MariaDB",
+  "observed": {
+    "version": "MySQL 8.4.13, MariaDB 11.4.14, Bun 1.5.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "Stage 3 exit gate F",
+    "url": "https://github.com/omqkhafi/okdriver/actions/runs/51457573700/job/159014393715",
+    "repo_path": ".github/workflows/ci.yml"
+  },
+  "how_checked": "The CI job `contract` on commit 8779308: bun test tests/contract with OKDRIVER_REQUIRE_SERVERS=1 and every server pinned by image digest. Counts read from the job log.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

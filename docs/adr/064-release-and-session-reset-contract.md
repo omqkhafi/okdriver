@@ -4,6 +4,8 @@
 
 Proposed
 
+Left Proposed at the stage 3 exit gate: the code contradicts decision 7. A MySQL or MariaDB connection opened without a database is not closed at release after `USE`: the family never sets `session_track_schema`, and on MySQL 8.4.13 and MariaDB 11.4.14 the next holder of the connection got the database the previous one chose. No test covers that path. Also not built, with no test: the refusal on a held connection behind a transaction pooler (decision 6), the startup values and their read-back (decision 4) and `tx({ settings })` (decision 9).
+
 Written in P2-T13 and revised in its follow-up, while still Proposed. It adds a `release` section to each session contract (ADR 063). No driver implements it. Spec area: session contract.
 
 ## Context
