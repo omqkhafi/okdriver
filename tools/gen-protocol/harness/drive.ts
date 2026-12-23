@@ -21,8 +21,8 @@ export const hand: Make = (sink, modes) => {
 };
 
 export const generatedWith = (Core: typeof GeneratedPostgresCore): Make => (sink, modes) => {
-  const core = new Core(sink, allocator, codecs);
-  for (const mode of modes) core.expect(mode);
+  const core = new Core(sink, allocator, seal({ user: "u" }), codecs);
+  for (const mode of modes) core.query("select", [], mode);
   return core;
 };
 export const generated: Make = generatedWith(GeneratedPostgresCore);

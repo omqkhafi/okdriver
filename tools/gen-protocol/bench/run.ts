@@ -1,4 +1,4 @@
-// `bun tools/gen-protocol/bench/run.ts /path/to/node <engine>` writes results-2-<engine>.json beside this file.
+// `bun tools/gen-protocol/bench/run.ts /path/to/node <postgres|mysql-family> [cell prefix]` writes results-2-*.json beside this file.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -7,6 +7,8 @@ import rules from "./rules-2.json" with { type: "json" };
 
 const node = process.argv[2] ?? "node";
 const engine = (process.argv[3] ?? "postgres") as keyof typeof rules.cells;
+/** A prefix of the cell names, to run a family in parts. */
+const only = process.argv[4] ?? "";
 const bench = join(import.meta.dirname, "bench.ts");
 const runtimes = [
   { name: `bun ${Bun.version}`, bin: process.execPath, flags: [] as string[], allocFlags: [] as string[], allocEnv: { BUN_JSC_useGC: "false" } },
@@ -41,7 +43,7 @@ const round = (x: number): number => Math.round(x * 1000) / 1000;
 
 const cells = [];
 for (const runtime of runtimes) {
-  for (const cell of rules.cells[engine]) {
+  for (const cell of rules.cells[engine].filter((c) => c.startsWith(only))) {
     const runs = Array.from({ length: rules.timing.processes }, (_, i) => run<{ ratios: number[]; aa: number[]; nsPerMessage: { hand: number[]; generated: number[] } }>(runtime.bin, [...runtime.flags, bench, "time", cell, String(i % 2)]));
     const windows = (side: string): number[] => Array.from({ length: rules.allocation.processesPerSide }, () => run<{ windows: number[] }>(runtime.bin, [...runtime.flags, ...runtime.allocFlags, bench, "alloc", cell, side], runtime.allocEnv).windows).flat();
     const hand = windows("hand");
@@ -65,4 +67,4 @@ for (const runtime of runtimes) {
   }
 }
 const sha = createHash("sha256").update(readFileSync(join(import.meta.dirname, "rules-2.json"))).digest("hex");
-writeFileSync(join(import.meta.dirname, `results-2-${engine}.json`), `${JSON.stringify({ rulesSha256: sha, cells }, null, 2)}\n`);
+writeFileSync(join(import.meta.dirname, `results-2-${only === "" ? engine : only}.json`), `${JSON.stringify({ rulesSha256: sha, cells }, null, 2)}\n`);

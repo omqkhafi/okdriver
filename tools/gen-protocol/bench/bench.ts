@@ -1,21 +1,30 @@
 // One process of the benchmark: `bench.ts time <cell> <0|1: which side starts>` or `bench.ts alloc <cell> <hand|generated>`.
 // Cores are built outside the measured part; only `receive` is measured. Method: rules-2.json.
+import { readFileSync } from "node:fs";
 import { codecs } from "../../../src/engines/postgres/codecs.ts";
 import { PostgresCore } from "../../../src/engines/postgres/core.ts";
 import { seal } from "../../../src/platform/credentials.ts";
 import type { ByteAllocator, RowMode, WireSink } from "../../../src/platform/contracts/index.ts";
-import { fixed, recorded, small } from "../harness/chunks.ts";
+import { fixed, small } from "../harness/chunks.ts";
+import { generated as mysqlGenerated, hand as mysqlHand, replay, type Make as MysqlMake, type Session } from "../harness/mysql-drive.ts";
 import { GeneratedPostgresCore } from "../harness/postgres-core.ts";
 import rules from "./rules-2.json" with { type: "json" };
 
 const [what, cell, side] = process.argv.slice(2) as [string, string, string?];
-const [name, chunking] = cell.split("-") as ["data" | "mixed", "16k" | "small"];
-const { stream, modes } = recorded(name);
+const parts = cell.split("-");
+const chunking = parts.pop() as "16k" | "small";
+const name = parts.join("-");
+const family = parts.length === 2;
+const read = (ext: string) => readFileSync(new URL(`../fixtures/${name}.${ext}`, import.meta.url));
+const stream = read("bin");
+const recording = JSON.parse(read("json").toString()) as { modes?: RowMode[] } & Session;
+const modes = recording.modes ?? [];
+const session = family ? (recording as Session) : undefined;
 const ends: number[] = [];
 let at = 0;
 for (const c of chunking === "16k" ? fixed(stream, 16384) : small(stream)) ends.push((at += c.length));
 let messages = 0;
-for (let o = 0; o < stream.length; o += 1 + stream.readInt32BE(o + 1)) messages++;
+for (let o = 0; o < stream.length; o += family ? 4 + stream.readUIntLE(o, 3) : 1 + stream.readInt32BE(o + 1)) messages++;
 
 let outside = 0;
 let counting = false;
@@ -35,18 +44,26 @@ const sink: WireSink = {
 };
 
 type Core = { receive(b: Buffer, s: number, e: number): void };
-const make: { [side: string]: () => Core } = {
-  hand: () => {
-    const core = new PostgresCore(sink, allocator, seal({ user: "u" }), codecs);
-    for (const mode of modes) core.query("", [], mode as RowMode);
-    return core;
-  },
-  generated: () => {
-    const core = new GeneratedPostgresCore(sink, allocator, codecs);
-    for (const mode of modes) core.expect(mode as RowMode);
-    return core;
-  },
-};
+const make: { [side: string]: () => Core } = session
+  ? {
+      // The MySQL family sends the next command when the one before it is answered, so encoding it is inside the measured part.
+      hand: () => mysql(mysqlHand),
+      generated: () => mysql(mysqlGenerated),
+    }
+  : {
+      hand: () => postgres(new PostgresCore(sink, allocator, seal({ user: "u" }), codecs)),
+      generated: () => postgres(new GeneratedPostgresCore(sink, allocator, seal({ user: "u" }), codecs)),
+    };
+function postgres(core: Core & { query(sql: string, params: readonly never[], mode: RowMode): unknown }): Core {
+  for (const mode of modes) core.query("", [], mode);
+  return core;
+}
+function mysql(of: MysqlMake): Core {
+  const driven = replay(session!, () => void events++, () => {});
+  const core = of(driven.sink, session!, allocator);
+  driven.attach(core);
+  return core;
+}
 const build = (of: string, n: number): Core[] => Array.from({ length: n }, make[of]!);
 function feed(cores: Core[]): void {
   for (const core of cores) {
