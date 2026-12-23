@@ -13,6 +13,7 @@ Today it holds the Driver Contract **format**, and the feature records with the 
 | `features/<engine>/<feature>.json` | One feature record per feature and engine. |
 | `features/matrix-target.md`, `features/matrix-capability.md` | Generated tables. Do not edit them: run `bun run gen:matrix`. |
 | `evidence/evidence.schema.json`, `evidence/EV-NNNN.json` | The Evidence Registry (ADR 055): one record per decision-bearing claim. A `[V]` tag in a document cites a record as `[V EV-NNNN]`. See `evidence/README.md`. |
+| `type-contract.schema.json`, `<engine>/types/` | The type contract (ADR 062): `types.json` per engine, and `generated/` with the codec, tests and docs. Do not edit `generated/`: run `bun run gen:codec`. |
 | `samples/*.sample.json` | Three small documents that show the format, taken from ADR 017, ADR 034 and the FS-01 provisional error taxonomy. They are samples. They are not the Driver Contract and they add no behaviour. |
 | `error-taxonomy.schema.json`, `errors/` | The error taxonomy and the per-target mapping tables (ADR 061). `errors/errors.md` is generated: run `bun run gen:errors`. |
 

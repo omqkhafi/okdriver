@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not part of this repository. The files in this folder are the record of decisions from PR #6 on, and roadmap section 19 is a snapshot as of Revision 2. The next ADR is 062. Name files `NNN-short-title.md`.
+ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not part of this repository. The files in this folder are the record of decisions from PR #6 on, and roadmap section 19 is a snapshot as of Revision 2. The next ADR is 063. Name files `NNN-short-title.md`.
 
 ## Index
 
@@ -67,6 +67,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [059](059-encoder-safety.md) | Encoder safety: no byte that an encoder did not write reaches the wire | Accepted |
 | [060](060-platform-open-to-more-engines.md) | The platform is open to more engines | Accepted |
 | [061](061-error-taxonomy-format-and-mapping-tables.md) | Error taxonomy format: one schema, a data table per target, a generic resolver and generated mapping code | Proposed |
+| [062](062-type-contract-format-and-codec-generator.md) | Type contract format: one type file per engine, and codecs, tests and docs generated from it | Proposed |
 
 ## Template
 

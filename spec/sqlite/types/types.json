@@ -1,0 +1,679 @@
+{
+  "format": "okdriver-types/1",
+  "engine": "sqlite",
+  "session": [],
+  "rawCell": {
+    "typeId": "Declared type, or null for an expression",
+    "format": "value: the cell is a string or a Uint8Array",
+    "sources": [
+      "docs/adr/057-sibling-project-needs-enter-scope.md"
+    ]
+  },
+  "rules": [
+    {
+      "id": "encoder-safety",
+      "statement": "An encoder checks the value and the room left before it writes a byte, writes every byte it reports, and takes a length from the bytes written.",
+      "sources": [
+        "docs/adr/059-encoder-safety.md"
+      ]
+    },
+    {
+      "id": "refuse-unsupported",
+      "statement": "An encoder raises a typed error for a value it does not support. No value is stringified implicitly, so no [object Object] reaches a server.",
+      "sources": [
+        "research/fs-23/README.md",
+        "docs/adr/059-encoder-safety.md"
+      ]
+    },
+    {
+      "id": "per-shape-decoders",
+      "statement": "A decoder is generated per result shape and allocates per row only the row and its values. The source is the same at build time and at run time (AOT and JIT).",
+      "sources": [
+        "research/fs-01c/README.md",
+        "research/fs-09/README.md"
+      ]
+    },
+    {
+      "id": "integer",
+      "statement": "An integer cell is read in the lossless mode. A column declared BIGINT, INT8 or UNSIGNED BIG INT gives bigint. Any other integer cell gives a number up to 2^53-1 and an error beyond. REAL, TEXT, BLOB and NULL are untouched.",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "research/fs-08/README.md"
+      ]
+    },
+    {
+      "id": "service-integer",
+      "statement": "A carrier that gives only numbers (D1, Durable Objects) refuses an integer beyond 2^53-1 in both directions and never rounds.",
+      "sources": [
+        "research/fs-23/README.md"
+      ]
+    },
+    {
+      "id": "exact-path",
+      "statement": "A 64-bit integer is bound as a bigint. An integer-valued number beyond 2^53-1 and inside int64 is refused.",
+      "sources": [
+        "spec/needs/2026-12-weekly-research.md"
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "integer",
+      "typeId": "INTEGER",
+      "format": "value",
+      "kind": "scalar",
+      "decode": "checkedInteger",
+      "encode": "bindValue",
+      "output": "number",
+      "raw": "string",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "research/fs-08/README.md",
+        "spec/needs/2026-12-weekly-research.md"
+      ],
+      "declared": [
+        "INTEGER",
+        "INT"
+      ],
+      "vectors": [
+        {
+          "name": "2^51-1",
+          "input": {
+            "bigint": "2251799813685247"
+          },
+          "expect": {
+            "number": "2251799813685247"
+          }
+        },
+        {
+          "name": "2^51",
+          "input": {
+            "bigint": "2251799813685248"
+          },
+          "expect": {
+            "number": "2251799813685248"
+          }
+        },
+        {
+          "name": "2^51+1",
+          "input": {
+            "bigint": "2251799813685249"
+          },
+          "expect": {
+            "number": "2251799813685249"
+          }
+        },
+        {
+          "name": "2^52-1",
+          "input": {
+            "bigint": "4503599627370495"
+          },
+          "expect": {
+            "number": "4503599627370495"
+          }
+        },
+        {
+          "name": "2^52",
+          "input": {
+            "bigint": "4503599627370496"
+          },
+          "expect": {
+            "number": "4503599627370496"
+          }
+        },
+        {
+          "name": "2^52+1",
+          "input": {
+            "bigint": "4503599627370497"
+          },
+          "expect": {
+            "number": "4503599627370497"
+          }
+        },
+        {
+          "name": "2^53-1",
+          "input": {
+            "bigint": "9007199254740991"
+          },
+          "expect": {
+            "number": "9007199254740991"
+          }
+        },
+        {
+          "name": "2^53",
+          "input": {
+            "bigint": "9007199254740992"
+          },
+          "expect": {
+            "error": "out-of-range"
+          }
+        },
+        {
+          "name": "2^53+1",
+          "input": {
+            "bigint": "9007199254740993"
+          },
+          "expect": {
+            "error": "out-of-range"
+          }
+        },
+        {
+          "name": "-(2^53-1)",
+          "input": {
+            "bigint": "-9007199254740991"
+          },
+          "expect": {
+            "number": "-9007199254740991"
+          }
+        },
+        {
+          "name": "-(2^53+1)",
+          "input": {
+            "bigint": "-9007199254740993"
+          },
+          "expect": {
+            "error": "out-of-range"
+          }
+        },
+        {
+          "name": "text-untouched",
+          "input": {
+            "string": "12a"
+          },
+          "expect": {
+            "string": "12a"
+          }
+        },
+        {
+          "name": "null",
+          "input": null,
+          "expect": null
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "safe",
+          "value": {
+            "number": "9007199254740991"
+          },
+          "result": {
+            "number": "9007199254740991"
+          }
+        },
+        {
+          "name": "exact-bigint",
+          "value": {
+            "bigint": "9007199254740993"
+          },
+          "result": {
+            "bigint": "9007199254740993"
+          }
+        },
+        {
+          "name": "unsafe-number",
+          "value": {
+            "number": "9007199254740992"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "over-int64",
+          "value": {
+            "bigint": "9223372036854775808"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "bigint",
+      "typeId": "BIGINT",
+      "format": "value",
+      "kind": "scalar",
+      "decode": "declaredBigint",
+      "encode": "bindValue",
+      "output": "bigint",
+      "raw": "string",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "research/fs-08/README.md",
+        "spec/needs/2026-12-weekly-research.md"
+      ],
+      "declared": [
+        "BIGINT",
+        "INT8",
+        "UNSIGNED BIG INT"
+      ],
+      "vectors": [
+        {
+          "name": "2^51-1",
+          "input": {
+            "bigint": "2251799813685247"
+          },
+          "expect": {
+            "bigint": "2251799813685247"
+          }
+        },
+        {
+          "name": "2^51",
+          "input": {
+            "bigint": "2251799813685248"
+          },
+          "expect": {
+            "bigint": "2251799813685248"
+          }
+        },
+        {
+          "name": "2^51+1",
+          "input": {
+            "bigint": "2251799813685249"
+          },
+          "expect": {
+            "bigint": "2251799813685249"
+          }
+        },
+        {
+          "name": "2^52-1",
+          "input": {
+            "bigint": "4503599627370495"
+          },
+          "expect": {
+            "bigint": "4503599627370495"
+          }
+        },
+        {
+          "name": "2^52",
+          "input": {
+            "bigint": "4503599627370496"
+          },
+          "expect": {
+            "bigint": "4503599627370496"
+          }
+        },
+        {
+          "name": "2^52+1",
+          "input": {
+            "bigint": "4503599627370497"
+          },
+          "expect": {
+            "bigint": "4503599627370497"
+          }
+        },
+        {
+          "name": "2^53-1",
+          "input": {
+            "bigint": "9007199254740991"
+          },
+          "expect": {
+            "bigint": "9007199254740991"
+          }
+        },
+        {
+          "name": "2^53",
+          "input": {
+            "bigint": "9007199254740992"
+          },
+          "expect": {
+            "bigint": "9007199254740992"
+          }
+        },
+        {
+          "name": "2^53+1",
+          "input": {
+            "bigint": "9007199254740993"
+          },
+          "expect": {
+            "bigint": "9007199254740993"
+          }
+        },
+        {
+          "name": "-(2^53-1)",
+          "input": {
+            "bigint": "-9007199254740991"
+          },
+          "expect": {
+            "bigint": "-9007199254740991"
+          }
+        },
+        {
+          "name": "-(2^53+1)",
+          "input": {
+            "bigint": "-9007199254740993"
+          },
+          "expect": {
+            "bigint": "-9007199254740993"
+          }
+        },
+        {
+          "name": "min",
+          "input": {
+            "bigint": "-9223372036854775808"
+          },
+          "expect": {
+            "bigint": "-9223372036854775808"
+          }
+        },
+        {
+          "name": "max",
+          "input": {
+            "bigint": "9223372036854775807"
+          },
+          "expect": {
+            "bigint": "9223372036854775807"
+          }
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "max",
+          "value": {
+            "bigint": "9223372036854775807"
+          },
+          "result": {
+            "bigint": "9223372036854775807"
+          }
+        }
+      ]
+    },
+    {
+      "name": "real",
+      "typeId": "REAL",
+      "format": "value",
+      "kind": "scalar",
+      "decode": "checkedInteger",
+      "encode": "bindValue",
+      "output": "number",
+      "raw": "string",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "research/fs-08/README.md"
+      ],
+      "declared": [
+        "REAL",
+        "DOUBLE",
+        "FLOAT"
+      ],
+      "vectors": [
+        {
+          "name": "tenth",
+          "input": {
+            "number": "0.1"
+          },
+          "expect": {
+            "number": "0.1"
+          }
+        },
+        {
+          "name": "infinity",
+          "input": {
+            "number": "Infinity"
+          },
+          "expect": {
+            "number": "Infinity"
+          }
+        },
+        {
+          "name": "minus-infinity",
+          "input": {
+            "number": "-Infinity"
+          },
+          "expect": {
+            "number": "-Infinity"
+          }
+        },
+        {
+          "name": "large",
+          "input": {
+            "number": "1e+300"
+          },
+          "expect": {
+            "number": "1e+300"
+          }
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "infinity",
+          "value": {
+            "number": "Infinity"
+          },
+          "result": {
+            "number": "Infinity"
+          }
+        },
+        {
+          "name": "large",
+          "value": {
+            "number": "1e+300"
+          },
+          "result": {
+            "number": "1e+300"
+          }
+        },
+        {
+          "name": "nan",
+          "value": {
+            "number": "NaN"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "text",
+      "typeId": "TEXT",
+      "format": "value",
+      "kind": "scalar",
+      "decode": "checkedInteger",
+      "encode": "bindValue",
+      "output": "string",
+      "raw": "string",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "research/fs-08/README.md"
+      ],
+      "declared": [
+        "TEXT"
+      ],
+      "vectors": [
+        {
+          "name": "utf8",
+          "input": {
+            "string": "h\u00e9\ud83d\ude00"
+          },
+          "expect": {
+            "string": "h\u00e9\ud83d\ude00"
+          }
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "utf8",
+          "value": {
+            "string": "h\u00e9"
+          },
+          "result": {
+            "string": "h\u00e9"
+          }
+        },
+        {
+          "name": "lone-surrogate",
+          "value": {
+            "string": "\ud800"
+          },
+          "error": "unsupported-value"
+        },
+        {
+          "name": "object",
+          "value": {
+            "object": {}
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "blob",
+      "typeId": "BLOB",
+      "format": "value",
+      "kind": "scalar",
+      "decode": "checkedInteger",
+      "encode": "bindValue",
+      "output": "Uint8Array",
+      "raw": "string",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "research/fs-08/README.md"
+      ],
+      "declared": [
+        "BLOB"
+      ],
+      "vectors": [
+        {
+          "name": "bytes",
+          "input": {
+            "bytes": "00ff"
+          },
+          "expect": {
+            "bytes": "00ff"
+          }
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "bytes",
+          "value": {
+            "bytes": "00ff"
+          },
+          "result": {
+            "bytes": "00ff"
+          }
+        }
+      ]
+    },
+    {
+      "name": "service_integer",
+      "typeId": "INTEGER@service",
+      "format": "value",
+      "kind": "scalar",
+      "decode": "serviceNumber",
+      "encode": "bindServiceValue",
+      "output": "number",
+      "raw": "string",
+      "sources": [
+        "research/fs-23/README.md"
+      ],
+      "declared": [],
+      "vectors": [
+        {
+          "name": "2^53-1",
+          "input": {
+            "number": "9007199254740991"
+          },
+          "expect": {
+            "number": "9007199254740991"
+          }
+        },
+        {
+          "name": "2^53-rounded",
+          "input": {
+            "number": "9007199254740992"
+          },
+          "expect": {
+            "error": "out-of-range"
+          }
+        },
+        {
+          "name": "large-real",
+          "input": {
+            "number": "1e+300"
+          },
+          "expect": {
+            "error": "out-of-range"
+          }
+        },
+        {
+          "name": "exact-carrier-bigint",
+          "input": {
+            "bigint": "9007199254740993"
+          },
+          "expect": {
+            "error": "out-of-range"
+          }
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "bigint-in-range",
+          "value": {
+            "bigint": "9007199254740991"
+          },
+          "result": {
+            "number": "9007199254740991"
+          }
+        },
+        {
+          "name": "bigint-beyond",
+          "value": {
+            "bigint": "9007199254740992"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "number-beyond",
+          "value": {
+            "number": "9007199254740992"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "nan",
+          "value": {
+            "number": "NaN"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    }
+  ],
+  "shapes": [
+    {
+      "name": "scalars",
+      "columns": [
+        {
+          "name": "integer",
+          "type": "integer"
+        },
+        {
+          "name": "bigint",
+          "type": "bigint"
+        },
+        {
+          "name": "real",
+          "type": "real"
+        },
+        {
+          "name": "text",
+          "type": "text"
+        },
+        {
+          "name": "blob",
+          "type": "blob"
+        }
+      ]
+    },
+    {
+      "name": "service",
+      "columns": [
+        {
+          "name": "id",
+          "type": "service_integer"
+        },
+        {
+          "name": "__proto__",
+          "type": "integer"
+        }
+      ]
+    }
+  ]
+}

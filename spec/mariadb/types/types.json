@@ -1,0 +1,2099 @@
+{
+  "format": "okdriver-types/1",
+  "engine": "mariadb",
+  "session": [
+    {
+      "setting": "character_set_results",
+      "value": "utf8mb4",
+      "reason": "A non-UTF-8 set silently changes MySQL JSON and MariaDB numbers. The column definition does not always show it.",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "task": "P2-T10"
+    },
+    {
+      "setting": "time_zone",
+      "value": "+00:00",
+      "reason": "TIMESTAMP arrives as wall time in the session zone in both protocols.",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "task": "P2-T10"
+    }
+  ],
+  "rawCell": {
+    "typeId": "Protocol column type code",
+    "format": "0 text (string or Uint8Array), 1 binary (Uint8Array)",
+    "sources": [
+      "docs/adr/057-sibling-project-needs-enter-scope.md"
+    ]
+  },
+  "rules": [
+    {
+      "id": "encoder-safety",
+      "statement": "An encoder checks the value and the room left before it writes a byte, writes every byte it reports, and takes a length from the bytes written.",
+      "sources": [
+        "docs/adr/059-encoder-safety.md"
+      ]
+    },
+    {
+      "id": "refuse-unsupported",
+      "statement": "An encoder raises a typed error for a value it does not support. No value is stringified implicitly, so no [object Object] reaches a server.",
+      "sources": [
+        "research/fs-23/README.md",
+        "docs/adr/059-encoder-safety.md"
+      ]
+    },
+    {
+      "id": "per-shape-decoders",
+      "statement": "A decoder is generated per result shape and allocates per row only the row and its values. The source is the same at build time and at run time (AOT and JIT).",
+      "sources": [
+        "research/fs-01c/README.md",
+        "research/fs-09/README.md"
+      ]
+    },
+    {
+      "id": "binary-list",
+      "statement": "Binary for the fixed-width integers (TINYINT and INT included), FLOAT, DOUBLE, YEAR, DATE, DATETIME, TIME and TIMESTAMP. Text bytes for strings, DECIMAL, BIT, blobs, JSON, ENUM and SET.",
+      "sources": [
+        "research/fs-09b/README.md"
+      ]
+    },
+    {
+      "id": "float-binary",
+      "statement": "A result with a FLOAT column is read through the binary protocol, even for a one-off statement: text FLOAT is wrong.",
+      "sources": [
+        "research/fs-09b/README.md"
+      ]
+    },
+    {
+      "id": "int64",
+      "statement": "BIGINT decodes to bigint. Number is an opt-in that raises an error beyond 2^53-1. An encoder never rounds an integer.",
+      "sources": [
+        "spec/needs/2026-12-weekly-research.md",
+        "research/fs-23/README.md"
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "tinyint",
+      "typeId": 1,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "int1",
+      "output": "number",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeInt1",
+      "vectors": [
+        {
+          "name": "min",
+          "expect": {
+            "number": "-128"
+          },
+          "wire": "80"
+        },
+        {
+          "name": "max",
+          "expect": {
+            "number": "127"
+          },
+          "wire": "7f"
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "number": "0"
+          },
+          "wire": "00"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "max",
+          "value": {
+            "number": "127"
+          },
+          "wire": "7f"
+        },
+        {
+          "name": "over",
+          "value": {
+            "bigint": "128"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "under",
+          "value": {
+            "bigint": "-129"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "fraction",
+          "value": {
+            "number": "1.5"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "tinyint_unsigned",
+      "typeId": 1,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "uint1",
+      "output": "number",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeUint1",
+      "vectors": [
+        {
+          "name": "min",
+          "expect": {
+            "number": "0"
+          },
+          "wire": "00"
+        },
+        {
+          "name": "max",
+          "expect": {
+            "number": "255"
+          },
+          "wire": "ff"
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "number": "0"
+          },
+          "wire": "00"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "max",
+          "value": {
+            "number": "255"
+          },
+          "wire": "ff"
+        },
+        {
+          "name": "over",
+          "value": {
+            "bigint": "256"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "under",
+          "value": {
+            "bigint": "-1"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "fraction",
+          "value": {
+            "number": "1.5"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "smallint",
+      "typeId": 2,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "int2",
+      "output": "number",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeInt2",
+      "vectors": [
+        {
+          "name": "min",
+          "expect": {
+            "number": "-32768"
+          },
+          "wire": "0080"
+        },
+        {
+          "name": "max",
+          "expect": {
+            "number": "32767"
+          },
+          "wire": "ff7f"
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "number": "0"
+          },
+          "wire": "0000"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "max",
+          "value": {
+            "number": "32767"
+          },
+          "wire": "ff7f"
+        },
+        {
+          "name": "over",
+          "value": {
+            "bigint": "32768"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "under",
+          "value": {
+            "bigint": "-32769"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "fraction",
+          "value": {
+            "number": "1.5"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "smallint_unsigned",
+      "typeId": 2,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "uint2",
+      "output": "number",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeUint2",
+      "vectors": [
+        {
+          "name": "min",
+          "expect": {
+            "number": "0"
+          },
+          "wire": "0000"
+        },
+        {
+          "name": "max",
+          "expect": {
+            "number": "65535"
+          },
+          "wire": "ffff"
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "number": "0"
+          },
+          "wire": "0000"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "max",
+          "value": {
+            "number": "65535"
+          },
+          "wire": "ffff"
+        },
+        {
+          "name": "over",
+          "value": {
+            "bigint": "65536"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "under",
+          "value": {
+            "bigint": "-1"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "fraction",
+          "value": {
+            "number": "1.5"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "mediumint",
+      "typeId": 9,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "int4",
+      "output": "number",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeInt3",
+      "vectors": [
+        {
+          "name": "min",
+          "expect": {
+            "number": "-8388608"
+          },
+          "wire": "000080ff"
+        },
+        {
+          "name": "max",
+          "expect": {
+            "number": "8388607"
+          },
+          "wire": "ffff7f00"
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "number": "0"
+          },
+          "wire": "00000000"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "max",
+          "value": {
+            "number": "8388607"
+          },
+          "wire": "ffff7f00"
+        },
+        {
+          "name": "over",
+          "value": {
+            "bigint": "8388608"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "under",
+          "value": {
+            "bigint": "-8388609"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "fraction",
+          "value": {
+            "number": "1.5"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "mediumint_unsigned",
+      "typeId": 9,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "uint4",
+      "output": "number",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeUint3",
+      "vectors": [
+        {
+          "name": "min",
+          "expect": {
+            "number": "0"
+          },
+          "wire": "00000000"
+        },
+        {
+          "name": "max",
+          "expect": {
+            "number": "16777215"
+          },
+          "wire": "ffffff00"
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "number": "0"
+          },
+          "wire": "00000000"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "max",
+          "value": {
+            "number": "16777215"
+          },
+          "wire": "ffffff00"
+        },
+        {
+          "name": "over",
+          "value": {
+            "bigint": "16777216"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "under",
+          "value": {
+            "bigint": "-1"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "fraction",
+          "value": {
+            "number": "1.5"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "int",
+      "typeId": 3,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "int4",
+      "output": "number",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeInt4",
+      "vectors": [
+        {
+          "name": "min",
+          "expect": {
+            "number": "-2147483648"
+          },
+          "wire": "00000080"
+        },
+        {
+          "name": "max",
+          "expect": {
+            "number": "2147483647"
+          },
+          "wire": "ffffff7f"
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "number": "0"
+          },
+          "wire": "00000000"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "max",
+          "value": {
+            "number": "2147483647"
+          },
+          "wire": "ffffff7f"
+        },
+        {
+          "name": "over",
+          "value": {
+            "bigint": "2147483648"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "under",
+          "value": {
+            "bigint": "-2147483649"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "fraction",
+          "value": {
+            "number": "1.5"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "int_unsigned",
+      "typeId": 3,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "uint4",
+      "output": "number",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeUint4",
+      "vectors": [
+        {
+          "name": "min",
+          "expect": {
+            "number": "0"
+          },
+          "wire": "00000000"
+        },
+        {
+          "name": "max",
+          "expect": {
+            "number": "4294967295"
+          },
+          "wire": "ffffffff"
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "number": "0"
+          },
+          "wire": "00000000"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "max",
+          "value": {
+            "number": "4294967295"
+          },
+          "wire": "ffffffff"
+        },
+        {
+          "name": "over",
+          "value": {
+            "bigint": "4294967296"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "under",
+          "value": {
+            "bigint": "-1"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "fraction",
+          "value": {
+            "number": "1.5"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "bigint",
+      "typeId": 8,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "int8",
+      "output": "bigint",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md",
+        "spec/needs/2026-12-weekly-research.md"
+      ],
+      "encode": "encodeInt8",
+      "vectors": [
+        {
+          "name": "min",
+          "expect": {
+            "bigint": "-9223372036854775808"
+          },
+          "wire": "0000000000000080",
+          "optIn": {
+            "number": {
+              "error": "out-of-range"
+            }
+          }
+        },
+        {
+          "name": "max",
+          "expect": {
+            "bigint": "9223372036854775807"
+          },
+          "wire": "ffffffffffffff7f",
+          "optIn": {
+            "number": {
+              "error": "out-of-range"
+            }
+          }
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "bigint": "0"
+          },
+          "wire": "0000000000000000",
+          "optIn": {
+            "number": {
+              "number": "0"
+            }
+          }
+        },
+        {
+          "name": "2^51-1",
+          "expect": {
+            "bigint": "2251799813685247"
+          },
+          "wire": "ffffffffffff0700",
+          "optIn": {
+            "number": {
+              "number": "2251799813685247"
+            }
+          }
+        },
+        {
+          "name": "2^51",
+          "expect": {
+            "bigint": "2251799813685248"
+          },
+          "wire": "0000000000000800",
+          "optIn": {
+            "number": {
+              "number": "2251799813685248"
+            }
+          }
+        },
+        {
+          "name": "2^51+1",
+          "expect": {
+            "bigint": "2251799813685249"
+          },
+          "wire": "0100000000000800",
+          "optIn": {
+            "number": {
+              "number": "2251799813685249"
+            }
+          }
+        },
+        {
+          "name": "2^52-1",
+          "expect": {
+            "bigint": "4503599627370495"
+          },
+          "wire": "ffffffffffff0f00",
+          "optIn": {
+            "number": {
+              "number": "4503599627370495"
+            }
+          }
+        },
+        {
+          "name": "2^52",
+          "expect": {
+            "bigint": "4503599627370496"
+          },
+          "wire": "0000000000001000",
+          "optIn": {
+            "number": {
+              "number": "4503599627370496"
+            }
+          }
+        },
+        {
+          "name": "2^52+1",
+          "expect": {
+            "bigint": "4503599627370497"
+          },
+          "wire": "0100000000001000",
+          "optIn": {
+            "number": {
+              "number": "4503599627370497"
+            }
+          }
+        },
+        {
+          "name": "2^53-1",
+          "expect": {
+            "bigint": "9007199254740991"
+          },
+          "wire": "ffffffffffff1f00",
+          "optIn": {
+            "number": {
+              "number": "9007199254740991"
+            }
+          }
+        },
+        {
+          "name": "2^53",
+          "expect": {
+            "bigint": "9007199254740992"
+          },
+          "wire": "0000000000002000",
+          "optIn": {
+            "number": {
+              "error": "out-of-range"
+            }
+          }
+        },
+        {
+          "name": "2^53+1",
+          "expect": {
+            "bigint": "9007199254740993"
+          },
+          "wire": "0100000000002000",
+          "optIn": {
+            "number": {
+              "error": "out-of-range"
+            }
+          }
+        },
+        {
+          "name": "-(2^53-1)",
+          "expect": {
+            "bigint": "-9007199254740991"
+          },
+          "wire": "010000000000e0ff",
+          "optIn": {
+            "number": {
+              "number": "-9007199254740991"
+            }
+          }
+        },
+        {
+          "name": "-(2^53+1)",
+          "expect": {
+            "bigint": "-9007199254740993"
+          },
+          "wire": "ffffffffffffdfff",
+          "optIn": {
+            "number": {
+              "error": "out-of-range"
+            }
+          }
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "max",
+          "value": {
+            "bigint": "9223372036854775807"
+          },
+          "wire": "ffffffffffffff7f"
+        },
+        {
+          "name": "over",
+          "value": {
+            "bigint": "9223372036854775808"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "under",
+          "value": {
+            "bigint": "-9223372036854775809"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "fraction",
+          "value": {
+            "number": "1.5"
+          },
+          "error": "out-of-range"
+        }
+      ],
+      "optIns": [
+        {
+          "name": "number",
+          "decode": "int8Number",
+          "output": "number"
+        }
+      ]
+    },
+    {
+      "name": "bigint_unsigned",
+      "typeId": 8,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "uint8",
+      "output": "bigint",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md",
+        "spec/needs/2026-12-weekly-research.md"
+      ],
+      "encode": "encodeUint8",
+      "vectors": [
+        {
+          "name": "min",
+          "expect": {
+            "bigint": "0"
+          },
+          "wire": "0000000000000000",
+          "optIn": {
+            "number": {
+              "number": "0"
+            }
+          }
+        },
+        {
+          "name": "max",
+          "expect": {
+            "bigint": "18446744073709551615"
+          },
+          "wire": "ffffffffffffffff",
+          "optIn": {
+            "number": {
+              "error": "out-of-range"
+            }
+          }
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "bigint": "0"
+          },
+          "wire": "0000000000000000",
+          "optIn": {
+            "number": {
+              "number": "0"
+            }
+          }
+        },
+        {
+          "name": "2^51-1",
+          "expect": {
+            "bigint": "2251799813685247"
+          },
+          "wire": "ffffffffffff0700",
+          "optIn": {
+            "number": {
+              "number": "2251799813685247"
+            }
+          }
+        },
+        {
+          "name": "2^51",
+          "expect": {
+            "bigint": "2251799813685248"
+          },
+          "wire": "0000000000000800",
+          "optIn": {
+            "number": {
+              "number": "2251799813685248"
+            }
+          }
+        },
+        {
+          "name": "2^51+1",
+          "expect": {
+            "bigint": "2251799813685249"
+          },
+          "wire": "0100000000000800",
+          "optIn": {
+            "number": {
+              "number": "2251799813685249"
+            }
+          }
+        },
+        {
+          "name": "2^52-1",
+          "expect": {
+            "bigint": "4503599627370495"
+          },
+          "wire": "ffffffffffff0f00",
+          "optIn": {
+            "number": {
+              "number": "4503599627370495"
+            }
+          }
+        },
+        {
+          "name": "2^52",
+          "expect": {
+            "bigint": "4503599627370496"
+          },
+          "wire": "0000000000001000",
+          "optIn": {
+            "number": {
+              "number": "4503599627370496"
+            }
+          }
+        },
+        {
+          "name": "2^52+1",
+          "expect": {
+            "bigint": "4503599627370497"
+          },
+          "wire": "0100000000001000",
+          "optIn": {
+            "number": {
+              "number": "4503599627370497"
+            }
+          }
+        },
+        {
+          "name": "2^53-1",
+          "expect": {
+            "bigint": "9007199254740991"
+          },
+          "wire": "ffffffffffff1f00",
+          "optIn": {
+            "number": {
+              "number": "9007199254740991"
+            }
+          }
+        },
+        {
+          "name": "2^53",
+          "expect": {
+            "bigint": "9007199254740992"
+          },
+          "wire": "0000000000002000",
+          "optIn": {
+            "number": {
+              "error": "out-of-range"
+            }
+          }
+        },
+        {
+          "name": "2^53+1",
+          "expect": {
+            "bigint": "9007199254740993"
+          },
+          "wire": "0100000000002000",
+          "optIn": {
+            "number": {
+              "error": "out-of-range"
+            }
+          }
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "max",
+          "value": {
+            "bigint": "18446744073709551615"
+          },
+          "wire": "ffffffffffffffff"
+        },
+        {
+          "name": "over",
+          "value": {
+            "bigint": "18446744073709551616"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "under",
+          "value": {
+            "bigint": "-1"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "fraction",
+          "value": {
+            "number": "1.5"
+          },
+          "error": "out-of-range"
+        }
+      ],
+      "optIns": [
+        {
+          "name": "number",
+          "decode": "uint8Number",
+          "output": "number"
+        }
+      ]
+    },
+    {
+      "name": "float",
+      "typeId": 4,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "float4",
+      "output": "number",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeDouble",
+      "requiresBinaryProtocol": true,
+      "vectors": [
+        {
+          "name": "beyond-6-digits",
+          "expect": {
+            "number": "16777216"
+          },
+          "wire": "0000804b"
+        },
+        {
+          "name": "tenth",
+          "expect": {
+            "number": "0.10000000149011612"
+          },
+          "wire": "cdcccc3d"
+        },
+        {
+          "name": "negative-zero",
+          "expect": {
+            "number": "-0"
+          },
+          "wire": "00000080"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "value",
+          "value": {
+            "number": "1.5"
+          },
+          "wire": "000000000000f83f"
+        },
+        {
+          "name": "nan",
+          "value": {
+            "number": "NaN"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "infinity",
+          "value": {
+            "number": "Infinity"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "double",
+      "typeId": 5,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "float8",
+      "output": "number",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeDouble",
+      "vectors": [
+        {
+          "name": "tenth",
+          "expect": {
+            "number": "0.1"
+          },
+          "wire": "9a9999999999b93f"
+        },
+        {
+          "name": "smallest",
+          "expect": {
+            "number": "5e-324"
+          },
+          "wire": "0100000000000000"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "value",
+          "value": {
+            "number": "0.1"
+          },
+          "wire": "9a9999999999b93f"
+        },
+        {
+          "name": "minus-infinity",
+          "value": {
+            "number": "-Infinity"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "string",
+          "value": {
+            "string": "1"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "year",
+      "typeId": 13,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "uint2",
+      "output": "number",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeYear",
+      "vectors": [
+        {
+          "name": "year",
+          "expect": {
+            "number": "2024"
+          },
+          "wire": "e807"
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "number": "0"
+          },
+          "wire": "0000"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "year",
+          "value": {
+            "number": "2155"
+          },
+          "wire": "6b08"
+        },
+        {
+          "name": "early",
+          "value": {
+            "number": "1900"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "date",
+      "typeId": 10,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "date",
+      "output": "string",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeDate",
+      "vectors": [
+        {
+          "name": "date",
+          "expect": {
+            "string": "2024-02-29"
+          },
+          "wire": "e807021d"
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "string": "0000-00-00"
+          },
+          "wire": ""
+        },
+        {
+          "name": "max",
+          "expect": {
+            "string": "9999-12-31"
+          },
+          "wire": "0f270c1f"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "date",
+          "value": {
+            "string": "2024-02-29"
+          },
+          "wire": "04e807021d"
+        },
+        {
+          "name": "month-13",
+          "value": {
+            "string": "2024-13-01"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "other-shape",
+          "value": {
+            "string": "29/02/2024"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "datetime",
+      "typeId": 12,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "datetime",
+      "output": "string",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeDatetime",
+      "decimals": true,
+      "vectors": [
+        {
+          "name": "date-only",
+          "expect": {
+            "string": "2024-03-10 00:00:00"
+          },
+          "wire": "e807030a",
+          "decimals": 0
+        },
+        {
+          "name": "seconds",
+          "expect": {
+            "string": "2024-03-10 02:30:05"
+          },
+          "wire": "e807030a021e05",
+          "decimals": 0
+        },
+        {
+          "name": "micros",
+          "expect": {
+            "string": "2024-03-10 02:30:05.000007"
+          },
+          "wire": "e807030a021e0507000000",
+          "decimals": 6
+        },
+        {
+          "name": "millis",
+          "expect": {
+            "string": "2024-03-10 02:30:05.120"
+          },
+          "wire": "e807030a021e05c0d40100",
+          "decimals": 3
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "string": "0000-00-00 00:00:00.000000"
+          },
+          "wire": "",
+          "decimals": 6
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "micros",
+          "value": {
+            "string": "2024-03-10 02:30:05.000007"
+          },
+          "wire": "0be807030a021e0507000000"
+        },
+        {
+          "name": "offset",
+          "value": {
+            "string": "2024-03-10 02:30:05+01"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "timestamp",
+      "typeId": 7,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "datetime",
+      "output": "string",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeDatetime",
+      "decimals": true,
+      "vectors": [
+        {
+          "name": "date-only",
+          "expect": {
+            "string": "2024-03-10 00:00:00"
+          },
+          "wire": "e807030a",
+          "decimals": 0
+        },
+        {
+          "name": "seconds",
+          "expect": {
+            "string": "2024-03-10 02:30:05"
+          },
+          "wire": "e807030a021e05",
+          "decimals": 0
+        },
+        {
+          "name": "micros",
+          "expect": {
+            "string": "2024-03-10 02:30:05.000007"
+          },
+          "wire": "e807030a021e0507000000",
+          "decimals": 6
+        },
+        {
+          "name": "millis",
+          "expect": {
+            "string": "2024-03-10 02:30:05.120"
+          },
+          "wire": "e807030a021e05c0d40100",
+          "decimals": 3
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "string": "0000-00-00 00:00:00.000000"
+          },
+          "wire": "",
+          "decimals": 6
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "micros",
+          "value": {
+            "string": "2024-03-10 02:30:05.000007"
+          },
+          "wire": "0be807030a021e0507000000"
+        },
+        {
+          "name": "offset",
+          "value": {
+            "string": "2024-03-10 02:30:05+01"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "time",
+      "typeId": 11,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "time",
+      "output": "string",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeTime",
+      "decimals": true,
+      "vectors": [
+        {
+          "name": "zero",
+          "expect": {
+            "string": "00:00:00"
+          },
+          "wire": "",
+          "decimals": 0
+        },
+        {
+          "name": "negative",
+          "expect": {
+            "string": "-838:59:59"
+          },
+          "wire": "0122000000163b3b",
+          "decimals": 0
+        },
+        {
+          "name": "micros",
+          "expect": {
+            "string": "25:00:00.500000"
+          },
+          "wire": "000100000001000020a10700",
+          "decimals": 6
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "negative",
+          "value": {
+            "string": "-838:59:59"
+          },
+          "wire": "0c0122000000163b3b00000000"
+        },
+        {
+          "name": "too-long",
+          "value": {
+            "string": "839:00:00"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "decimal",
+      "typeId": 246,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "decimal",
+      "output": "string",
+      "raw": "string",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeDecimal",
+      "vectors": [
+        {
+          "name": "exact",
+          "expect": {
+            "string": "-12345678901234567890123456789012345.000000000000000000000000000001"
+          },
+          "wire": "2d31323334353637383930313233343536373839303132333435363738393031323334352e303030303030303030303030303030303030303030303030303030303031"
+        },
+        {
+          "name": "scale",
+          "expect": {
+            "string": "1.50"
+          },
+          "wire": "312e3530"
+        },
+        {
+          "name": "utf16-shaped",
+          "expect": {
+            "error": "malformed"
+          },
+          "wire": "00310032"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "string",
+          "value": {
+            "string": "1.50"
+          },
+          "wire": "04312e3530"
+        },
+        {
+          "name": "bigint",
+          "value": {
+            "bigint": "1180591620717411303424"
+          },
+          "wire": "1631313830353931363230373137343131333033343234"
+        },
+        {
+          "name": "nan",
+          "value": {
+            "number": "NaN"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "unsafe-number",
+          "value": {
+            "number": "9007199254740992"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "varchar",
+      "typeId": 253,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "text",
+      "output": "string",
+      "raw": "string",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeText",
+      "vectors": [
+        {
+          "name": "utf8",
+          "expect": {
+            "string": "h\u00e9\ud83d\ude00"
+          },
+          "wire": "68c3a9f09f9880"
+        },
+        {
+          "name": "empty",
+          "expect": {
+            "string": ""
+          },
+          "wire": ""
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "utf8",
+          "value": {
+            "string": "h\u00e9"
+          },
+          "wire": "0368c3a9"
+        },
+        {
+          "name": "lone-surrogate",
+          "value": {
+            "string": "\udc00"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "char",
+      "typeId": 254,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "text",
+      "output": "string",
+      "raw": "string",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeText",
+      "vectors": [
+        {
+          "name": "utf8",
+          "expect": {
+            "string": "h\u00e9\ud83d\ude00"
+          },
+          "wire": "68c3a9f09f9880"
+        },
+        {
+          "name": "empty",
+          "expect": {
+            "string": ""
+          },
+          "wire": ""
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "utf8",
+          "value": {
+            "string": "h\u00e9"
+          },
+          "wire": "0368c3a9"
+        },
+        {
+          "name": "lone-surrogate",
+          "value": {
+            "string": "\udc00"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "text",
+      "typeId": 252,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "text",
+      "output": "string",
+      "raw": "string",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeText",
+      "vectors": [
+        {
+          "name": "utf8",
+          "expect": {
+            "string": "h\u00e9\ud83d\ude00"
+          },
+          "wire": "68c3a9f09f9880"
+        },
+        {
+          "name": "empty",
+          "expect": {
+            "string": ""
+          },
+          "wire": ""
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "utf8",
+          "value": {
+            "string": "h\u00e9"
+          },
+          "wire": "0368c3a9"
+        },
+        {
+          "name": "lone-surrogate",
+          "value": {
+            "string": "\udc00"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "enum",
+      "typeId": 254,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "text",
+      "output": "string",
+      "raw": "string",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeText",
+      "vectors": [
+        {
+          "name": "utf8",
+          "expect": {
+            "string": "h\u00e9\ud83d\ude00"
+          },
+          "wire": "68c3a9f09f9880"
+        },
+        {
+          "name": "empty",
+          "expect": {
+            "string": ""
+          },
+          "wire": ""
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "utf8",
+          "value": {
+            "string": "h\u00e9"
+          },
+          "wire": "0368c3a9"
+        },
+        {
+          "name": "lone-surrogate",
+          "value": {
+            "string": "\udc00"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "set",
+      "typeId": 254,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "text",
+      "output": "string",
+      "raw": "string",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeText",
+      "vectors": [
+        {
+          "name": "utf8",
+          "expect": {
+            "string": "h\u00e9\ud83d\ude00"
+          },
+          "wire": "68c3a9f09f9880"
+        },
+        {
+          "name": "empty",
+          "expect": {
+            "string": ""
+          },
+          "wire": ""
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "utf8",
+          "value": {
+            "string": "h\u00e9"
+          },
+          "wire": "0368c3a9"
+        },
+        {
+          "name": "lone-surrogate",
+          "value": {
+            "string": "\udc00"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "json",
+      "typeId": 252,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "text",
+      "output": "string",
+      "raw": "string",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeText",
+      "vectors": [
+        {
+          "name": "document",
+          "expect": {
+            "string": "{\"a\":1}"
+          },
+          "wire": "7b2261223a317d"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "text",
+          "value": {
+            "string": "{\"a\":1}"
+          },
+          "wire": "077b2261223a317d"
+        },
+        {
+          "name": "object",
+          "value": {
+            "object": {}
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "binary",
+      "typeId": 254,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "bytes",
+      "output": "Uint8Array",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeBytes",
+      "vectors": [
+        {
+          "name": "bytes",
+          "expect": {
+            "bytes": "00ff80"
+          },
+          "wire": "00ff80"
+        },
+        {
+          "name": "empty",
+          "expect": {
+            "bytes": ""
+          },
+          "wire": ""
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "bytes",
+          "value": {
+            "bytes": "00ff"
+          },
+          "wire": "0200ff"
+        },
+        {
+          "name": "string",
+          "value": {
+            "string": "a"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "varbinary",
+      "typeId": 253,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "bytes",
+      "output": "Uint8Array",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeBytes",
+      "vectors": [
+        {
+          "name": "bytes",
+          "expect": {
+            "bytes": "00ff80"
+          },
+          "wire": "00ff80"
+        },
+        {
+          "name": "empty",
+          "expect": {
+            "bytes": ""
+          },
+          "wire": ""
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "bytes",
+          "value": {
+            "bytes": "00ff"
+          },
+          "wire": "0200ff"
+        },
+        {
+          "name": "string",
+          "value": {
+            "string": "a"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "blob",
+      "typeId": 252,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "bytes",
+      "output": "Uint8Array",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeBytes",
+      "vectors": [
+        {
+          "name": "bytes",
+          "expect": {
+            "bytes": "00ff80"
+          },
+          "wire": "00ff80"
+        },
+        {
+          "name": "empty",
+          "expect": {
+            "bytes": ""
+          },
+          "wire": ""
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "bytes",
+          "value": {
+            "bytes": "00ff"
+          },
+          "wire": "0200ff"
+        },
+        {
+          "name": "string",
+          "value": {
+            "string": "a"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "bit",
+      "typeId": 16,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "bytes",
+      "output": "Uint8Array",
+      "raw": "bytes",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeBytes",
+      "vectors": [
+        {
+          "name": "bytes",
+          "expect": {
+            "bytes": "00ff80"
+          },
+          "wire": "00ff80"
+        },
+        {
+          "name": "empty",
+          "expect": {
+            "bytes": ""
+          },
+          "wire": ""
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "bytes",
+          "value": {
+            "bytes": "00ff"
+          },
+          "wire": "0200ff"
+        },
+        {
+          "name": "string",
+          "value": {
+            "string": "a"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "uuid",
+      "typeId": 254,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "text",
+      "output": "string",
+      "raw": "string",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeText",
+      "vectors": [
+        {
+          "name": "value",
+          "expect": {
+            "string": "123e4567-e89b-12d3-a456-426655440000"
+          },
+          "wire": "31323365343536372d653839622d313264332d613435362d343236363535343430303030"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "value",
+          "value": {
+            "string": "123e4567-e89b-12d3-a456-426655440000"
+          },
+          "wire": "2431323365343536372d653839622d313264332d613435362d343236363535343430303030"
+        }
+      ]
+    },
+    {
+      "name": "inet6",
+      "typeId": 254,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "text",
+      "output": "string",
+      "raw": "string",
+      "sources": [
+        "research/fs-09b/README.md"
+      ],
+      "encode": "encodeText",
+      "vectors": [
+        {
+          "name": "value",
+          "expect": {
+            "string": "2001:db8::1"
+          },
+          "wire": "323030313a6462383a3a31"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "value",
+          "value": {
+            "string": "2001:db8::1"
+          },
+          "wire": "0b323030313a6462383a3a31"
+        }
+      ]
+    }
+  ],
+  "shapes": [
+    {
+      "name": "scalars",
+      "columns": [
+        {
+          "name": "tinyint",
+          "type": "tinyint"
+        },
+        {
+          "name": "int",
+          "type": "int"
+        },
+        {
+          "name": "bigint",
+          "type": "bigint"
+        },
+        {
+          "name": "float",
+          "type": "float"
+        },
+        {
+          "name": "double",
+          "type": "double"
+        },
+        {
+          "name": "decimal",
+          "type": "decimal"
+        },
+        {
+          "name": "varchar",
+          "type": "varchar"
+        }
+      ]
+    },
+    {
+      "name": "temporal",
+      "columns": [
+        {
+          "name": "date",
+          "type": "date"
+        },
+        {
+          "name": "datetime",
+          "type": "datetime",
+          "decimals": 6
+        },
+        {
+          "name": "time",
+          "type": "time",
+          "decimals": 0
+        },
+        {
+          "name": "timestamp",
+          "type": "timestamp",
+          "decimals": 3
+        },
+        {
+          "name": "year",
+          "type": "year"
+        },
+        {
+          "name": "blob",
+          "type": "blob"
+        }
+      ]
+    },
+    {
+      "name": "opt-ins",
+      "columns": [
+        {
+          "name": "bigint",
+          "type": "bigint",
+          "optIn": "number"
+        },
+        {
+          "name": "bigint_unsigned",
+          "type": "bigint_unsigned",
+          "optIn": "number"
+        },
+        {
+          "name": "__proto__",
+          "type": "int"
+        }
+      ]
+    }
+  ]
+}
