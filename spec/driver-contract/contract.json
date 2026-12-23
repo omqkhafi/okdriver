@@ -554,6 +554,64 @@
       ]
     },
     {
+      "id": "capabilities.declared-per-entry",
+      "area": "capabilities",
+      "title": "Each entry states its capabilities without a connection",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "An entry exports a frozen capabilities object, generated from the feature records, with every capability of the model (ADR 066). A capability that no record claims has its weakest value."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "051",
+        "066"
+      ]
+    },
+    {
+      "id": "capabilities.connection-only-narrows",
+      "area": "capabilities",
+      "title": "A connection narrows and never widens",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "No value of a connection's capabilities is stronger than the value of its entry's capabilities, whatever the endpoint declaration and the login say."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "051",
+        "066"
+      ]
+    },
+    {
       "id": "capabilities.proxy-by-connection-id",
       "area": "capabilities",
       "title": "A second connection id reveals a proxy",

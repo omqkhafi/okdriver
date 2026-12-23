@@ -9,5 +9,20 @@
     "detail": "CancelRequest"
   },
   "verified": [],
-  "evidence": []
+  "evidence": [],
+  "capabilities": {
+    "cancel": {
+      "value": "server-request",
+      "evidence": [
+        "EV-0031",
+        "EV-0136"
+      ]
+    },
+    "cancelOutcome": {
+      "value": "reported",
+      "evidence": [
+        "EV-0136"
+      ]
+    }
+  }
 }

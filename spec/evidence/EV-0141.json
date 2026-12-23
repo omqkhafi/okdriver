@@ -1,0 +1,20 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0141",
+  "claim": "The PostgreSQL, MySQL and MariaDB engines run interactive transactions, return raw cells, return int64 as bigint and return rows and effects from one call.",
+  "subject": "OKDriver server engines",
+  "observed": {
+    "version": "PostgreSQL 19.0, MySQL 8.4.13, MariaDB 11.4"
+  },
+  "source": {
+    "text": "P2-T04 contract tests",
+    "repo_path": "tests/contract/conformance.ts"
+  },
+  "how_checked": "Not re-checked in P2-T05. CI has no database server and skips the server suites.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0142",
+  "claim": "The wire session writes a statement before the earlier ones are answered, except inside transaction() on MySQL and MariaDB.",
+  "subject": "OKDriver wire session",
+  "observed": {},
+  "source": {
+    "text": "P2-T04 and P2-T09 (ADR 067 decision 14)",
+    "repo_path": "src/platform/wire-session.ts"
+  },
+  "how_checked": "Not re-checked in P2-T05. CI has no database server and skips the server suites.",
+  "status": "stated",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

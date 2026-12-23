@@ -1,3 +1,4 @@
+import type { CapabilitySet } from "./capabilities.ts";
 import type { CommitOutcome, CommitToken } from "./errors.ts";
 import type { Param, Result, RowMode } from "./values.ts";
 
@@ -20,19 +21,6 @@ export interface ServerInfo {
   /** The pooler that the caller declared or the login named, or null. */
   readonly pooler: string | null;
   readonly poolerMode: PoolerMode;
-}
-
-/** `server-request`: the driver asks the server to stop a statement. */
-export type CancelCapability = "server-request" | "server-timeout-only" | "local-only" | "none";
-
-/** Frozen when the connection is ready. A capability is claimed only when a check passes (ADR 044). */
-export interface CapabilitySet {
-  readonly cancel: CancelCapability;
-  readonly interactiveTransactions: boolean;
-  readonly rawCells: boolean;
-  /** Statements may be written before earlier ones are answered. */
-  readonly pipelining: boolean;
-  readonly int64: "bigint";
 }
 
 /**

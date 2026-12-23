@@ -12,6 +12,7 @@ Today it holds the Driver Contract **format**, and the feature records with the 
 | `features/inventory.json` | Every (feature, engine) pair that must have a record, and every N/A cell that must have none. |
 | `features/<engine>/<feature>.json` | One feature record per feature and engine. |
 | `features/matrix-target.md`, `features/matrix-capability.md` | Generated tables. Do not edit them: run `bun run gen:matrix`. |
+| `features/<engine>/<feature>.json`, field `capabilities` | What the driver does today, each value with its evidence (ADR 066). `bun run gen:capabilities` writes `src/entry/<engine>/capabilities.ts` from it. Do not edit those files. |
 | `session-contract.schema.json`, `<engine>/session-contract/contract.json` | The session contract (ADR 063): session state per engine, what each pooler mode does to it, and samples; `release` in the same document says who releases a connection, what is sent and what is refused (ADR 064). Checked by `tools/gen-session/check.ts` (`bun run check:session`). |
 | `evidence/evidence.schema.json`, `evidence/EV-NNNN.json` | The Evidence Registry (ADR 055): one record per decision-bearing claim. A `[V]` tag in a document cites a record as `[V EV-NNNN]`. See `evidence/README.md`. |
 | `type-contract.schema.json`, `<engine>/types/` | The type contract (ADR 062): `types.json` per engine, and `generated/` with the codec, tests and docs. Do not edit `generated/`: run `bun run gen:codec`. |

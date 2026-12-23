@@ -8,5 +8,25 @@
     "level": "full"
   },
   "verified": [],
-  "evidence": []
+  "evidence": [],
+  "capabilities": {
+    "rawCells": {
+      "value": true,
+      "evidence": [
+        "EV-0141"
+      ]
+    },
+    "int64": {
+      "value": "bigint",
+      "evidence": [
+        "EV-0141"
+      ]
+    },
+    "queryResult": {
+      "value": "combined",
+      "evidence": [
+        "EV-0141"
+      ]
+    }
+  }
 }

@@ -9,5 +9,25 @@
     "detail": "step API"
   },
   "verified": [],
-  "evidence": []
+  "evidence": [],
+  "capabilities": {
+    "rawCells": {
+      "value": true,
+      "evidence": [
+        "EV-0139"
+      ]
+    },
+    "int64": {
+      "value": "bigint",
+      "evidence": [
+        "EV-0139"
+      ]
+    },
+    "queryResult": {
+      "value": "combined",
+      "evidence": [
+        "EV-0139"
+      ]
+    }
+  }
 }

@@ -1,5 +1,6 @@
 // The embedded SQLite skeleton: ADR 046 (bindings, integer rule, library floor) and ADR 063/064 (open
 // pragmas, reset).
+import { NO_CAPABILITIES } from "../../platform/contracts/index.ts";
 import type { CapabilitySet, EmbeddedCore, EmbeddedEngine, ErrorClass, ErrorFields, LoginFacts, Param, Phase, ResetMode, Result, RowMode, TransactionState, TxStatus, Field } from "../../platform/contracts/index.ts";
 import type { Binding, Executed } from "./binding.ts";
 
@@ -101,6 +102,8 @@ class SqliteCore implements EmbeddedCore {
   }
 }
 
+const CAPABILITIES: CapabilitySet = Object.freeze({ ...NO_CAPABILITIES, interactiveTransactions: true, rawCells: true, int64: "bigint", implicitCommitDetection: "full", queryResult: "combined" });
+
 /** The primary result code from the binding's error, never its message text. */
 function mapError(raw: unknown, context: { readonly phase: Phase; readonly tx: TxStatus }): ErrorFields {
   const e = raw as { errno?: number; errcode?: number };
@@ -133,7 +136,7 @@ export function sqliteEngine(options: SqliteOptions = {}): EmbeddedEngine {
     contractVersion: "0.1.0",
     transactions: { begin: "BEGIN IMMEDIATE", commit: "COMMIT", rollback: "ROLLBACK" },
     newCore: () => new SqliteCore(options.path ?? ":memory:"),
-    capabilities: (): CapabilitySet => ({ cancel: "none", interactiveTransactions: true, rawCells: true, pipelining: false, int64: "bigint" }),
+    capabilities: () => CAPABILITIES,
     pooler: () => null,
     mapError,
     transactionEnd,

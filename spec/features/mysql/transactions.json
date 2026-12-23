@@ -8,5 +8,19 @@
     "level": "full"
   },
   "verified": [],
-  "evidence": []
+  "evidence": [],
+  "capabilities": {
+    "interactiveTransactions": {
+      "value": true,
+      "evidence": [
+        "EV-0141"
+      ]
+    },
+    "implicitCommitDetection": {
+      "value": "partial",
+      "evidence": [
+        "EV-0144"
+      ]
+    }
+  }
 }
