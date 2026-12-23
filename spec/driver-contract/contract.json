@@ -1591,6 +1591,36 @@
       ]
     },
     {
+      "id": "change-stream.snapshot-handoff",
+      "area": "change-stream",
+      "title": "A snapshot meets its stream position",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A snapshot is consistent at one stream position, and the stream from that position misses no later change and repeats none beyond at-least-once."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "To be written with the reader, under tests/contract. No driver code exists yet."
+        }
+      ],
+      "evidence": [
+        "spec/change-stream/concerns.json"
+      ],
+      "adrs": [
+        "037",
+        "069"
+      ]
+    },
+    {
       "id": "change-stream.acknowledge-is-the-consumers",
       "area": "change-stream",
       "title": "Only the consumer acknowledges",
@@ -1605,7 +1635,7 @@
         "forks": [
           {
             "engine": "postgres",
-            "statement": "The flush position in a status update is the last acknowledged LSN, or a heartbeat LSN when nothing is open or unacknowledged."
+            "statement": "The flush position in a status update is the last acknowledged LSN and no other; a heartbeat advances nothing."
           },
           {
             "engine": "mysql",
@@ -1693,7 +1723,7 @@
         ]
       },
       "observable": {
-        "statement": "A start position that the source can no longer serve fails with a typed, non-retryable error; no other position is chosen."
+        "statement": "A start position that the source can no longer serve fails with position-not-available, or on PostgreSQL slot-past-stored-position, neither retryable; no other position is chosen."
       },
       "checks": [
         {
@@ -1723,7 +1753,7 @@
         ]
       },
       "observable": {
-        "statement": "The reader holds a bounded buffer and stops reading when it is full; a transaction over the limit fails with a typed error and is never delivered in part."
+        "statement": "The reader holds bounded memory and stops reading when it is full; a larger transaction is spilled, one over the spill limit fails with transaction-too-large and is never delivered in part, and a source that removed unread changes gives reader-behind-retention."
       },
       "checks": [
         {
@@ -1753,7 +1783,7 @@
         ]
       },
       "observable": {
-        "statement": "A relation event sits between the last row of the old shape and the first row of the new one."
+        "statement": "Every row event carries the schema version in force, and a relation event sits between the last row of the old shape and the first row of the new one."
       },
       "checks": [
         {

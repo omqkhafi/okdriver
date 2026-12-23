@@ -4,6 +4,377 @@
   "title": "Change-stream concerns per engine",
   "concerns": [
     {
+      "id": "delivery-guarantee",
+      "title": "At-least-once and exactly-once",
+      "roadmap": "Delivery",
+      "shared": "Delivery is at-least-once. Duplicates are possible after a resume, so a consumer must be idempotent. The contract never promises exactly-once delivery; a consumer gets an exactly-once effect only by storing the resume position in the same transaction as the effects of the data.",
+      "engines": {
+        "postgres": {
+          "statement": "A late acknowledgement redelivers. A server crash may also return a slot to an earlier LSN.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0171",
+            "EV-0174"
+          ]
+        },
+        "mysql": {
+          "statement": "A position stored after the data redelivers after a cut.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0171"
+          ]
+        },
+        "mariadb": {
+          "statement": "A position stored after the data redelivers after a cut.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0171"
+          ]
+        }
+      }
+    },
+    {
+      "id": "transaction-boundaries",
+      "title": "Transaction boundaries",
+      "roadmap": "Transaction boundaries",
+      "shared": "Events are grouped by source transaction between a begin and a commit marker. A transaction is delivered only after it commits, whole: never a part of it, and nothing of a rolled-back one.",
+      "engines": {
+        "postgres": {
+          "statement": "pgoutput protocol version 1 sends a transaction after its commit. Streaming of in-progress transactions (version 2 and later) is the PostgreSQL extension, an opt-in that is off by default; this contract version does not define its events.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0171",
+            "EV-0172"
+          ]
+        },
+        "mysql": {
+          "statement": "The reader buffers from the GTID event to the XID or COMMIT event. A DDL statement is a transaction of its own.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0171",
+            "EV-0172"
+          ]
+        },
+        "mariadb": {
+          "statement": "The reader buffers from the GTID event to the XID or COMMIT event. A DDL statement is a transaction of its own.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0171",
+            "EV-0172"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ordering",
+      "title": "Ordering",
+      "roadmap": "Ordering",
+      "shared": "Commit order within one stream, and log order inside a transaction. No order is defined across independent streams, also two streams of one source.",
+      "engines": {
+        "postgres": {
+          "statement": "Commit order of the WAL; end LSNs rise.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0171"
+          ]
+        },
+        "mysql": {
+          "statement": "Binlog order. A GTID set is a set: it says what was processed, not in which order.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0171"
+          ]
+        },
+        "mariadb": {
+          "statement": "Binlog order. Sequences are per domain; FS-11 ran one domain, so the order across domains is the binlog order and nothing more.",
+          "basis": "assumed",
+          "evidence": [
+            "EV-0171"
+          ]
+        }
+      }
+    },
+    {
+      "id": "position",
+      "title": "Typed positions",
+      "roadmap": "Resume position",
+      "shared": "Each engine has a typed position, which the consumer persists. An event position orders and identifies; only a resume position, taken from a commit or from the start position, may be resumed from. There is no engine-neutral position, no generic resume token and no comparison across engines.",
+      "engines": {
+        "postgres": {
+          "statement": "PgPosition { lsn }: the end LSN of the commit record. The slot holds the server's own copy.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0171",
+            "EV-0172"
+          ]
+        },
+        "mysql": {
+          "statement": "MySqlPosition { gtidSet, file, offset }: the executed GTID set is the position. file and offset are optional and information only; gtid_mode=ON is a precondition (ADR 069).",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0171",
+            "EV-0172"
+          ]
+        },
+        "mariadb": {
+          "statement": "MariaDbPosition { gtids }: the GTID state, one domain-server-sequence per domain. file and offset are optional and information only.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0171",
+            "EV-0172"
+          ]
+        }
+      }
+    },
+    {
+      "id": "acknowledgement",
+      "title": "Checkpoint durability and acknowledgement",
+      "roadmap": "Checkpoint durability",
+      "shared": "The position advances only after the consumer acknowledges. The consumer acknowledges a commit's resume position after the effects of that transaction are durable on its side, never a position inside a transaction. A heartbeat advances nothing.",
+      "engines": {
+        "postgres": {
+          "statement": "The durable copy at the source is the slot's flush position: the reader sends the acknowledged LSN, and no other, in a standby status update, also on a timer while the consumer is busy. The server may discard WAL up to it.",
+          "basis": "documented",
+          "evidence": [
+            "EV-0173",
+            "EV-0171"
+          ]
+        },
+        "mysql": {
+          "statement": "The position is stored by the client: nothing is sent to the server.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0171"
+          ]
+        },
+        "mariadb": {
+          "statement": "The position is stored by the client: nothing is sent to the server.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0171"
+          ]
+        }
+      }
+    },
+    {
+      "id": "snapshot-backfill",
+      "title": "Snapshot and backfill",
+      "roadmap": "Snapshot and backfill",
+      "shared": "A first copy of existing rows is a consistent snapshot bound to an exact stream position. The stream starts at that position, with no gap and no overlap beyond at-least-once. The reader of this contract version does not run one, and the events that carry snapshot rows are not defined yet.",
+      "engines": {
+        "postgres": {
+          "statement": "The snapshot that slot creation exports, read before the stream starts at the slot's consistent point. The slot is created on the caller's request only.",
+          "basis": "decided",
+          "evidence": []
+        },
+        "mysql": {
+          "statement": "A consistent read with the executed GTID set of that read recorded; the stream starts from that set.",
+          "basis": "decided",
+          "evidence": []
+        },
+        "mariadb": {
+          "statement": "A consistent read with the GTID state of that read recorded; the stream starts from that state.",
+          "basis": "decided",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "id": "updates-and-deletes",
+      "title": "Updates and deletes",
+      "roadmap": "Updates and deletes",
+      "shared": "The key of an updated or deleted row is always present, in the new image or in the old one. A before-image is delivered only when the server supplies one.",
+      "engines": {
+        "postgres": {
+          "statement": "Set by the replica identity: the default sends the old key when the key changed and on delete, FULL sends the whole old row. An update that keeps the key carries it in the new row.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0170",
+            "EV-0172"
+          ]
+        },
+        "mysql": {
+          "statement": "Set by binlog_row_image. FULL is a precondition, so updates and deletes carry a complete before-image.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0170",
+            "EV-0172"
+          ]
+        },
+        "mariadb": {
+          "statement": "Set by binlog_row_image. FULL is a precondition, so updates and deletes carry a complete before-image.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0170",
+            "EV-0172"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tables-without-primary-keys",
+      "title": "Tables without primary keys",
+      "roadmap": "Tables without primary keys",
+      "shared": "Limited support. A row is identified by the full row where the server sends it. A row event that nothing identifies carries addressable: false. Two identical rows cannot be told apart.",
+      "engines": {
+        "postgres": {
+          "statement": "REPLICA IDENTITY FULL sends the full old row. Without it an insert is flagged not addressable, and the server rejects updates and deletes on a published table that has no replica identity.",
+          "basis": "assumed",
+          "evidence": []
+        },
+        "mysql": {
+          "statement": "The full row image (a precondition) identifies an updated or deleted row by all its columns.",
+          "basis": "assumed",
+          "evidence": []
+        },
+        "mariadb": {
+          "statement": "The full row image (a precondition) identifies an updated or deleted row by all its columns.",
+          "basis": "assumed",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "id": "schema-changes",
+      "title": "Schema evolution",
+      "roadmap": "Schema evolution",
+      "shared": "Every row event references the schema version in force (schemaVersion), and a schema change is itself an event: a relation event that sits between the last row of the old shape and the first row of the new one. The stream is not a replayable schema history.",
+      "engines": {
+        "postgres": {
+          "statement": "The relation message names the table and lists its columns; the version is derived from it. It also appears before the first row of a table on each new connection, so it is not proof of a change.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0170",
+            "EV-0172"
+          ]
+        },
+        "mysql": {
+          "statement": "The version is derived from the table-map metadata. A DDL statement arrives as a relation event with the statement text, without the table or columns.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0170",
+            "EV-0172"
+          ]
+        },
+        "mariadb": {
+          "statement": "The version is derived from the table-map metadata. A DDL statement arrives as a relation event with the statement text, without the table or columns. Without column names (10.11) a rename alone does not change the version.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0170",
+            "EV-0172"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ddl-visibility",
+      "title": "DDL visibility",
+      "roadmap": "DDL visibility",
+      "shared": "DDL is exposed where the source provides it. Where it does not, the stream declares that it lacks it as a capability; silence never means that no DDL ran.",
+      "engines": {
+        "postgres": {
+          "statement": "pgoutput does not carry DDL by default. Only the changed shape shows, at the next row of the table; the capability is declared absent.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0170",
+            "EV-0172"
+          ]
+        },
+        "mysql": {
+          "statement": "The binlog carries DDL as query events; each arrives as a relation event with the statement text.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0170",
+            "EV-0172"
+          ]
+        },
+        "mariadb": {
+          "statement": "The binlog carries DDL as query events; each arrives as a relation event with the statement text.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0170",
+            "EV-0172"
+          ]
+        }
+      }
+    },
+    {
+      "id": "large-transactions",
+      "title": "Transactions larger than the buffer",
+      "roadmap": "Large transactions",
+      "shared": "Memory is bounded: past its memory limit a reader spills to storage, or streams where the engine and the consumer's opt-in allow it. It never buffers without bound. Past the spill limit, which is zero where the runtime has no storage, the reader fails with transaction-too-large and delivers no part.",
+      "engines": {
+        "postgres": {
+          "statement": "The reader spills. Streaming of in-progress transactions is the opt-in that this version does not define; the source's own spill before it sends is not tested.",
+          "basis": "decided",
+          "evidence": []
+        },
+        "mysql": {
+          "statement": "The binlog carries the whole transaction in one group; the reader spills it until the commit.",
+          "basis": "decided",
+          "evidence": []
+        },
+        "mariadb": {
+          "statement": "The binlog carries the whole transaction in one group; the reader spills it until the commit.",
+          "basis": "decided",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "id": "replication-failover",
+      "title": "Replication failover",
+      "roadmap": "Replication failover",
+      "shared": "A reader resumes on a new primary only when the stored position is valid there. Otherwise it fails with position-not-available, and a new snapshot is needed.",
+      "engines": {
+        "postgres": {
+          "statement": "The slot must exist on the new primary (a failover slot) and pass the confirmed_flush_lsn check. A slot that is missing there fails the start.",
+          "basis": "assumed",
+          "evidence": []
+        },
+        "mysql": {
+          "statement": "GTID auto-positioning. The reader also checks that the source's executed set contains the stored set.",
+          "basis": "decided",
+          "evidence": []
+        },
+        "mariadb": {
+          "statement": "GTID auto-positioning. The reader also checks that the source's GTID state covers the stored one.",
+          "basis": "decided",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "id": "retention-risk",
+      "title": "Source retention",
+      "roadmap": "Source retention",
+      "shared": "Lag and retention risk are reported: how far the stream is behind, and what the source holds or may remove (WAL held by a slot, binlog purge). The driver does not hide it and does not create or drop server objects on its own.",
+      "engines": {
+        "postgres": {
+          "statement": "A slot holds WAL and catalog rows until it is advanced or dropped, without a limit by default (max_slot_wal_keep_size is -1). With a limit the slot can become unusable.",
+          "basis": "documented",
+          "evidence": [
+            "EV-0174"
+          ]
+        },
+        "mysql": {
+          "statement": "The server keeps nothing for a dump connection. Binlog files expire after binlog_expire_logs_seconds (default 30 days) whether or not a reader has read them.",
+          "basis": "documented",
+          "evidence": [
+            "EV-0175",
+            "EV-0176"
+          ]
+        },
+        "mariadb": {
+          "statement": "Expiry is set by binlog_expire_logs_seconds or expire_logs_days, and automatic purge waits for slave_connections_needed_for_purge connected replicas. Whether a driver reader counts is unverified.",
+          "basis": "documented",
+          "evidence": [
+            "EV-0177"
+          ]
+        }
+      }
+    },
+    {
       "id": "event-shape",
       "title": "Event shape",
       "shared": "Seven kinds: begin, commit, insert, update, delete, relation, heartbeat. Every event has a kind, a typed pos and a typed ext object. The core is what FS-11 verified against the oracles on all three engines; everything else is an extension of one engine.",
@@ -66,154 +437,6 @@
       }
     },
     {
-      "id": "position",
-      "title": "Typed positions",
-      "shared": "Each engine has its own position types. An event position orders and identifies; only a resume position, taken from a commit or from the start position, may be resumed from. There is no engine-neutral position, no generic resume token and no comparison across engines.",
-      "engines": {
-        "postgres": {
-          "statement": "Resume position: the end LSN of the commit record. The slot holds the server's own copy.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0171",
-            "EV-0172"
-          ]
-        },
-        "mysql": {
-          "statement": "Resume position: the executed GTID set. File and offset are information only.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0171",
-            "EV-0172"
-          ]
-        },
-        "mariadb": {
-          "statement": "Resume position: the GTID state, one domain-server-sequence per domain. File and offset are information only.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0171",
-            "EV-0172"
-          ]
-        }
-      }
-    },
-    {
-      "id": "ordering",
-      "title": "Ordering",
-      "shared": "Transactions arrive in the commit order of the source's log, and events inside a transaction in log order. No order is defined between two sources or two engines.",
-      "engines": {
-        "postgres": {
-          "statement": "Commit order of the WAL; end LSNs rise.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0171"
-          ]
-        },
-        "mysql": {
-          "statement": "Binlog order. A GTID set is a set: it says what was processed, not in which order.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0171"
-          ]
-        },
-        "mariadb": {
-          "statement": "Binlog order. Sequences are per domain; FS-11 ran one domain, so the order across domains is the binlog order and nothing more.",
-          "basis": "assumed",
-          "evidence": [
-            "EV-0171"
-          ]
-        }
-      }
-    },
-    {
-      "id": "transaction-boundaries",
-      "title": "Transaction boundaries",
-      "shared": "The consumer receives a whole committed transaction, begin to commit, or nothing of it. A rolled-back transaction is never delivered.",
-      "engines": {
-        "postgres": {
-          "statement": "pgoutput protocol version 1 sends a transaction after its commit. Streaming of in-progress transactions (version 2 and later) is outside this contract version.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0171",
-            "EV-0172"
-          ]
-        },
-        "mysql": {
-          "statement": "The reader buffers from the GTID event to the XID or COMMIT event. A DDL statement is a transaction of its own.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0171",
-            "EV-0172"
-          ]
-        },
-        "mariadb": {
-          "statement": "The reader buffers from the GTID event to the XID or COMMIT event. A DDL statement is a transaction of its own.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0171",
-            "EV-0172"
-          ]
-        }
-      }
-    },
-    {
-      "id": "delivery-guarantee",
-      "title": "At-least-once and exactly-once",
-      "shared": "Delivery is at-least-once. The contract never promises exactly-once delivery. A consumer gets an exactly-once effect only by storing the resume position in the same transaction as the effects of the data.",
-      "engines": {
-        "postgres": {
-          "statement": "A late acknowledgement redelivers. A server crash may also return a slot to an earlier LSN.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0171",
-            "EV-0174"
-          ]
-        },
-        "mysql": {
-          "statement": "A position stored after the data redelivers after a cut.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0171"
-          ]
-        },
-        "mariadb": {
-          "statement": "A position stored after the data redelivers after a cut.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0171"
-          ]
-        }
-      }
-    },
-    {
-      "id": "acknowledgement",
-      "title": "Acknowledgement and flush",
-      "shared": "The consumer acknowledges a resume position only after the effects of that transaction are durable on its side. It never acknowledges a position inside a transaction.",
-      "engines": {
-        "postgres": {
-          "statement": "The reader sends the acknowledged LSN as the flush position in a standby status update, also on a timer while the consumer is busy. The server may discard WAL up to it.",
-          "basis": "documented",
-          "evidence": [
-            "EV-0173",
-            "EV-0171"
-          ]
-        },
-        "mysql": {
-          "statement": "Nothing is sent to the server. The acknowledgement is the consumer's own store of the GTID set.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0171"
-          ]
-        },
-        "mariadb": {
-          "statement": "Nothing is sent to the server. The acknowledgement is the consumer's own store of the GTID state.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0171"
-          ]
-        }
-      }
-    },
-    {
       "id": "restart",
       "title": "Restart from a position",
       "shared": "A restart takes a resume position of the same engine and source. The first transaction delivered is the first one after it.",
@@ -242,76 +465,14 @@
       }
     },
     {
-      "id": "retention-risk",
-      "title": "Slot and binlog retention",
-      "shared": "A reader that stops or lags can either fill the source's disk or lose its place. The risk is stated to the operator; the driver does not hide it and does not create or drop server objects on its own.",
-      "engines": {
-        "postgres": {
-          "statement": "A slot holds WAL and catalog rows until it is advanced or dropped, without a limit by default (max_slot_wal_keep_size is -1). With a limit the slot can become unusable.",
-          "basis": "documented",
-          "evidence": [
-            "EV-0174"
-          ]
-        },
-        "mysql": {
-          "statement": "The server keeps nothing for a dump connection. Binlog files expire after binlog_expire_logs_seconds (default 30 days) whether or not a reader has read them.",
-          "basis": "documented",
-          "evidence": [
-            "EV-0175",
-            "EV-0176"
-          ]
-        },
-        "mariadb": {
-          "statement": "Expiry is set by binlog_expire_logs_seconds or expire_logs_days, and automatic purge waits for slave_connections_needed_for_purge connected replicas. Whether a driver reader counts is unverified.",
-          "basis": "documented",
-          "evidence": [
-            "EV-0177"
-          ]
-        }
-      }
-    },
-    {
-      "id": "schema-changes",
-      "title": "Schema changes",
-      "shared": "A relation event sits between the last row of the old shape and the first row of the new one. The stream is not a replayable schema history.",
-      "engines": {
-        "postgres": {
-          "statement": "The relation event names the table and lists its columns. It also appears before the first row of a table on each new connection, so it is not proof of a change.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0170",
-            "EV-0172"
-          ]
-        },
-        "mysql": {
-          "statement": "The relation event carries the statement text, without the table or columns. The new shape arrives with the next row events.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0170",
-            "EV-0172"
-          ]
-        },
-        "mariadb": {
-          "statement": "The relation event carries the statement text, without the table or columns. The new shape arrives with the next row events.",
-          "basis": "recorded",
-          "evidence": [
-            "EV-0170",
-            "EV-0172"
-          ]
-        }
-      }
-    },
-    {
       "id": "idle-source",
       "title": "Heartbeats and an idle source",
       "shared": "A heartbeat shows that the source is reachable. It is not a transaction and its position is not a resume position.",
       "engines": {
         "postgres": {
-          "statement": "A keepalive carries walEnd. Confirming it when no transaction is open and none is unacknowledged, so that an idle publication does not hold WAL, is allowed for this engine and not yet tested.",
-          "basis": "assumed",
-          "evidence": [
-            "EV-0172"
-          ]
+          "statement": "A keepalive carries walEnd. The reader does not confirm it: the slot advances only on the consumer's acknowledgement, so an idle publication on a busy server holds WAL (retention-risk). Advancing on keepalives would also move confirmed_flush_lsn past the consumer's stored position and fail the next start.",
+          "basis": "decided",
+          "evidence": []
         },
         "mysql": {
           "statement": "The reader asks for a heartbeat period. A heartbeat names a file and offset only.",
@@ -363,10 +524,10 @@
     {
       "id": "position-unavailable",
       "title": "Position not available any more",
-      "shared": "The reader fails with a typed, non-retryable error that names the stored position. It never moves to another position by itself. Recovery is a new snapshot, decided by the caller.",
+      "shared": "The reader fails with a typed, non-retryable error, position-not-available. The message holds no value (ADR 068); the caller has the position it passed. The reader never moves to another position by itself. Recovery is a new snapshot, decided by the caller.",
       "engines": {
         "postgres": {
-          "statement": "The slot is missing or invalidated, or confirmed_flush_lsn is past the stored position. The server's error for an invalidated slot is not yet recorded here.",
+          "statement": "The slot is missing or invalidated (position-not-available), or confirmed_flush_lsn is past the stored position (slot-past-stored-position). The server's error for an invalidated slot is not yet recorded here.",
           "basis": "assumed",
           "evidence": [
             "EV-0173",
@@ -392,7 +553,7 @@
     {
       "id": "slow-reader",
       "title": "Reader slower than retention",
-      "shared": "The reader applies backpressure: it stops reading the socket when its buffer is full, and the buffer is bounded. If the source removes what the reader still needs, the outcome is position-unavailable; data is never skipped.",
+      "shared": "The reader applies backpressure: it stops reading the socket when its buffer is full. If the source removes what the reader still needs, it fails with reader-behind-retention; data is never skipped.",
       "engines": {
         "postgres": {
           "statement": "The slot keeps the WAL, so the cost is the source's disk, unless max_slot_wal_keep_size is set. The reader keeps sending status updates so that wal_sender_timeout does not end the connection.",
@@ -419,31 +580,9 @@
       }
     },
     {
-      "id": "large-transactions",
-      "title": "Transactions larger than the buffer",
-      "shared": "A transaction larger than the reader's configured limit fails with a typed error. It is never delivered in part.",
-      "engines": {
-        "postgres": {
-          "statement": "A large transaction spills to disk on the source before it is sent; not tested.",
-          "basis": "decided",
-          "evidence": []
-        },
-        "mysql": {
-          "statement": "The binlog carries the whole transaction in one group; the reader holds it until the commit.",
-          "basis": "decided",
-          "evidence": []
-        },
-        "mariadb": {
-          "statement": "The binlog carries the whole transaction in one group; the reader holds it until the commit.",
-          "basis": "decided",
-          "evidence": []
-        }
-      }
-    },
-    {
       "id": "start",
-      "title": "First start and snapshot",
-      "shared": "A stream starts at an explicit resume position, or at one the caller asks the source for. No initial copy of existing rows is part of this contract version.",
+      "title": "First start and preconditions",
+      "shared": "A stream starts at an explicit resume position, or at one the caller asks the source for. A first copy of existing rows is snapshot-backfill.",
       "engines": {
         "postgres": {
           "statement": "Needs wal_level=logical, a publication and an existing pgoutput slot. Creating the slot gives the start LSN.",

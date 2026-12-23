@@ -46,6 +46,24 @@
         "title": {
           "$ref": "#/$defs/text"
         },
+        "roadmap": {
+          "description": "The row of section-5-table.md that the concern answers to. A concern without it is an addition to the roadmap.",
+          "enum": [
+            "Delivery",
+            "Transaction boundaries",
+            "Ordering",
+            "Resume position",
+            "Checkpoint durability",
+            "Snapshot and backfill",
+            "Updates and deletes",
+            "Tables without primary keys",
+            "Schema evolution",
+            "DDL visibility",
+            "Large transactions",
+            "Replication failover",
+            "Source retention"
+          ]
+        },
         "shared": {
           "$ref": "#/$defs/text"
         },

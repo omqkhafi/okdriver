@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { readJson } from "../schema/meta.ts";
 import { checkSchema, formatIssue, type Issue, type Json } from "../schema/validate.ts";
@@ -146,6 +146,13 @@ describe("the concern table", () => {
     for (const id of ["event-shape", "ordering", "transaction-boundaries", "delivery-guarantee", "acknowledgement", "restart", "retention-risk", "schema-changes", "position", "connection-loss", "position-unavailable", "slow-reader"]) {
       expect(ids).toContain(id);
     }
+  });
+
+  test("answers every row of the roadmap table exactly once", () => {
+    const table = readFileSync(join(DIR, "section-5-table.md"), "utf8");
+    const rows = table.split("\n").filter((line) => line.startsWith("| ")).map((line) => line.split("|")[1]!.trim()).slice(2);
+    expect(rows.length).toBe(13);
+    expect(concerns().concerns.map((c: Doc) => c.roadmap).filter(Boolean)).toEqual(rows);
   });
 
   test("planted faults: a missing engine, an unknown record, a claim without one", () => {
