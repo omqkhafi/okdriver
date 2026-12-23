@@ -21,6 +21,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "gen:codec": "bun tools/gen-codec/index.ts",
     "gen:matrix": "bun tools/gen-matrix/index.ts",
     "gen:errors": "bun tools/gen-errors/index.ts",
     "typecheck": "tsc -b",

@@ -1,0 +1,1833 @@
+{
+  "format": "okdriver-types/1",
+  "engine": "postgres",
+  "session": [
+    {
+      "setting": "client_encoding",
+      "value": "UTF8",
+      "reason": "Text values are decoded as strict UTF-8.",
+      "sources": [
+        "docs/adr/062-type-contract-format-and-codec-generator.md"
+      ]
+    }
+  ],
+  "rawCell": {
+    "typeId": "Type OID",
+    "format": "0 text (string), 1 binary (Uint8Array)",
+    "sources": [
+      "docs/adr/057-sibling-project-needs-enter-scope.md"
+    ]
+  },
+  "rules": [
+    {
+      "id": "encoder-safety",
+      "statement": "An encoder checks the value and the room left before it writes a byte, writes every byte it reports, and takes a length from the bytes written.",
+      "sources": [
+        "docs/adr/059-encoder-safety.md"
+      ]
+    },
+    {
+      "id": "refuse-unsupported",
+      "statement": "An encoder raises a typed error for a value it does not support. No value is stringified implicitly, so no [object Object] reaches a server.",
+      "sources": [
+        "research/fs-23/README.md",
+        "docs/adr/059-encoder-safety.md"
+      ]
+    },
+    {
+      "id": "per-shape-decoders",
+      "statement": "A decoder is generated per result shape and allocates per row only the row and its values. The source is the same at build time and at run time (AOT and JIT).",
+      "sources": [
+        "research/fs-01c/README.md",
+        "research/fs-09/README.md"
+      ]
+    },
+    {
+      "id": "binary-list",
+      "statement": "Results are binary for int4, int8, float8, date, timestamp, timestamptz, interval, timetz and bytea, and for arrays and ranges of them. Every other type is text. No session setting changes a binary value.",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "research/fs-21/README.md",
+        "research/fs-09/README.md"
+      ]
+    },
+    {
+      "id": "int8",
+      "statement": "int8 decodes to bigint. Number is an opt-in that raises an error beyond 2^53-1.",
+      "sources": [
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-23/README.md",
+        "spec/needs/2026-12-weekly-research.md"
+      ]
+    },
+    {
+      "id": "numeric",
+      "statement": "numeric decodes to its exact text, NaN and Infinity included. Number is an opt-in that asks for the nearest double.",
+      "sources": [
+        "docs/adr/057-sibling-project-needs-enter-scope.md"
+      ]
+    },
+    {
+      "id": "no-loss",
+      "statement": "An array with a lower bound other than 1 is an error, because the output array cannot hold the bound.",
+      "sources": [
+        "docs/adr/057-sibling-project-needs-enter-scope.md"
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "int4",
+      "typeId": 23,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "int4",
+      "output": "number",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "research/fs-09/README.md"
+      ],
+      "encode": "encodeInt4",
+      "vectors": [
+        {
+          "name": "zero",
+          "expect": {
+            "number": "0"
+          },
+          "sql": "'0'::int4",
+          "wire": "00000000"
+        },
+        {
+          "name": "minus-one",
+          "expect": {
+            "number": "-1"
+          },
+          "sql": "'-1'::int4",
+          "wire": "ffffffff"
+        },
+        {
+          "name": "max",
+          "expect": {
+            "number": "2147483647"
+          },
+          "sql": "'2147483647'::int4",
+          "wire": "7fffffff"
+        },
+        {
+          "name": "min",
+          "expect": {
+            "number": "-2147483648"
+          },
+          "sql": "'-2147483648'::int4",
+          "wire": "80000000"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "max",
+          "value": {
+            "number": "2147483647"
+          },
+          "wire": "32313437343833363437"
+        },
+        {
+          "name": "too-big",
+          "value": {
+            "number": "2147483648"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "fraction",
+          "value": {
+            "number": "1.5"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "int8",
+      "typeId": 20,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "int8",
+      "output": "bigint",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "research/fs-09/README.md"
+      ],
+      "encode": "encodeInt8",
+      "optIns": [
+        {
+          "name": "number",
+          "decode": "int8Number",
+          "output": "number"
+        }
+      ],
+      "vectors": [
+        {
+          "name": "2^51-1",
+          "expect": {
+            "bigint": "2251799813685247"
+          },
+          "sql": "'2251799813685247'::int8",
+          "optIn": {
+            "number": {
+              "number": "2251799813685247"
+            }
+          },
+          "wire": "0007ffffffffffff"
+        },
+        {
+          "name": "2^51",
+          "expect": {
+            "bigint": "2251799813685248"
+          },
+          "sql": "'2251799813685248'::int8",
+          "optIn": {
+            "number": {
+              "number": "2251799813685248"
+            }
+          },
+          "wire": "0008000000000000"
+        },
+        {
+          "name": "2^51+1",
+          "expect": {
+            "bigint": "2251799813685249"
+          },
+          "sql": "'2251799813685249'::int8",
+          "optIn": {
+            "number": {
+              "number": "2251799813685249"
+            }
+          },
+          "wire": "0008000000000001"
+        },
+        {
+          "name": "2^52-1",
+          "expect": {
+            "bigint": "4503599627370495"
+          },
+          "sql": "'4503599627370495'::int8",
+          "optIn": {
+            "number": {
+              "number": "4503599627370495"
+            }
+          },
+          "wire": "000fffffffffffff"
+        },
+        {
+          "name": "2^52",
+          "expect": {
+            "bigint": "4503599627370496"
+          },
+          "sql": "'4503599627370496'::int8",
+          "optIn": {
+            "number": {
+              "number": "4503599627370496"
+            }
+          },
+          "wire": "0010000000000000"
+        },
+        {
+          "name": "2^52+1",
+          "expect": {
+            "bigint": "4503599627370497"
+          },
+          "sql": "'4503599627370497'::int8",
+          "optIn": {
+            "number": {
+              "number": "4503599627370497"
+            }
+          },
+          "wire": "0010000000000001"
+        },
+        {
+          "name": "2^53-1",
+          "expect": {
+            "bigint": "9007199254740991"
+          },
+          "sql": "'9007199254740991'::int8",
+          "optIn": {
+            "number": {
+              "number": "9007199254740991"
+            }
+          },
+          "wire": "001fffffffffffff"
+        },
+        {
+          "name": "2^53",
+          "expect": {
+            "bigint": "9007199254740992"
+          },
+          "sql": "'9007199254740992'::int8",
+          "optIn": {
+            "number": {
+              "error": "out-of-range"
+            }
+          },
+          "wire": "0020000000000000"
+        },
+        {
+          "name": "2^53+1",
+          "expect": {
+            "bigint": "9007199254740993"
+          },
+          "sql": "'9007199254740993'::int8",
+          "optIn": {
+            "number": {
+              "error": "out-of-range"
+            }
+          },
+          "wire": "0020000000000001"
+        },
+        {
+          "name": "-(2^53-1)",
+          "expect": {
+            "bigint": "-9007199254740991"
+          },
+          "sql": "'-9007199254740991'::int8",
+          "optIn": {
+            "number": {
+              "number": "-9007199254740991"
+            }
+          },
+          "wire": "ffe0000000000001"
+        },
+        {
+          "name": "-(2^53+1)",
+          "expect": {
+            "bigint": "-9007199254740993"
+          },
+          "sql": "'-9007199254740993'::int8",
+          "optIn": {
+            "number": {
+              "error": "out-of-range"
+            }
+          },
+          "wire": "ffdfffffffffffff"
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "bigint": "0"
+          },
+          "sql": "'0'::int8",
+          "optIn": {
+            "number": {
+              "number": "0"
+            }
+          },
+          "wire": "0000000000000000"
+        },
+        {
+          "name": "min",
+          "expect": {
+            "bigint": "-9223372036854775808"
+          },
+          "sql": "'-9223372036854775808'::int8",
+          "optIn": {
+            "number": {
+              "error": "out-of-range"
+            }
+          },
+          "wire": "8000000000000000"
+        },
+        {
+          "name": "max",
+          "expect": {
+            "bigint": "9223372036854775807"
+          },
+          "sql": "'9223372036854775807'::int8",
+          "optIn": {
+            "number": {
+              "error": "out-of-range"
+            }
+          },
+          "wire": "7fffffffffffffff"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "2^53+1",
+          "value": {
+            "bigint": "9007199254740993"
+          },
+          "wire": "39303037313939323534373430393933"
+        },
+        {
+          "name": "safe-number",
+          "value": {
+            "number": "9007199254740991"
+          },
+          "wire": "39303037313939323534373430393931"
+        },
+        {
+          "name": "unsafe-number",
+          "value": {
+            "number": "9007199254740992"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "over-int64",
+          "value": {
+            "bigint": "9223372036854775808"
+          },
+          "error": "out-of-range"
+        }
+      ]
+    },
+    {
+      "name": "float8",
+      "typeId": 701,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "float8",
+      "output": "number",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "research/fs-09/README.md"
+      ],
+      "encode": "encodeFloat8",
+      "vectors": [
+        {
+          "name": "zero",
+          "expect": {
+            "number": "0"
+          },
+          "sql": "'0'::float8",
+          "wire": "0000000000000000"
+        },
+        {
+          "name": "negative-zero",
+          "expect": {
+            "number": "-0"
+          },
+          "sql": "'-0'::float8",
+          "wire": "8000000000000000"
+        },
+        {
+          "name": "tenth",
+          "expect": {
+            "number": "0.1"
+          },
+          "sql": "'0.1'::float8",
+          "wire": "3fb999999999999a"
+        },
+        {
+          "name": "nan",
+          "expect": {
+            "number": "NaN"
+          },
+          "sql": "'NaN'::float8",
+          "wire": "7ff8000000000000"
+        },
+        {
+          "name": "infinity",
+          "expect": {
+            "number": "Infinity"
+          },
+          "sql": "'Infinity'::float8",
+          "wire": "7ff0000000000000"
+        },
+        {
+          "name": "minus-infinity",
+          "expect": {
+            "number": "-Infinity"
+          },
+          "sql": "'-Infinity'::float8",
+          "wire": "fff0000000000000"
+        },
+        {
+          "name": "smallest",
+          "expect": {
+            "number": "5e-324"
+          },
+          "sql": "'5e-324'::float8",
+          "wire": "0000000000000001"
+        },
+        {
+          "name": "largest",
+          "expect": {
+            "number": "1.7976931348623157e+308"
+          },
+          "sql": "'1.7976931348623157e308'::float8",
+          "wire": "7fefffffffffffff"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "nan",
+          "value": {
+            "number": "NaN"
+          },
+          "wire": "4e614e"
+        },
+        {
+          "name": "minus-infinity",
+          "value": {
+            "number": "-Infinity"
+          },
+          "wire": "2d496e66696e697479"
+        },
+        {
+          "name": "negative-zero",
+          "value": {
+            "number": "-0"
+          },
+          "wire": "2d30"
+        },
+        {
+          "name": "bigint",
+          "value": {
+            "bigint": "1"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "numeric",
+      "typeId": 1700,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "numeric",
+      "output": "string",
+      "raw": "string",
+      "sources": [
+        "research/fs-09/README.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md"
+      ],
+      "encode": "encodeNumeric",
+      "optIns": [
+        {
+          "name": "number",
+          "decode": "numericNumber",
+          "output": "number"
+        }
+      ],
+      "vectors": [
+        {
+          "name": "scale-kept",
+          "expect": {
+            "string": "1.50"
+          },
+          "sql": "'1.50'::numeric",
+          "optIn": {
+            "number": {
+              "number": "1.5"
+            }
+          },
+          "wire": "312e3530"
+        },
+        {
+          "name": "beyond-double",
+          "expect": {
+            "string": "12345678901234567890.000000000001"
+          },
+          "sql": "'12345678901234567890.000000000001'::numeric",
+          "optIn": {
+            "number": {
+              "number": "12345678901234567000"
+            }
+          },
+          "wire": "31323334353637383930313233343536373839302e303030303030303030303031"
+        },
+        {
+          "name": "2^53+1",
+          "expect": {
+            "string": "9007199254740993"
+          },
+          "sql": "'9007199254740993'::numeric",
+          "optIn": {
+            "number": {
+              "number": "9007199254740992"
+            }
+          },
+          "wire": "39303037313939323534373430393933"
+        },
+        {
+          "name": "nan",
+          "expect": {
+            "string": "NaN"
+          },
+          "sql": "'NaN'::numeric",
+          "optIn": {
+            "number": {
+              "number": "NaN"
+            }
+          },
+          "wire": "4e614e"
+        },
+        {
+          "name": "infinity",
+          "expect": {
+            "string": "Infinity"
+          },
+          "sql": "'Infinity'::numeric",
+          "optIn": {
+            "number": {
+              "number": "Infinity"
+            }
+          },
+          "wire": "496e66696e697479"
+        },
+        {
+          "name": "minus-infinity",
+          "expect": {
+            "string": "-Infinity"
+          },
+          "sql": "'-Infinity'::numeric",
+          "optIn": {
+            "number": {
+              "number": "-Infinity"
+            }
+          },
+          "wire": "2d496e66696e697479"
+        },
+        {
+          "name": "overflows-double",
+          "expect": {
+            "string": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "sql": "'10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'::numeric",
+          "optIn": {
+            "number": {
+              "error": "out-of-range"
+            }
+          },
+          "wire": "3130303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "string",
+          "value": {
+            "string": "12345678901234567890.000000000001"
+          },
+          "wire": "31323334353637383930313233343536373839302e303030303030303030303031"
+        },
+        {
+          "name": "bigint",
+          "value": {
+            "bigint": "1180591620717411303424"
+          },
+          "wire": "31313830353931363230373137343131333033343234"
+        },
+        {
+          "name": "nan",
+          "value": {
+            "number": "NaN"
+          },
+          "wire": "4e614e"
+        },
+        {
+          "name": "unsafe-number",
+          "value": {
+            "number": "1152921504606846976"
+          },
+          "error": "out-of-range"
+        },
+        {
+          "name": "garbage",
+          "value": {
+            "string": "1,5"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "text",
+      "typeId": 25,
+      "format": "text",
+      "kind": "scalar",
+      "decode": "text",
+      "output": "string",
+      "raw": "string",
+      "sources": [
+        "research/fs-09/README.md"
+      ],
+      "encode": "encodeText",
+      "vectors": [
+        {
+          "name": "ascii",
+          "expect": {
+            "string": "hello"
+          },
+          "sql": "'hello'::text",
+          "wire": "68656c6c6f"
+        },
+        {
+          "name": "empty",
+          "expect": {
+            "string": ""
+          },
+          "sql": "''::text",
+          "wire": ""
+        },
+        {
+          "name": "utf8",
+          "expect": {
+            "string": "hé😀"
+          },
+          "sql": "U&'h\\00E9\\+01F600'::text",
+          "wire": "68c3a9f09f9880"
+        },
+        {
+          "name": "bom",
+          "expect": {
+            "string": "﻿a"
+          },
+          "sql": "U&'\\FEFFa'::text",
+          "wire": "efbbbf61"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "utf8",
+          "value": {
+            "string": "hé😀"
+          },
+          "wire": "68c3a9f09f9880"
+        },
+        {
+          "name": "nul",
+          "value": {
+            "string": "a\u0000"
+          },
+          "error": "unsupported-value"
+        },
+        {
+          "name": "lone-surrogate",
+          "value": {
+            "string": "\ud800"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "date",
+      "typeId": 1082,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "date",
+      "output": "string",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "encode": "encodeDate",
+      "vectors": [
+        {
+          "name": "epoch",
+          "expect": {
+            "string": "2000-01-01"
+          },
+          "sql": "'2000-01-01'::date",
+          "wire": "00000000"
+        },
+        {
+          "name": "before",
+          "expect": {
+            "string": "1999-12-31"
+          },
+          "sql": "'1999-12-31'::date",
+          "wire": "ffffffff"
+        },
+        {
+          "name": "leap",
+          "expect": {
+            "string": "2000-02-29"
+          },
+          "sql": "'2000-02-29'::date",
+          "wire": "0000003b"
+        },
+        {
+          "name": "year-one",
+          "expect": {
+            "string": "0001-01-01"
+          },
+          "sql": "'0001-01-01'::date",
+          "wire": "fff4dbf9"
+        },
+        {
+          "name": "bc",
+          "expect": {
+            "string": "0001-12-31 BC"
+          },
+          "sql": "'0001-12-31 BC'::date",
+          "wire": "fff4dbf8"
+        },
+        {
+          "name": "oldest",
+          "expect": {
+            "string": "4713-01-01 BC"
+          },
+          "sql": "'4713-01-01 BC'::date",
+          "wire": "ffda97cd"
+        },
+        {
+          "name": "newest",
+          "expect": {
+            "string": "5874897-12-31"
+          },
+          "sql": "'5874897-12-31'::date",
+          "wire": "7fda970c"
+        },
+        {
+          "name": "infinity",
+          "expect": {
+            "string": "infinity"
+          },
+          "sql": "'infinity'::date",
+          "wire": "7fffffff"
+        },
+        {
+          "name": "minus-infinity",
+          "expect": {
+            "string": "-infinity"
+          },
+          "sql": "'-infinity'::date",
+          "wire": "80000000"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "iso",
+          "value": {
+            "string": "2024-02-29"
+          },
+          "wire": "323032342d30322d3239"
+        },
+        {
+          "name": "ambiguous",
+          "value": {
+            "string": "02/03/2024"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "timestamp",
+      "typeId": 1114,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "timestamp",
+      "output": "string",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "encode": "encodeTimestamp",
+      "vectors": [
+        {
+          "name": "epoch",
+          "expect": {
+            "string": "2000-01-01 00:00:00"
+          },
+          "sql": "'2000-01-01 00:00:00'::timestamp",
+          "wire": "0000000000000000"
+        },
+        {
+          "name": "microsecond",
+          "expect": {
+            "string": "1969-12-31 23:59:59.999999"
+          },
+          "sql": "'1969-12-31 23:59:59.999999'::timestamp",
+          "wire": "fffca2fec4c81fff"
+        },
+        {
+          "name": "half",
+          "expect": {
+            "string": "2024-03-10 02:30:00.5"
+          },
+          "sql": "'2024-03-10 02:30:00.5'::timestamp",
+          "wire": "0002b643f86edb20"
+        },
+        {
+          "name": "newest",
+          "expect": {
+            "string": "294276-12-31 23:59:59.999999"
+          },
+          "sql": "'294276-12-31 23:59:59.999999'::timestamp",
+          "wire": "7fffff5bb3b29fff"
+        },
+        {
+          "name": "oldest",
+          "expect": {
+            "string": "4714-11-24 00:00:00 BC"
+          },
+          "sql": "'4714-11-24 00:00:00 BC'::timestamp",
+          "wire": "fd0f7cc1411fa000"
+        },
+        {
+          "name": "infinity",
+          "expect": {
+            "string": "infinity"
+          },
+          "sql": "'infinity'::timestamp",
+          "wire": "7fffffffffffffff"
+        },
+        {
+          "name": "minus-infinity",
+          "expect": {
+            "string": "-infinity"
+          },
+          "sql": "'-infinity'::timestamp",
+          "wire": "8000000000000000"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "iso",
+          "value": {
+            "string": "2024-03-10 02:30:00.5"
+          },
+          "wire": "323032342d30332d31302030323a33303a30302e35"
+        },
+        {
+          "name": "with-offset",
+          "value": {
+            "string": "2024-03-10 02:30:00+01"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "timestamptz",
+      "typeId": 1184,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "timestamptz",
+      "output": "string",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "encode": "encodeTimestamptz",
+      "vectors": [
+        {
+          "name": "epoch",
+          "expect": {
+            "string": "2000-01-01 00:00:00+00"
+          },
+          "sql": "'2000-01-01 00:00:00+00'::timestamptz",
+          "wire": "0000000000000000"
+        },
+        {
+          "name": "offset",
+          "expect": {
+            "string": "2024-03-09 23:30:00.000001+00"
+          },
+          "sql": "'2024-03-10 05:00:00.000001+05:30'::timestamptz",
+          "wire": "0002b64174ac4e01"
+        },
+        {
+          "name": "before-epoch",
+          "expect": {
+            "string": "1900-01-01 00:00:00+00"
+          },
+          "sql": "'1900-01-01 00:00:00+00'::timestamptz",
+          "wire": "fff4c9ee7c0b8000"
+        },
+        {
+          "name": "infinity",
+          "expect": {
+            "string": "infinity"
+          },
+          "sql": "'infinity'::timestamptz",
+          "wire": "7fffffffffffffff"
+        },
+        {
+          "name": "minus-infinity",
+          "expect": {
+            "string": "-infinity"
+          },
+          "sql": "'-infinity'::timestamptz",
+          "wire": "8000000000000000"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "iso",
+          "value": {
+            "string": "2024-03-10 02:30:00+05:45"
+          },
+          "wire": "323032342d30332d31302030323a33303a30302b30353a3435"
+        },
+        {
+          "name": "no-offset",
+          "value": {
+            "string": "2024-03-10 02:30:00"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "timetz",
+      "typeId": 1266,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "timetz",
+      "output": "string",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "encode": "encodeTimetz",
+      "vectors": [
+        {
+          "name": "east",
+          "expect": {
+            "string": "04:05:06.789+05:30"
+          },
+          "sql": "'04:05:06.789+05:30'::timetz",
+          "wire": "000000036c97ca88ffffb2a8"
+        },
+        {
+          "name": "west",
+          "expect": {
+            "string": "00:00:00-15:59"
+          },
+          "sql": "'00:00:00-15:59'::timetz",
+          "wire": "00000000000000000000e0c4"
+        },
+        {
+          "name": "end-of-day",
+          "expect": {
+            "string": "24:00:00+00"
+          },
+          "sql": "'24:00:00+00'::timetz",
+          "wire": "000000141dd7600000000000"
+        },
+        {
+          "name": "seconds-offset",
+          "expect": {
+            "string": "12:00:00+01:02:03"
+          },
+          "sql": "'12:00:00+01:02:03'::timetz",
+          "wire": "0000000a0eebb000fffff175"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "iso",
+          "value": {
+            "string": "04:05:06+05:30"
+          },
+          "wire": "30343a30353a30362b30353a3330"
+        },
+        {
+          "name": "no-offset",
+          "value": {
+            "string": "04:05:06"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "interval",
+      "typeId": 1186,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "interval",
+      "output": "Interval | \"infinity\" | \"-infinity\"",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "encode": "encodeInterval",
+      "vectors": [
+        {
+          "name": "parts",
+          "expect": {
+            "interval": {
+              "months": 14,
+              "days": 3,
+              "microseconds": "14706000007"
+            }
+          },
+          "sql": "'1 year 2 months 3 days 04:05:06.000007'::interval",
+          "wire": "000000036c8bc087000000030000000e"
+        },
+        {
+          "name": "mixed-signs",
+          "expect": {
+            "interval": {
+              "months": -1,
+              "days": 2,
+              "microseconds": "-3"
+            }
+          },
+          "sql": "'-1 month 2 days -3 microseconds'::interval",
+          "wire": "fffffffffffffffd00000002ffffffff"
+        },
+        {
+          "name": "zero",
+          "expect": {
+            "interval": {
+              "months": 0,
+              "days": 0,
+              "microseconds": "0"
+            }
+          },
+          "sql": "'0'::interval",
+          "wire": "00000000000000000000000000000000"
+        },
+        {
+          "name": "large-time",
+          "expect": {
+            "interval": {
+              "months": 0,
+              "days": 0,
+              "microseconds": "7200000000000000000"
+            }
+          },
+          "sql": "'2000000000 hours'::interval",
+          "wire": "63eb89da4ed000000000000000000000"
+        },
+        {
+          "name": "infinity",
+          "expect": {
+            "string": "infinity"
+          },
+          "wire": "7fffffffffffffff7fffffff7fffffff"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "mixed-signs",
+          "value": {
+            "interval": {
+              "months": -1,
+              "days": 2,
+              "microseconds": "-3"
+            }
+          },
+          "wire": "2d31206d6f6e746873202b322064617973202d33206d6963726f7365636f6e6473"
+        },
+        {
+          "name": "negative-first",
+          "value": {
+            "interval": {
+              "months": 0,
+              "days": -1,
+              "microseconds": "7200000000"
+            }
+          },
+          "wire": "2b30206d6f6e746873202d312064617973202b37323030303030303030206d6963726f7365636f6e6473"
+        },
+        {
+          "name": "string",
+          "value": {
+            "string": "1 day"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "bytea",
+      "typeId": 17,
+      "format": "binary",
+      "kind": "scalar",
+      "decode": "bytea",
+      "output": "Uint8Array",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "encode": "encodeBytea",
+      "vectors": [
+        {
+          "name": "empty",
+          "expect": {
+            "bytes": ""
+          },
+          "sql": "'\\x'::bytea",
+          "wire": ""
+        },
+        {
+          "name": "bytes",
+          "expect": {
+            "bytes": "00ff5c2710deadbeef"
+          },
+          "sql": "'\\x00ff5c2710deadbeef'::bytea",
+          "wire": "00ff5c2710deadbeef"
+        }
+      ],
+      "encodeVectors": [
+        {
+          "name": "bytes",
+          "value": {
+            "bytes": "00ff5c"
+          },
+          "wire": "5c78303066663563"
+        },
+        {
+          "name": "string",
+          "value": {
+            "string": "abc"
+          },
+          "error": "unsupported-value"
+        }
+      ]
+    },
+    {
+      "name": "int4[]",
+      "typeId": 1007,
+      "format": "binary",
+      "kind": "array",
+      "element": "int4",
+      "output": "array of int4",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "research/fs-09/README.md"
+      ],
+      "verification": "Not verified by FS-21; checked here by server-captured vectors (tools/gen-codec/verify-pg.ts).",
+      "vectors": [
+        {
+          "name": "nulls",
+          "expect": {
+            "array": [
+              {
+                "number": "1"
+              },
+              null,
+              {
+                "number": "-3"
+              }
+            ]
+          },
+          "sql": "'{1,NULL,-3}'::int4[]",
+          "wire": "00000001000000010000001700000003000000010000000400000001ffffffff00000004fffffffd"
+        },
+        {
+          "name": "empty",
+          "expect": {
+            "array": []
+          },
+          "sql": "'{}'::int4[]",
+          "wire": "000000000000000000000017"
+        },
+        {
+          "name": "two-dims",
+          "expect": {
+            "array": [
+              {
+                "array": [
+                  {
+                    "number": "1"
+                  },
+                  {
+                    "number": "2"
+                  }
+                ]
+              },
+              {
+                "array": [
+                  {
+                    "number": "3"
+                  },
+                  {
+                    "number": "4"
+                  }
+                ]
+              }
+            ]
+          },
+          "sql": "'{{1,2},{3,4}}'::int4[]",
+          "wire": "000000020000000000000017000000020000000100000002000000010000000400000001000000040000000200000004000000030000000400000004"
+        },
+        {
+          "name": "lower-bound",
+          "expect": {
+            "error": "out-of-range"
+          },
+          "sql": "'[0:1]={1,2}'::int4[]",
+          "wire": "000000010000000000000017000000020000000000000004000000010000000400000002"
+        }
+      ]
+    },
+    {
+      "name": "int8[]",
+      "typeId": 1016,
+      "format": "binary",
+      "kind": "array",
+      "element": "int8",
+      "output": "array of int8",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "research/fs-09/README.md"
+      ],
+      "verification": "Not verified by FS-21; checked here by server-captured vectors (tools/gen-codec/verify-pg.ts).",
+      "vectors": [
+        {
+          "name": "boundaries",
+          "expect": {
+            "array": [
+              {
+                "bigint": "9007199254740993"
+              },
+              {
+                "bigint": "-9223372036854775808"
+              }
+            ]
+          },
+          "sql": "'{9007199254740993,-9223372036854775808}'::int8[]",
+          "wire": "0000000100000000000000140000000200000001000000080020000000000001000000088000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "float8[]",
+      "typeId": 1022,
+      "format": "binary",
+      "kind": "array",
+      "element": "float8",
+      "output": "array of float8",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "research/fs-09/README.md"
+      ],
+      "verification": "Not verified by FS-21; checked here by server-captured vectors (tools/gen-codec/verify-pg.ts).",
+      "vectors": [
+        {
+          "name": "non-finite",
+          "expect": {
+            "array": [
+              {
+                "number": "NaN"
+              },
+              {
+                "number": "Infinity"
+              },
+              {
+                "number": "-Infinity"
+              },
+              {
+                "number": "-0"
+              }
+            ]
+          },
+          "sql": "'{NaN,Infinity,-Infinity,-0}'::float8[]",
+          "wire": "0000000100000000000002bd0000000400000001000000087ff8000000000000000000087ff000000000000000000008fff0000000000000000000088000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "date[]",
+      "typeId": 1182,
+      "format": "binary",
+      "kind": "array",
+      "element": "date",
+      "output": "array of date",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "verification": "Not verified by FS-21; checked here by server-captured vectors (tools/gen-codec/verify-pg.ts).",
+      "vectors": [
+        {
+          "name": "mixed",
+          "expect": {
+            "array": [
+              {
+                "string": "2000-01-01"
+              },
+              {
+                "string": "infinity"
+              },
+              null,
+              {
+                "string": "0001-12-31 BC"
+              }
+            ]
+          },
+          "sql": "'{2000-01-01,infinity,NULL,\"0001-12-31 BC\"}'::date[]",
+          "wire": "00000001000000010000043a00000004000000010000000400000000000000047fffffffffffffff00000004fff4dbf8"
+        }
+      ]
+    },
+    {
+      "name": "timestamp[]",
+      "typeId": 1115,
+      "format": "binary",
+      "kind": "array",
+      "element": "timestamp",
+      "output": "array of timestamp",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "verification": "Not verified by FS-21; checked here by server-captured vectors (tools/gen-codec/verify-pg.ts).",
+      "vectors": [
+        {
+          "name": "mixed",
+          "expect": {
+            "array": [
+              {
+                "string": "2024-03-10 02:30:00.5"
+              },
+              {
+                "string": "-infinity"
+              }
+            ]
+          },
+          "sql": "'{\"2024-03-10 02:30:00.5\",-infinity}'::timestamp[]",
+          "wire": "00000001000000000000045a0000000200000001000000080002b643f86edb20000000088000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "timestamptz[]",
+      "typeId": 1185,
+      "format": "binary",
+      "kind": "array",
+      "element": "timestamptz",
+      "output": "array of timestamptz",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "verification": "Not verified by FS-21; checked here by server-captured vectors (tools/gen-codec/verify-pg.ts).",
+      "vectors": [
+        {
+          "name": "offset",
+          "expect": {
+            "array": [
+              {
+                "string": "2024-03-09 23:30:00+00"
+              }
+            ]
+          },
+          "sql": "'{\"2024-03-10 05:00:00+05:30\"}'::timestamptz[]",
+          "wire": "0000000100000000000004a00000000100000001000000080002b64174ac4e00"
+        }
+      ]
+    },
+    {
+      "name": "timetz[]",
+      "typeId": 1270,
+      "format": "binary",
+      "kind": "array",
+      "element": "timetz",
+      "output": "array of timetz",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "verification": "Not verified by FS-21; checked here by server-captured vectors (tools/gen-codec/verify-pg.ts).",
+      "vectors": [
+        {
+          "name": "offset",
+          "expect": {
+            "array": [
+              {
+                "string": "04:05:06+05:30"
+              }
+            ]
+          },
+          "sql": "'{04:05:06+05:30}'::timetz[]",
+          "wire": "0000000100000000000004f200000001000000010000000c000000036c8bc080ffffb2a8"
+        }
+      ]
+    },
+    {
+      "name": "interval[]",
+      "typeId": 1187,
+      "format": "binary",
+      "kind": "array",
+      "element": "interval",
+      "output": "array of interval",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "verification": "Not verified by FS-21; checked here by server-captured vectors (tools/gen-codec/verify-pg.ts).",
+      "vectors": [
+        {
+          "name": "parts",
+          "expect": {
+            "array": [
+              {
+                "interval": {
+                  "months": 1,
+                  "days": -2,
+                  "microseconds": "0"
+                }
+              },
+              {
+                "interval": {
+                  "months": 0,
+                  "days": 0,
+                  "microseconds": "1000000"
+                }
+              }
+            ]
+          },
+          "sql": "'{\"1 mon -2 days\",00:00:01}'::interval[]",
+          "wire": "0000000100000000000004a20000000200000001000000100000000000000000fffffffe000000010000001000000000000f42400000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "bytea[]",
+      "typeId": 1001,
+      "format": "binary",
+      "kind": "array",
+      "element": "bytea",
+      "output": "array of bytea",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "verification": "Not verified by FS-21; checked here by server-captured vectors (tools/gen-codec/verify-pg.ts).",
+      "vectors": [
+        {
+          "name": "bytes",
+          "expect": {
+            "array": [
+              {
+                "bytes": "00ff"
+              },
+              null
+            ]
+          },
+          "sql": "'{\"\\\\x00ff\",NULL}'::bytea[]",
+          "wire": "00000001000000010000001100000002000000010000000200ffffffffff"
+        }
+      ]
+    },
+    {
+      "name": "int4range",
+      "typeId": 3904,
+      "format": "binary",
+      "kind": "range",
+      "element": "int4",
+      "output": "range of int4",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "research/fs-09/README.md"
+      ],
+      "verification": "Not verified by FS-21; checked here by server-captured vectors (tools/gen-codec/verify-pg.ts).",
+      "vectors": [
+        {
+          "name": "half-open",
+          "expect": {
+            "range": {
+              "empty": false,
+              "lower": {
+                "number": "1"
+              },
+              "upper": {
+                "number": "5"
+              },
+              "lowerInclusive": true,
+              "upperInclusive": false
+            }
+          },
+          "sql": "'[1,5)'::int4range",
+          "wire": "0200000004000000010000000400000005"
+        },
+        {
+          "name": "empty",
+          "expect": {
+            "range": {
+              "empty": true,
+              "lower": null,
+              "upper": null,
+              "lowerInclusive": false,
+              "upperInclusive": false
+            }
+          },
+          "sql": "'empty'::int4range",
+          "wire": "01"
+        },
+        {
+          "name": "unbounded",
+          "expect": {
+            "range": {
+              "empty": false,
+              "lower": null,
+              "upper": null,
+              "lowerInclusive": false,
+              "upperInclusive": false
+            }
+          },
+          "sql": "'(,)'::int4range",
+          "wire": "18"
+        }
+      ]
+    },
+    {
+      "name": "int8range",
+      "typeId": 3926,
+      "format": "binary",
+      "kind": "range",
+      "element": "int8",
+      "output": "range of int8",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "research/fs-09/README.md"
+      ],
+      "verification": "Not verified by FS-21; checked here by server-captured vectors (tools/gen-codec/verify-pg.ts).",
+      "vectors": [
+        {
+          "name": "boundaries",
+          "expect": {
+            "range": {
+              "empty": false,
+              "lower": {
+                "bigint": "2251799813685248"
+              },
+              "upper": {
+                "bigint": "9007199254740993"
+              },
+              "lowerInclusive": true,
+              "upperInclusive": false
+            }
+          },
+          "sql": "'[2251799813685248,9007199254740993)'::int8range",
+          "wire": "02000000080008000000000000000000080020000000000001"
+        }
+      ]
+    },
+    {
+      "name": "daterange",
+      "typeId": 3912,
+      "format": "binary",
+      "kind": "range",
+      "element": "date",
+      "output": "range of date",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "verification": "Not verified by FS-21; checked here by server-captured vectors (tools/gen-codec/verify-pg.ts).",
+      "vectors": [
+        {
+          "name": "to-infinity",
+          "expect": {
+            "range": {
+              "empty": false,
+              "lower": {
+                "string": "2000-01-01"
+              },
+              "upper": {
+                "string": "infinity"
+              },
+              "lowerInclusive": true,
+              "upperInclusive": true
+            }
+          },
+          "sql": "'[2000-01-01,infinity]'::daterange",
+          "wire": "060000000400000000000000047fffffff"
+        }
+      ]
+    },
+    {
+      "name": "tsrange",
+      "typeId": 3908,
+      "format": "binary",
+      "kind": "range",
+      "element": "timestamp",
+      "output": "range of timestamp",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "verification": "Not verified by FS-21; checked here by server-captured vectors (tools/gen-codec/verify-pg.ts).",
+      "vectors": [
+        {
+          "name": "closed",
+          "expect": {
+            "range": {
+              "empty": false,
+              "lower": {
+                "string": "2000-01-01 00:00:00"
+              },
+              "upper": {
+                "string": "2000-01-02 00:00:00"
+              },
+              "lowerInclusive": true,
+              "upperInclusive": true
+            }
+          },
+          "sql": "'[\"2000-01-01 00:00:00\",\"2000-01-02 00:00:00\"]'::tsrange",
+          "wire": "0600000008000000000000000000000008000000141dd76000"
+        }
+      ]
+    },
+    {
+      "name": "tstzrange",
+      "typeId": 3910,
+      "format": "binary",
+      "kind": "range",
+      "element": "timestamptz",
+      "output": "range of timestamptz",
+      "raw": "bytes",
+      "sources": [
+        "docs/adr/016-binary-results-only-for-a-fixed-oid-list.md",
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "research/fs-21/README.md"
+      ],
+      "verification": "Not verified by FS-21; checked here by server-captured vectors (tools/gen-codec/verify-pg.ts).",
+      "vectors": [
+        {
+          "name": "unbounded-lower",
+          "expect": {
+            "range": {
+              "empty": false,
+              "lower": null,
+              "upper": {
+                "string": "2000-01-01 00:00:00+00"
+              },
+              "lowerInclusive": false,
+              "upperInclusive": false
+            }
+          },
+          "sql": "'(,\"2000-01-01 00:00:00+00\")'::tstzrange",
+          "wire": "08000000080000000000000000"
+        }
+      ]
+    }
+  ],
+  "shapes": [
+    {
+      "name": "scalars",
+      "columns": [
+        {
+          "name": "int4",
+          "type": "int4"
+        },
+        {
+          "name": "int8",
+          "type": "int8"
+        },
+        {
+          "name": "float8",
+          "type": "float8"
+        },
+        {
+          "name": "numeric",
+          "type": "numeric"
+        },
+        {
+          "name": "text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "temporal",
+      "columns": [
+        {
+          "name": "date",
+          "type": "date"
+        },
+        {
+          "name": "timestamp",
+          "type": "timestamp"
+        },
+        {
+          "name": "timestamptz",
+          "type": "timestamptz"
+        },
+        {
+          "name": "timetz",
+          "type": "timetz"
+        },
+        {
+          "name": "interval",
+          "type": "interval"
+        },
+        {
+          "name": "bytea",
+          "type": "bytea"
+        }
+      ]
+    },
+    {
+      "name": "composite",
+      "columns": [
+        {
+          "name": "ints",
+          "type": "int4[]"
+        },
+        {
+          "name": "bigints",
+          "type": "int8[]"
+        },
+        {
+          "name": "period",
+          "type": "tstzrange"
+        }
+      ]
+    },
+    {
+      "name": "opt-ins",
+      "columns": [
+        {
+          "name": "int8",
+          "type": "int8",
+          "optIn": "number"
+        },
+        {
+          "name": "numeric",
+          "type": "numeric",
+          "optIn": "number"
+        },
+        {
+          "name": "__proto__",
+          "type": "int4"
+        }
+      ]
+    }
+  ]
+}
