@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0101",
+  "claim": "On the FS-10 corpus, an extractor that treats an unmarked slot it cannot resolve as a bound value misreports 16 of 116 queries, and one that refuses it refuses 6 of 83 finite queries.",
+  "subject": "a tag API where a slot may hold SQL or a value without a marker",
+  "observed": {
+    "version": "oxc-parser 0.164.0, libpg-query 18.3.0, PostgreSQL 19.0, Bun 1.5.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-10, research/fs-10",
+    "repo_path": "research/fs-10/README.md"
+  },
+  "how_checked": "The unmarked-optimistic and unmarked-strict modes of bun scripts/score.ts in research/fs-10; results/coverage.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

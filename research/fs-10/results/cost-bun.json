@@ -1,0 +1,100 @@
+{
+ "runtime": "bun 1.5.0",
+ "queries": 1008,
+ "variants": 1548,
+ "files": 108,
+ "ms": {
+  "process": {
+   "median": 200,
+   "worst": 225
+  },
+  "load": {
+   "median": 33,
+   "worst": 43
+  },
+  "extract": {
+   "median": 61,
+   "worst": 69
+  },
+  "validate": {
+   "median": 81,
+   "worst": 107
+  }
+ },
+ "peakRssMB": {
+  "median": 132,
+  "worst": 140
+ },
+ "runs": [
+  {
+   "queries": 1008,
+   "variants": 1548,
+   "files": 108,
+   "load": 32.057428,
+   "extract": 69.383974,
+   "validate": 106.569872,
+   "peakRssMB": 140.39453125,
+   "process": 224.90625400000002
+  },
+  {
+   "queries": 1008,
+   "variants": 1548,
+   "files": 108,
+   "load": 33.144186,
+   "extract": 56.803973,
+   "validate": 94.341929,
+   "peakRssMB": 132.22265625,
+   "process": 200.81467200000003
+  },
+  {
+   "queries": 1008,
+   "variants": 1548,
+   "files": 108,
+   "load": 35.869304,
+   "extract": 54.857418,
+   "validate": 77.59566799999999,
+   "peakRssMB": 136.26953125,
+   "process": 186.63488800000005
+  },
+  {
+   "queries": 1008,
+   "variants": 1548,
+   "files": 108,
+   "load": 42.610756,
+   "extract": 61.06112999999999,
+   "validate": 80.58382800000001,
+   "peakRssMB": 135.98046875,
+   "process": 200.314255
+  },
+  {
+   "queries": 1008,
+   "variants": 1548,
+   "files": 108,
+   "load": 34.638492,
+   "extract": 62.569190000000006,
+   "validate": 68.455117,
+   "peakRssMB": 132.2265625,
+   "process": 182.2548730000001
+  },
+  {
+   "queries": 1008,
+   "variants": 1548,
+   "files": 108,
+   "load": 31.127146,
+   "extract": 60.50483499999999,
+   "validate": 92.43746000000002,
+   "peakRssMB": 132.28515625,
+   "process": 199.62294500000007
+  },
+  {
+   "queries": 1008,
+   "variants": 1548,
+   "files": 108,
+   "load": 30.038723,
+   "extract": 60.70641,
+   "validate": 76.78558400000001,
+   "peakRssMB": 129.43359375,
+   "process": 185.39301799999998
+  }
+ ]
+}

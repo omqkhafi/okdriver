@@ -1,0 +1,221 @@
+{
+ "serverVersion": "19.0 (Debian 19.0-2.pgdg13+1)",
+ "tables": {
+  "audit.entries": {
+   "seq": {
+    "type": "bigint",
+    "notNull": true
+   },
+   "actor": {
+    "type": "text",
+    "notNull": true
+   },
+   "action": {
+    "type": "text",
+    "notNull": true
+   },
+   "at": {
+    "type": "timestamp with time zone",
+    "notNull": true
+   }
+  },
+  "public.documents": {
+   "id": {
+    "type": "bigint",
+    "notNull": true
+   },
+   "tenant_id": {
+    "type": "uuid",
+    "notNull": true
+   },
+   "title": {
+    "type": "text",
+    "notNull": true
+   },
+   "body": {
+    "type": "text",
+    "notNull": true
+   },
+   "embedding": {
+    "type": "double precision[]",
+    "notNull": false
+   },
+   "search": {
+    "type": "tsvector",
+    "notNull": false
+   },
+   "updated_at": {
+    "type": "timestamp with time zone",
+    "notNull": true
+   }
+  },
+  "public.idempotency": {
+   "key": {
+    "type": "text",
+    "notNull": true
+   },
+   "tenant_id": {
+    "type": "uuid",
+    "notNull": false
+   },
+   "status": {
+    "type": "text",
+    "notNull": true
+   },
+   "claim": {
+    "type": "text",
+    "notNull": false
+   },
+   "response": {
+    "type": "jsonb",
+    "notNull": false
+   },
+   "expires_at": {
+    "type": "timestamp with time zone",
+    "notNull": true
+   }
+  },
+  "public.jobs": {
+   "id": {
+    "type": "bigint",
+    "notNull": true
+   },
+   "queue": {
+    "type": "text",
+    "notNull": true
+   },
+   "key": {
+    "type": "text",
+    "notNull": false
+   },
+   "payload": {
+    "type": "jsonb",
+    "notNull": true
+   },
+   "status": {
+    "type": "text",
+    "notNull": true
+   },
+   "attempts": {
+    "type": "integer",
+    "notNull": true
+   },
+   "claimed_by": {
+    "type": "text",
+    "notNull": false
+   },
+   "run_at": {
+    "type": "timestamp with time zone",
+    "notNull": true
+   },
+   "tenant_id": {
+    "type": "uuid",
+    "notNull": false
+   }
+  },
+  "public.order_items": {
+   "id": {
+    "type": "bigint",
+    "notNull": true
+   },
+   "order_id": {
+    "type": "bigint",
+    "notNull": true
+   },
+   "sku": {
+    "type": "text",
+    "notNull": true
+   },
+   "quantity": {
+    "type": "integer",
+    "notNull": true
+   },
+   "price": {
+    "type": "numeric(12,2)",
+    "notNull": true
+   }
+  },
+  "public.orders": {
+   "id": {
+    "type": "bigint",
+    "notNull": true
+   },
+   "tenant_id": {
+    "type": "uuid",
+    "notNull": true
+   },
+   "user_id": {
+    "type": "bigint",
+    "notNull": true
+   },
+   "status": {
+    "type": "text",
+    "notNull": true
+   },
+   "total": {
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   "version": {
+    "type": "integer",
+    "notNull": true
+   },
+   "created_at": {
+    "type": "timestamp with time zone",
+    "notNull": true
+   }
+  },
+  "public.tenants": {
+   "id": {
+    "type": "uuid",
+    "notNull": true
+   },
+   "name": {
+    "type": "text",
+    "notNull": true
+   },
+   "created_at": {
+    "type": "timestamp with time zone",
+    "notNull": true
+   }
+  },
+  "public.users": {
+   "id": {
+    "type": "bigint",
+    "notNull": true
+   },
+   "tenant_id": {
+    "type": "uuid",
+    "notNull": true
+   },
+   "email": {
+    "type": "text",
+    "notNull": true
+   },
+   "name": {
+    "type": "text",
+    "notNull": false
+   },
+   "role": {
+    "type": "text",
+    "notNull": true
+   },
+   "profile": {
+    "type": "jsonb",
+    "notNull": true
+   },
+   "tags": {
+    "type": "text[]",
+    "notNull": true
+   },
+   "deleted_at": {
+    "type": "timestamp with time zone",
+    "notNull": false
+   },
+   "created_at": {
+    "type": "timestamp with time zone",
+    "notNull": true
+   }
+  }
+ }
+}

@@ -1,0 +1,638 @@
+{
+ "select key, tenant_id, status, claim, response, expires_at from idempotency where key = $1": {
+  "code": null,
+  "params": 1
+ },
+ "insert into jobs (queue, key, payload, attempts) values ($1, $2, $3, $4)\n    on conflict (key) do update set payload = excluded.payload, attempts = greatest(coalesce(jobs.attempts, 0), excluded.attempts)": {
+  "code": null,
+  "params": 4
+ },
+ "select * from jobs where queue = $1 and (status = 'ready' or run_at < now()) order by run_at limit 1 for update skip locked": {
+  "code": null,
+  "params": 1
+ },
+ "insert into jobs (queue, payload) select $1, $2::jsonb\n    where exists (select 1 from idempotency where idempotency.key = $3 for share) on conflict do nothing": {
+  "code": null,
+  "params": 3
+ },
+ "update idempotency set claim = $1 where key = $2 and status = 'pending' returning claim": {
+  "code": null,
+  "params": 2
+ },
+ "update jobs set claimed_by = $1 where id = (select id from jobs where status = 'ready' order by id for update skip locked limit 1) returning id, payload": {
+  "code": null,
+  "params": 1
+ },
+ "update jobs as j set claimed_by = $1, status = 'running' where j.id = (\n      select c.id from jobs c where c.queue = $2 and c.status = 'ready'\n        and not exists (select 1 from jobs b where b.queue = c.queue and b.status = 'running' and b.id < c.id)\n      order by c.run_at, c.id limit 1 for update skip locked)\n    returning j.id as \"id\", j.claimed_by as \"claimedBy\", j.run_at as \"runAt\"": {
+  "code": null,
+  "params": 2
+ },
+ "insert into jobs (queue, payload) values ($1, $2) on conflict do nothing returning id, pg_notify($3, '')": {
+  "code": null,
+  "params": 3
+ },
+ "select j.id from jobs j where j.queue = $1 and j.key not in (select json_array_elements_text($2::text::json))": {
+  "code": null,
+  "params": 2
+ },
+ "select set_config('app.tenant_id', $1, true), set_config('app.user_id', $2, true)": {
+  "code": null,
+  "params": 2
+ },
+ "select pg_advisory_xact_lock(hashtextextended($1, 0))": {
+  "code": null,
+  "params": 1
+ },
+ "select pg_notify($1, '')": {
+  "code": null,
+  "params": 1
+ },
+ "(select id, title from documents where tenant_id = $1 and search @@ plainto_tsquery($2) limit 20)\n    union (select d.id, d.title from documents d where d.tenant_id = $3 order by d.updated_at desc nulls last limit 20)": {
+  "code": null,
+  "params": 3
+ },
+ "with recursive descendants as (\n      select o.id, o.user_id from orders o where o.id = $1\n      union all select o.id, o.user_id from orders o join descendants d on o.user_id = d.id)\n    select count(*)::text from descendants": {
+  "code": null,
+  "params": 1
+ },
+ "select o.id, row_number() over (partition by o.user_id order by o.created_at desc) as rn from orders o where o.tenant_id = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select status, date_trunc('day', created_at) as day, count(*)::text as n, sum(total) as total from orders\n    where tenant_id = $1 group by status, day having count(*) > $2 order by day, total desc limit 100": {
+  "code": null,
+  "params": 2
+ },
+ "select u.id, i.items from users u\n    left join lateral (select coalesce(json_agg(x.item order by x.ord), '[]') as items from (\n      select json_build_array(o.id, o.total) as item, row_number() over () as ord from orders o where o.user_id = u.id limit 10) x) i on true\n    where u.tenant_id = $1": {
+  "code": null,
+  "params": 1
+ },
+ "with c as (select created_at, id from orders where id = $1)\n    (select o.id, o.created_at from orders o join c on true where (o.created_at, o.id) > (c.created_at, c.id) order by o.created_at, o.id limit 50)\n    union all select null, null where not exists (select 1 from c)": {
+  "code": null,
+  "params": 1
+ },
+ "delete from jobs as j where (j.tableoid, j.ctid) in (select s.tableoid, s.ctid from jobs s where s.status = 'done' limit $1)": {
+  "code": null,
+  "params": 1
+ },
+ "insert into audit.entries (actor, action) values ($1, 'login') returning seq, at": {
+  "code": null,
+  "params": 1
+ },
+ "select profile ->> 'city', profile @> $1::jsonb from users where profile ? 'city'": {
+  "code": null,
+  "params": 1
+ },
+ "select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = $1 limit 100": {
+  "code": null,
+  "params": 1
+ },
+ "select exists(select 1 from users t where t.email = $1)::text": {
+  "code": null,
+  "params": 1
+ },
+ "insert into audit.entries (actor, action) values (default, default) returning seq": {
+  "code": null,
+  "params": 0
+ },
+ "select u.id, u.email, u.name, u.role, u.created_at from users u where u.id = $1 and u.deleted_at is null": {
+  "code": null,
+  "params": 1
+ },
+ "select u.id, u.email, u.name, u.role, u.created_at from users u where u.tenant_id = $1 and u.deleted_at is null": {
+  "code": null,
+  "params": 1
+ },
+ "select u.id from users u where u.tenant_id = $1 order by u.id limit $2 offset $3": {
+  "code": null,
+  "params": 3
+ },
+ "select o.id from \"orders\" o where o.status = $1": {
+  "code": null,
+  "params": 1
+ },
+ "with totals as (select order_id, sum(quantity * price) as amount from order_items group by order_id) select o.id, t.amount from orders o join totals t on t.order_id = o.id where o.tenant_id = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select o.id from orders o where o.user_id = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select o.id from orders o where (o.status = $1 and o.user_id = $2)": {
+  "code": null,
+  "params": 2
+ },
+ "select status from idempotency where key = $1": {
+  "code": null,
+  "params": 1
+ },
+ "update jobs set run_at = to_timestamp((extract(epoch from now()) * 1000)::bigint / 1000.0) where id = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select 1 from users u where u.email = $1 and u.deleted_at is null": {
+  "code": null,
+  "params": 1
+ },
+ "select u.id, u.nickname from users u where u.id = $1": {
+  "code": "42703",
+  "params": null
+ },
+ "select u.id, u.email, u.name, u.role, u.created_at from users u": {
+  "code": null,
+  "params": 0
+ },
+ "select id, status from orders  order by id desc limit $1": {
+  "code": null,
+  "params": 1
+ },
+ "select id, status from orders where status = $1 order by id desc limit $2": {
+  "code": null,
+  "params": 2
+ },
+ "select distinct on (queue)  queue, key from jobs\n    where true and tenant_id = $1 and (key = $2 or key like $3 || '/%')\n    order by queue limit $4": {
+  "code": null,
+  "params": 4
+ },
+ "select distinct on (queue)  queue, key from jobs\n    where true and tenant_id = $1 and (key = $2 or key like $3 || '/%')\n    order by queue ": {
+  "code": null,
+  "params": 3
+ },
+ "select  queue, key from jobs\n    where true and tenant_id = $1 and (key = $2 or key like $3 || '/%')\n    order by queue limit $4": {
+  "code": null,
+  "params": 4
+ },
+ "select  queue, key from jobs\n    where true and tenant_id = $1 and (key = $2 or key like $3 || '/%')\n    order by queue ": {
+  "code": null,
+  "params": 3
+ },
+ "select distinct on (queue)  queue, key from jobs\n    where true and tenant_id = $1 \n    order by queue limit $2": {
+  "code": null,
+  "params": 2
+ },
+ "select distinct on (queue)  queue, key from jobs\n    where true and tenant_id = $1 \n    order by queue ": {
+  "code": null,
+  "params": 1
+ },
+ "select  queue, key from jobs\n    where true and tenant_id = $1 \n    order by queue limit $2": {
+  "code": null,
+  "params": 2
+ },
+ "select  queue, key from jobs\n    where true and tenant_id = $1 \n    order by queue ": {
+  "code": null,
+  "params": 1
+ },
+ "select distinct on (queue)  queue, key from jobs\n    where true  and (key = $1 or key like $2 || '/%')\n    order by queue limit $3": {
+  "code": null,
+  "params": 3
+ },
+ "select distinct on (queue)  queue, key from jobs\n    where true  and (key = $1 or key like $2 || '/%')\n    order by queue ": {
+  "code": null,
+  "params": 2
+ },
+ "select  queue, key from jobs\n    where true  and (key = $1 or key like $2 || '/%')\n    order by queue limit $3": {
+  "code": null,
+  "params": 3
+ },
+ "select  queue, key from jobs\n    where true  and (key = $1 or key like $2 || '/%')\n    order by queue ": {
+  "code": null,
+  "params": 2
+ },
+ "select distinct on (queue)  queue, key from jobs\n    where true  \n    order by queue limit $1": {
+  "code": null,
+  "params": 1
+ },
+ "select distinct on (queue)  queue, key from jobs\n    where true  \n    order by queue ": {
+  "code": null,
+  "params": 0
+ },
+ "select  queue, key from jobs\n    where true  \n    order by queue limit $1": {
+  "code": null,
+  "params": 1
+ },
+ "select  queue, key from jobs\n    where true  \n    order by queue ": {
+  "code": null,
+  "params": 0
+ },
+ "select id, total from orders order by total asc": {
+  "code": null,
+  "params": 0
+ },
+ "select id, total from orders order by total desc nulls last": {
+  "code": null,
+  "params": 0
+ },
+ "select id from orders order by created_at desc": {
+  "code": null,
+  "params": 0
+ },
+ "select id from orders order by total desc": {
+  "code": null,
+  "params": 0
+ },
+ "select id from orders order by id": {
+  "code": null,
+  "params": 0
+ },
+ "select * from orders where id = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select * from orders where id = $1 for update": {
+  "code": null,
+  "params": 1
+ },
+ "select * from orders where id = $1 for share": {
+  "code": null,
+  "params": 1
+ },
+ "select * from orders where id = $1 for update skip locked": {
+  "code": null,
+  "params": 1
+ },
+ "insert into idempotency (key, status, expires_at) values ($1, $2, now())\n    on conflict (key) do update set status = excluded.status": {
+  "code": null,
+  "params": 2
+ },
+ "insert into idempotency (key, status, expires_at) values ($1, $2, now())\n    on conflict (key) do nothing": {
+  "code": null,
+  "params": 2
+ },
+ "select o.id , u.email from orders o\n    join users u on u.id = o.user_id where o.id = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select o.id  from orders o\n     where o.id = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select id from orders where true and status = $1 and user_id = $2 and created_at >= $3": {
+  "code": null,
+  "params": 3
+ },
+ "select id from orders where true and status = $1 and user_id = $2": {
+  "code": null,
+  "params": 2
+ },
+ "select id from orders where true and status = $1 and created_at >= $2": {
+  "code": null,
+  "params": 2
+ },
+ "select id from orders where true and status = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select id from orders where true and user_id = $1 and created_at >= $2": {
+  "code": null,
+  "params": 2
+ },
+ "select id from orders where true and user_id = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select id from orders where true and created_at >= $1": {
+  "code": null,
+  "params": 1
+ },
+ "select id from orders where true": {
+  "code": null,
+  "params": 0
+ },
+ "select id from jobs for update": {
+  "code": null,
+  "params": 0
+ },
+ "select id from jobs for update nowait": {
+  "code": null,
+  "params": 0
+ },
+ "select id from users u where true": {
+  "code": null,
+  "params": 0
+ },
+ "select id from users u where u.deleted_at is null": {
+  "code": null,
+  "params": 0
+ },
+ "select id from orders where id in ($1)": {
+  "code": null,
+  "params": 1
+ },
+ "select id from orders where id in ($1, $2, $3, $4, $5)": {
+  "code": null,
+  "params": 5
+ },
+ "select id from orders where id = any($1::bigint[])": {
+  "code": null,
+  "params": 1
+ },
+ "select id from orders where status in ($1, $2)": {
+  "code": null,
+  "params": 2
+ },
+ "insert into order_items (order_id, sku, quantity, price)\n    values ($1, $2, $3, default) returning id": {
+  "code": null,
+  "params": 3
+ },
+ "insert into order_items (order_id, sku, quantity, price)\n    values ($1, $2, $3, default), ($4, $5, $6, default), ($7, $8, $9, default) returning id": {
+  "code": null,
+  "params": 9
+ },
+ "insert into order_items (order_id, sku, quantity, price)\n    select v.order_id, v.sku, 1, 0 from (values ($1::bigint, $2)) v(order_id, sku)\n    where exists (select 1 from orders o where o.id = v.order_id and o.tenant_id = $3)": {
+  "code": null,
+  "params": 3
+ },
+ "insert into order_items (order_id, sku, quantity, price)\n    select v.order_id, v.sku, 1, 0 from (values ($1::bigint, $2), ($3::bigint, $4)) v(order_id, sku)\n    where exists (select 1 from orders o where o.id = v.order_id and o.tenant_id = $5)": {
+  "code": null,
+  "params": 5
+ },
+ "update orders as o set total = v.total from (values ($1::bigint, $2::numeric)) v(id, total)\n    where o.id = v.id returning o.id": {
+  "code": null,
+  "params": 2
+ },
+ "update orders as o set total = v.total from (values ($1::bigint, $2::numeric), ($3::bigint, $4::numeric)) v(id, total)\n    where o.id = v.id returning o.id": {
+  "code": null,
+  "params": 4
+ },
+ "select id from orders where false": {
+  "code": null,
+  "params": 0
+ },
+ "select id from orders where id in ($1, $2, $3)": {
+  "code": null,
+  "params": 3
+ },
+ "select \"id\", \"email\", \"name\" from users": {
+  "code": null,
+  "params": 0
+ },
+ "(select id from jobs where queue = $1 limit 1)": {
+  "code": null,
+  "params": 1
+ },
+ "(select id from jobs where queue = $1 limit 1) union all (select id from jobs where queue = $2 limit 1) union all (select id from jobs where queue = $3 limit 1)": {
+  "code": null,
+  "params": 3
+ },
+ "select seq from \"audit\".\"entries\" where actor = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select id from users order by \"email\"": {
+  "code": null,
+  "params": 0
+ },
+ "select id from users order by \"created_at\"": {
+  "code": null,
+  "params": 0
+ },
+ "select actor from \"audit\".\"entries\"": {
+  "code": null,
+  "params": 0
+ },
+ "select id from users where \"email\" = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select id from users where \"name\" = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select count(*) filter (where status = 'paid') from orders where tenant_id = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select id from orders where \"status\" = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select id from orders where (\"status\" = $1 and (\"status\" = $2))": {
+  "code": null,
+  "params": 2
+ },
+ "insert into users (\"email\") values ($1)": {
+  "code": null,
+  "params": 1
+ },
+ "insert into users (\"email\", \"name\") values ($1, $2)": {
+  "code": null,
+  "params": 2
+ },
+ "update users set \"name\" = $1 where id = $2": {
+  "code": null,
+  "params": 2
+ },
+ "update users set \"name\" = $1, \"role\" = $2 where id = $3": {
+  "code": null,
+  "params": 3
+ },
+ "select * from \"users\" limit 10": {
+  "code": null,
+  "params": 0
+ },
+ "select * from \"orders\" limit 10": {
+  "code": null,
+  "params": 0
+ },
+ "select 1": {
+  "code": null,
+  "params": 0
+ },
+ "select id from users": {
+  "code": null,
+  "params": 0
+ },
+ "select id from orders limit 1": {
+  "code": null,
+  "params": 0
+ },
+ "select id from orders limit 2": {
+  "code": null,
+  "params": 0
+ },
+ "select \"email\" from users": {
+  "code": null,
+  "params": 0
+ },
+ "select \"name\" from users": {
+  "code": null,
+  "params": 0
+ },
+ "select id from orders where status = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select id from orders where status = $1 or status = $2": {
+  "code": null,
+  "params": 2
+ },
+ "insert into orders (tenant_id, user_id, status, total) values (gen_random_uuid(), 1, 'new', $1), (gen_random_uuid(), 1, 'new', default)": {
+  "code": null,
+  "params": 1
+ },
+ "select id from orders where status = 'paid'": {
+  "code": null,
+  "params": 0
+ },
+ "select ((1 + 1) + 1)": {
+  "code": null,
+  "params": 0
+ },
+ "select id from orders where true and status = 'paid'": {
+  "code": null,
+  "params": 0
+ },
+ "select id from orders order by total": {
+  "code": null,
+  "params": 0
+ },
+ "select id from orders where id = $1 and true": {
+  "code": null,
+  "params": 1
+ },
+ "select o.id  from orders o\n    ": {
+  "code": null,
+  "params": 0
+ },
+ "select o.id , u.email from orders o\n    join users u on u.id = o.user_id": {
+  "code": null,
+  "params": 0
+ },
+ "select u.email from orders o join users u on u.id = o.user_id": {
+  "code": null,
+  "params": 0
+ },
+ "select o.id from orders o ": {
+  "code": null,
+  "params": 0
+ },
+ "select id from orders where id = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select id, total from orders": {
+  "code": null,
+  "params": 0
+ },
+ "select total, id from orders": {
+  "code": null,
+  "params": 0
+ },
+ "select id, id from orders": {
+  "code": null,
+  "params": 0
+ },
+ "select total, total from orders": {
+  "code": null,
+  "params": 0
+ },
+ "merge into orders o using (select $1::bigint as id) s on o.id = s.id when matched then update set status = 'seen' when not matched then do nothing": {
+  "code": null,
+  "params": 1
+ },
+ "update orders set status = 'paid' where id = $1 returning old.status, new.status": {
+  "code": null,
+  "params": 1
+ },
+ "select '$1 off' as label, $tag$ $2 $tag$ as quoted from orders where id = $1": {
+  "code": null,
+  "params": 1
+ },
+ "select id from users where profile ?| array[$1] and name <> 'who?'": {
+  "code": null,
+  "params": 1
+ },
+ "select id from orders -- by id $9\n  where id = $1 /* $8 */": {
+  "code": null,
+  "params": 1
+ },
+ "select s.total_amount from (select sum(total) as total_amount from orders) s": {
+  "code": null,
+  "params": 0
+ },
+ "select status, count(*) as n from orders group by status order by n desc": {
+  "code": null,
+  "params": 0
+ },
+ "select json_agg(o order by o.id) from orders o": {
+  "code": null,
+  "params": 0
+ },
+ "select g.n, gs from generate_series(1, $1) as gs, unnest(array[1]) as g(n)": {
+  "code": null,
+  "params": 1
+ },
+ "select id from invoices where id = $1": {
+  "code": "42P01",
+  "params": null
+ },
+ "select nickname from users where id = $1": {
+  "code": "42703",
+  "params": null
+ },
+ "select id from users order by surname": {
+  "code": "42703",
+  "params": null
+ },
+ "select id from users ": {
+  "code": null,
+  "params": 0
+ },
+ "insert into tenants (id, title) values (gen_random_uuid(), $1)": {
+  "code": "42703",
+  "params": null
+ },
+ "update orders set paid_at = now() where id = $1": {
+  "code": "42703",
+  "params": null
+ },
+ "select o.id from orders x where x.id = $1": {
+  "code": "42P01",
+  "params": null
+ },
+ "insert into idempotency (key, status, expires_at) values ($1, 'x', now()) on conflict (key) do update set status = excluded.state": {
+  "code": "42703",
+  "params": null
+ },
+ "delete from orders where id = $1 returning archived_at": {
+  "code": "42703",
+  "params": null
+ },
+ "with paid as (select id, total from orders) select p.status from paid p": {
+  "code": "42703",
+  "params": null
+ },
+ "select u.id from users u where exists (select 1 from orders o where o.user_id = u.id and o.owner = $1)": {
+  "code": "42703",
+  "params": null
+ },
+ "select id from users where name like '%$1%'": {
+  "code": null,
+  "params": 0
+ },
+ "select id from orders where ": {
+  "code": "42601",
+  "params": null
+ },
+ "select o.id from orders o join users u on u.id = o.user_id\n    order by u.email": {
+  "code": null,
+  "params": 0
+ },
+ "select o.id from orders o join users u on u.id = o.user_id\n    ": {
+  "code": null,
+  "params": 0
+ },
+ "select o.id from orders o \n    order by u.email": {
+  "code": "42P01",
+  "params": null
+ },
+ "select o.id from orders o \n    ": {
+  "code": null,
+  "params": 0
+ },
+ "select o.id from orders o join users u on u.id = o.user_id\n    where u.email = $1": {
+  "code": null,
+  "params": 1
+ }
+}
