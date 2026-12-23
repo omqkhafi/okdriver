@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0215",
+  "claim": "On the five service carriers a caller's abort of a statement in flight rejects with an AbortError whose outcome is unknown, also where the statement ran to its end.",
+  "subject": "Cancel outcome of the service session",
+  "observed": {
+    "version": "The versions of EV-0210 to EV-0213",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04b",
+    "repo_path": "tests/contract/service.ts"
+  },
+  "how_checked": "service.abort-in-flight-is-unknown, on a short statement. Whether a service applies an aborted statement is EV-0061, not measured again.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

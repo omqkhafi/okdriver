@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0217",
+  "claim": "INSERT OR ROLLBACK ends a transaction on libSQL (HTTP and WebSocket) and on Turso under the same error class as a failure that leaves it open, and the driver sees it: the next statement is refused and nothing is committed.",
+  "subject": "Detection of a transaction the service ended",
+  "observed": {
+    "version": "sqld 0.24.33, @tursodatabase/database 0.8.4",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04b",
+    "repo_path": "tests/contract/service.ts"
+  },
+  "how_checked": "service.transaction-ended-by-the-service-is-seen; with the get_autocommit question removed by hand, it failed on both Hrana carriers. A server time limit was not provoked.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -23,5 +23,37 @@
         "EV-0145"
       ]
     }
+  },
+  "service_capabilities": {
+    "libsql": {
+      "interactiveTransactions": {
+        "value": true,
+        "evidence": [
+          "EV-0212"
+        ]
+      },
+      "implicitCommitDetection": {
+        "value": "partial",
+        "evidence": [
+          "EV-0212",
+          "EV-0217"
+        ]
+      }
+    },
+    "turso": {
+      "interactiveTransactions": {
+        "value": true,
+        "evidence": [
+          "EV-0213"
+        ]
+      },
+      "implicitCommitDetection": {
+        "value": "partial",
+        "evidence": [
+          "EV-0213",
+          "EV-0217"
+        ]
+      }
+    }
   }
 }

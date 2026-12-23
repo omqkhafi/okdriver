@@ -3,6 +3,7 @@
 // paths, and none of the three may appear in any output. The peers are scripted TCP servers (peers.ts)
 // and real SQLite, so CI runs all of it. Result rows are the one place a cell belongs, and are not scanned.
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
+import http from "node:http";
 import net from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
 import { inspect } from "node:util";
@@ -12,8 +13,12 @@ import { createPool as pgPool, postgres } from "../../src/entry/postgres/index.t
 import { createPool as sqlitePool } from "../../src/entry/sqlite/index.ts";
 import { createEmbeddedPool } from "../../src/platform/create-pool.ts";
 import { seal } from "../../src/platform/credentials.ts";
-import { AbortError, CommitOutcomeUnknownError, DriverError, NO_CAPABILITIES, type Connection, type EmbeddedEngine, type Pool, type PoolOptions } from "../../src/platform/contracts/index.ts";
-import { mysqlPeer, postgresPeer, type Login, type Peer, type Planted } from "./peers.ts";
+import { AbortError, CommitOutcomeUnknownError, DriverError, NO_CAPABILITIES, type Connection, type EmbeddedEngine, type Pool, type PoolOptions, type ServicePool } from "../../src/platform/contracts/index.ts";
+import { createPool as d1Pool, type D1Binding } from "../../src/entry/d1/index.ts";
+import { createPool as durablePool, type DurableStorage } from "../../src/entry/durable-objects/index.ts";
+import { createPool as libsqlPool } from "../../src/entry/libsql/index.ts";
+import { createPool as tursoPool, type TursoDatabase } from "../../src/entry/turso/index.ts";
+import { hranaPeer, mysqlPeer, postgresPeer, type Login, type Peer, type Planted } from "./peers.ts";
 
 /** Made at run time, so that no source text holds a value that a scan could find. */
 const planted: Planted = {
@@ -381,6 +386,151 @@ describe("planted secrets: an engine in this process that answers later", () => 
     await queued;
     conn.release();
   });
+});
+
+// The service class (ADR 071): the token is the planted password, and the service quotes all three back.
+function servicePaths(open_: () => Promise<ServicePool>, params: unknown[] = [planted.param]) {
+  return async (): Promise<void> => {
+    const pool = await open_();
+    open.push(pool);
+    const values = params as string[];
+    await clean(pool.query("fail", values));
+    await clean(pool.run("fail", values));
+    await clean(pool.batch([{ sql: "ok" }, { sql: "fail", params: values }]));
+    await clean(pool.query("BEGIN", values));
+    // A refused parameter is named by its place and type only.
+    await clean(pool.query("ok", [{ value: planted.param } as never]));
+    await clean(pool.run("ok", [2n ** 80n]));
+    const conn = await pool.connect();
+    await clean(conn.query("fail", values));
+    cleanStatus(pool, conn);
+    expect(leaks(inspected(conn))).toEqual([]);
+    conn.release();
+    cleanStatus(pool);
+    expect(leaks(inspected(pool))).toEqual([]);
+  };
+}
+
+const thrower = () => new Error(`SQLITE_ERROR password=${planted.password} parameter=${planted.param} cell=${planted.cell}: syntax error`);
+const boom = (): never => {
+  throw thrower();
+};
+
+describe("planted secrets: services with a binding", () => {
+  const prepared = (sql: string): any => ({
+    bind: () => prepared(sql),
+    raw: async () => (sql.startsWith("fail") ? boom() : [[]]),
+    run: async () => (sql.startsWith("fail") ? boom() : { meta: { changes: 0, last_row_id: 0 } }),
+  });
+  const d1: D1Binding = { prepare: prepared, batch: async () => boom() };
+  test("d1", servicePaths(async () => d1Pool({ binding: d1 })));
+
+  const storage: DurableStorage = {
+    sql: {
+      exec: (sql) => {
+        if (sql.startsWith("fail")) boom();
+        return { columnNames: [], raw: () => [], toArray: () => [{ n: 0, c: 0, r: 0 }] };
+      },
+    },
+    transactionSync: (work) => work(),
+  };
+  test("durable objects", servicePaths(async () => durablePool({ storage })));
+
+  const turso: TursoDatabase = {
+    inTransaction: false,
+    prepare: (sql) => (sql.startsWith("fail") ? boom() : { safeIntegers: () => {}, raw: () => {}, columns: () => [], all: async () => [["3.50.4"]], run: async () => ({ changes: 0, lastInsertRowid: 0 }) }),
+    exec: async () => {},
+    batch: async () => boom(),
+    close: async () => {},
+  };
+  test("turso", servicePaths(async () => tursoPool({ connect: async () => turso })));
+  test("turso: the connect fails", async () => {
+    const pool = tursoPool({ connect: async () => boom() });
+    open.push(pool);
+    await clean(pool.query("select 1"));
+    cleanStatus(pool);
+  });
+});
+
+for (const scheme of ["http", "ws"]) {
+  describe(`planted secrets: libsql over ${scheme}`, () => {
+    async function setup(login: "ok" | "refuse" = "ok", max = 2) {
+      const peer = await hranaPeer(planted, login);
+      open.push(peer);
+      const pool = libsqlPool({ url: `${scheme}://127.0.0.1:${peer.port}`, tls: "disable", token: planted.password, max });
+      return { peer, pool };
+    }
+
+    test(
+      "server errors, with the token sent to the server and nowhere else",
+      servicePaths(async () => (await setup()).pool),
+    );
+
+    test("authentication failure, a lost connection and a cell", async () => {
+      const refused = await setup("refuse");
+      open.push(refused.pool);
+      expect((await clean(refused.pool.query("select 1", [planted.param]))).class).toBe("auth");
+      // The token did reach the server: the scan is not passing for lack of one.
+      expect(refused.peer.tokens.length > 0 && refused.peer.tokens.every((t) => t.includes(planted.password))).toBe(true);
+      const { pool } = await setup();
+      open.push(pool);
+      await clean(pool.query("drop", [planted.param]));
+      expect((await pool.query("cell")).rows).toEqual([{ v: planted.cell }]);
+      cleanStatus(pool);
+    });
+
+    test("G6: an unanswered statement and a queued batch show no parameter", async () => {
+      const { pool } = await setup("ok", 1);
+      open.push(pool);
+      const conn = await pool.connect();
+      const running = clean(conn.query("silent", [planted.param]));
+      // Behind it: one on the same session, and a batch and a run that wait for admission.
+      const behind = clean(conn.query("ok", [planted.param]));
+      const queued = clean(pool.batch([{ sql: "ok", params: [planted.param] }]));
+      const second = clean(pool.run("ok", [planted.param]));
+      await sleep(20);
+      expect(leaks(inspected(pool))).toEqual([]);
+      expect(leaks(inspected(conn))).toEqual([]);
+      await pool.close(10);
+      await Promise.all([running, behind, queued, second]);
+    });
+  });
+}
+
+test("a libsql URL that holds a secret is refused without quoting it", () => {
+  for (const url of [`http://user:${planted.password}@127.0.0.1:1`, `http://127.0.0.1:1?authToken=${planted.password}`, `${planted.password}`]) {
+    let error: unknown;
+    try {
+      libsqlPool({ url, tls: "disable" });
+    } catch (e) {
+      error = e;
+    }
+    expect(error).toBeInstanceOf(TypeError);
+    expect(leaks(renderings(error))).toEqual([]);
+  }
+});
+
+test("a plaintext libsql URL needs tls disable, and a redirect is not followed with the token", async () => {
+  for (const url of ["http://127.0.0.1:1", "ws://127.0.0.1:1"]) {
+    let error: unknown;
+    try {
+      libsqlPool({ url, token: planted.password });
+    } catch (e) {
+      error = e;
+    }
+    expect(error).toBeInstanceOf(TypeError);
+    expect(leaks(renderings(error))).toEqual([]);
+  }
+  const target = await hranaPeer(planted);
+  const redirect = http.createServer((_request, response) => void response.writeHead(307, { location: `http://127.0.0.1:${target.port}/v3/pipeline` }).end());
+  await new Promise<void>((resolve) => redirect.listen(0, "127.0.0.1", resolve));
+  const pool = libsqlPool({ url: `http://127.0.0.1:${(redirect.address() as net.AddressInfo).port}`, tls: "disable", token: planted.password });
+  expect((await clean(pool.query("select 1"))).class).toBe("connection");
+  expect(target.tokens.length).toBe(0);
+  await pool.close();
+  redirect.closeAllConnections();
+  await new Promise((resolve) => redirect.close(resolve));
+  await target.close();
 });
 
 // The two leaks that P2-T08 found (docs/security/threat-model.md, G1 and G2).

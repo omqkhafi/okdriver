@@ -26,7 +26,7 @@ This describes the P2-T04 skeletons and the rules that later code must meet. The
 
 ## Entry points
 
-- Pool configuration: endpoint, credentials, endpoint profile.
+- Pool configuration: endpoint, credentials, endpoint profile; for a service (ADR 071) a URL and token, a binding, or a connect function.
 - The call surface: SQL text, parameter values, abort signals.
 - Bytes from the peer: greeting, authentication requests, parameter status, row descriptions, rows, errors.
 - The second connections the driver opens by itself: cancel, the in-flight probe (ADR 067), the commit lookup.
@@ -52,6 +52,9 @@ This describes the P2-T04 skeletons and the rules that later code must meet. The
 | T12 | A late cancel interrupts another statement, or another tenant's | pooler, other tenants | Cancel fence (ADR 065); no server cancel where the fence was not shown | F, FS-19, FS-24; [proxy and pooler risks](#proxy-and-pooler-risks) |
 | T13 | Session state crosses tenants | other tenants | Refusals and release rules of ADR 064 | `bun test tools/gen-session` (data only); see below |
 | T14 | A second connection (cancel, probe) is weaker than the first | network | The same TLS policy, verification name and authentication rules on every connection | Not built. Today they reuse the transport factory and endpoint, with no TLS |
+| T15 | The token of a service reaches an output, through a URL, a server's error or a binding's | logs, malicious server | The token is sealed as a password is. A URL with user, password, query or fragment is refused without quoting it. A service error holds the engine id, an upper-case code token and the class | PS: the service and libsql tests [V EV-0219] |
+| T16 | A redirect carries the token to another host or to plaintext | network, malicious server | Hrana over HTTP does not follow redirects | PS: the redirect test |
+| T17 | A service connection is made in plaintext | network | `http` and `ws` need `tls: "disable"`; `https` and `wss` use the runtime's verification | PS: the refusal. TLS to a real service: not tested |
 
 ## Secret handling
 
@@ -86,4 +89,4 @@ G1 (a library's message copied into an error), G2 (the password reachable by ins
 
 ## Not covered
 
-The compiler and adapters, D1, Turso and other service targets (FS-23), the host that runs the application, dependencies of the toolchain, and a database server's own access control.
+The compiler and adapters, what a service or its binding does with what it is sent, the host that runs the application, dependencies of the toolchain, and a database server's own access control.

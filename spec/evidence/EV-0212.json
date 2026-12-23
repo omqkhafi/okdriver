@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0212",
+  "claim": "Through the driver's platform, libSQL server over Hrana HTTP and over WebSocket passes the shared conformance suite and the service suite (46 tests pass and 6 are skipped over the two carriers), and a plain HTTP request then reads the committed rows and no rolled-back one.",
+  "subject": "libSQL service engine",
+  "observed": {
+    "version": "Bun 1.5.0, sqld 0.24.33, no authentication",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04b",
+    "repo_path": "tests/contract/service-libsql.test.ts"
+  },
+  "how_checked": "tests/contract/service-libsql.test.ts with OKDRIVER_SQLD. CI has no server and skips it. TLS, Turso Cloud and authentication against a real server were not run.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "sqld"
+  }
+}

@@ -1,6 +1,8 @@
 // Scripted servers for the planted-secret test: real TCP peers that speak enough of each protocol to
 // make the real driver take a given path, and that put the planted values into everything a hostile or
 // verbose server controls. The driver, its core and its transport run unchanged.
+import { createHash } from "node:crypto";
+import http from "node:http";
 import net from "node:net";
 
 /** What the server quotes back in its error texts. */
@@ -214,4 +216,106 @@ export async function mysqlPeer(planted: Planted, login: Login = "ok"): Promise<
   self.port = server.port;
   self.close = server.close;
   return self;
+}
+
+// libSQL server: Hrana 3 over HTTP and over WebSocket on one port. The statement's first word picks the path.
+
+interface HranaRequest {
+  type: string;
+  stmt?: { sql: string };
+  batch?: { steps: { stmt: { sql: string } }[] };
+}
+
+/** `silent` is never answered and `drop` closes the socket: both return null. */
+function hrana(p: Planted, request: HranaRequest): { ok?: unknown; error?: unknown } | "drop" | "silent" {
+  const failed = { message: quote(p), code: quote(p) };
+  const result = (rows: unknown[][] = []) => ({ cols: [{ name: "v", decltype: null }], rows, affected_row_count: 0, last_insert_rowid: null });
+  if (request.type === "close" || request.type === "open_stream" || request.type === "close_stream") return { ok: { type: request.type } };
+  if (request.type === "get_autocommit") return { ok: { type: request.type, is_autocommit: false } };
+  if (request.type === "batch") {
+    const steps = request.batch!.steps;
+    const errors = steps.map((s) => (s.stmt.sql.startsWith("fail") ? failed : null));
+    return { ok: { type: "batch", result: { step_results: errors.map((e) => (e === null ? result() : null)), step_errors: errors } } };
+  }
+  const sql = request.stmt!.sql;
+  if (sql.startsWith("drop") || sql.startsWith("silent")) return sql.startsWith("drop") ? "drop" : "silent";
+  if (sql.startsWith("fail")) return { error: failed };
+  const rows = sql.startsWith("SELECT sqlite_version") ? [[{ type: "text", value: "3.47.0" }]] : sql.startsWith("cell") ? [[{ type: "text", value: p.cell }]] : [];
+  return { ok: { type: "execute", result: result(rows) } };
+}
+
+/** `refuse`: 401 over HTTP and `hello_error` over WebSocket, both quoting the secrets. */
+export async function hranaPeer(p: Planted, login: "ok" | "refuse" = "ok"): Promise<Peer & { readonly tokens: string[] }> {
+  const sockets = new Set<net.Socket>();
+  const tokens: string[] = [];
+  const server = http.createServer((request, response) => {
+    let body = "";
+    request.on("data", (chunk) => (body += chunk));
+    request.on("end", () => {
+      tokens.push(String(request.headers.authorization));
+      if (login === "refuse") return void response.writeHead(401).end(quote(p));
+      const results = [];
+      for (const each of (JSON.parse(body) as { requests: HranaRequest[] }).requests) {
+        const answer = hrana(p, each);
+        if (answer === "drop") return void request.socket.destroy();
+        if (answer === "silent") return;
+        results.push(answer.error === undefined ? { type: "ok", response: answer.ok } : { type: "error", error: answer.error });
+      }
+      response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ baton: "b", results }));
+    });
+  });
+  server.on("connection", (socket) => {
+    sockets.add(socket);
+    socket.on("close", () => sockets.delete(socket));
+    socket.on("error", () => {});
+  });
+  server.on("upgrade", (request, socket) => {
+    sockets.add(socket as net.Socket);
+    socket.on("error", () => {});
+    const accept = createHash("sha1").update(`${request.headers["sec-websocket-key"]}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest("base64");
+    socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\nSec-WebSocket-Protocol: hrana3\r\n\r\n`);
+    const send = (value: unknown): void => {
+      const text = Buffer.from(JSON.stringify(value));
+      const head = text.length < 126 ? Buffer.from([0x81, text.length]) : Buffer.from([0x81, 126, text.length >> 8, text.length & 255]);
+      socket.write(Buffer.concat([head, text]));
+    };
+    let held = Buffer.alloc(0);
+    socket.on("data", (chunk: Buffer) => {
+      held = Buffer.concat([held, chunk]);
+      for (;;) {
+        if (held.length < 6) return;
+        const short = held[1]! & 127;
+        const at = short === 126 ? 4 : 2;
+        const length = short === 126 ? held.readUInt16BE(2) : short;
+        if (held.length < at + 4 + length) return;
+        const mask = held.subarray(at, at + 4);
+        const data = Buffer.from(held.subarray(at + 4, at + 4 + length).map((b, i) => b ^ mask[i % 4]!));
+        const opcode = held[0]! & 15;
+        held = held.subarray(at + 4 + length);
+        if (opcode === 8) return void socket.end();
+        if (opcode !== 1) continue;
+        const message = JSON.parse(data.toString()) as { type: string; jwt?: string; request_id: number; request: HranaRequest };
+        if (message.type === "hello") {
+          tokens.push(String(message.jwt));
+          send(login === "refuse" ? { type: "hello_error", error: { message: quote(p), code: quote(p) } } : { type: "hello_ok" });
+          continue;
+        }
+        const answer = hrana(p, message.request);
+        if (answer === "drop") return void socket.destroy();
+        if (answer === "silent") continue;
+        const id = message.request_id;
+        send(answer.error === undefined ? { type: "response_ok", request_id: id, response: answer.ok } : { type: "response_error", request_id: id, error: answer.error });
+      }
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return {
+    port: (server.address() as net.AddressInfo).port,
+    cancels: 0,
+    tokens,
+    close: () => {
+      for (const socket of sockets) socket.destroy();
+      return new Promise<void>((resolve) => server.close(() => resolve()));
+    },
+  };
 }

@@ -97,3 +97,8 @@ Decision 12 is new. Decisions 1 to 11 are not rewritten.
 **Sources.** <https://www.sqlite.org/wal.html>, <https://www.sqlite.org/changes.html>, <https://www.sqlite.org/releaselog/3_51_3.html>, <https://www.sqlite.org/c3ref/busy_handler.html>, <https://www.sqlite.org/pragma.html#pragma_busy_timeout>.
 
 **Basis of decision 12.** The owner's task brief and the backlog item WR-02 (`spec/needs/2026-12-weekly-research.md`).
+
+## Note (2026-12-23): the D1 HTTP API (ADR 071)
+The D1 HTTP API is out of pre-1.0 scope. The D1 service engine takes the Workers binding only. Decisions 1 to 12 are not rewritten.
+
+**The risk.** A caller outside a Worker has no D1 target. The REST pages type `params` as an array of strings (FS-23, documentation only, not run): a core that sends every value as a string could store a number in an untyped column as text, without an error. Nothing was run against the API, so neither the type rule nor the atomicity of its batch is known. Adding it later needs its own evidence and a new ADR.

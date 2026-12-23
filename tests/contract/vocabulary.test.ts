@@ -35,7 +35,7 @@ describe("vocabulary", () => {
     const ids = new Set((contract.behaviours as { id: string }[]).map((b) => b.id));
     const named = new Set<string>();
     for (const file of readdirSync(import.meta.dir).filter((f) => f.endsWith(".ts"))) {
-      for (const [, title = ""] of readFileSync(join(import.meta.dir, file), "utf8").matchAll(/\btest\("([^"]+)"/g)) {
+      for (const [, title = ""] of readFileSync(join(import.meta.dir, file), "utf8").matchAll(/\btest(?:\.skipIf\([^)]*\))?\(\s*"([^"]+)"/g)) {
         for (const [id] of (title.split(":")[0] ?? "").matchAll(/\b[a-z-]+\.[a-z-]+\b/g)) named.add(id);
       }
     }

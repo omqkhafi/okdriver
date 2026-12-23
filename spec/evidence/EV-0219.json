@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0219",
+  "claim": "With a planted token, parameter and cell, no error, console or stream write, stats, server info or inspection of a pool or handle on the service paths (D1, Durable Objects, Turso, libSQL over HTTP and WebSocket) shows any of them.",
+  "subject": "Secret handling of the service session and engines",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04b",
+    "repo_path": "tests/security/planted-secret.test.ts"
+  },
+  "how_checked": "tests/security on both runtimes. libSQL against a scripted HTTP and WebSocket peer; D1, Durable Objects and Turso against stand-ins of the binding that quote the values back. No real service's error texts were used.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -17,10 +17,15 @@ describe("bundle isolation", () => {
       "engines/mysql-family",
       "engines/postgres",
       "engines/sqlite",
+      "engines/sqlite-service",
+      "entry/d1",
+      "entry/durable-objects",
+      "entry/libsql",
       "entry/mariadb",
       "entry/mysql",
       "entry/postgres",
       "entry/sqlite",
+      "entry/turso",
     ]);
     // An entry holds no engine but its own (ADR 047 decision 5).
     expect(report.bundled["entry/postgres"]!.filter((f) => f.startsWith("engines/") && !f.startsWith("engines/postgres/"))).toEqual([]);

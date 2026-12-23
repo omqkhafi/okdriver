@@ -1,7 +1,24 @@
 // What the pool and the client need from a session, wire or embedded.
-import type { CancelOutcome, CapabilitySet, ConnectionState, InFlightState, Param, ResetMode, Result, RowMode, ServerInfo, TxStatus, Bytes } from "./contracts/index.ts";
+import type { CancelOutcome, CapabilitySet, ConnectionState, InFlightState, Param, ResetMode, Result, RowMode, ServerInfo, ServiceStatement, TxStatus, Bytes } from "./contracts/index.ts";
 
 export const NO_PARAMS: readonly Param[] = Object.freeze([]);
+
+/**
+ * What a request of `run` or `batch` asks for. The statements of a batch hold parameter values, so they
+ * are in a `#` field and leave it once (ADR 068).
+ */
+export class ServiceCall {
+  #statements: readonly ServiceStatement[] | undefined;
+  constructor(statements?: readonly ServiceStatement[]) {
+    this.#statements = statements;
+  }
+  /** Undefined for `run`. */
+  take(): readonly ServiceStatement[] | undefined {
+    const statements = this.#statements;
+    this.#statements = undefined;
+    return statements;
+  }
+}
 
 /** One statement on its way. The session calls exactly one of `done` and `fail`. */
 export interface Request {
@@ -15,6 +32,8 @@ export interface Request {
   readonly signal: AbortSignal | undefined;
   /** The wire form. Absent for a statement: the session asks the core for `query`. */
   readonly bytes?: Bytes | undefined;
+  /** `run` or `batch` of a service session. Absent for a query. */
+  readonly call?: ServiceCall | undefined;
   done(result: Result): void;
   fail(error: unknown): void;
   /** Releases the caller now; the answer, when it comes, is discarded (`done` or `fail` still follow). */

@@ -1,11 +1,12 @@
 // The one place a pool is put together. Entry projects call it with their engine and transport
 // (ADR 047). Nothing here runs per query.
-import type { Credentials, EmbeddedEngine, Endpoint, Pool, PoolOptions, TransportFactory, WireEngine } from "./contracts/index.ts";
-import { DriverPool } from "./client.ts";
+import type { Credentials, EmbeddedEngine, Endpoint, Pool, PoolOptions, ServiceEngine, ServicePool, TransportFactory, WireEngine } from "./contracts/index.ts";
+import { DriverPool, DriverServicePool } from "./client.ts";
 import { ConnectionPool } from "./connection-pool.ts";
 import { Coordinator } from "./coordinator.ts";
 import { seal } from "./credentials.ts";
 import { EmbeddedSession } from "./embedded-session.ts";
+import { ServiceSession } from "./service-session.ts";
 import type { Session } from "./session.ts";
 import { WireSession } from "./wire-session.ts";
 
@@ -45,4 +46,21 @@ export function createWirePool(engine: WireEngine, openTransport: TransportFacto
 /** One handle by default: a second writer on one database file only waits for the first. */
 export function createEmbeddedPool(engine: EmbeddedEngine, config: PoolOptions = {}): Pool {
   return assemble(engine, config.max ?? 1, config, () => EmbeddedSession.open(engine, config.endpointProfile));
+}
+
+export interface ServicePoolConfig extends PoolOptions {
+  /** Where the service takes one. Sealed as a password is (ADR 068). */
+  readonly token?: string | undefined;
+}
+
+export function createServicePool(engine: ServiceEngine, config: ServicePoolConfig = {}): ServicePool {
+  const credentials = seal({ user: "", ...(config.token === undefined ? {} : { password: config.token }) });
+  const max = config.max ?? 1;
+  const connections = new ConnectionPool({
+    max,
+    pingAfterIdleMs: false,
+    pingTimeoutMs: config.pingTimeoutMs ?? DEFAULTS.ping,
+    create: () => ServiceSession.open(engine, credentials, config.connectTimeoutMs ?? DEFAULTS.connect, config.endpointProfile),
+  });
+  return new DriverServicePool(engine, connections, new Coordinator(max, config.queueTimeoutMs ?? DEFAULTS.queue));
 }

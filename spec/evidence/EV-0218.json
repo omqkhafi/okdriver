@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0218",
+  "claim": "The Turso binding reports constraint, syntax, interrupt and busy failures with no code, only the English messages that the one shim reads.",
+  "subject": "Turso error messages",
+  "observed": {
+    "version": "@tursodatabase/database 0.8.4",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04b",
+    "repo_path": "tests/contract/service-turso.test.ts"
+  },
+  "how_checked": "service.error-class-from-message provokes each on the real binding.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "@tursodatabase/database"
+  }
+}

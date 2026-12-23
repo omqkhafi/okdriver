@@ -113,3 +113,4 @@ ADRs 001–041 were copied from the roadmap. They carry only Status, Decision, B
 | [068](068-security-model-secrets-tls-and-shared-endpoints.md) | Security model: secret handling, TLS policy and shared endpoints | Proposed |
 | [069](069-change-stream-contract.md) | Change-stream contract: whole transactions, typed resume positions, at-least-once | Proposed |
 | [070](070-protocol-message-tables-and-generator.md) | Protocol message tables as data and the reader generator; the generated PostgreSQL reader is not adopted yet | Proposed |
+| [071](071-service-core-v0.md) | ServiceCore v0 for the SQLite-family services: rows and effects apart, effects-only batch, unknown cancel outcome, refusals before send | Proposed |

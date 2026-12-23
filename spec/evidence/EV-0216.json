@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0216",
+  "claim": "On D1, Durable Objects, libSQL (HTTP and WebSocket) and Turso a batch with a failing statement applies nothing and a batch returns effects only; all but D1 name the failing statement.",
+  "subject": "Batch of the service engines",
+  "observed": {
+    "version": "The versions of EV-0210 to EV-0213",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04b",
+    "repo_path": "tests/contract/service.ts"
+  },
+  "how_checked": "service.batch-is-atomic-and-returns-effects-only.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -9,5 +9,25 @@
     "detail": "interrupt, per binding"
   },
   "verified": [],
-  "evidence": []
+  "evidence": [],
+  "service_capabilities": {
+    "d1": {
+      "cancel": {
+        "value": "local-only",
+        "evidence": [
+          "EV-0210",
+          "EV-0215"
+        ]
+      }
+    },
+    "libsql": {
+      "cancel": {
+        "value": "local-only",
+        "evidence": [
+          "EV-0212",
+          "EV-0215"
+        ]
+      }
+    }
+  }
 }
