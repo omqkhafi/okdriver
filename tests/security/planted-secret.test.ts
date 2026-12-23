@@ -1,0 +1,293 @@
+// The planted-secret test (constitution principle 7, ADR 068, docs/security/threat-model.md). A password,
+// a parameter value and a cell value are planted, the P2-T04 skeletons are driven through their failure
+// paths, and none of the three may appear in any output. The peers are scripted TCP servers (peers.ts)
+// and real SQLite, so CI runs all of it. Result rows are the one place a cell belongs, and are not scanned.
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
+import net from "node:net";
+import { inspect } from "node:util";
+import { createPool as mariadbPool } from "../../src/entry/mariadb/index.ts";
+import { createPool as mysqlPool, mysql } from "../../src/entry/mysql/index.ts";
+import { createPool as pgPool, postgres } from "../../src/entry/postgres/index.ts";
+import { createPool as sqlitePool } from "../../src/entry/sqlite/index.ts";
+import { AbortError, CommitOutcomeUnknownError, DriverError, type Connection, type Pool, type PoolOptions } from "../../src/platform/contracts/index.ts";
+import { mysqlPeer, postgresPeer, type Login, type Peer, type Planted } from "./peers.ts";
+
+/** Made at run time, so that no source text holds a value that a scan could find. */
+const planted: Planted = {
+  password: `pw-${crypto.randomUUID()}`,
+  param: `param-${crypto.randomUUID()}`,
+  cell: `cell-${crypto.randomUUID()}`,
+};
+
+/** Every string reachable from a value, through hidden and symbol keys, maps, sets and byte arrays. */
+function strings(value: unknown, seen = new Set<unknown>(), out: string[] = []): string[] {
+  if (typeof value === "string") out.push(value);
+  else if (typeof value === "symbol" || typeof value === "bigint" || typeof value === "number") out.push(String(value));
+  if ((typeof value !== "object" && typeof value !== "function") || value === null || seen.has(value)) return out;
+  seen.add(value);
+  if (value instanceof Uint8Array) out.push(Buffer.from(value).toString("latin1"));
+  else {
+    if (value instanceof Map || value instanceof Set) for (const entry of value) strings(entry, seen, out);
+    for (const key of Reflect.ownKeys(value)) {
+      strings(key, seen, out);
+      const property = Object.getOwnPropertyDescriptor(value, key)!;
+      if ("value" in property) strings(property.value, seen, out);
+    }
+  }
+  return out;
+}
+
+/** What an application can turn a value into: a log line, a trace attribute, a JSON body. */
+function renderings(value: unknown): string {
+  const all = strings(value);
+  all.push(inspect(value, { depth: Infinity, showHidden: true, breakLength: Infinity }));
+  all.push(JSON.stringify(value, (_key, v: unknown) => (typeof v === "bigint" ? String(v) : v)) ?? "");
+  if (value instanceof Error) {
+    all.push(String(value), value.stack ?? "", value.message, value.name);
+    if (value.cause !== undefined) all.push(renderings(value.cause));
+  }
+  return all.join("\n");
+}
+
+function leaks(text: string): string[] {
+  return Object.entries(planted)
+    .filter(([, secret]: [string, string]) =>
+      [secret, Buffer.from(secret).toString("base64"), Buffer.from(secret).toString("hex")].some((form) => text.includes(form)),
+    )
+    .map(([kind]) => kind);
+}
+
+/** Everything written to the console or the standard streams. The skeletons log nothing. */
+const written: string[] = [];
+const restore: (() => void)[] = [];
+beforeAll(() => {
+  for (const name of ["log", "info", "warn", "error", "debug", "trace"] as const) {
+    const original = console[name];
+    console[name] = (...args: unknown[]) => void written.push(args.map(renderings).join(" "));
+    restore.push(() => (console[name] = original));
+  }
+  for (const stream of [process.stdout, process.stderr]) {
+    const original = stream.write;
+    stream.write = ((chunk: unknown) => (written.push(String(chunk)), true)) as typeof stream.write;
+    restore.push(() => (stream.write = original));
+  }
+});
+afterAll(() => {
+  for (const undo of restore.splice(0)) undo();
+});
+
+const open: (Peer | Pool)[] = [];
+afterEach(async () => {
+  for (const each of open.splice(0).reverse()) await each.close();
+  expect(leaks(written.splice(0).join("\n"))).toEqual([]);
+});
+
+async function failure(promise: Promise<unknown>): Promise<DriverError> {
+  try {
+    await promise;
+  } catch (error) {
+    expect(error).toBeInstanceOf(DriverError);
+    return error as DriverError;
+  }
+  throw new Error("expected a failure");
+}
+
+/** The error passes through every output, and none holds a planted value. */
+async function clean(promise: Promise<unknown>): Promise<DriverError> {
+  const error = await failure(promise);
+  expect(leaks(renderings(error))).toEqual([]);
+  console.error(error);
+  return error;
+}
+
+/** What the driver says about itself. */
+function cleanStatus(pool: Pool, conn?: Connection): void {
+  expect(leaks(renderings(pool.stats()))).toEqual([]);
+  if (conn !== undefined) expect(leaks(renderings([conn.serverInfo, conn.capabilities, conn.state, conn.txStatus]))).toEqual([]);
+}
+
+test("the scan finds a value hidden in a cause, a hidden property and encoded bytes", () => {
+  const error = new Error("x", { cause: new Error(planted.password) });
+  Object.defineProperty(error, "hidden", { value: new Map([["k", new Set([Buffer.from(planted.cell)])]]), enumerable: false });
+  Object.assign(error, { encoded: Buffer.from(planted.param).toString("base64") });
+  expect(leaks(renderings(error))).toEqual(["password", "param", "cell"]);
+});
+
+const wire = [
+  { name: "postgres", engine: postgres, createPool: pgPool, peer: postgresPeer },
+  { name: "mysql", engine: mysql, createPool: mysqlPool, peer: mysqlPeer },
+  { name: "mariadb", engine: undefined, createPool: mariadbPool, peer: mysqlPeer },
+];
+
+for (const target of wire) {
+  const isPostgres = target.name === "postgres";
+  // The skeletons of the MySQL family refuse a password and take no parameters: the value is then SQL text.
+  const failing = isPostgres ? "fail" : `fail '${planted.param}'`;
+  const params = isPostgres ? [planted.param] : [];
+
+  async function setup(o: PoolOptions & { login?: Login; password?: string } = {}): Promise<{ peer: Peer; pool: Pool }> {
+    const peer = await target.peer(planted, o.login);
+    open.push(peer);
+    // PostgreSQL's skeleton logs in by trust and carries a configured password without sending it.
+    const password = o.password ?? (isPostgres ? planted.password : undefined);
+    const pool = target.createPool({
+      endpoint: { host: "127.0.0.1", port: peer.port },
+      credentials: { user: "app", database: "app", ...(password === undefined ? {} : { password }) },
+      max: 2,
+      pingAfterIdleMs: false,
+      suspectAfterMs: false,
+      ...o,
+    });
+    open.push(pool);
+    return { peer, pool };
+  }
+
+  describe(`planted secrets: ${target.name}`, () => {
+    test("connect failure", async () => {
+      const server = net.createServer();
+      await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+      const { port } = server.address() as net.AddressInfo;
+      await new Promise((resolve) => server.close(resolve));
+      const pool = target.createPool({ endpoint: { host: "127.0.0.1", port }, credentials: { user: "app", password: planted.password }, connectTimeoutMs: 2000 });
+      open.push(pool);
+      expect((await clean(pool.query(failing, params))).class).toBe("connection");
+      await clean(pool.connect());
+      cleanStatus(pool);
+    });
+
+    test("authentication failure, with the server quoting the secrets back", async () => {
+      const { pool } = await setup({ login: "refuse" });
+      expect((await clean(pool.query(failing, params))).class).toBe("auth");
+      cleanStatus(pool);
+    });
+
+    test("authentication the driver does not do: the password is never sent or quoted", async () => {
+      const { pool } = isPostgres ? await setup({ login: "cleartext-password" }) : await setup({ password: planted.password });
+      expect((await clean(pool.query("select 1"))).class).toBe("auth");
+    });
+
+    test("server error, on the pool, on a held connection and in a transaction", async () => {
+      const { pool } = await setup();
+      expect((await clean(pool.query(failing, params))).redacted).toBe(true);
+      const conn = await pool.connect();
+      await clean(conn.query(failing, params));
+      cleanStatus(pool, conn);
+      conn.release();
+      await clean(pool.transaction(async (tx) => void (await tx.query(failing, params))));
+      cleanStatus(pool);
+    });
+
+    test("a cell the decoder is not made for", async () => {
+      const { pool } = await setup();
+      // Bun's BigInt does not quote its input; Node's does (the known gap below).
+      await pool.query("badint").then((r) => expect(r.rows).toHaveLength(1), (error: unknown) => expect(leaks(renderings(error))).toEqual([]));
+      expect((await pool.query("cell")).rows).toEqual([{ v: planted.cell }]);
+      cleanStatus(pool);
+    });
+
+    test("cancel: the server is asked and answers with the secrets", async () => {
+      const { peer, pool } = await setup();
+      const conn = await pool.connect();
+      const running = clean(conn.query("hang"));
+      await Bun.sleep(20);
+      expect(await conn.cancel()).toBe("canceled");
+      expect(await running).toBeInstanceOf(AbortError);
+      expect(peer.cancels).toBe(1);
+      cleanStatus(pool, conn);
+      conn.release();
+    });
+
+    test("abort: before send, while queued, after send and detached", async () => {
+      const { pool } = await setup({ max: 1 });
+      // A caller's abort reason is its own and is not copied into the driver's error.
+      const reason = new Error(planted.param);
+      expect(await clean(pool.query(failing, params, { signal: AbortSignal.abort(reason) }))).toBeInstanceOf(AbortError);
+
+      const running = new AbortController();
+      const queued = new AbortController();
+      const first = clean(pool.query("hang", [], { signal: running.signal }));
+      const second = clean(pool.query(failing, params, { signal: queued.signal }));
+      await Bun.sleep(20);
+      queued.abort(reason);
+      expect((await second).condition).toBe("abort-while-queued");
+      cleanStatus(pool);
+      running.abort(reason);
+      expect(await first).toBeInstanceOf(AbortError);
+
+      const pooled = await setup({ endpointProfile: { pooler: "other", mode: "transaction" } });
+      const detach = new AbortController();
+      const detached = clean(pooled.pool.query("silent", [], { signal: detach.signal }));
+      await Bun.sleep(20);
+      detach.abort(reason);
+      expect((await detached).condition).toBe("abort-after-send");
+      await pooled.pool.close(10);
+    });
+
+    test("a lost connection and broken protocol bytes", async () => {
+      const { pool } = await setup();
+      await clean(pool.query("drop", params));
+      if (isPostgres) expect((await clean(pool.query("junk", params))).class).toBe("protocol");
+      cleanStatus(pool);
+    });
+
+    test("CommitOutcomeUnknownError and its token", async () => {
+      const { pool } = await setup();
+      const error = await clean(
+        pool.transaction(
+          async (tx) => void (await tx.query(isPostgres ? "cell" : `insert '${planted.param}'`, params)),
+          { verifiableCommit: target.engine?.commitProbe !== undefined },
+        ),
+      );
+      expect(error).toBeInstanceOf(CommitOutcomeUnknownError);
+      const { token } = error as CommitOutcomeUnknownError;
+      if (token !== undefined) {
+        expect(leaks(renderings(token))).toEqual([]);
+        expect(leaks(renderings(await pool.resolveOutcome(token)))).toEqual([]);
+      }
+      cleanStatus(pool);
+    });
+  });
+}
+
+describe("planted secrets: sqlite", () => {
+  test("server errors and stats, with the value bound, stored and named in the SQL", async () => {
+    const pool = sqlitePool();
+    open.push(pool);
+    await pool.query("create table t (v text unique)");
+    await pool.query("insert into t values (?)", [planted.param]);
+    await pool.query("insert into t values (?)", [planted.cell]);
+    expect((await clean(pool.query("insert into t values (?)", [planted.param]))).class).toBe("constraint");
+    await clean(pool.query(`select "${planted.param}" from t where`));
+    await clean(pool.query(`select * from [${planted.cell}]`));
+    await clean(pool.transaction(async (tx) => void (await tx.query("insert into t values (?)", [planted.cell]))));
+    cleanStatus(pool);
+    const conn = await pool.connect();
+    cleanStatus(pool, conn);
+    conn.release();
+  });
+});
+
+// Gaps that P2-T08 found and did not fix (docs/security/threat-model.md, G1 and G2). Each test states
+// what happens today, so that the fix turns it red and it is then rewritten as a clean assertion.
+describe("planted secrets: known gaps", () => {
+  test("G1: a library error's message is copied, and on Node a BigInt error quotes the cell", () => {
+    const raw = new SyntaxError(`Cannot convert ${planted.cell} to a BigInt`);
+    for (const engine of [postgres, mysql]) {
+      expect(leaks(engine.mapError(raw, { phase: "execute", tx: "idle" }).message)).toEqual(["cell"]);
+    }
+  });
+
+  test("G2: deep inspection of a pool or a connection handle shows the password it holds", async () => {
+    const peer = await postgresPeer(planted);
+    open.push(peer);
+    const pool = pgPool({ endpoint: { host: "127.0.0.1", port: peer.port }, credentials: { user: "app", password: planted.password }, suspectAfterMs: false });
+    open.push(pool);
+    const conn = await pool.connect();
+    for (const object of [pool, conn]) {
+      // The default depth of `inspect` stops before the credentials.
+      expect(leaks(inspect(object))).toEqual([]);
+      expect(leaks(inspect(object, { depth: Infinity }))).toContain("password");
+    }
+    conn.release();
+  });
+});

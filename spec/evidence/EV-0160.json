@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0160",
+  "claim": "With a password, a parameter value and a cell value planted, the P2-T04 skeletons put none of them into the errors, stats, serverInfo, commit token or console output of the failure paths the planted-secret test drives.",
+  "subject": "Secret handling of the P2-T04 skeletons",
+  "observed": {
+    "version": "Bun 1.5.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T08",
+    "repo_path": "tests/security/planted-secret.test.ts"
+  },
+  "how_checked": "bun test tests/security: scripted TCP peers for PostgreSQL, MySQL and MariaDB and real SQLite; a mapper changed to copy the server's message made the test fail.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
