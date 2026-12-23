@@ -90,7 +90,7 @@
       "report": "parameter-status",
       "decoding": "independent",
       "resetTarget": "startup-value",
-      "note": "Sent at connect only when the caller sets the timezone default.",
+      "note": "Sent at connect only when the caller sets the timezone default. The driver sets no timezone itself: timestamptz is decoded from binary results and does not depend on TimeZone.",
       "sources": [
         "research/fs-21/README.md",
         "research/p2-t13/README.md"
@@ -931,7 +931,19 @@
       ],
       "verifyUnless": "the endpoint is declared direct",
       "onMismatch": "session-default-not-applied",
-      "note": "Read back once per connection with current_setting. A pooler can drop a startup value without an error."
+      "note": "Read back once per connection with current_setting. A pooler can drop a startup value without an error.",
+      "refused": [
+        {
+          "key": "timezone",
+          "endpoints": [
+            "supavisor-session",
+            "supavisor-transaction",
+            "supavisor-statement"
+          ],
+          "error": "timezone-not-supported-by-pooler",
+          "instead": "tx({ settings: { TimeZone } })"
+        }
+      ]
     },
     "procedures": [
       {
@@ -959,12 +971,6 @@
             "id": "discard-all",
             "runs": "reset-all",
             "statement": "DISCARD ALL"
-          },
-          {
-            "id": "reapply-defaults",
-            "runs": "reset-all",
-            "statement": "SELECT set_config($1, $2, false)",
-            "forEach": "session-default"
           },
           {
             "id": "forget-statements",
@@ -1010,24 +1016,57 @@
           "pgbouncer-session",
           "supavisor-session",
           "pgdog-session",
-          "odyssey-session"
+          "odyssey-session",
+          "pgbouncer-transaction",
+          "supavisor-transaction",
+          "pgdog-transaction",
+          "odyssey-transaction",
+          "pgbouncer-statement",
+          "supavisor-statement",
+          "pgdog-statement",
+          "odyssey-statement"
         ],
         "words": [
           "SET",
-          "RESET",
-          "LISTEN"
+          "RESET"
         ],
         "except": [
           "SET LOCAL",
           "SET TRANSACTION",
           "SET CONSTRAINTS"
         ],
-        "error": "session-state-refused"
+        "error": "session-statement-on-pooled-query"
+      },
+      {
+        "id": "pooled-listen",
+        "holders": [
+          "pool-statement"
+        ],
+        "endpoints": [
+          "direct",
+          "pgbouncer-session",
+          "supavisor-session",
+          "pgdog-session",
+          "odyssey-session",
+          "pgbouncer-transaction",
+          "supavisor-transaction",
+          "pgdog-transaction",
+          "odyssey-transaction",
+          "pgbouncer-statement",
+          "supavisor-statement",
+          "pgdog-statement",
+          "odyssey-statement"
+        ],
+        "words": [
+          "LISTEN"
+        ],
+        "except": [],
+        "error": "listen-on-pooled-statement",
+        "note": "Notifications are lost when the connection goes back to the pool."
       },
       {
         "id": "behind-transaction-pooler",
         "holders": [
-          "pool-statement",
           "pool-transaction",
           "reserved-handle"
         ],
@@ -1051,7 +1090,8 @@
           "SET TRANSACTION",
           "SET CONSTRAINTS"
         ],
-        "error": "session-state-refused"
+        "error": "session-state-refused",
+        "note": "Best effort, not a safety guarantee: only the first words are read, so set_config(..., false) and functions that set state get through."
       }
     ],
     "transactionSettings": {
@@ -1067,7 +1107,8 @@
       {
         "id": "handle-released",
         "when": "release is called again, or a statement is run, on a handle that was released",
-        "phase": "before-send"
+        "phase": "before-send",
+        "condition": "handle-released"
       },
       {
         "id": "session-state-refused",
@@ -1078,13 +1119,32 @@
       {
         "id": "session-default-not-applied",
         "when": "a startup value read back after the login differs from the one sent",
-        "phase": "connect"
+        "phase": "connect",
+        "condition": "session-default-not-applied"
+      },
+      {
+        "id": "listen-on-pooled-statement",
+        "when": "LISTEN is run through pool.query, whose connection goes back to the pool",
+        "phase": "before-send",
+        "condition": "listen-on-pooled-statement"
+      },
+      {
+        "id": "timezone-not-supported-by-pooler",
+        "when": "a timezone default is set and the login names Supavisor, which drops it",
+        "phase": "connect",
+        "condition": "timezone-not-supported-by-pooler"
+      },
+      {
+        "id": "session-statement-on-pooled-query",
+        "when": "SET or RESET is run through pool.query, where the next statement can run on another connection",
+        "phase": "before-send",
+        "condition": "session-statement-on-pooled-query"
       }
     ],
     "samples": [
       {
         "id": "commit-resets-in-one-flight",
-        "title": "COMMIT, DISCARD ALL and the startup values leave together",
+        "title": "COMMIT and DISCARD ALL leave together",
         "endpoint": "direct",
         "reset": "all",
         "transaction": "commit",
@@ -1109,20 +1169,6 @@
           },
           {
             "statement": "DISCARD ALL"
-          },
-          {
-            "statement": "SELECT set_config($1, $2, false)",
-            "parameters": [
-              "search_path",
-              "\"app\", \"public\""
-            ]
-          },
-          {
-            "statement": "SELECT set_config($1, $2, false)",
-            "parameters": [
-              "TimeZone",
-              "Asia/Riyadh"
-            ]
           }
         ]
       },
@@ -1150,20 +1196,6 @@
         "sends": [
           {
             "statement": "DISCARD ALL"
-          },
-          {
-            "statement": "SELECT set_config($1, $2, false)",
-            "parameters": [
-              "search_path",
-              "\"app\", \"public\""
-            ]
-          },
-          {
-            "statement": "SELECT set_config($1, $2, false)",
-            "parameters": [
-              "TimeZone",
-              "Asia/Riyadh"
-            ]
           }
         ]
       },
@@ -1271,9 +1303,38 @@
       },
       {
         "id": "dropped-timezone",
-        "title": "Supavisor drops the TimeZone startup value",
+        "title": "A timezone default is refused behind Supavisor",
         "endpoint": "supavisor-transaction",
+        "defaults": [
+          {
+            "key": "timezone",
+            "input": [
+              "Asia/Riyadh"
+            ]
+          }
+        ],
+        "error": "timezone-not-supported-by-pooler",
+        "sends": []
+      },
+      {
+        "id": "dropped-search-path",
+        "title": "A pooler drops search_path and the read-back differs",
+        "endpoint": "pgbouncer-transaction",
         "error": "session-default-not-applied",
+        "sends": []
+      },
+      {
+        "id": "listen-on-pool-query",
+        "title": "LISTEN is refused on a pooled statement",
+        "endpoint": "direct",
+        "error": "listen-on-pooled-statement",
+        "sends": []
+      },
+      {
+        "id": "set-on-pool-query",
+        "title": "A SET through pool.query is refused, directly too",
+        "endpoint": "direct",
+        "error": "session-statement-on-pooled-query",
         "sends": []
       }
     ]

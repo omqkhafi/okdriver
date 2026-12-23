@@ -1,0 +1,68 @@
+[
+  {
+    "server": "my84",
+    "version": "8.4.13",
+    "case": "use",
+    "connectWith": "db_a",
+    "runs": 5,
+    "chosen": "db_b",
+    "afterReset": "db_b",
+    "variableAfterReset": null,
+    "afterInitDb": "db_a"
+  },
+  {
+    "server": "my84",
+    "version": "8.4.13",
+    "case": "com-init-db",
+    "connectWith": "db_a",
+    "runs": 5,
+    "chosen": "db_b",
+    "afterReset": "db_b",
+    "variableAfterReset": null,
+    "afterInitDb": "db_a"
+  },
+  {
+    "server": "my84",
+    "version": "8.4.13",
+    "case": "use-without-connect-database",
+    "connectWith": null,
+    "runs": 5,
+    "chosen": "db_b",
+    "afterReset": "db_b",
+    "variableAfterReset": null,
+    "afterInitDb": null
+  },
+  {
+    "server": "ma114",
+    "version": "11.4.14-MariaDB-ubu2404",
+    "case": "use",
+    "connectWith": "db_a",
+    "runs": 5,
+    "chosen": "db_b",
+    "afterReset": "db_b",
+    "variableAfterReset": null,
+    "afterInitDb": "db_a"
+  },
+  {
+    "server": "ma114",
+    "version": "11.4.14-MariaDB-ubu2404",
+    "case": "com-init-db",
+    "connectWith": "db_a",
+    "runs": 5,
+    "chosen": "db_b",
+    "afterReset": "db_b",
+    "variableAfterReset": null,
+    "afterInitDb": "db_a"
+  },
+  {
+    "server": "ma114",
+    "version": "11.4.14-MariaDB-ubu2404",
+    "case": "use-without-connect-database",
+    "connectWith": null,
+    "runs": 5,
+    "chosen": "db_b",
+    "afterReset": "db_b",
+    "variableAfterReset": null,
+    "afterInitDb": null
+  }
+]

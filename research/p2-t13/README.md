@@ -53,6 +53,36 @@ The reset target is applied as **startup parameters**, never as `SET` after logi
 can be dropped without an error, a value the caller chose is read back once per connection, and a difference fails the
 connect. ADR 064 writes this as a contract.
 
+## Follow-up: does `COM_RESET_CONNECTION` keep the database?
+
+Run date 2026-12-23, base `7da2c9f`. MySQL 8.4.13 (`mysql:8.4`) and MariaDB 11.4.14 (`mariadb:11.4`), a direct connection
+with FS-18's wire client. 5 runs per case, all the same. `db_a` is the database given at connect.
+
+| case | chosen | after `COM_RESET_CONNECTION` | after `COM_INIT_DB db_a` |
+| --- | --- | --- | --- |
+| `USE db_b` | `db_b` | **`db_b`** | `db_a` |
+| `COM_INIT_DB db_b` | `db_b` | **`db_b`** | `db_a` |
+| no database at connect, `USE db_b` | `db_b` | **`db_b`** | none to send |
+
+Both servers gave these answers. A user variable set before the reset was `NULL` after it, so the reset ran. So the release
+sends `COM_INIT_DB` with the connect-time database (ADR 064 decision 7). Not run: any pooler, other versions, the two
+commands pipelined. `results/reset-database.json` has the rows; `bun scripts/reset-database.ts` reproduces them.
+
+## Follow-up: is a schema change reported without a connect database?
+
+Same servers and client, no database at connect, `SESSION_TRACK_SCHEMA` entries in the OK packet. 5 runs per case, all the
+same, and both servers agreed.
+
+| `session_track_schema` (global) | session statement | change by | reported on the change | reported by the reset | value after the reset |
+| --- | --- | --- | --- | --- | --- |
+| `ON` | none | `USE db_b` | `db_b` | nothing | `1` |
+| `ON` | none | `COM_INIT_DB db_b` | `db_b` | nothing | `1` |
+| `OFF` | none | `USE db_b` | **nothing** | nothing | `0` |
+| `OFF` | `SET session_track_schema=1` | `USE db_b` | `db_b` | nothing | **`0`** |
+
+So the driver sets `session_track_schema=1` at connect and after each reset, and closes a connection whose schema changed
+(ADR 064 decision 7). `results/schema-tracking.json` has the rows; `bun scripts/schema-tracking.ts` reproduces them.
+
 ## Reproduce
 
 ```sh

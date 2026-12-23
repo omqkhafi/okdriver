@@ -248,6 +248,26 @@
       "sources": [
         "docs/adr/045-mysql-family-sharing-boundary.md"
       ]
+    },
+    {
+      "id": "session-track-schema",
+      "name": "session_track_schema",
+      "kind": "setting",
+      "roles": [
+        "startup",
+        "tracked"
+      ],
+      "report": "unverified",
+      "connect": {
+        "action": "set-and-verify-without-database",
+        "value": "1"
+      },
+      "decoding": "none",
+      "resetTarget": "startup-value",
+      "note": "Set only on a connection opened without a database, so that a schema change is reported. With the global value OFF nothing is reported, and COM_RESET_CONNECTION returns the global value.",
+      "sources": [
+        "research/p2-t13/README.md"
+      ]
     }
   ],
   "sessionDefaults": [],
@@ -413,6 +433,13 @@
       "need": "Every variable with reset target discarded must not reach the next owner of the connection.",
       "sources": [
         "docs/adr/057-sibling-project-needs-enter-scope.md"
+      ]
+    },
+    {
+      "id": "connect-database",
+      "need": "COM_RESET_CONNECTION keeps the database that USE or COM_INIT_DB chose, so the database given at connect is selected again.",
+      "sources": [
+        "research/p2-t13/README.md"
       ]
     }
   ],
@@ -597,7 +624,8 @@
         "meets": [
           "reset-connection-then-repin",
           "tracking-list",
-          "discard-objects"
+          "discard-objects",
+          "connect-database"
         ],
         "steps": [
           {
@@ -609,6 +637,20 @@
             "id": "reset-connection",
             "runs": "reset-all",
             "statement": "COM_RESET_CONNECTION"
+          },
+          {
+            "id": "select-database",
+            "runs": "reset-all",
+            "statement": "COM_INIT_DB",
+            "with": "connect-database",
+            "note": "Sent only when a database was given at connect."
+          },
+          {
+            "id": "track-schema",
+            "runs": "reset-all",
+            "statement": "SET session_track_schema=1",
+            "with": "no-connect-database",
+            "note": "Sent only when no database was given at connect."
           },
           {
             "id": "set-names",
@@ -701,7 +743,8 @@
       {
         "id": "handle-released",
         "when": "release is called again, or a statement is run, on a handle that was released",
-        "phase": "before-send"
+        "phase": "before-send",
+        "condition": "handle-released"
       },
       {
         "id": "session-state-refused",
@@ -712,7 +755,8 @@
       {
         "id": "session-default-not-applied",
         "when": "a pinned value read back after the login or a reset differs",
-        "phase": "connect"
+        "phase": "connect",
+        "condition": "session-default-not-applied"
       },
       {
         "id": "transaction-settings-unsupported",
@@ -724,7 +768,38 @@
     "samples": [
       {
         "id": "commit-resets-and-repins",
-        "title": "COMMIT, COM_RESET_CONNECTION and the pins",
+        "title": "COMMIT, COM_RESET_CONNECTION, the connect database and the pins",
+        "endpoint": "direct",
+        "reset": "all",
+        "transaction": "commit",
+        "database": "app",
+        "sends": [
+          {
+            "statement": "COMMIT"
+          },
+          {
+            "statement": "COM_RESET_CONNECTION"
+          },
+          {
+            "statement": "COM_INIT_DB",
+            "parameters": [
+              "app"
+            ]
+          },
+          {
+            "statement": "SET NAMES utf8mb4"
+          },
+          {
+            "statement": "SET time_zone='+00:00'"
+          },
+          {
+            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone"
+          }
+        ]
+      },
+      {
+        "id": "no-connect-database",
+        "title": "Without a database at connect, schema tracking is set again after the reset",
         "endpoint": "direct",
         "reset": "all",
         "transaction": "commit",
@@ -736,6 +811,9 @@
             "statement": "COM_RESET_CONNECTION"
           },
           {
+            "statement": "SET session_track_schema=1"
+          },
+          {
             "statement": "SET NAMES utf8mb4"
           },
           {
@@ -743,6 +821,20 @@
           },
           {
             "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone"
+          }
+        ]
+      },
+      {
+        "id": "changed-schema-without-database",
+        "title": "A changed schema with none to return to closes the connection",
+        "endpoint": "direct",
+        "reset": "all",
+        "transaction": "commit",
+        "schemaChanged": true,
+        "closes": true,
+        "sends": [
+          {
+            "statement": "COMMIT"
           }
         ]
       },
@@ -784,6 +876,13 @@
         "error": "transaction-settings-unsupported",
         "sends": []
       }
-    ]
+    ],
+    "closeOnSchemaChange": {
+      "endpoints": [
+        "direct"
+      ],
+      "variable": "session-track-schema",
+      "note": "With no database given at connect there is none to return to, so a connection whose schema changed ends its transaction and is closed, with either reset option."
+    }
   }
 }
