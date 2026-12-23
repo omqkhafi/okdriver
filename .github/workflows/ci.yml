@@ -16,6 +16,9 @@
 #          The blocking per-query allocation gate (research/p2-t04, ADR 065) on Bun and Node, against
 #          PostgreSQL 19, MySQL 8.4 and MariaDB 11.4. Node is pinned to the version the budget's figures
 #          come from: the closest cell has 3 bytes of room.
+# contract tests/contract against real PostgreSQL 19, MySQL 8.4, MariaDB 11.4 (the alloc-gate digests) and
+#          libSQL server 0.24.33 (ADR 071). OKDRIVER_REQUIRE_SERVERS=1 makes a missing variable a failure,
+#          so no server suite is skipped here. `checks` runs the same files without servers, skipped.
 # perf-report
 #          Report-only (PERF.md). Writes the package size and the runtime dependency count to the
 #          job summary. Never fails on a number. It runs its own single `bun pm pack` because the
@@ -224,6 +227,71 @@ jobs:
       - run: bun --version && node --version
       - run: bun install --frozen-lockfile
       - run: bun research/p2-t04/scripts/run.ts node
+
+  contract:
+    name: contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OKDRIVER_REQUIRE_SERVERS: "1"
+      OKDRIVER_PG: 127.0.0.1:55440/postgres/okd
+      OKDRIVER_MYSQL: 127.0.0.1:55306/root/okd
+      OKDRIVER_MARIADB: 127.0.0.1:55307/root/okd
+      OKDRIVER_SQLD: http://127.0.0.1:58080
+    services:
+      postgres:
+        image: postgres:19@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: okd
+        ports: ["55440:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d okd" --health-interval 2s --health-retries 60
+      mysql:
+        image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: okd
+          MYSQL_ROOT_HOST: "%"
+        ports: ["55306:3306"]
+        options: >-
+          --health-cmd "mysql -h 127.0.0.1 -e 'select 1'" --health-interval 2s --health-retries 90
+      mariadb:
+        image: mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
+          MARIADB_DATABASE: okd
+          MARIADB_ROOT_HOST: "%"
+        ports: ["55307:3306"]
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 2s --health-retries 90
+      sqld:
+        image: ghcr.io/tursodatabase/libsql-server@sha256:df2fc3d8753aa096b0df0d1f2a16d6009442992f62b2bc6292d96b8a3f5f6de9
+        ports: ["58080:8080"]
+        # The image has no curl: the check is that the port answers.
+        options: >-
+          --health-cmd "bash -c ': </dev/tcp/127.0.0.1/8080'" --health-interval 2s --health-retries 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      # The D1 and Durable Objects suites run miniflare, which needs Node.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: bun --version && node --version
+      - name: Server versions
+        run: |
+          docker exec ${{ job.services.postgres.id }} postgres --version
+          docker exec ${{ job.services.mysql.id }} mysqld --version
+          docker exec ${{ job.services.mariadb.id }} mariadbd --version
+          docker exec ${{ job.services.sqld.id }} sqld --version
+      - run: bun install --frozen-lockfile
+      - run: bun test tests/contract
 
   perf-report:
     name: perf-report

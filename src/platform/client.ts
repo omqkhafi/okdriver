@@ -245,7 +245,7 @@ class TransactionRun implements Queryable {
   ended: DriverError | undefined;
   /** Cleared when the driver ends it: a statement asked for later is refused. */
   open = true;
-  /** Where the engine writes one at a time: settles when the last statement asked for is answered. */
+  /** Where statements go one at a time: settles when the last statement asked for is answered. */
   last: Promise<void> | undefined;
   /** The session's count of replaced transactions when this one began. */
   private began: number | undefined;
@@ -273,7 +273,9 @@ class TransactionRun implements Queryable {
 
   query(sql: string, params: readonly Param[] = NONE, options?: QueryOptions): Promise<Result> {
     if (!this.open || this.released()) return Promise.reject(fail("handle-released"));
-    if (this.engine.serialTransactions !== true) return this.send(sql, params, options);
+    // An engine that pipelines, and not inside `transaction()`, gets one statement at a time (ADR 067).
+    const { pipelining, pipeliningInTransaction } = this.session.capabilities;
+    if (!pipelining || pipeliningInTransaction) return this.send(sql, params, options);
     let free!: () => void;
     const before = this.last;
     const mine = new Promise<void>((resolve) => (free = resolve));

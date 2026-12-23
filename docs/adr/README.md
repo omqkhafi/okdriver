@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not part of this repository. The files in this folder are the record of decisions from PR #6 on, and roadmap section 19 is a snapshot as of Revision 2. The next ADR is 065. Name files `NNN-short-title.md`.
+ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not part of this repository. The files in this folder are the record of decisions from PR #6 on, and roadmap section 19 is a snapshot as of Revision 2. The next ADR is 072. Name files `NNN-short-title.md`.
 
 ## Index
 
@@ -68,8 +68,15 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [060](060-platform-open-to-more-engines.md) | The platform is open to more engines | Accepted |
 | [061](061-error-taxonomy-format-and-mapping-tables.md) | Error taxonomy format: one schema, a data table per target, a generic resolver and generated mapping code | Proposed |
 | [062](062-type-contract-format-and-codec-generator.md) | Type contract format: one type file per engine, and codecs, tests and docs generated from it | Proposed |
-| [063](063-session-contract-format.md) | Session contract format: one JSON document per engine of session state, endpoint effects and samples | Proposed |
+| [063](063-session-contract-format.md) | Session contract format: one JSON document per engine of session state, endpoint effects and samples | Accepted |
 | [064](064-release-and-session-reset-contract.md) | Release and session reset: who owns a connection, what a release sends, and what is refused | Proposed |
+| [065](065-platform-contracts-v0.md) | Platform contracts v0: members, cancel fence, handle generation, hot-path shapes and the allocation budget | Accepted |
+| [066](066-capability-model-and-generated-entry-capabilities.md) | One capability model, and frozen capabilities per entry generated from the feature records | Accepted |
+| [067](067-failure-semantics-on-the-platform-contracts.md) | Failure semantics on the platform contracts: ordering and release, a default queue deadline, a lost COMMIT and its lookup, the check of a silent statement | Accepted |
+| [068](068-security-model-secrets-tls-and-shared-endpoints.md) | Security model: secret handling, TLS policy and shared endpoints | Proposed |
+| [069](069-change-stream-contract.md) | Change-stream contract: whole transactions, typed resume positions, at-least-once | Proposed |
+| [070](070-protocol-message-tables-and-generator.md) | Protocol message tables as data and the reader generator; both generated readers replace the hand-written parsers | Accepted |
+| [071](071-service-core-v0.md) | ServiceCore v0 for the SQLite-family services: rows and effects apart, effects-only batch, unknown cancel outcome, refusals before send | Accepted |
 
 ## Template
 
@@ -107,10 +114,3 @@ Status values:
 - Superseded by NNN: replaced by the ADR with that number.
 
 ADRs 001–041 were copied from the roadmap. They carry only Status, Decision, Basis and, where it applies, Open question. Their Status section also keeps the roadmap's own status text on a `Roadmap status:` line. An Accepted ADR with an Open question means the decision is settled and the named question is not.
-| [065](065-platform-contracts-v0.md) | Platform contracts v0: members, cancel fence, handle generation, hot-path shapes and the allocation budget | Proposed |
-| [066](066-capability-model-and-generated-entry-capabilities.md) | One capability model, and frozen capabilities per entry generated from the feature records | Proposed |
-| [067](067-failure-semantics-on-the-platform-contracts.md) | Failure semantics on the platform contracts: ordering and release, a default queue deadline, a lost COMMIT and its lookup, the check of a silent statement | Proposed |
-| [068](068-security-model-secrets-tls-and-shared-endpoints.md) | Security model: secret handling, TLS policy and shared endpoints | Proposed |
-| [069](069-change-stream-contract.md) | Change-stream contract: whole transactions, typed resume positions, at-least-once | Proposed |
-| [070](070-protocol-message-tables-and-generator.md) | Protocol message tables as data and the reader generator; the generated readers are not adopted | Proposed |
-| [071](071-service-core-v0.md) | ServiceCore v0 for the SQLite-family services: rows and effects apart, effects-only batch, unknown cancel outcome, refusals before send | Proposed |

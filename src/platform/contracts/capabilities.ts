@@ -14,7 +14,11 @@ export interface CapabilitySet {
   readonly interactiveTransactions: boolean;
   /** Statements may be written before earlier ones are answered. */
   readonly pipelining: boolean;
-  /** The same inside `transaction()` (ADR 067 decision 14). */
+  /**
+   * The same inside `transaction()`. False where `pipelining` is true: `transaction()` writes a statement
+   * only when the one before it is answered (ADR 067 decision 14). An error reply that carries no
+   * transaction status needs it, so that nothing is on its way when the server ends the transaction.
+   */
   readonly pipeliningInTransaction: boolean;
   readonly rawCells: boolean;
   /** `checked-number`: a JavaScript number, with a data error beyond 2^53-1 and never a rounded value. */

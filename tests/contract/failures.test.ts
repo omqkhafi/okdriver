@@ -9,7 +9,7 @@ import { AbortError, CommitOutcomeUnknownError, DriverError, type Pool, type Poo
 import { createWirePool } from "../../src/platform/index.ts";
 import { tcpTransport } from "../../src/transports/index.ts";
 import { failure } from "./conformance.ts";
-import { server, sleep } from "./wire.ts";
+import { server, serverVariable, sleep } from "./wire.ts";
 
 /** One live connection as the fault sees it. */
 interface Line {
@@ -150,7 +150,7 @@ const targets: Target[] = [
     name: "postgres",
     engine: postgres,
     createPool: pgPool,
-    at: server(process.env.OKDRIVER_PG),
+    at: server(serverVariable("OKDRIVER_PG")),
     sleep: (s) => `select 1 as s from pg_sleep(${s})`,
     slowInsert: (table, s) => `insert into ${table} select 1 from pg_sleep(${s})`,
     many: "select g from generate_series(1, 200000) g",
@@ -159,8 +159,8 @@ const targets: Target[] = [
     },
     breakReset: ["DISCARD ALL", "DISCARD AL)"],
   },
-  family("mysql", mysql, mysqlPool, process.env.OKDRIVER_MYSQL),
-  family("mariadb", mariadb, mariadbPool, process.env.OKDRIVER_MARIADB),
+  family("mysql", mysql, mysqlPool, serverVariable("OKDRIVER_MYSQL")),
+  family("mariadb", mariadb, mariadbPool, serverVariable("OKDRIVER_MARIADB")),
 ];
 
 for (const t of targets) {

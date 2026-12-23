@@ -34,7 +34,7 @@ This describes the P2-T04 skeletons and the rules that later code must meet. The
 
 ## Threats
 
-`PS` is `tests/security/planted-secret.test.ts`, `F` is `tests/contract/failures.test.ts` (real servers; CI skips it).
+`PS` is `tests/security/planted-secret.test.ts`, `F` is `tests/contract/failures.test.ts` (real servers; the CI job `contract` runs it).
 
 | Id | Threat | Actor | Control | Where it is tested |
 | --- | --- | --- | --- | --- |

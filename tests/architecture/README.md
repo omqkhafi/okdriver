@@ -9,7 +9,8 @@ directory laid out like `src/`, so `fixtures/<name>/` can be scanned as if it we
 | `edges.ts` | The allowed-edge table, copied from ADR 042, and the external-import allowlist (`node:net` for `transports`, the bindings for `engines/sqlite`, ADR 046 and 050). |
 | `edges.test.ts` | Every `src/**/tsconfig.json` has `references` equal to the table, and every table entry has a project. |
 | `graph.test.ts` | Import graph: relative imports stay in the same project or an allowed one; a relative import that leaves `src/` (for example into `research/fs-01/`) fails; non-relative specifiers, `node:` and `bun:` included, must be in the project's allowlist; a computed `import()` or `require()` fails because it cannot be checked; a file outside every project folder fails. Type-only imports count. |
-| `literals.test.ts` | No string or template literal in `src/platform` contains `postgres`, `postgresql`, `mysql`, `mariadb` or `sqlite` as a whole word, case-insensitive. Comments and module specifiers are not checked. |
+| `literals.test.ts` | No string, template or regular expression literal in `src/platform` contains an engine or service target name (`postgres`, `postgresql`, `mysql`, `mariadb`, `sqlite`, `duckdb`, `d1`, `durable objects`, `libsql`, `hrana`, `turso`) as a whole word, case-insensitive. Comments and module specifiers are not checked. |
+| `graph.test.ts` (coverage) | Every file of `src/platform` is one the checkers read. |
 | `bundle.test.ts` | Bundling each `src/engines/*/index.ts` and `src/entry/*/index.ts` with Bun puts only the folders the table allows into the bundle. Inputs are read from the `Bun.build` metafile. |
 | `graph.test.ts` (engines) | Engines import the platform only through `platform/contracts` (ADR 044 decision 8). |
 | `graph.test.ts` (globals) | `src/platform` and `src/engines` use no `Buffer`, `process`, `require`, `Bun`, `window` or other runtime-specific global. |

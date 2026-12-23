@@ -3,6 +3,8 @@
 ## Status
 Proposed
 
+Left Proposed at the stage 3 exit gate: nothing runs this contract. There is no reader, and no `change-stream.*` behaviour has a test, so the gate judges none of it. Its own Evidence section says that the resumption behind decisions 9 and 10 was recorded once per server and not compared with an oracle, and that spill (decision 3), a cut during a snapshot and source failover were not tested. It is accepted with the reader, or by the maintainer as a design decision alone.
+
 ## Context
 ADR 037 decides typed per-engine positions and a shared minimum of guarantees. ADR 007 puts replication and CDC before 1.0. FS-11 ran one event shape over pgoutput, the MySQL binlog and the MariaDB binlog: 9 of 14 candidate fields are common, and resume from the typed position lost nothing and delivered nothing in part [V EV-0170, EV-0171]. This ADR fixes the contract that a reader is built against. Its data is under `spec/change-stream/`.
 

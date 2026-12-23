@@ -2,7 +2,9 @@
 
 ## Status
 
-Proposed
+Accepted
+
+Accepted at the stage 3 exit gate: both generated readers are in `src/`, and the contract suites on them pass in CI on real servers [V EV-0238, EV-0239].
 
 Written in P2-T03. It builds on ADR 012 (the executable spec generates the core artifacts) and ADR 065. Spec area: `spec/protocol/`.
 

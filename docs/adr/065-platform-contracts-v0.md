@@ -2,7 +2,9 @@
 
 ## Status
 
-Proposed
+Accepted
+
+Accepted at the stage 3 exit gate: the contracts carry the four engines on real servers [V EV-0238, EV-0239, EV-0240] with no engine branch in the platform [V EV-0241].
 
 Written in P2-T04. Spec area: Driver Contract (`spec/driver-contract/contract.json`, contract 0.1.0, draft).
 
@@ -80,7 +82,7 @@ A `ServiceCore` contract (FS-23); MySQL parameters and authentication; PostgreSQ
 ## Evidence
 
 - `research/p2-t04/README.md`, EV-0136 to EV-0140.
-- `tests/contract`: real PostgreSQL 19.0, MySQL 8.4.13 and MariaDB 11.4, SQLite and DuckDB under Bun. CI has no database server and skips the three server suites.
+- `tests/contract`: real PostgreSQL 19.0, MySQL 8.4.13 and MariaDB 11.4, SQLite and DuckDB under Bun. The CI job `contract` runs them on real servers, where a missing one fails the run.
 
 ## Basis
 

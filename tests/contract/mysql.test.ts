@@ -1,5 +1,6 @@
 // Contract tests against real MySQL and MariaDB. They run when OKDRIVER_MYSQL or OKDRIVER_MARIADB is set,
-// as host:port/user/database with an empty password; CI has no server and reports them as skipped.
+// as host:port/user/database with an empty password; without them they are skipped, except in the CI job
+// `contract` (wire.ts).
 import { describe, expect, test } from "bun:test";
 import { createPool as mariadbPool } from "../../src/entry/mariadb/index.ts";
 import { createPool as mysqlPool, mysql } from "../../src/entry/mysql/index.ts";
@@ -8,15 +9,15 @@ import { AbortError, type PoolOptions } from "../../src/platform/contracts/index
 import { createWirePool } from "../../src/platform/index.ts";
 import { tcpTransport } from "../../src/transports/index.ts";
 import { conformance, failure } from "./conformance.ts";
-import { faulty, server, sleep } from "./wire.ts";
+import { faulty, server, serverVariable, sleep } from "./wire.ts";
 
 /** An interrupted SLEEP over several rows is an error; over one row it returns 1 and no error. */
 const LONG = "select sleep(1) from (select 1 union all select 2 union all select 3 union all select 4 union all select 5) q";
 
 const engines = [
   // MySQL types a small literal BIGINT, MariaDB types it INT.
-  { name: "mysql", engine: mysql, createPool: mysqlPool, literal: "bigint" as const, at: server(process.env.OKDRIVER_MYSQL) },
-  { name: "mariadb", engine: mariadb, createPool: mariadbPool, literal: "number" as const, at: server(process.env.OKDRIVER_MARIADB) },
+  { name: "mysql", engine: mysql, createPool: mysqlPool, literal: "bigint" as const, at: server(serverVariable("OKDRIVER_MYSQL")) },
+  { name: "mariadb", engine: mariadb, createPool: mariadbPool, literal: "number" as const, at: server(serverVariable("OKDRIVER_MARIADB")) },
 ];
 
 for (const { name, engine, createPool, literal, at } of engines) {

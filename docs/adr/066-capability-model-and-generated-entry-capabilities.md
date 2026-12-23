@@ -2,7 +2,9 @@
 
 ## Status
 
-Proposed
+Accepted
+
+Accepted at the stage 3 exit gate: the entry sets, the connection sets and the generator are tested in CI, and `transaction()` now reads a capability where it read an engine flag [V EV-0241].
 
 Written in P2-T05. Spec area: Driver Contract (`spec/driver-contract/contract.json`, `capabilities.declared-per-entry` and `capabilities.connection-only-narrows`) and the feature record format. It adds to ADR 054 and ADR 065.
 

@@ -1,0 +1,22 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0240",
+  "claim": "In CI the SQLite-family suites pass: SQLite 14 tests, libSQL server over HTTP and WebSocket 46, Turso 30, and the one test that runs the shared and service suites on D1 and Durable Objects in workerd. 9 tests are skipped, each because libSQL and Turso have no hand-written transaction; none because a server is missing.",
+  "subject": "Contract suites on the SQLite family",
+  "observed": {
+    "version": "SQLite 3.54.1 (bun:sqlite), libSQL server 0.24.33, @tursodatabase/database 0.8.4, workerd 1.20261118.1, Bun 1.5.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "Stage 3 exit gate F",
+    "url": "https://github.com/omqkhafi/okdriver/actions/runs/51457573700/job/159014393715",
+    "repo_path": ".github/workflows/ci.yml"
+  },
+  "how_checked": "The CI job `contract` on commit 8779308: bun test tests/contract with OKDRIVER_REQUIRE_SERVERS=1 and every server pinned by image digest. Counts read from the job log. The whole run: 245 pass, 9 skip, 0 fail.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
