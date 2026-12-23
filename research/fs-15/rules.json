@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "study": "FS-15",
+  "status": "frozen before any recorded run (results/frozen.sha256). Smoke runs of the harness preceded it, wrote results/smoke-*, which are not kept, and led to the three limits below.",
+  "frozenFiles": ["rules.json", "scripts/corpus.ts", "scripts/lib/canon.ts", "scripts/lib/faults.ts"],
+  "oracles": {
+    "postgres": ["psql 19.0 (libpq, in postgres:19.0)", "pg 8.23.1", "postgres 4.3.0"],
+    "mysql": ["mysql 8.4.13 CLI", "mysql2 3.27.0", "mariadb connector 3.5.6"],
+    "mariadb": ["mariadb 11.8.10 CLI", "mysql2 3.27.0", "mariadb connector 3.5.6"],
+    "sqlite": ["sqlite3 CLI 3.45.1", "bun:sqlite (Bun 1.5.0)", "node:sqlite (Node 22.24.0)"]
+  },
+  "comparison": "every pair of oracles, every statement: result kind, column count, names, types (SQLite has none), row count, every cell as the canonical string of scripts/lib/canon.ts, affected rows, vendor error code (SQLite: primary result code). No tolerance.",
+  "limits": "a cell or header an oracle cannot report exactly is listed in the corpus with a reproduced reason. The statement still runs. A cell that fewer than two oracles can report exactly is not checkable and is reported as such, never as passed.",
+  "flake": "a full set is flaky when any oracle's canonical result for any statement differs from its result in the first set, or any oracle call throws or times out (30 s). A difference between oracles that is present in every set is not a flake: it is a harness bug (fix and record) or an oracle limit (record).",
+  "noRetry": "nothing retries a statement, an oracle or a set. The only loop with repeats is the server readiness probe.",
+  "runs": { "warmSetsPerEngine": 200, "warmChunk": 50, "coldStartsPerServerEngine": 10, "cpus": "harness pinned with taskset -c 0,1; server container and the CLI in it pinned with --cpuset-cpus 0,1; one engine at a time" },
+  "plantedFaults": "wrong value (each column, first and last row), dropped row (first, middle, last), swapped column (each neighbouring pair that differs), in each oracle's result in turn; and eight decoder mistakes in a stand-in PostgreSQL subject. Caught means a difference that names the faulted oracle, the statement and, for a cell, its row and column, and no difference between two unfaulted oracles. Misses are allowed only on cells listed as limits.",
+  "coverage": "behaviour ids of contract documents whose status is not sample (ADR 053: samples never count). Sample ids and feature ids are reported beside it, labelled, and are not coverage.",
+  "outcomes": {
+    "a": "gate-ready: all four engines, zero unexplained flakes, every planted fault outside the limits caught, run time stated",
+    "b": "gate-ready for some engines: name the gaps",
+    "c": "blocker: the exact cause"
+  }
+}
