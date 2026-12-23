@@ -663,6 +663,12 @@
             "statement": "SET time_zone='+00:00'"
           },
           {
+            "id": "track-transaction-state",
+            "runs": "reset-all",
+            "statement": "SET SESSION session_track_transaction_info='STATE'",
+            "note": "After the login too. Sent only where the server advertises CLIENT_SESSION_TRACK and accepted it (ADR 067)."
+          },
+          {
             "id": "set-tracking-list",
             "runs": "reset-all",
             "condition": "the driver changed session_track_system_variables"
@@ -793,6 +799,9 @@
             "statement": "SET time_zone='+00:00'"
           },
           {
+            "statement": "SET SESSION session_track_transaction_info='STATE'"
+          },
+          {
             "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone, CONNECTION_ID()"
           }
         ]
@@ -818,6 +827,9 @@
           },
           {
             "statement": "SET time_zone='+00:00'"
+          },
+          {
+            "statement": "SET SESSION session_track_transaction_info='STATE'"
           },
           {
             "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone, CONNECTION_ID()"

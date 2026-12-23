@@ -1,17 +1,18 @@
 {
   "format": "okdriver-evidence/1",
   "id": "EV-0144",
-  "claim": "MySQL and MariaDB: an implicit commit or a deadlock inside transaction() is seen; BEGIN inside transaction() is not, and a CALL reads unknown.",
+  "claim": "MySQL and MariaDB: an implicit commit or a deadlock inside transaction() is seen, and BEGIN after a write where the server has the session tracker; BEGIN is not seen without the tracker, and a CALL reads unknown.",
   "subject": "OKDriver MySQL family engine",
   "observed": {
-    "version": "MySQL 8.4.13, MariaDB 11.4.14"
+    "version": "MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-23"
   },
   "source": {
-    "text": "P2-T09 (ADR 067 decisions 11 to 14 and Not done)",
+    "text": "P2-T09 and ADR 067 decisions 11 to 19 and Not done",
     "repo_path": "tests/contract/transaction-ended.test.ts"
   },
-  "how_checked": "Not re-checked in P2-T05. CI has no database server and skips the server suites.",
-  "status": "stated",
+  "how_checked": "tests/contract/transaction-ended.test.ts against MySQL 8.4.13 and MariaDB 11.4.14; CI skips the server suites.",
+  "status": "verified",
   "reverify": {
     "triggers": [
       "citing-adr-reopened"

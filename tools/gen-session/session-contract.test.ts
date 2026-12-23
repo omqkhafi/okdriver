@@ -95,7 +95,7 @@ describe("decided values", () => {
     test(`${engine} resets with COM_RESET_CONNECTION, selects the connect database, then pins and reads back`, () => {
       const { release } = load(engine);
       const sends = (id: string): string[] => byId(release.samples, id).sends.map((s: Doc) => s.statement.split(" @@")[0]);
-      expect(sends("commit-resets-and-repins")).toEqual(["COMMIT", "COM_RESET_CONNECTION", "COM_INIT_DB", "SET NAMES utf8mb4", "SET time_zone='+00:00'", "SELECT"]);
+      expect(sends("commit-resets-and-repins")).toEqual(["COMMIT", "COM_RESET_CONNECTION", "COM_INIT_DB", "SET NAMES utf8mb4", "SET time_zone='+00:00'", "SET SESSION session_track_transaction_info='STATE'", "SELECT"]);
       expect(sends("no-connect-database")).not.toContain("COM_INIT_DB");
       expect(sends("no-connect-database")).toContain("SET session_track_schema=1");
       expect(byId(release.samples, "changed-schema-without-database")).toMatchObject({ closes: true, sends: [{ statement: "COMMIT" }] });

@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0158",
+  "claim": "A CALL that runs DDL and then meets a deadlock leaves the same status flags and tracked state on MySQL 8.4.13 and MariaDB 11.4.14 as a CALL that meets a plain deadlock; the driver reports transaction state unknown, not rolled-back.",
+  "subject": "A deadlock behind an implicit commit inside CALL",
+  "observed": {
+    "version": "Bun 1.5.0, MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "ADR 067, session tracker",
+    "repo_path": "research/p2-t09/README.md"
+  },
+  "how_checked": "research/p2-t09/tracker/calls.ts; tests/contract/transaction-ended.test.ts.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

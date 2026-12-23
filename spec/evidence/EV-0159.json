@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0159",
+  "claim": "With the transaction tracker of ADR 067, pool.query on PostgreSQL adds 253 heap bytes per query over a direct client on Node 24.24.0 with one caller, as the base does in the same session, inside the 256 B budget of ADR 065.",
+  "subject": "Allocation budget of the pooled query path",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, PostgreSQL 19.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "ADR 067, session tracker",
+    "repo_path": "research/p2-t09/README.md"
+  },
+  "how_checked": "research/p2-t04/scripts/run.ts, twice with the change and once at 7f52c26; research/p2-t09/tracker/alloc.json and alloc-base.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

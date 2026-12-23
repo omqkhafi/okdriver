@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0156",
+  "claim": "MySQL 8.4.13 and MariaDB 11.4.14 send the transaction state only when it differs from the last one sent: a START TRANSACTION in a transaction that has done nothing, and a CALL that starts a transaction and writes after the caller had written, send none.",
+  "subject": "When the transaction state tracker is sent",
+  "observed": {
+    "version": "Bun 1.5.0, MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "ADR 067, session tracker",
+    "repo_path": "research/p2-t09/README.md"
+  },
+  "how_checked": "research/p2-t09/tracker/states.ts and calls.ts against both servers.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

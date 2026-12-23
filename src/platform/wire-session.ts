@@ -141,6 +141,10 @@ export class WireSession implements Session, WireSink, TransportEvents {
   private strikes = 0;
   private probing = false;
 
+  get restarts(): number | undefined {
+    return this.core.restarts;
+  }
+
   private constructor(private readonly i: WireSessionInit) {
     this.transport = i.openTransport();
     this.core = i.engine.newCore(this, this.transport, i.credentials);
