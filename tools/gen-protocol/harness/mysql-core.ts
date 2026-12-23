@@ -29,7 +29,8 @@ const PINNED = [
 const text: Decoder = (b, s, e) => b.toString("utf8", s, e);
 const number: Decoder = (b, s, e) => Number(b.toString("latin1", s, e));
 const bigint: Decoder = (b, s, e) => BigInt(b.toString("latin1", s, e));
-const binary: Decoder = (b, s, e) => Uint8Array.from(b.subarray(s, e));
+// The constructor, not `from`: `from` walks its argument as an iterable and allocates on the way (ADR 070).
+const binary: Decoder = (b, s, e) => new Uint8Array(b.subarray(s, e));
 const BY_TYPE: Record<number, Decoder> = { 1: number, 2: number, 3: number, 4: number, 5: number, 8: bigint, 9: number, 13: number };
 /** String and blob column types: with the binary collation their value is bytes. */
 const STRINGS = new Set([15, 249, 250, 251, 252, 253, 254, 255]);
