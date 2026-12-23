@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0180",
+  "claim": "The reader generated from spec/protocol/postgres.json, with the hand-written core's semantics on top, tells its sink the same events as the hand-written core on the recorded and synthetic streams.",
+  "subject": "Generated PostgreSQL reader",
+  "observed": {
+    "version": "Bun 1.5.0; streams recorded from PostgreSQL 16.16",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03",
+    "repo_path": "tools/gen-protocol/equal.test.ts"
+  },
+  "how_checked": "bun test tools/gen-protocol: whole stream, 16 KB, 1 to 127 byte and 1 byte chunks, every split in two of a synthetic stream; three planted faults are caught.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

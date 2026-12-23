@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0181",
+  "claim": "The generator writes byte-identical output under Bun 1.5.0, Node 22.24.0 and Node 24.24.0.",
+  "subject": "tools/gen-protocol",
+  "observed": {
+    "version": "Bun 1.5.0, Node 22.24.0, Node 24.24.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03",
+    "repo_path": "tools/gen-protocol/gen-protocol.test.ts"
+  },
+  "how_checked": "SHA-256 of the output of each runtime compared by hand; bun test compares processes with other time zones and locales and catches a planted clock.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

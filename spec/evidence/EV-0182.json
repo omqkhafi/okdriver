@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0182",
+  "claim": "The generated PostgreSQL reader is within the frozen noise rule in all four Bun cells and both Node data cells, and not in the two Node cells of the mixed stream (wall-time ratios 1.051 and 1.094).",
+  "subject": "Timing of the generated reader",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, one 4 vCPU VM",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03",
+    "repo_path": "tools/gen-protocol/bench/results.json"
+  },
+  "how_checked": "tools/gen-protocol/bench/run.ts under rules.json: 48 alternating pairs per cell over 4 processes, bootstrap interval, hand against hand as control.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

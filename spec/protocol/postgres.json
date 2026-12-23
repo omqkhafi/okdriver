@@ -1,0 +1,28 @@
+{
+  "format": "okdriver-protocol/1",
+  "family": "postgres",
+  "engines": ["postgres"],
+  "versions": ["3.0", "3.2"],
+  "byteOrder": "big",
+  "framing": "tagged-int32",
+  "messages": [
+    {"name": "Authentication", "direction": "backend", "tag": "R", "fields": [{"name": "code", "type": "i32"}, {"name": "salt", "type": "bytes", "size": 4, "when": {"field": "code", "equals": 5}}, {"name": "data", "type": "bytes", "when": {"field": "code", "anyOf": [8, 11, 12]}}]},
+    {"name": "BackendKeyData", "direction": "backend", "tag": "K", "fields": [{"name": "pid", "type": "i32"}, {"name": "secret", "type": "i32", "until": "3.0"}, {"name": "secretKey", "type": "bytes", "since": "3.2"}]},
+    {"name": "ParameterStatus", "direction": "backend", "tag": "S", "fields": [{"name": "name", "type": "cstring"}, {"name": "value", "type": "cstring"}]},
+    {"name": "ReadyForQuery", "direction": "backend", "tag": "Z", "fields": [{"name": "status", "type": "u8"}]},
+    {"name": "RowDescription", "direction": "backend", "tag": "T", "fields": [{"name": "fieldCount", "type": "u16"}, {"name": "fields", "type": "repeat", "count": "fieldCount", "of": [{"name": "name", "type": "cstring"}, {"name": "tableOid", "type": "u32"}, {"name": "column", "type": "i16"}, {"name": "typeOid", "type": "u32"}, {"name": "typeSize", "type": "i16"}, {"name": "typeModifier", "type": "i32"}, {"name": "format", "type": "i16"}]}]},
+    {"name": "DataRow", "direction": "backend", "tag": "D", "fields": [{"name": "columnCount", "type": "u16"}, {"name": "columns", "type": "repeat", "count": "columnCount", "of": [{"name": "value", "type": "nbytes"}]}]},
+    {"name": "CommandComplete", "direction": "backend", "tag": "C", "fields": [{"name": "tag", "type": "cstring"}]},
+    {"name": "ErrorResponse", "direction": "backend", "tag": "E", "fields": [{"name": "fields", "type": "zero-list", "of": [{"name": "code", "type": "u8"}, {"name": "value", "type": "cstring"}]}]},
+    {"name": "CopyInResponse", "direction": "backend", "tag": "G", "fields": [{"name": "format", "type": "u8"}, {"name": "columnCount", "type": "u16"}, {"name": "columnFormats", "type": "repeat", "count": "columnCount", "of": [{"name": "format", "type": "u16"}]}]},
+    {"name": "Startup", "direction": "frontend", "fields": [{"name": "protocol", "type": "i32", "value": 196608}, {"name": "parameters", "type": "zero-list", "of": [{"name": "name", "type": "cstring"}, {"name": "value", "type": "cstring"}]}]},
+    {"name": "CancelRequest", "direction": "frontend", "fields": [{"name": "code", "type": "i32", "value": 80877102}, {"name": "pid", "type": "i32"}, {"name": "secret", "type": "i32", "until": "3.0"}, {"name": "secretKey", "type": "bytes", "since": "3.2"}]},
+    {"name": "Parse", "direction": "frontend", "tag": "P", "fields": [{"name": "statement", "type": "cstring"}, {"name": "query", "type": "cstring"}, {"name": "typeCount", "type": "u16"}, {"name": "types", "type": "repeat", "count": "typeCount", "of": [{"name": "typeOid", "type": "u32"}]}]},
+    {"name": "Bind", "direction": "frontend", "tag": "B", "fields": [{"name": "portal", "type": "cstring"}, {"name": "statement", "type": "cstring"}, {"name": "formatCount", "type": "u16"}, {"name": "formats", "type": "repeat", "count": "formatCount", "of": [{"name": "format", "type": "u16"}]}, {"name": "parameterCount", "type": "u16"}, {"name": "parameters", "type": "repeat", "count": "parameterCount", "of": [{"name": "value", "type": "nbytes"}]}, {"name": "resultFormatCount", "type": "u16"}, {"name": "resultFormats", "type": "repeat", "count": "resultFormatCount", "of": [{"name": "format", "type": "u16"}]}]},
+    {"name": "Describe", "direction": "frontend", "tag": "D", "fields": [{"name": "kind", "type": "u8"}, {"name": "name", "type": "cstring"}]},
+    {"name": "Execute", "direction": "frontend", "tag": "E", "fields": [{"name": "portal", "type": "cstring"}, {"name": "maxRows", "type": "i32"}]},
+    {"name": "Sync", "direction": "frontend", "tag": "S", "fields": []},
+    {"name": "CopyFail", "direction": "frontend", "tag": "f", "fields": [{"name": "message", "type": "cstring"}]},
+    {"name": "Terminate", "direction": "frontend", "tag": "X", "fields": []}
+  ]
+}

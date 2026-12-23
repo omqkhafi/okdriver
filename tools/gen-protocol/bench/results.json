@@ -1,0 +1,197 @@
+{
+  "rulesSha256": "ed44cab0c246bfb8accef08a0a042b8c1b11dece39abbea4bc6994b87e4a1daa",
+  "cells": [
+    {
+      "runtime": "bun 1.5.0",
+      "cell": "data-16k",
+      "nsPerMessage": {
+        "hand": 744.995,
+        "generated": 731.771
+      },
+      "ratio": 1.033,
+      "ratio95": [
+        0.981,
+        1.079
+      ],
+      "aa": 1,
+      "aa95": [
+        0.97,
+        1.031
+      ],
+      "withinNoise": true,
+      "bytesPerMessage": {
+        "hand": 276.656,
+        "generated": 276.656
+      },
+      "allocationPass": true
+    },
+    {
+      "runtime": "bun 1.5.0",
+      "cell": "data-small",
+      "nsPerMessage": {
+        "hand": 2073.739,
+        "generated": 2085.926
+      },
+      "ratio": 1.01,
+      "ratio95": [
+        0.982,
+        1.051
+      ],
+      "aa": 0.969,
+      "aa95": [
+        0.9,
+        0.996
+      ],
+      "withinNoise": true,
+      "bytesPerMessage": {
+        "hand": 1163.26,
+        "generated": 1163.26
+      },
+      "allocationPass": true
+    },
+    {
+      "runtime": "bun 1.5.0",
+      "cell": "mixed-16k",
+      "nsPerMessage": {
+        "hand": 192.549,
+        "generated": 192.346
+      },
+      "ratio": 0.995,
+      "ratio95": [
+        0.964,
+        1.068
+      ],
+      "aa": 1.019,
+      "aa95": [
+        0.981,
+        1.094
+      ],
+      "withinNoise": true,
+      "bytesPerMessage": {
+        "hand": 78.83,
+        "generated": 77.606
+      },
+      "allocationPass": true
+    },
+    {
+      "runtime": "bun 1.5.0",
+      "cell": "mixed-small",
+      "nsPerMessage": {
+        "hand": 492.314,
+        "generated": 495.873
+      },
+      "ratio": 1.011,
+      "ratio95": [
+        0.984,
+        1.082
+      ],
+      "aa": 0.948,
+      "aa95": [
+        0.91,
+        0.985
+      ],
+      "withinNoise": true,
+      "bytesPerMessage": {
+        "hand": 380.74,
+        "generated": 379.94
+      },
+      "allocationPass": true
+    },
+    {
+      "runtime": "node v24.24.0",
+      "cell": "data-16k",
+      "nsPerMessage": {
+        "hand": 824.061,
+        "generated": 849.847
+      },
+      "ratio": 1.049,
+      "ratio95": [
+        1.026,
+        1.087
+      ],
+      "aa": 1.004,
+      "aa95": [
+        0.947,
+        1.061
+      ],
+      "withinNoise": true,
+      "bytesPerMessage": {
+        "hand": 444.137,
+        "generated": 444.361
+      },
+      "allocationPass": true
+    },
+    {
+      "runtime": "node v24.24.0",
+      "cell": "data-small",
+      "nsPerMessage": {
+        "hand": 1272.108,
+        "generated": 1326.356
+      },
+      "ratio": 1.048,
+      "ratio95": [
+        1.018,
+        1.118
+      ],
+      "aa": 0.986,
+      "aa95": [
+        0.949,
+        1.006
+      ],
+      "withinNoise": true,
+      "bytesPerMessage": {
+        "hand": 1241.705,
+        "generated": 1148.455
+      },
+      "allocationPass": true
+    },
+    {
+      "runtime": "node v24.24.0",
+      "cell": "mixed-16k",
+      "nsPerMessage": {
+        "hand": 140.82,
+        "generated": 149.275
+      },
+      "ratio": 1.051,
+      "ratio95": [
+        0.995,
+        1.145
+      ],
+      "aa": 0.91,
+      "aa95": [
+        0.86,
+        0.991
+      ],
+      "withinNoise": false,
+      "bytesPerMessage": {
+        "hand": 92.679,
+        "generated": 93.777
+      },
+      "allocationPass": false
+    },
+    {
+      "runtime": "node v24.24.0",
+      "cell": "mixed-small",
+      "nsPerMessage": {
+        "hand": 267.054,
+        "generated": 279.834
+      },
+      "ratio": 1.094,
+      "ratio95": [
+        1.031,
+        1.151
+      ],
+      "aa": 0.974,
+      "aa95": [
+        0.855,
+        1.059
+      ],
+      "withinNoise": false,
+      "bytesPerMessage": {
+        "hand": 344.044,
+        "generated": 348.778
+      },
+      "allocationPass": false
+    }
+  ]
+}
