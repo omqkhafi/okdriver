@@ -9,10 +9,11 @@
     "repo_path": "docs/adr/067-failure-semantics-on-the-platform-contracts.md"
   },
   "how_checked": "Not re-checked in P2-T05. CI has no database server and skips the server suites.",
-  "status": "stated",
+  "status": "disputed",
   "reverify": {
     "triggers": [
       "citing-adr-reopened"
     ]
-  }
+  },
+  "dispute": "ADR 067 decision 20: COMMIT AND CHAIN is now seen by its command tag (EV-0200)."
 }

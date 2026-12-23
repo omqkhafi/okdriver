@@ -26,6 +26,8 @@ export interface Session {
   readonly txStatus: TxStatus;
   /** `WireCore.restarts`. */
   readonly restarts?: number | undefined;
+  /** `WireCore.endedAs`. */
+  readonly endedAs?: "committed" | "rolled-back" | undefined;
   readonly serverInfo: ServerInfo;
   readonly capabilities: CapabilitySet;
   /** Raised by each release. A handle keeps the number it was given (ADR 064). */

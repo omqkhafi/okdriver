@@ -55,7 +55,7 @@ The `CapabilitySet` of ADR 065 has five members and exists only once a connectio
 10. Server engines: interactive transactions, raw cells, `bigint`, combined results [V EV-0141]. SQLite: the same [V EV-0139].
 11. Pipelining on the three wire engines; inside `transaction()` on PostgreSQL only (ADR 067 decision 14) [V EV-0142].
 12. `server-request` with a reported outcome on the wire engines [V EV-0136, EV-0137]; verifiable commit on PostgreSQL only [V EV-0151].
-13. Detection of a transaction the server ended is `partial` on PostgreSQL [V EV-0143], MySQL and MariaDB [V EV-0144], because of the gaps ADR 067 lists, and `full` on SQLite [V EV-0145].
+13. Detection of a transaction the server ended is `partial` on PostgreSQL [V EV-0200], because of ADR 067 decision 21, MySQL and MariaDB [V EV-0144], because of the gaps ADR 067 lists, and `full` on SQLite [V EV-0145].
 
 ## Consequences
 
@@ -76,7 +76,7 @@ A capability for service engines beyond `queryResult`, `batchResult` and `cancel
 
 ## Evidence
 
-- `tests/contract/capabilities.test.ts`, `tools/gen-capabilities/gen-capabilities.test.ts`; EV-0141 to EV-0146.
+- `tests/contract/capabilities.test.ts`, `tools/gen-capabilities/gen-capabilities.test.ts`; EV-0141 to EV-0146, EV-0200.
 
 ## Basis
 

@@ -145,6 +145,10 @@ export class WireSession implements Session, WireSink, TransportEvents {
     return this.core.restarts;
   }
 
+  get endedAs(): "committed" | "rolled-back" | undefined {
+    return this.core.endedAs;
+  }
+
   private constructor(private readonly i: WireSessionInit) {
     this.transport = i.openTransport();
     this.core = i.engine.newCore(this, this.transport, i.credentials);

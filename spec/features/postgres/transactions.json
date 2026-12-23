@@ -19,7 +19,7 @@
     "implicitCommitDetection": {
       "value": "partial",
       "evidence": [
-        "EV-0143"
+        "EV-0200"
       ]
     },
     "pipeliningInTransaction": {

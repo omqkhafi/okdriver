@@ -1,7 +1,7 @@
 // The generated reader with the semantics of src/engines/postgres/core.ts on top: what each message
 // means, copied from there so that the two differ only in who parses. Receive side only.
 import type { ByteAllocator, Bytes, CodecFailure, CodecRegistry, Decoder, Field, RowMode, TxStatus, WireSink } from "../../../src/platform/contracts/index.ts";
-import type { CancelKey, ServerError, UnsupportedAuth } from "../../../src/engines/postgres/core.ts";
+import type { CancelKey, ServerError, UnsupportedAuth, UnsupportedCopy } from "../../../src/engines/postgres/core.ts";
 import { PostgresBackendReader } from "../generated/postgres-backend.ts";
 
 const txOf = (b: number): TxStatus => (b === 0x49 ? "idle" : b === 0x54 ? "in-transaction" : b === 0x45 ? "failed" : "unknown");
@@ -24,7 +24,11 @@ export function coreOn(base: Base = PostgresBackendReader as unknown as Base) {
     description: Bytes | null = null;
     rows: unknown[] | null = null;
     affected: number | null = null;
-    error: ServerError | CodecFailure | undefined;
+    error: ServerError | CodecFailure | UnsupportedCopy | undefined;
+    restarts = 0;
+    endedAs: "committed" | "rolled-back" | undefined;
+    tag = 0;
+    savepoint = false;
     /** The column being decoded, for the failure that names it. */
     column = 0;
     mode: RowMode | undefined;
@@ -67,6 +71,7 @@ export function coreOn(base: Base = PostgresBackendReader as unknown as Base) {
         this.sink.loggedIn({ version: this.params.server_version ?? "", params: this.params }, tx);
         return;
       }
+      this.countEnd(tx);
       const error = this.error;
       const rows = this.rows ?? [];
       const fields = this.fields;
@@ -78,6 +83,16 @@ export function coreOn(base: Base = PostgresBackendReader as unknown as Base) {
       this.mode = this.modes.length === 0 ? undefined : this.modes.shift();
       if (error !== undefined) this.sink.failure(error, tx, false);
       else this.sink.result({ fields, rows, affectedRows }, tx);
+    }
+
+    countEnd(tx: TxStatus): void {
+      const tag = this.tag;
+      this.tag = 0;
+      if (tag === 1 || (tag === 2 && (tx === "idle" || !this.savepoint))) {
+        this.restarts++;
+        this.endedAs = tag === 1 ? "committed" : "rolled-back";
+        this.savepoint = false;
+      } else if (tx === "idle") this.savepoint = false;
     }
 
     protected cachedRowDescription(b: Bytes, s: number, e: number): boolean {
@@ -132,6 +147,11 @@ export function coreOn(base: Base = PostgresBackendReader as unknown as Base) {
     }
 
     protected onCommandComplete(b: Bytes, tagStart: number, tagEnd: number): void {
+      // The generated reader's range ends before the zero byte.
+      const size = tagEnd - tagStart;
+      if (size === 6 && b[tagStart + 2] === 0x4d) this.tag = 1;
+      else if (size === 8 && b[tagStart] === 0x52) this.tag = 2;
+      else if (size === 9 && b[tagStart] === 0x53 && b[tagStart + 1] === 0x41) this.savepoint = true;
       let p = tagEnd - 1;
       let value = 0;
       let scale = 1;
@@ -153,14 +173,24 @@ export function coreOn(base: Base = PostgresBackendReader as unknown as Base) {
 
     protected endErrorResponseFields(f: Record<string, string>): void {
       const error: ServerError = { kind: "server", severity: f.V ?? f.S ?? "", code: f.C ?? "", message: f.M ?? "" };
+      const fatal = error.severity === "FATAL" || error.severity === "PANIC";
+      const held = this.error;
+      if (!fatal && held !== undefined && held.kind === "copy" && held.direction === "in") return;
       this.error = error;
-      if (this.starting || error.severity === "FATAL" || error.severity === "PANIC") this.sink.failure(error, "unknown", true);
+      if (this.starting || fatal) this.sink.failure(error, "unknown", true);
     }
 
     protected onCopyInResponse(): void {
-      const out = this.bytes.alloc(6);
-      out.set([0x66, 0, 0, 0, 5, 0], 0);
+      const refused: UnsupportedCopy = { kind: "copy", direction: "in" };
+      this.error = refused;
+      if (this.modes.length > 0) return this.sink.failure(refused, "unknown", true);
+      const out = this.bytes.alloc(11);
+      out.set([0x66, 0, 0, 0, 5, 0, 0x53, 0, 0, 0, 4], 0);
       this.sink.reply(out);
+    }
+
+    protected onCopyOutResponse(): void {
+      this.error = { kind: "copy", direction: "out" };
     }
   };
 }

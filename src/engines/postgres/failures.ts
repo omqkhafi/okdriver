@@ -35,11 +35,9 @@ export const inFlight: InFlightProbe = {
 };
 
 /**
- * DDL is transactional here, so only a statement that names the end, or a COMMIT that the server
- * rejected, ends a transaction. The first word only: whether it ended is the server's status.
+ * For an end that no command tag named (the core's `endedAs` has the others): DDL is transactional here,
+ * so a failure ended the transaction by rolling it back. Nothing is read from the SQL text.
  */
-export function transactionEnd(sql: string, failure: unknown): TransactionState {
-  if (failure !== undefined) return "rolled-back";
-  const word = /^\s*(\w+)/.exec(sql)?.[1]?.toLowerCase();
-  return word === "rollback" || word === "abort" ? "rolled-back" : word === "commit" || word === "end" ? "committed" : "unknown";
+export function transactionEnd(_sql: string, failure: unknown): TransactionState {
+  return failure === undefined ? "unknown" : "rolled-back";
 }

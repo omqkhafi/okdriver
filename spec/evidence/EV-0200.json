@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0200",
+  "claim": "PostgreSQL: COMMIT, COMMIT AND CHAIN and ROLLBACK AND CHAIN inside transaction() are seen by their command tag; ROLLBACK TO SAVEPOINT, which has the tag ROLLBACK, is not read as an end.",
+  "subject": "OKDriver PostgreSQL engine",
+  "observed": {
+    "version": "Bun 1.5.0, PostgreSQL 19.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "tests/contract/postgres-reply.test.ts",
+    "repo_path": "tests/contract/postgres-reply.test.ts"
+  },
+  "how_checked": "The transaction.ended-by-server tests against PostgreSQL 19.0 on loopback; CI has no server and skips them.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

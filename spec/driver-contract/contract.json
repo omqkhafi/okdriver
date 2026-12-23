@@ -1117,7 +1117,7 @@
         ]
       },
       "observable": {
-        "statement": "When a reply inside transaction(fn) shows that the transaction is no longer open and the driver did not end it, every later statement of tx fails with the condition transaction-ended and is not sent, COMMIT is not sent, and transaction() rejects. ROLLBACK is sent only where the server opened another transaction in its place. A deadlock or lock wait timeout victim of a statement that cannot commit keeps the server's error class with transaction state rolled-back; of any other statement, such as CALL, the state is unknown."
+        "statement": "When a reply inside transaction(fn) shows that the transaction is no longer open and the driver did not end it, every later statement of tx fails with the condition transaction-ended and is not sent, COMMIT is not sent, and transaction() rejects. ROLLBACK is sent only where the server opened another transaction in its place. A deadlock or lock wait timeout victim of a statement that cannot commit keeps the server's error class with transaction state rolled-back; of any other statement, such as CALL, the state is unknown. PostgreSQL names the end in the command tag, not the SQL text: a COMMIT or ROLLBACK tag for a statement the driver did not send is an end, also when the server says a transaction is open again (AND CHAIN). ROLLBACK is also the tag of ROLLBACK TO SAVEPOINT, so a ROLLBACK with a transaction still open is not counted once a SAVEPOINT tag was seen in it."
       },
       "checks": [
         {
@@ -1126,7 +1126,35 @@
         }
       ],
       "evidence": [
-        "spec/evidence/EV-0158.json"
+        "spec/evidence/EV-0158.json",
+        "spec/evidence/EV-0200.json"
+      ],
+      "adrs": [
+        "067"
+      ]
+    },
+    {
+      "id": "query.copy-refused",
+      "area": "query",
+      "title": "COPY is refused and settles",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres"
+        ]
+      },
+      "observable": {
+        "statement": "Until a COPY API exists, COPY FROM STDIN and COPY TO STDOUT sent through query() reject with a capability error (copy-in-refused: the copy is failed and nothing stays; copy-out-refused: the statement ran and its data is dropped), and the connection stays usable. Where statements were written behind a COPY FROM STDIN, the connection is discarded and every one of them settles."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [
+        "spec/evidence/EV-0201.json"
       ],
       "adrs": [
         "067"
