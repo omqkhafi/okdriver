@@ -1,0 +1,162 @@
+{
+  "rulesSha256": "854bb5ce1f15bf2e6a1a26cc377f2e2e687732b5df3b833b2d9b3cbf10445a12",
+  "marginBytes": 256,
+  "cells": [
+    {
+      "runtime": "bun 1.5.0",
+      "callers": 1,
+      "connections": 1,
+      "direct": 769,
+      "full": 997,
+      "added": 228,
+      "pass": true,
+      "windows": {
+        "direct": [
+          767,
+          768,
+          769,
+          769,
+          769
+        ],
+        "full": [
+          996,
+          996,
+          997,
+          997,
+          999
+        ]
+      }
+    },
+    {
+      "runtime": "bun 1.5.0",
+      "callers": 64,
+      "connections": 8,
+      "direct": 1112,
+      "full": 998,
+      "added": -114,
+      "pass": true,
+      "windows": {
+        "direct": [
+          1111,
+          1112,
+          1112,
+          1112,
+          1113
+        ],
+        "full": [
+          996,
+          997,
+          998,
+          998,
+          999
+        ]
+      }
+    },
+    {
+      "runtime": "node 24.24.0",
+      "callers": 1,
+      "connections": 1,
+      "direct": 866,
+      "full": 1114,
+      "added": 248,
+      "pass": true,
+      "windows": {
+        "direct": [
+          863,
+          865,
+          866,
+          866,
+          866
+        ],
+        "full": [
+          1113,
+          1114,
+          1114,
+          1129,
+          1147
+        ]
+      }
+    },
+    {
+      "runtime": "node 24.24.0",
+      "callers": 64,
+      "connections": 8,
+      "direct": 1737,
+      "full": 1108,
+      "added": -629,
+      "pass": true,
+      "windows": {
+        "direct": [
+          1736,
+          1736,
+          1737,
+          1740,
+          1743
+        ],
+        "full": [
+          1091,
+          1093,
+          1108,
+          1121,
+          1131
+        ]
+      }
+    },
+    {
+      "cell": "service turso",
+      "runtime": "bun 1.5.0",
+      "callers": 1,
+      "connections": 1,
+      "direct": 3878,
+      "full": 4547,
+      "added": 669,
+      "marginBytes": 704,
+      "rulesSha256": "a5f8a0a9239f3c27611afac4e7a7040c04c4995752c11b0be8c6f9fba14a152e",
+      "pass": true,
+      "windows": {
+        "direct": [
+          3878,
+          3878,
+          3878,
+          3879,
+          3908
+        ],
+        "full": [
+          4546,
+          4547,
+          4547,
+          4547,
+          4550
+        ]
+      }
+    },
+    {
+      "cell": "service turso",
+      "runtime": "node 24.24.0",
+      "callers": 1,
+      "connections": 1,
+      "direct": 4489,
+      "full": 5481,
+      "added": 992,
+      "marginBytes": 1024,
+      "rulesSha256": "a5f8a0a9239f3c27611afac4e7a7040c04c4995752c11b0be8c6f9fba14a152e",
+      "pass": true,
+      "windows": {
+        "direct": [
+          4485,
+          4487,
+          4489,
+          4489,
+          4529
+        ],
+        "full": [
+          5481,
+          5481,
+          5481,
+          5482,
+          5539
+        ]
+      }
+    }
+  ]
+}

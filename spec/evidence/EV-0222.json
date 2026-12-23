@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0222",
+  "claim": "The PostgreSQL run under rules-4.json is void: the A/A spread is 0.523 B on Node data-16k and 0.489 B on Node data-small, over the 0.3 B gate. The planted control is caught in all eight cells, and no cell's median difference is above 0.000 B, which a void run does not judge.",
+  "subject": "Allocation of the generated PostgreSQL reader",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, one 4 vCPU VM",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03c",
+    "repo_path": "tools/gen-protocol/bench/results-4-postgres.json"
+  },
+  "how_checked": "tools/gen-protocol/bench/run-4.ts once, under rules-4.json as committed in 001c374, before its first run.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

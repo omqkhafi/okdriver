@@ -1,0 +1,29 @@
+{
+  "id": "p2-t03c-rules-4",
+  "question": "Does the generated reader allocate no more per message than the hand-written core plus 1.0 B?",
+  "decisionRule": "Per family: adopt the generated reader if the run is valid and the pass condition holds in every cell of both runtimes. A family that fails stays hand-written. A void run judges nothing. Each family is run once. Wall time is report-only (PS-STD-01) and is not measured by this file.",
+  "cells": {
+    "postgres": ["data-16k", "data-small", "mixed-16k", "mixed-small"],
+    "mysql-family": ["mysql-data-16k", "mysql-data-small", "mysql-mixed-16k", "mysql-mixed-small", "mariadb-data-16k", "mariadb-data-small", "mariadb-mixed-16k", "mariadb-mixed-small"]
+  },
+  "cellMeaning": "the recorded streams in tools/gen-protocol/fixtures; 16k: chunks of 16384 bytes; small: chunks of 1 to 127 bytes, seed 1",
+  "runtimes": ["bun", "node"],
+  "allocation": {
+    "bytes": "Node: growth of every V8 heap space except the code and trusted spaces (JIT output, not per-message objects), plus the bytes asked of the ByteAllocator; a window with a collection is refused. Bun: heapUsed growth with useGC=false plus the bytes asked of the ByteAllocator.",
+    "warmupMessagesPerSegment": 100000,
+    "messagesPerWindow": 400000,
+    "segment": "fresh connection state, built before the segment; on Node one forced collection; a warm-up of the stated messages, discarded; then the window",
+    "pairsPerProcess": 5,
+    "processesPerComparison": 3,
+    "comparisons": "hand against generated (the verdict), hand against hand (A/A), hand against planted (the control); each in processes of its own, the two sides alternating in one process",
+    "order": "the side that runs first alternates per pair, and the starting side per process",
+    "retained": "one core per side, built and fed at the start of the process, stays reachable through every window, as a pool keeps its connections",
+    "control": "the hand-written core plus one new Array(11), kept until the next one, after every 64th message of the stream (about 2 B per message)",
+    "statistic": "per side, the median of all windows of all processes of the comparison",
+    "aaGate": "|median of one hand side - median of the other| <= 0.3 B per message, in every cell of both runtimes",
+    "controlGate": "median planted - median hand > 1.0 B per message, in every cell of both runtimes",
+    "valid": "the A/A gate and the control gate both hold in every cell of the family's run",
+    "pass": "median generated - median hand <= 1.0 B per message, in every cell of both runtimes"
+  },
+  "beforeFreezing": "Written after the rules-3 runs and their diagnostic (EV-0202 to EV-0207), and before any run under this file. rules-3 could not judge: with one-time JIT work in a window of 100,000 messages the instrument moved by about 1 B per message, twice its margin of 0.5 B."
+}

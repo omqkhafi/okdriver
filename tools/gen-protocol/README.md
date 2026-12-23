@@ -9,6 +9,6 @@ Reads the message tables of `spec/protocol/` and writes a TypeScript reader (ADR
 | `generated/` | The PostgreSQL and MySQL-family readers. Do not edit: run `bun run gen:protocol`. |
 | `harness/` | Each hand-written core's semantics on its generated reader, and the code that compares the two. |
 | `fixtures/` | Bytes recorded from PostgreSQL 16.16 (`record.ts`, the cancel key overwritten) and from MySQL 8.4.13 and MariaDB 11.4.14 (`record-mysql.ts`). |
-| `bench/` | The rules files, each frozen before its runs (`rules-3.json` is in force), the benchmark, its results and `diagnose.ts`. `bun tools/gen-protocol/bench/run.ts /path/to/node24 <postgres\|mysql-family> [cell prefix] [alloc]` |
+| `bench/` | The rules files, each frozen before its runs (`rules-4.json` is the latest), the benchmarks, their results and the diagnostics. `bun tools/gen-protocol/bench/run-4.ts /path/to/node24 <postgres\|mysql-family>` runs rules-4; `run.ts` runs rules-3 |
 
 `bun test tools/gen-protocol` needs no database.

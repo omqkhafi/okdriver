@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0224",
+  "claim": "Uint8Array.from on a typed array walks it as an iterable and allocates for it; on Bun the generated MySQL-family core also allocated array iterators in bench.ts's process, which put mysql-mixed-small about 4.6 B per message over the hand-written core. With the copy constructor in both cores the two are at 604.5 to 605.1 B, and each allocates 12 arrays per connection fewer on the mixed stream.",
+  "subject": "The binary decoder of the MySQL-family core",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, one 4 vCPU VM",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T03c",
+    "repo_path": "tools/gen-protocol/bench/diagnostics-4.txt"
+  },
+  "how_checked": "bench.ts alloc before (commit 001c374) and after the change, both sides; heap objects by type with diagnose-4.ts; the iterators were seen with bun:jsc heapStats in a throwaway script, and their absence is what the two equal cells show.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

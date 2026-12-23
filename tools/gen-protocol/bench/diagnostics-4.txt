@@ -1,0 +1,21 @@
+# at 001c374 (before the decoder fix)
+bun types hand {"bytesPerMessage":606.75,"objectsPerCore":{"Array":327,"ArrayIterator":0,"Object":169,"Uint8Array":1254},"retained":1}
+bun types generated {"bytesPerMessage":606.75,"objectsPerCore":{"Array":327,"ArrayIterator":0,"Object":169,"Uint8Array":1254},"retained":1}
+# at 50466dd (after)
+bun types hand {"bytesPerMessage":604.96,"objectsPerCore":{"Array":315,"ArrayIterator":0,"Object":169,"Uint8Array":1254},"retained":1}
+bun types generated {"bytesPerMessage":605.12,"objectsPerCore":{"Array":315,"ArrayIterator":0,"Object":169,"Uint8Array":1254},"retained":1}
+node mysql-mixed-16k {"oneCorePerProcess":{"hand":228.354,"generated":229.112},"bothInOneProcess":{"hand":229.302,"generated":237.841}}
+node mysql-mixed-small {"oneCorePerProcess":{"hand":581.379,"generated":581.381},"bothInOneProcess":{"hand":580.1,"generated":580.1}}
+node mariadb-mixed-16k {"oneCorePerProcess":{"hand":225.643,"generated":226.238},"bothInOneProcess":{"hand":226.578,"generated":235.134}}
+node mariadb-mixed-small {"oneCorePerProcess":{"hand":575.251,"generated":575.255},"bothInOneProcess":{"hand":579.532,"generated":584.008}}
+# at 50466dd with copy.set(b.subarray(s, e), 0) replaced by b.copy(copy, 0, s, e) in both cores (not committed)
+node mysql-mixed-16k {"oneCorePerProcess":{"hand":197.369,"generated":198.189},"bothInOneProcess":{"hand":206.959,"generated":206.963}}
+node mysql-mixed-small {"oneCorePerProcess":{"hand":550.435,"generated":550.579},"bothInOneProcess":{"hand":554.735,"generated":559.199}}
+node mariadb-mixed-16k {"oneCorePerProcess":{"hand":194.787,"generated":195.37},"bothInOneProcess":{"hand":199.62,"generated":204.094}}
+node mariadb-mixed-small {"oneCorePerProcess":{"hand":544.221,"generated":544.265},"bothInOneProcess":{"hand":548.519,"generated":553.001}}
+# bun bench.ts alloc mysql-mixed-small at 001c374 (before the decoder fix)
+hand {"messages":380,"windows":[612.1434609250399,608.3871610845295,606.5906698564594,607.0806220095694,606.5906698564594],"retained":1}
+generated {"messages":380,"windows":[612.3067783094099,611.4901913875598,611.0002392344497,611.9801435406698,611.1635566188198],"retained":1}
+# bun bench.ts alloc mysql-mixed-small at 50466dd (after)
+hand {"messages":380,"windows":[605.4474481658692,604.304226475279,604.4675438596491,605.1208133971292,604.4675438596491],"retained":1}
+generated {"messages":380,"windows":[605.6107655502392,604.304226475279,604.4675438596491,605.1208133971292,604.4675438596491],"retained":1}
