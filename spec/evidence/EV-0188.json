@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0188",
+  "claim": "A MariaDB heartbeat event is sent only when there is no binlog event to send, and holds the binlog file name and a position, no GTID. MySQL's heartbeat event names the binlog file and carries no GTID.",
+  "subject": "MySQL and MariaDB binlog heartbeat events",
+  "observed": {
+    "version": "current documentation",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "MariaDB Knowledge Base, HEARTBEAT_LOG_EVENT; MySQL source documentation, Heartbeat_log_event and CHANGE REPLICATION SOURCE TO (SOURCE_HEARTBEAT_PERIOD)",
+    "url": "https://mariadb.com/kb/en/heartbeat_log_event/"
+  },
+  "how_checked": "Read the pages; the MySQL statements were read as summaries and agree with the recordings of EV-0185.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

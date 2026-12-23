@@ -1542,7 +1542,7 @@
         ]
       },
       "observable": {
-        "statement": "A commit carries the engine's resume position; an event position, a generic token and a position of another engine are refused as a start position."
+        "statement": "A commit, a heartbeat and a snapshot-end carry the engine's resume position; an event position, a generic token and a position of another engine are refused as a start position."
       },
       "checks": [
         {
@@ -1604,7 +1604,7 @@
         ]
       },
       "observable": {
-        "statement": "A snapshot is consistent at one stream position, and the stream from that position misses no later change and repeats none beyond at-least-once."
+        "statement": "A snapshot is snapshot-start, its rows and snapshot-end at one point; only snapshot-end can be resumed from, and the stream from there misses no later change and repeats none beyond at-least-once. A snapshot cut before its end is taken again."
       },
       "checks": [
         {
@@ -1635,7 +1635,7 @@
         "forks": [
           {
             "engine": "postgres",
-            "statement": "The flush position in a status update is the last acknowledged LSN and no other; a heartbeat advances nothing."
+            "statement": "The flush position in a status update is the last acknowledged LSN and no other; a keepalive moves nothing until the consumer acknowledges the heartbeat it became."
           },
           {
             "engine": "mysql",
@@ -1649,6 +1649,50 @@
       },
       "observable": {
         "statement": "No position is reported to the source, or counted as processed, before the consumer acknowledged it."
+      },
+      "checks": [
+        {
+          "method": "engine-test",
+          "description": "To be written with the reader, under tests/contract. No driver code exists yet."
+        }
+      ],
+      "evidence": [
+        "spec/change-stream/concerns.json"
+      ],
+      "adrs": [
+        "037",
+        "069"
+      ]
+    },
+    {
+      "id": "change-stream.heartbeat",
+      "area": "change-stream",
+      "title": "A heartbeat carries a position the consumer can acknowledge",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "forked",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ],
+        "forks": [
+          {
+            "engine": "postgres",
+            "statement": "The position is the keepalive's walEnd; acknowledging it advances the slot."
+          },
+          {
+            "engine": "mysql",
+            "statement": "The position is the executed GTID set the stream has reached; the server's heartbeat names none."
+          },
+          {
+            "engine": "mariadb",
+            "statement": "The position is the GTID state the stream has reached; the server's heartbeat names none."
+          }
+        ]
+      },
+      "observable": {
+        "statement": "On an idle source the consumer receives heartbeat events at the configured interval, none inside a transaction, and a restart from an acknowledged one delivers every later transaction and passes the start check."
       },
       "checks": [
         {

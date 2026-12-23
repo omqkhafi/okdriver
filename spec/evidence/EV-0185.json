@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0185",
+  "claim": "A restart from an acknowledged heartbeat position delivers the next transaction only, and on PostgreSQL the slot's confirmed_flush_lsn reaches that position. A stream from a snapshot's position delivers the row committed between the snapshot point and its read, which the snapshot does not hold.",
+  "subject": "Change-stream heartbeats and snapshot handoff",
+  "observed": {
+    "version": "PostgreSQL 19.0, MySQL 9.7.4, MariaDB 11.8.10 and 10.11.20",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "spec/change-stream/samples, cases idle-acknowledged-heartbeat and snapshot-then-stream",
+    "repo_path": "spec/change-stream/README.md"
+  },
+  "how_checked": "bun research/fs-11/scripts/record-samples.ts fails unless each holds; one run per server. No oracle comparison, no cut during a snapshot and no measurement.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

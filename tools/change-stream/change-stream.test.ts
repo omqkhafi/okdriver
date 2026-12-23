@@ -28,7 +28,7 @@ describe("the schemas", () => {
 
   test("the three engines share the core fields of every event kind", () => {
     const defs = (SCHEMA as Doc).$defs;
-    for (const kind of ["Begin", "Commit", "Insert", "Update", "Delete", "Relation", "Heartbeat"]) {
+    for (const kind of ["Begin", "Commit", "Insert", "Update", "Delete", "Relation", "Heartbeat", "SnapshotStart", "SnapshotRow", "SnapshotEnd"]) {
       const names = ["postgres", "mysql", "mariadb"].map((engine) => Object.keys(defs[engine + kind].properties).sort());
       expect(names[1]).toEqual(names[0]!);
       expect(names[2]).toEqual(names[0]!);
@@ -67,11 +67,30 @@ describe("what the FS-11 readers delivered", () => {
     });
   }
 
+  for (const name of SAMPLES) {
+    test(`${name}: the stream resumes from an acknowledged heartbeat, and from the end of a snapshot`, () => {
+      const doc = sample(name);
+      const [idle, resumed] = doc.cases.find((c: Doc) => c.id === "idle-acknowledged-heartbeat").connections;
+      expect(idle.events.filter((e: Doc) => e.kind === "heartbeat").map((e: Doc) => e.resume)).toContainEqual(resumed.startPosition);
+      expect(resumed.events.filter((e: Doc) => e.kind === "commit").length).toBe(1);
+
+      const [snapshot, stream] = doc.cases.find((c: Doc) => c.id === "snapshot-then-stream").connections;
+      expect(snapshot.events.map((e: Doc) => e.kind)).toEqual(["snapshot-start", "snapshot-row", "snapshot-row", "snapshot-end"]);
+      expect(stream.startPosition).toEqual(snapshot.events.at(-1).resume);
+      // the row committed between the snapshot point and the read is in the stream and not in the snapshot
+      const ids = (events: Doc[]) => events.flatMap((e) => (e.after ? [e.after[0].v] : []));
+      expect(ids(snapshot.events)).toEqual(["1", "2"]);
+      expect(ids(stream.events)).toEqual(["3"]);
+    });
+  }
+
   test("PostgreSQL delivers unchanged and absent values, and MariaDB 10.11 no column names", () => {
     const values = JSON.stringify(sample("pg19.sample.json"));
     expect(values).toContain('{"t":"unchanged"}');
     expect(values).toContain('{"t":"absent"}');
-    expect(JSON.stringify(sample("mariadb1011.sample.json"))).not.toContain('"columns"');
+    // a snapshot is read by a query, which names its columns; the claim is about what the binlog sends
+    const binlog = sample("mariadb1011.sample.json").cases.flatMap((c: Doc) => c.connections.flatMap((n: Doc) => n.events)).filter((e: Doc) => e.kind !== "snapshot-row");
+    expect(JSON.stringify(binlog)).not.toContain('"columns"');
   });
 });
 
@@ -125,6 +144,33 @@ describe("planted faults in a recording are refused", () => {
     const events: Doc[] = connection(loose, "clean").events;
     events.splice(events.findIndex((e) => e.kind === "begin"), 1);
     expect(reasons(loose)).toContain("event-outside-transaction");
+  });
+
+  test("a heartbeat without a position, or with one the stream has not reached", () => {
+    const bare = sample("pg19.sample.json");
+    delete eventOf(bare, "heartbeat").resume;
+    rejected(bare);
+    for (const [name, field, value] of [["pg19.sample.json", "lsn", "F/0"], ["mysql97.sample.json", "gtidSet", ""], ["mariadb118.sample.json", "gtids", "0-1-999"]] as const) {
+      const doc = sample(name);
+      connection(doc, "idle-acknowledged-heartbeat").events.findLast((e: Doc) => e.kind === "heartbeat").resume[field] = value;
+      expect(reasons(doc)).toContain("heartbeat-position");
+    }
+  });
+
+  test("a snapshot without its end, resumed from a row, or mixed with the stream", () => {
+    const events = (doc: Doc): Doc[] => connection(doc, "snapshot-then-stream").events;
+    const open = sample("mysql97.sample.json");
+    events(open).pop();
+    expect(reasons(open)).toContain("snapshot-order");
+    const early = sample("pg19.sample.json");
+    events(early)[1]!.resume = events(early)[3]!.resume;
+    rejected(early);
+    const mixed = sample("mariadb118.sample.json");
+    events(mixed).splice(2, 0, structuredClone(connection(mixed, "snapshot-then-stream", 1).events[0]));
+    expect(reasons(mixed)).toContain("snapshot-order");
+    const unbound = sample("pg19.sample.json");
+    connection(unbound, "snapshot-then-stream", 1).startPosition = { engine: "postgres", lsn: "0/1" };
+    expect(reasons(unbound)).toEqual(["start-not-acknowledged"]);
   });
 
   test("a restart from a position that was not acknowledged", () => {

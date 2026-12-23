@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:okdriver:spec:change-stream:1",
   "title": "OKDriver change stream, format 1: events, typed positions and recordings",
-  "description": "The change-stream contract's data (ADR 069): the events a reader hands to a consumer, the typed position of each engine, and a recording of a reader's deliveries. There is no engine-neutral position and no generic resume token. The shared core is the same in every engine; every ext object and the value set are typed per engine. schemaVersion is the version of the table's shape that a row or relation event was decoded with: an opaque string, compared only for equality within one table. addressable is present, and false, on a row event that nothing identifies (a table without a primary key whose full row the source does not send). Rules a schema cannot express are checked by tools/change-stream/check.ts.",
+  "description": "The change-stream contract's data (ADR 069): the events a reader hands to a consumer, the typed position of each engine, and a recording of a reader's deliveries. There is no engine-neutral position and no generic resume token. The shared core is the same in every engine; every ext object and the value set are typed per engine. schemaVersion is the version of the table's shape that a row or relation event was decoded with: an opaque string, compared only for equality within one table. addressable is present, and false, on a row event that nothing identifies (a table without a primary key whose full row the source does not send). A connection has no startPosition only when it takes a snapshot. Rules a schema cannot express are checked by tools/change-stream/check.ts.",
   "anyOf": [{"$ref": "#/$defs/postgresRecording"}, {"$ref": "#/$defs/mysqlRecording"}, {"$ref": "#/$defs/mariadbRecording"}],
   "$defs": {
     "text": {"type": "string", "minLength": 1},
@@ -36,7 +36,7 @@
       "additionalProperties": false
     },
     "postgresResumePosition": {
-      "description": "The end LSN of a commit record, or the start position of the slot. Only a commit's resume field and a start position have this type.",
+      "description": "The end LSN of a commit record, or the start position of the slot. Only the resume field of a commit, heartbeat or snapshot-end and a start position have this type.",
       "type": "object",
       "properties": {"engine": {"const": "postgres"}, "lsn": {"$ref": "#/$defs/lsn"}},
       "required": ["engine", "lsn"],
@@ -195,6 +195,7 @@
       "properties": {
         "kind": {"const": "heartbeat"},
         "pos": {"$ref": "#/$defs/postgresEventPosition"},
+        "resume": {"$ref": "#/$defs/postgresResumePosition"},
         "ext": {
           "type": "object",
           "properties": {"clockUs": {"type": "integer"}, "replyRequested": {"enum": [true, false]}},
@@ -202,7 +203,44 @@
           "additionalProperties": false
         }
       },
-      "required": ["kind", "pos", "ext"],
+      "required": ["kind", "pos", "resume", "ext"],
+      "additionalProperties": false
+    },
+    "postgresSnapshotStart": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "snapshot-start"},
+        "pos": {"$ref": "#/$defs/postgresEventPosition"},
+        "tables": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/tableRef"}},
+        "ext": {"type": "object", "properties": {"snapshotName": {"$ref": "#/$defs/text"}}, "required": ["snapshotName"], "additionalProperties": false}
+      },
+      "required": ["kind", "pos", "tables", "ext"],
+      "additionalProperties": false
+    },
+    "postgresSnapshotRow": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "snapshot-row"},
+        "pos": {"$ref": "#/$defs/postgresEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "after": {"type": "array", "items": {"$ref": "#/$defs/value"}},
+        "columns": {"$ref": "#/$defs/columns"},
+        "schemaVersion": {"$ref": "#/$defs/text"},
+        "addressable": {"const": false},
+        "ext": {"type": "object", "properties": {}, "required": [], "additionalProperties": false}
+      },
+      "required": ["kind", "pos", "table", "after", "columns", "schemaVersion", "ext"],
+      "additionalProperties": false
+    },
+    "postgresSnapshotEnd": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "snapshot-end"},
+        "pos": {"$ref": "#/$defs/postgresEventPosition"},
+        "resume": {"$ref": "#/$defs/postgresResumePosition"},
+        "ext": {"type": "object", "properties": {}, "required": [], "additionalProperties": false}
+      },
+      "required": ["kind", "pos", "resume", "ext"],
       "additionalProperties": false
     },
     "postgresEvent": {
@@ -213,7 +251,10 @@
         {"$ref": "#/$defs/postgresUpdate"},
         {"$ref": "#/$defs/postgresDelete"},
         {"$ref": "#/$defs/postgresRelation"},
-        {"$ref": "#/$defs/postgresHeartbeat"}
+        {"$ref": "#/$defs/postgresHeartbeat"},
+        {"$ref": "#/$defs/postgresSnapshotStart"},
+        {"$ref": "#/$defs/postgresSnapshotRow"},
+        {"$ref": "#/$defs/postgresSnapshotEnd"}
       ]
     },
     "postgresConnection": {
@@ -224,7 +265,7 @@
         "cutState": {"enum": ["before-commit", "mid-txn", "after-commit", "between"]},
         "events": {"type": "array", "items": {"$ref": "#/$defs/postgresEvent"}}
       },
-      "required": ["startPosition", "end", "events"],
+      "required": ["end", "events"],
       "additionalProperties": false
     },
     "postgresCase": {
@@ -375,9 +416,47 @@
       "properties": {
         "kind": {"const": "heartbeat"},
         "pos": {"$ref": "#/$defs/mysqlEventPosition"},
+        "resume": {"$ref": "#/$defs/mysqlResumePosition"},
         "ext": {"type": "object", "properties": {"logFile": {"type": "string"}}, "required": ["logFile"], "additionalProperties": false}
       },
-      "required": ["kind", "pos", "ext"],
+      "required": ["kind", "pos", "resume", "ext"],
+      "additionalProperties": false
+    },
+    "mysqlSnapshotStart": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "snapshot-start"},
+        "pos": {"$ref": "#/$defs/mysqlEventPosition"},
+        "tables": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/tableRef"}},
+        "ext": {"type": "object", "properties": {}, "required": [], "additionalProperties": false}
+      },
+      "required": ["kind", "pos", "tables", "ext"],
+      "additionalProperties": false
+    },
+    "mysqlSnapshotRow": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "snapshot-row"},
+        "pos": {"$ref": "#/$defs/mysqlEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "after": {"type": "array", "items": {"$ref": "#/$defs/value"}},
+        "columns": {"$ref": "#/$defs/columns"},
+        "schemaVersion": {"$ref": "#/$defs/text"},
+        "addressable": {"const": false},
+        "ext": {"type": "object", "properties": {}, "required": [], "additionalProperties": false}
+      },
+      "required": ["kind", "pos", "table", "after", "columns", "schemaVersion", "ext"],
+      "additionalProperties": false
+    },
+    "mysqlSnapshotEnd": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "snapshot-end"},
+        "pos": {"$ref": "#/$defs/mysqlEventPosition"},
+        "resume": {"$ref": "#/$defs/mysqlResumePosition"},
+        "ext": {"type": "object", "properties": {}, "required": [], "additionalProperties": false}
+      },
+      "required": ["kind", "pos", "resume", "ext"],
       "additionalProperties": false
     },
     "mysqlEvent": {
@@ -388,7 +467,10 @@
         {"$ref": "#/$defs/mysqlUpdate"},
         {"$ref": "#/$defs/mysqlDelete"},
         {"$ref": "#/$defs/mysqlRelation"},
-        {"$ref": "#/$defs/mysqlHeartbeat"}
+        {"$ref": "#/$defs/mysqlHeartbeat"},
+        {"$ref": "#/$defs/mysqlSnapshotStart"},
+        {"$ref": "#/$defs/mysqlSnapshotRow"},
+        {"$ref": "#/$defs/mysqlSnapshotEnd"}
       ]
     },
     "mysqlConnection": {
@@ -399,7 +481,7 @@
         "cutState": {"enum": ["before-commit", "mid-txn", "after-commit", "between"]},
         "events": {"type": "array", "items": {"$ref": "#/$defs/mysqlEvent"}}
       },
-      "required": ["startPosition", "end", "events"],
+      "required": ["end", "events"],
       "additionalProperties": false
     },
     "mysqlCase": {
@@ -547,9 +629,47 @@
       "properties": {
         "kind": {"const": "heartbeat"},
         "pos": {"$ref": "#/$defs/mariadbEventPosition"},
+        "resume": {"$ref": "#/$defs/mariadbResumePosition"},
         "ext": {"type": "object", "properties": {"logFile": {"type": "string"}}, "required": ["logFile"], "additionalProperties": false}
       },
-      "required": ["kind", "pos", "ext"],
+      "required": ["kind", "pos", "resume", "ext"],
+      "additionalProperties": false
+    },
+    "mariadbSnapshotStart": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "snapshot-start"},
+        "pos": {"$ref": "#/$defs/mariadbEventPosition"},
+        "tables": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/tableRef"}},
+        "ext": {"type": "object", "properties": {}, "required": [], "additionalProperties": false}
+      },
+      "required": ["kind", "pos", "tables", "ext"],
+      "additionalProperties": false
+    },
+    "mariadbSnapshotRow": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "snapshot-row"},
+        "pos": {"$ref": "#/$defs/mariadbEventPosition"},
+        "table": {"$ref": "#/$defs/tableRef"},
+        "after": {"type": "array", "items": {"$ref": "#/$defs/value"}},
+        "columns": {"$ref": "#/$defs/columns"},
+        "schemaVersion": {"$ref": "#/$defs/text"},
+        "addressable": {"const": false},
+        "ext": {"type": "object", "properties": {}, "required": [], "additionalProperties": false}
+      },
+      "required": ["kind", "pos", "table", "after", "columns", "schemaVersion", "ext"],
+      "additionalProperties": false
+    },
+    "mariadbSnapshotEnd": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "snapshot-end"},
+        "pos": {"$ref": "#/$defs/mariadbEventPosition"},
+        "resume": {"$ref": "#/$defs/mariadbResumePosition"},
+        "ext": {"type": "object", "properties": {}, "required": [], "additionalProperties": false}
+      },
+      "required": ["kind", "pos", "resume", "ext"],
       "additionalProperties": false
     },
     "mariadbEvent": {
@@ -560,7 +680,10 @@
         {"$ref": "#/$defs/mariadbUpdate"},
         {"$ref": "#/$defs/mariadbDelete"},
         {"$ref": "#/$defs/mariadbRelation"},
-        {"$ref": "#/$defs/mariadbHeartbeat"}
+        {"$ref": "#/$defs/mariadbHeartbeat"},
+        {"$ref": "#/$defs/mariadbSnapshotStart"},
+        {"$ref": "#/$defs/mariadbSnapshotRow"},
+        {"$ref": "#/$defs/mariadbSnapshotEnd"}
       ]
     },
     "mariadbConnection": {
@@ -571,7 +694,7 @@
         "cutState": {"enum": ["before-commit", "mid-txn", "after-commit", "between"]},
         "events": {"type": "array", "items": {"$ref": "#/$defs/mariadbEvent"}}
       },
-      "required": ["startPosition", "end", "events"],
+      "required": ["end", "events"],
       "additionalProperties": false
     },
     "mariadbCase": {

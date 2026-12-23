@@ -11,7 +11,7 @@
     "text": "spec/change-stream/samples",
     "repo_path": "spec/change-stream/README.md"
   },
-  "how_checked": "bun research/fs-11/scripts/record-samples.ts ran the readers once per case through the recording proxy and wrote their deliveries to the samples, renaming the MariaDB gtid field to gtids, adding schemaVersion and dropping repeated heartbeats; bun test tools/change-stream validates them. No oracle comparison and no measurement.",
+  "how_checked": "bun research/fs-11/scripts/record-samples.ts ran the readers once per case through the recording proxy and wrote their deliveries to the samples, renaming the MariaDB gtid field to gtids, adding schemaVersion and a heartbeat's resume position, keeping one heartbeat and an acknowledged one per connection, and building the snapshot events itself; bun test tools/change-stream validates them. No oracle comparison and no measurement.",
   "status": "verified",
   "reverify": {
     "triggers": [

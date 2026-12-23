@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0187",
+  "claim": "CREATE_REPLICATION_SLOT with SNAPSHOT 'export' returns the consistent point and a snapshot that stays valid until the next command on that connection or its close.",
+  "subject": "PostgreSQL replication slot creation",
+  "observed": {
+    "version": "17",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "PostgreSQL 17 documentation, streaming replication protocol, CREATE_REPLICATION_SLOT",
+    "url": "https://www.postgresql.org/docs/17/protocol-replication.html"
+  },
+  "how_checked": "Read the page.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "PostgreSQL"
+  }
+}

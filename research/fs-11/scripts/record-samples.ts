@@ -8,13 +8,23 @@
 //   - the MariaDB position field `gtid` is written as `gtids`;
 //   - row and relation events get `schemaVersion`, a digest of the table metadata the reader received
 //     (PostgreSQL: the relation message; MySQL and MariaDB: the table map);
-//   - only the first heartbeat of a connection is kept.
+//   - a heartbeat gets `resume`: on PostgreSQL the keepalive's walEnd, on MySQL and MariaDB (whose heartbeat
+//     names a file and an offset only) the resume position of the last delivered commit, or the start position,
+//     with the heartbeat's file and offset;
+//   - only the first heartbeat of a connection is kept, and one the consumer acknowledged.
+//
+// Two cases are not the readers alone. `idle-acknowledged-heartbeat` acknowledges a heartbeat after the source
+// went idle and restarts from it. `snapshot-then-stream` takes a snapshot in this script (the readers have
+// none), commits a row between the snapshot point and the read, and streams from the snapshot's position.
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { cliSql, MIRROR, sh, sleep, startUnit, stopUnit, type Running } from '../lib/servers.ts';
 import { CutProxy, type Plan } from '../lib/proxy.ts';
-import type { CommonEvent, Engine, Position, Reader } from '../lib/types.ts';
+import { connect } from '../lib/mywire/connect.ts';
+import { PgConn } from '../lib/pg/client.ts';
+import { query } from '../lib/pg/wire.ts';
+import { lsnToBig, type CommonEvent, type Engine, type Position, type Reader } from '../lib/types.ts';
 import { PgOutputReader } from '../readers/pgoutput.ts';
 import { MySqlReader } from '../readers/mysql.ts';
 import { MariaDbReader } from '../readers/mariadb.ts';
@@ -36,7 +46,10 @@ const CASES: { id: string; acknowledgeEvery: number; plan: Plan | null }[] = [
   { id: 'cut-after-commit', acknowledgeEvery: 1, plan: { cls: 'after-commit', commits: 1, extra: 0 } },
   { id: 'cut-between-transactions', acknowledgeEvery: 1, plan: { cls: 'random', commits: 0, extra: 0 } },
   { id: 'cut-with-late-acknowledgement', acknowledgeEvery: 2, plan: { cls: 'before-commit', commits: 1, extra: 0 } },
+  { id: 'idle-acknowledged-heartbeat', acknowledgeEvery: 1, plan: null },
 ];
+const IDLE = 'idle-acknowledged-heartbeat';
+const SNAPSHOT_SLOT = 'fs11_snap';
 
 /** 3000 fixed bytes that do not compress, so PostgreSQL stores them out of line. */
 const LARGE = Array.from({ length: 94 }, (_, i) => createHash('sha256').update(`fs11-${i}`).digest('hex')).join('').slice(0, 6000);
@@ -88,29 +101,178 @@ async function prepare(r: Running): Promise<Position[]> {
   return starts;
 }
 
-const makeReader = (engine: Engine, port: number, i: number): Reader => {
-  const o = { host: '127.0.0.1', port, slot: `fs11_r${i}`, publication: 'fs11pub', serverId: 7000 + i, heartbeatMs: 400 };
+const makeReader = (engine: Engine, port: number, i: number, slot = `fs11_r${i}`): Reader => {
+  const o = { host: '127.0.0.1', port, slot, publication: 'fs11pub', serverId: 7000 + i, heartbeatMs: 400 };
   return engine === 'postgres' ? new PgOutputReader(o) : engine === 'mysql' ? new MySqlReader(o) : new MariaDbReader(o);
 };
 
-interface Connection { startPosition: Position; end: 'cut' | 'stopped-by-consumer'; cutState?: string; events: CommonEvent[] }
+interface Connection { startPosition?: Position; end: 'cut' | 'stopped-by-consumer'; cutState?: string; events: any[] }
 
-async function recordCase(r: Running, i: number, start: Position) {
+/** The resume position a heartbeat carries. The reader's event has none: it is derived here. */
+const heartbeatResume = (e: CommonEvent, last: Position): any =>
+  e.pos.engine === 'postgres' ? { ...e.pos } : { ...last, file: e.pos.file, offset: (e.pos as { offset: number }).offset };
+
+async function until(what: string, done: () => boolean | Promise<boolean>): Promise<void> {
+  const deadline = performance.now() + 15000;
+  while (!(await done())) {
+    if (performance.now() > deadline) throw new Error(`timed out: ${what}`);
+    await sleep(20);
+  }
+}
+
+/** WAL or binlog that the stream does not deliver, so a PostgreSQL walEnd moves past the last commit. */
+async function unrelatedWrite(r: Running): Promise<void> {
+  if (r.def.engine !== 'postgres') return;
+  const x = await sh('docker', ['exec', r.name, 'psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-q', '-c', 'CREATE TABLE IF NOT EXISTS elsewhere (id int)', '-c', 'INSERT INTO elsewhere SELECT generate_series(1,100)']);
+  if (x.code) throw new Error(x.err);
+}
+
+/** Receives everything, acknowledges a heartbeat of the idle source, restarts from it and receives one more row. */
+async function recordIdle(r: Running, i: number, start: Position) {
+  const proxy = new CutProxy(r.def.port, r.def.engine);
+  const reader = makeReader(r.def.engine, await proxy.listen(), i);
+  proxy.arm(null);
+  const connections: Connection[] = [];
+  let acked: any = start;
+
+  const events: any[] = [];
+  let lastCommit: any = start; let finished = false; let wrote = false; let beat: any;
+  const first = reader.run(start, (batch) => {
+    for (const e of batch) {
+      if (e.kind === 'heartbeat') {
+        const resume = heartbeatResume(e, lastCommit);
+        const idle = wrote && (e.pos.engine !== 'postgres' || e.pos.lsn !== lastCommit.lsn);
+        if (idle && !beat) { beat = resume; events.push({ ...e, resume }); acked = resume; reader.ack(acked); }
+        else if (!events.some((x) => x.kind === 'heartbeat')) events.push({ ...e, resume });
+        continue;
+      }
+      events.push(e);
+      if (e.kind === 'insert' && e.after?.[0]?.t === 'int' && e.after[0].v === LAST_ID) finished = true;
+      else if (e.kind === 'commit') { lastCommit = e.resume; acked = e.resume; reader.ack(acked); }
+    }
+  });
+  await until('the last transaction', () => finished && events.at(-1)?.kind === 'commit');
+  await unrelatedWrite(r);
+  wrote = true;
+  await until('an idle heartbeat', () => !!beat);
+  if (r.def.engine === 'postgres') {
+    // the source took the heartbeat position as the slot's flush position
+    await until('confirmed_flush_lsn', async () => lsnToBig((await cliSql(r, `SELECT confirmed_flush_lsn FROM pg_replication_slots WHERE slot_name='fs11_r${i}';`)).trim()) === lsnToBig(beat.lsn));
+  }
+  reader.stop();
+  await first;
+  connections.push({ startPosition: start, end: 'stopped-by-consumer', events });
+
+  const after: any[] = [];
+  const second = reader.run(acked, (batch) => {
+    for (const e of batch) {
+      if (e.kind === 'heartbeat') { if (!after.some((x) => x.kind === 'heartbeat')) after.push({ ...e, resume: heartbeatResume(e, acked) }); continue; }
+      after.push(e);
+    }
+  });
+  const startPosition = acked;
+  await cliSql(r, "INSERT INTO item (id,name) VALUES (100000,'after idle');");
+  await until('the row after the heartbeat', () => after.some((e) => e.kind === 'commit'));
+  reader.stop();
+  await second;
+  proxy.close();
+  if (after.filter((e) => e.kind === 'commit').length !== 1) throw new Error('the restart from the heartbeat delivered more than the new row');
+  connections.push({ startPosition, end: 'stopped-by-consumer', events: after });
+  return { id: IDLE, acknowledgeEvery: 1, connections };
+}
+
+/** The values of one row of a PostgreSQL DataRow message. */
+const dataRow = (b: Uint8Array): string[] => {
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let o = 2;
+  return Array.from({ length: dv.getInt16(0) }, () => {
+    const n = dv.getInt32(o); o += 4;
+    const s = Buffer.from(b.subarray(o, o + Math.max(n, 0))).toString('utf8'); o += Math.max(n, 0);
+    return s;
+  });
+};
+
+/** A snapshot of one table bound to a position, then the stream from that position. */
+async function recordSnapshot(r: Running) {
+  const engine = r.def.engine;
+  const pg = engine === 'postgres';
+  const schema = pg ? 'public' : 'fs11';
+  await cliSql(r, `CREATE TABLE snap (id int PRIMARY KEY, name ${pg ? 'text' : 'varchar(40)'}); INSERT INTO snap VALUES (1,'alpha'), (2,'beta');`);
+  const between = "INSERT INTO snap VALUES (3,'committed during the snapshot');";
+  let point: any; let rows: string[][]; let startExt: object = {};
+  if (pg) {
+    const repl = await PgConn.connect({ host: '127.0.0.1', port: r.def.port, user: 'postgres', password: '', database: 'fs11', params: { replication: 'database' }, appName: 'fs11-snapshot' });
+    repl.write(query(`CREATE_REPLICATION_SLOT ${SNAPSHOT_SLOT} LOGICAL pgoutput (SNAPSHOT 'export')`));
+    const reply = await repl.collect(1);
+    const row = reply.msgs.find((m) => m.type === 'D');
+    if (!row) throw new Error('no slot row');
+    const [, lsn, snapshotName] = dataRow(row.body);
+    point = { engine, lsn };
+    startExt = { snapshotName };
+    await cliSql(r, between);
+    const out = await cliSql(r, `BEGIN ISOLATION LEVEL REPEATABLE READ; SET TRANSACTION SNAPSHOT '${snapshotName}'; SELECT id, name FROM snap ORDER BY id; COMMIT;`);
+    rows = out.trim().split('\n').map((l) => l.split('|'));
+    repl.destroy();
+  } else {
+    const conn = await connect({ host: '127.0.0.1', port: r.def.port, user: 'root', password: '', database: 'fs11', connectTimeoutMs: 8000 });
+    await conn.query('FLUSH TABLES WITH READ LOCK'); // no commit between the read view and the position
+    await conn.query('SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+    await conn.query('START TRANSACTION WITH CONSISTENT SNAPSHOT');
+    const set = String((await conn.rows(`SELECT @@global.${engine === 'mysql' ? 'gtid_executed' : 'gtid_binlog_pos'}`))[0]![0]).replace(/\s/g, '');
+    const status = (await conn.rows(engine === 'mysql' ? 'SHOW BINARY LOG STATUS' : 'SHOW MASTER STATUS'))[0]!;
+    point = { engine, file: String(status[0]), offset: Number(status[1]), ...(engine === 'mysql' ? { gtidSet: set } : { gtid: set }) };
+    await conn.query('UNLOCK TABLES');
+    await cliSql(r, between);
+    rows = (await conn.rows('SELECT id, name FROM snap ORDER BY id')).map((row) => row.map(String));
+    await conn.query('COMMIT');
+    conn.destroy();
+  }
+  if (rows.length !== 2) throw new Error(`the snapshot read ${rows.length} rows`);
+  const pos = pg ? { ...point } : { engine, file: point.file, offset: point.offset };
+  const table = { schema, name: 'snap' };
+  const schemaVersion = digest(['id', 'name', pg ? 'int4,text' : 'int,varchar(40)']);
+  const snapshot = [
+    { kind: 'snapshot-start', pos, tables: [table], ext: startExt },
+    ...rows.map(([id, name]) => ({ kind: 'snapshot-row', pos, table, after: [{ t: 'int', v: id }, { t: 'text', v: name }], columns: ['id', 'name'], schemaVersion, ext: {} })),
+    { kind: 'snapshot-end', pos, resume: point, ext: {} },
+  ];
+
+  const proxy = new CutProxy(r.def.port, engine);
+  const reader = makeReader(engine, await proxy.listen(), 90, SNAPSHOT_SLOT);
+  proxy.arm(null);
+  reader.ack(point);
+  const events: any[] = [];
+  const running = reader.run(point, (batch) => { for (const e of batch) if (e.kind !== 'heartbeat') events.push(e); });
+  await until('the row committed during the snapshot', () => events.some((e) => e.kind === 'commit'));
+  reader.stop();
+  await running;
+  proxy.close();
+  if (events.filter((e) => e.kind === 'insert').map((e) => e.after[0].v).join() !== '3') throw new Error('the stream did not start at the snapshot');
+  return { id: 'snapshot-then-stream', acknowledgeEvery: 1, connections: [{ end: 'stopped-by-consumer', events: snapshot }, { startPosition: point, end: 'stopped-by-consumer', events }] as Connection[] };
+}
+
+async function recordCase(r: Running, i: number, start: Position): Promise<{ id: string; acknowledgeEvery: number; connections: Connection[] }> {
   const c = CASES[i]!;
+  if (c.id === IDLE) return recordIdle(r, i, start);
   const proxy = new CutProxy(r.def.port, r.def.engine);
   const reader = makeReader(r.def.engine, await proxy.listen(), i);
   const connections: Connection[] = [];
   let acked = start; let commits = 0; let finishedAt = 0;
   proxy.arm(c.plan);
   for (let n = 0; n < 8 && !finishedAt; n++) {
-    const events: CommonEvent[] = [];
+    const events: any[] = [];
     const startPosition = acked;
+    let delivered = startPosition;
     const sink = (batch: CommonEvent[]) => {
       for (const e of batch) {
-        if (e.kind === 'heartbeat' && events.some((x) => x.kind === 'heartbeat')) continue;
+        if (e.kind === 'heartbeat') {
+          if (!events.some((x) => x.kind === 'heartbeat')) events.push({ ...e, resume: heartbeatResume(e, delivered) });
+          continue;
+        }
         events.push(e);
         if (e.kind === 'insert' && e.after?.[0]?.t === 'int' && e.after[0].v === LAST_ID) finishedAt = -1;
         if (e.kind !== 'commit') continue;
+        delivered = e.resume;
         if (finishedAt === -1) finishedAt = performance.now();
         if (++commits % c.acknowledgeEvery === 0) { acked = e.resume; reader.ack(acked); }
       }
@@ -165,6 +327,7 @@ for (const unit of process.argv.slice(2).length ? process.argv.slice(2) : Object
     const starts = await prepare(r);
     const cases = [];
     for (let i = 0; i < CASES.length; i++) cases.push(await recordCase(r, i, starts[i]!));
+    cases.push(await recordSnapshot(r));
     const version = r.def.engine === 'mysql' || r.def.engine === 'mariadb' ? r.version.split('\t')[0] : r.version;
     const recording = { format: 'okdriver-change-stream-recording/1', engine: r.def.engine, server: version, image: `${IMAGES[unit]}@${DIGESTS[unit]}`, recorded: new Date().toISOString().slice(0, 10), reader: 'research/fs-11/readers', cases: toContract(cases) };
     writeFileSync(path.join(OUT, `${unit}.sample.json`), JSON.stringify(recording) + '\n');

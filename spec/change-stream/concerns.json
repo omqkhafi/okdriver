@@ -98,7 +98,7 @@
       "id": "position",
       "title": "Typed positions",
       "roadmap": "Resume position",
-      "shared": "Each engine has a typed position, which the consumer persists. An event position orders and identifies; only a resume position, taken from a commit or from the start position, may be resumed from. There is no engine-neutral position, no generic resume token and no comparison across engines.",
+      "shared": "Each engine has a typed position, which the consumer persists. An event position orders and identifies; only a resume position, taken from a commit, a heartbeat, a snapshot-end or the start position, may be resumed from. There is no engine-neutral position, no generic resume token and no comparison across engines.",
       "engines": {
         "postgres": {
           "statement": "PgPosition { lsn }: the end LSN of the commit record. The slot holds the server's own copy.",
@@ -130,14 +130,15 @@
       "id": "acknowledgement",
       "title": "Checkpoint durability and acknowledgement",
       "roadmap": "Checkpoint durability",
-      "shared": "The position advances only after the consumer acknowledges. The consumer acknowledges a commit's resume position after the effects of that transaction are durable on its side, never a position inside a transaction. A heartbeat advances nothing.",
+      "shared": "The position advances only after the consumer acknowledges. The consumer acknowledges the resume position of a commit, a heartbeat or a snapshot-end, once the effects of everything delivered before it are durable on its side and the position is stored; never a position inside a transaction or a snapshot. An acknowledgement covers everything before it.",
       "engines": {
         "postgres": {
-          "statement": "The durable copy at the source is the slot's flush position: the reader sends the acknowledged LSN, and no other, in a standby status update, also on a timer while the consumer is busy. The server may discard WAL up to it.",
-          "basis": "documented",
+          "statement": "The durable copy at the source is the slot's flush position: the reader sends the acknowledged LSN, and no other, in a standby status update, also on a timer while the consumer is busy. The server may discard WAL up to it. An acknowledged heartbeat moves it like a commit does.",
+          "basis": "recorded",
           "evidence": [
             "EV-0173",
-            "EV-0171"
+            "EV-0171",
+            "EV-0185"
           ]
         },
         "mysql": {
@@ -160,22 +161,30 @@
       "id": "snapshot-backfill",
       "title": "Snapshot and backfill",
       "roadmap": "Snapshot and backfill",
-      "shared": "A first copy of existing rows is a consistent snapshot bound to an exact stream position. The stream starts at that position, with no gap and no overlap beyond at-least-once. The reader of this contract version does not run one, and the events that carry snapshot rows are not defined yet.",
+      "shared": "A first copy of existing rows is a snapshot of named tables at one point: snapshot-start, one snapshot-row per row, snapshot-end. Every one carries that point as pos. Rows are delivered as they are read, not held to the end. Only snapshot-end has a resume position, and the stream starts from it: a transaction committed before the point is in the rows, one committed after it is in the stream. A snapshot cut before its end is discarded and taken again; the consumer must accept the same rows again. A schemaVersion is not promised to be equal between snapshot rows and stream events.",
       "engines": {
         "postgres": {
-          "statement": "The snapshot that slot creation exports, read before the stream starts at the slot's consistent point. The slot is created on the caller's request only.",
-          "basis": "decided",
-          "evidence": []
+          "statement": "The caller's request creates the slot with an exported snapshot; its consistent point is the position. The snapshot stays valid until the replication connection runs another command or closes, so the reading transactions import it before that. A slot left by a cut snapshot holds WAL until the caller drops it.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0185",
+            "EV-0187"
+          ]
         },
         "mysql": {
-          "statement": "A consistent read with the executed GTID set of that read recorded; the stream starts from that set.",
-          "basis": "decided",
-          "evidence": []
+          "statement": "Under FLUSH TABLES WITH READ LOCK (it needs the privilege and blocks commits) the reader starts a consistent-snapshot transaction and reads gtid_executed, then unlocks and reads the rows. Consistency holds for InnoDB tables.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0185",
+            "EV-0189"
+          ]
         },
         "mariadb": {
-          "statement": "A consistent read with the GTID state of that read recorded; the stream starts from that state.",
-          "basis": "decided",
-          "evidence": []
+          "statement": "The same steps with gtid_binlog_pos: read lock, consistent-snapshot transaction, position, unlock, rows. Consistency holds for InnoDB tables.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0185"
+          ]
         }
       }
     },
@@ -270,7 +279,7 @@
       "id": "ddl-visibility",
       "title": "DDL visibility",
       "roadmap": "DDL visibility",
-      "shared": "DDL is exposed where the source provides it. Where it does not, the stream declares that it lacks it as a capability; silence never means that no DDL ran.",
+      "shared": "DDL is exposed where the source provides it. Where it does not, the stream declares that it lacks it as a capability; silence never means that no DDL ran. When the capability may be claimed is in README.md.",
       "engines": {
         "postgres": {
           "statement": "pgoutput does not carry DDL by default. Only the changed shape shows, at the next row of the table; the capability is declared absent.",
@@ -377,7 +386,7 @@
     {
       "id": "event-shape",
       "title": "Event shape",
-      "shared": "Seven kinds: begin, commit, insert, update, delete, relation, heartbeat. Every event has a kind, a typed pos and a typed ext object. The core is what FS-11 verified against the oracles on all three engines; everything else is an extension of one engine.",
+      "shared": "Ten kinds: begin, commit, insert, update, delete, relation, heartbeat, snapshot-start, snapshot-row, snapshot-end. Every event has a kind, a typed pos and a typed ext object. The stream core is what FS-11 verified against the oracles on all three engines; everything else is an extension of one engine.",
       "engines": {
         "postgres": {
           "statement": "Row events carry column names. ext carries the relation id, type OIDs, replica identity, key flags, the LSNs of the commit and microsecond commit time.",
@@ -467,25 +476,30 @@
     {
       "id": "idle-source",
       "title": "Heartbeats and an idle source",
-      "shared": "A heartbeat shows that the source is reachable. It is not a transaction and its position is not a resume position.",
+      "shared": "A heartbeat event shows that the source is reachable and carries a resume position of the engine's type. It is never inside a transaction. The consumer acknowledges and stores it like any other position; only then does anything advance. The reader emits heartbeats at a configurable interval (a reader option in milliseconds; its default is not decided).",
       "engines": {
         "postgres": {
-          "statement": "A keepalive carries walEnd. The reader does not confirm it: the slot advances only on the consumer's acknowledgement, so an idle publication on a busy server holds WAL (retention-risk). Advancing on keepalives would also move confirmed_flush_lsn past the consumer's stored position and fail the next start.",
-          "basis": "decided",
-          "evidence": []
-        },
-        "mysql": {
-          "statement": "The reader asks for a heartbeat period. A heartbeat names a file and offset only.",
+          "statement": "The server sends a primary keepalive with walEnd, the position it has sent up to; it has no client setting for a period. The reader asks for one at the interval by setting reply-requested in its status update, which still carries only the acknowledged LSN. It emits a heartbeat with resume { lsn: walEnd } only when no transaction is open in the stream. When the consumer acknowledges it, the slot's confirmed_flush_lsn moves there, so an idle publication on a busy server releases WAL, and the next start still passes its check because the position was stored first.",
           "basis": "recorded",
           "evidence": [
-            "EV-0172"
+            "EV-0185",
+            "EV-0186"
+          ]
+        },
+        "mysql": {
+          "statement": "The reader sets @source_heartbeat_period. The server sends a heartbeat event only when it had nothing to send for that long; it names a binlog file and a position, no GTID. The reader adds the position it has reached: the start set plus every transaction it delivered. The source holds nothing for the reader, so acknowledging one releases nothing.",
+          "basis": "recorded",
+          "evidence": [
+            "EV-0185",
+            "EV-0188"
           ]
         },
         "mariadb": {
-          "statement": "The reader asks for a heartbeat period. A heartbeat names a file and offset only.",
+          "statement": "The reader sets @master_heartbeat_period. The server sends a heartbeat event only when it has no binlog event to send; it names the binlog file and a position, no GTID. The reader adds the GTID state it has reached: the start state updated by every transaction it delivered. Acknowledging one releases nothing at the source.",
           "basis": "recorded",
           "evidence": [
-            "EV-0172"
+            "EV-0185",
+            "EV-0188"
           ]
         }
       }
@@ -582,7 +596,7 @@
     {
       "id": "start",
       "title": "First start and preconditions",
-      "shared": "A stream starts at an explicit resume position, or at one the caller asks the source for. A first copy of existing rows is snapshot-backfill.",
+      "shared": "A stream starts at an explicit resume position, or at one the caller asks the source for. A first copy of existing rows is snapshot-backfill, and the stream then starts at its end.",
       "engines": {
         "postgres": {
           "statement": "Needs wal_level=logical, a publication and an existing pgoutput slot. Creating the slot gives the start LSN.",
