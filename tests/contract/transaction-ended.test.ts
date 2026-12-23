@@ -32,7 +32,7 @@ test("transaction.status-from-server: txStatus follows SERVER_STATUS_IN_TRANS, a
       failure: (_, tx) => seen.push(["failure", tx]),
     },
     { alloc: (n: number) => Buffer.alloc(n), byteLength: (s: string) => Buffer.byteLength(s) } as never,
-    { user: "u" },
+    { user: "u", password: () => undefined },
     { collation: 45 },
   );
   const feed = (b: Buffer): void => core.receive(b as never, 0, b.length);

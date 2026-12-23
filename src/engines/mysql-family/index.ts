@@ -1,4 +1,4 @@
-import { endpointRestrictions, narrow, NO_CAPABILITIES, type CancelRequest, type CapabilitySet, type EndpointProfile, type ErrorClass, type ErrorFields, type LoginFacts, type Phase, type TransactionState, type TxStatus, type WireEngine, type WireSink } from "../../platform/contracts/index.ts";
+import { codecErrorFields, endpointRestrictions, narrow, NO_CAPABILITIES, type CancelRequest, type CapabilitySet, type CodecFailure, type EndpointProfile, type ErrorClass, type ErrorFields, type LoginFacts, type Phase, type TransactionState, type TxStatus, type WireEngine, type WireSink } from "../../platform/contracts/index.ts";
 import { inFlight, refusedOnPooled, transactionEnd } from "./failures.ts";
 import { MysqlFamilyCore, type PinMismatch, type Profile, type ServerError, type Unsupported } from "./core.ts";
 
@@ -17,7 +17,12 @@ function mapError(engine: string, raw: unknown, context: { readonly phase: Phase
     const message = `${engine}: ${(raw as unknown as PinMismatch).variable} is not as the driver set it`;
     return { ...at, class: "connection", phase: "connect", statementOutcome: "not-sent", retry: "never", redacted: false, message };
   }
-  if (raw instanceof Error) return { ...at, class: "data", statementOutcome: context.phase === "bind" ? "not-sent" : "applied", retry: "never", redacted: false, message: raw.message };
+  // A library's message can quote the value it failed on: none is copied, and no `cause` is kept.
+  if (raw instanceof Error) {
+    const direction = context.phase === "bind" ? "encode" : "decode";
+    return codecErrorFields(engine, { kind: "codec", direction, reason: "the driver's codec failed" }, context.phase, transactionState);
+  }
+  if (kind === "codec") return codecErrorFields(engine, raw as CodecFailure, context.phase, transactionState);
   const { errno, sqlState } = raw as ServerError;
   const cls = BY_ERRNO[errno] ?? "internal";
   return {

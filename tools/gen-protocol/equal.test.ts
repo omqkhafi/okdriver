@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { cancelRequest, PostgresCore } from "../../src/engines/postgres/core.ts";
 import { codecs } from "../../src/engines/postgres/codecs.ts";
+import { seal } from "../../src/platform/credentials.ts";
 import type { RowMode } from "../../src/platform/contracts/index.ts";
 import { generate, type Plant } from "./generate.ts";
 import { PostgresFrontendReader } from "./generated/postgres-frontend.ts";
@@ -76,7 +77,7 @@ describe("equal to the hand-written core", () => {
 
   test("synthetic stream: every split in two, one byte at a time, small chunks", () => {
     const whole = trace(hand, syntheticModes, [synthetic]).join("\n");
-    for (const seen of ["unsupported-auth", "bytea is not in hex form", "reply bytes(66", "57P01"]) expect(whole).toContain(seen);
+    for (const seen of ["unsupported-auth", "the value is not in the form its type needs", "reply bytes(66", "57P01"]) expect(whole).toContain(seen);
     same(syntheticModes, [synthetic], "whole");
     for (let i = 0; i <= synthetic.length; i++) same(syntheticModes, [synthetic.subarray(0, i), synthetic.subarray(i)], `split at ${i}`);
     same(syntheticModes, fixed(synthetic, 1), "1 byte");
@@ -175,7 +176,7 @@ describe("frontend tables against what the hand-written core sends", () => {
     }
   }
   const sink = { loggedIn() {}, result() {}, failure() {}, reply() {} };
-  const core = new PostgresCore(sink, allocator, { user: "ü", database: "d" }, codecs);
+  const core = new PostgresCore(sink, allocator, seal({ user: "ü", database: "d" }), codecs);
 
   test("untagged: startup and cancel request", () => {
     const reader = new Recorder(allocator);
@@ -189,7 +190,7 @@ describe("frontend tables against what the hand-written core sends", () => {
   test("Parse, Bind, Describe, Execute, Sync, CopyFail, Terminate, one byte at a time", () => {
     const reader = new Recorder(allocator);
     const replies: Buffer[] = [];
-    const copying = new PostgresCore({ ...sink, reply: (b) => void replies.push(b as Buffer) }, allocator, { user: "u" }, codecs);
+    const copying = new PostgresCore({ ...sink, reply: (b) => void replies.push(b as Buffer) }, allocator, seal({ user: "u" }), codecs);
     copying.receive(message("G", Buffer.from([0]), int(0, 2)), 0, 8);
     const bytes = Buffer.concat([core.query("select $1, $2, $3", ["é", null, new Uint8Array([0, 255])], "array") as Buffer, ...replies, core.terminate() as Buffer]);
     for (const chunk of fixed(bytes, 1)) reader.receive(chunk, 0, chunk.length);

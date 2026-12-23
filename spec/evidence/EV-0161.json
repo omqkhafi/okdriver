@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0161",
+  "claim": "V8 quotes the input in the message of a failed BigInt conversion and JavaScriptCore does not.",
+  "subject": "BigInt error message",
+  "observed": {
+    "version": "Node 22.24.0, Bun 1.5.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T08",
+    "repo_path": "tests/security/planted-secret.test.ts"
+  },
+  "how_checked": "BigInt of a marker string under node -e and bun -e, printing the message.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

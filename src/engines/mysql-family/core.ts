@@ -1,6 +1,6 @@
 // The MySQL-protocol wire skeleton both engines use (ADR 045): handshake v10, empty-password login,
 // text protocol. Parameters need COM_STMT_EXECUTE (ADR 035), which this skeleton does not have.
-import type { ByteAllocator, Bytes, Credentials, Decoder, Field, Param, ResetMode, RowMode, TxStatus, WireCore, WireSink } from "../../platform/contracts/index.ts";
+import type { ByteAllocator, Bytes, CodecFailure, Decoder, Field, Param, ResetMode, RowMode, SealedCredentials, TxStatus, WireCore, WireSink } from "../../platform/contracts/index.ts";
 
 export interface ServerError {
   readonly kind: "server";
@@ -67,7 +67,8 @@ type Step = "greeting" | "auth" | "pins" | "head" | "columns" | "rows" | "status
 
 export class MysqlFamilyCore implements WireCore {
   private step: Step = "greeting";
-  private carry: Bytes | null = null;
+  // `#` below: bytes, rows and server errors of a statement in flight stay out of inspection output.
+  #carry: Bytes | null = null;
   private threadId: number | null = null;
   private version = "";
   private tx: TxStatus = "unknown";
@@ -79,10 +80,10 @@ export class MysqlFamilyCore implements WireCore {
   private readonly definitions: Bytes[] = [];
   private unchanged = false;
   private cached: readonly Field[] = NO_FIELDS;
-  private rows: unknown[] | null = null;
-  private decodeError: Error | undefined;
+  #rows: unknown[] | null = null;
+  private decodeError: CodecFailure | undefined;
   /** A server error, kept until the server has said what it left of the transaction. */
-  private refusal: ServerError | undefined;
+  #refusal: ServerError | undefined;
   /** How the next answers are read, oldest first. `verify` is the core's own read-back of the pins. */
   private mode: RowMode | "verify" | undefined;
   private readonly modes: (RowMode | "verify")[] = [];
@@ -91,7 +92,7 @@ export class MysqlFamilyCore implements WireCore {
   constructor(
     private readonly sink: WireSink,
     private readonly bytes: ByteAllocator,
-    private readonly credentials: Credentials,
+    private readonly credentials: SealedCredentials,
     private readonly profile: Profile,
   ) {}
 
@@ -101,7 +102,7 @@ export class MysqlFamilyCore implements WireCore {
   }
 
   private packet(sequence: number, length: number): Bytes {
-    if (length >= MAX_PACKET) throw new RangeError("a packet of 16 MiB or more is not supported");
+    if (length >= MAX_PACKET) throw { kind: "codec", direction: "encode", reason: "a packet of 16 MiB or more is not supported" } satisfies CodecFailure;
     const out = this.bytes.alloc(4 + length);
     out[0] = length;
     out[1] = length >>> 8;
@@ -161,12 +162,12 @@ export class MysqlFamilyCore implements WireCore {
   }
 
   receive(buf: Bytes, start: number, end: number): void {
-    const carried = this.carry;
+    const carried = this.#carry;
     if (carried !== null) {
       const joined = this.bytes.alloc(carried.length + end - start);
       joined.set(carried, 0);
       joined.set(buf.subarray(start, end), carried.length);
-      this.carry = null;
+      this.#carry = null;
       buf = joined;
       start = 0;
       end = joined.length;
@@ -183,7 +184,7 @@ export class MysqlFamilyCore implements WireCore {
     if (off < end) {
       const rest = this.bytes.alloc(end - off);
       rest.set(buf.subarray(off, end), 0);
-      this.carry = rest;
+      this.#carry = rest;
     }
   }
 
@@ -219,7 +220,8 @@ export class MysqlFamilyCore implements WireCore {
     const z = b.indexOf(0, s + 1);
     this.version = b.toString("latin1", s + 1, z);
     this.threadId = ((b[z + 1] as number) | ((b[z + 2] as number) << 8) | ((b[z + 3] as number) << 16) | ((b[z + 4] as number) << 24)) >>> 0;
-    const { user, password, database } = this.credentials;
+    const { user, database } = this.credentials;
+    const password = this.credentials.password();
     if (password !== undefined && password !== "") return this.sink.failure({ kind: "unsupported-auth" } satisfies Unsupported, "unknown", true);
     const flags = LONG_PASSWORD | PROTOCOL_41 | TRANSACTIONS | SECURE_CONNECTION | PLUGIN_AUTH | DEPRECATE_EOF | (database === undefined ? 0 : CONNECT_WITH_DB);
     const plugin = "mysql_native_password";
@@ -329,7 +331,7 @@ export class MysqlFamilyCore implements WireCore {
     const kind = b[s] as number;
     if (kind === 0xfe && e - s < MAX_PACKET) {
       this.status(b, s);
-      return this.decodeError === undefined ? this.answer(this.cached, this.rows ?? [], null) : this.failed(this.decodeError);
+      return this.decodeError === undefined ? this.answer(this.cached, this.#rows ?? [], null) : this.failed(this.decodeError);
     }
     if (kind === 0xff) return this.refused(this.serverError(b, s, e));
     const mode = this.mode as RowMode;
@@ -346,8 +348,8 @@ export class MysqlFamilyCore implements WireCore {
         p = from + length;
         try {
           value = mode === "raw" ? (this.decoders[i] === binary ? binary(b, from, p) : b.toString("utf8", from, p)) : (this.decoders[i] as Decoder)(b, from, p);
-        } catch (e) {
-          this.decodeError = e as Error;
+        } catch {
+          this.decodeError = undecodable(i, this.cached[i]);
         }
       }
       if (mode === "object") {
@@ -356,13 +358,13 @@ export class MysqlFamilyCore implements WireCore {
         else (row as Record<string, unknown>)[name] = value;
       } else (row as unknown[])[i] = value;
     }
-    if (this.rows === null) this.rows = [row];
-    else this.rows.push(row);
+    if (this.#rows === null) this.#rows = [row];
+    else this.#rows.push(row);
   }
 
   private done(): void {
     this.step = "head";
-    this.rows = null;
+    this.#rows = null;
     this.decodeError = undefined;
     this.mode = this.modes.length === 0 ? undefined : this.modes.shift();
   }
@@ -384,7 +386,7 @@ export class MysqlFamilyCore implements WireCore {
       this.done();
       return this.sink.failure(error, "unknown", false);
     }
-    this.refusal = error;
+    this.#refusal = error;
     this.step = "status";
     this.sink.reply(this.command(0x0e));
   }
@@ -392,7 +394,9 @@ export class MysqlFamilyCore implements WireCore {
   private asked(b: Bytes, s: number): void {
     if (b[s] === 0x00) this.status(b, s);
     else this.tx = "unknown";
-    this.failed(this.refusal);
+    const refusal = this.#refusal;
+    this.#refusal = undefined;
+    this.failed(refusal);
   }
 
   private failed(error: unknown): void {
@@ -400,3 +404,11 @@ export class MysqlFamilyCore implements WireCore {
     this.sink.failure(error, this.tx, false);
   }
 }
+
+const undecodable = (index: number, field: Field | undefined): CodecFailure => ({
+  kind: "codec",
+  direction: "decode",
+  index,
+  ...(field === undefined ? {} : { type: `${field.typeId}` }),
+  reason: "the value is not in the form its type needs",
+});

@@ -7,7 +7,6 @@ import {
   type CancelOutcome,
   type CapabilitySet,
   type ConnectionState,
-  type Credentials,
   type Endpoint,
   type EndpointProfile,
   type InFlightState,
@@ -16,6 +15,7 @@ import {
   type PoolerMode,
   type ResetMode,
   type Result,
+  type SealedCredentials,
   type ServerInfo,
   type Transport,
   type TransportEvents,
@@ -26,13 +26,13 @@ import {
   type WireSink,
 } from "./contracts/index.ts";
 import { fail } from "./failures.ts";
-import type { Request, Session } from "./session.ts";
+import { NO_PARAMS, type Request, type Session } from "./session.ts";
 
 export interface WireSessionInit {
   readonly engine: WireEngine;
   readonly openTransport: TransportFactory;
   readonly endpoint: Endpoint;
-  readonly credentials: Credentials;
+  readonly credentials: SealedCredentials;
   readonly profile: EndpointProfile;
   readonly connectTimeoutMs: number;
   readonly cancelTimeoutMs: number;
@@ -56,7 +56,6 @@ export function serverInfoOf(facts: LoginFacts, declared: EndpointProfile, login
 /** A command of the driver's own: a ping or one step of a release. */
 class Command implements Request {
   readonly sql = "";
-  readonly params = [] as const;
   readonly mode = "array" as const;
   readonly signal = undefined;
   constructor(
@@ -68,6 +67,9 @@ class Command implements Request {
   }
   fail(): void {
     this.then(false);
+  }
+  takeParams(): readonly Param[] {
+    return NO_PARAMS;
   }
   detach(): void {}
 }
@@ -88,14 +90,22 @@ interface Fence {
 
 /** A statement on the side channel, which lives for this one question. */
 class Ask implements Request {
+  #params: readonly Param[];
   readonly mode = "array" as const;
   readonly signal = undefined;
   constructor(
     readonly sql: string,
-    readonly params: readonly Param[],
+    params: readonly Param[],
     readonly done: (result: Result) => void,
     readonly fail: (error: unknown) => void,
-  ) {}
+  ) {
+    this.#params = params;
+  }
+  takeParams(): readonly Param[] {
+    const params = this.#params;
+    this.#params = NO_PARAMS;
+    return params;
+  }
   detach(): void {}
 }
 
@@ -119,7 +129,8 @@ export class WireSession implements Session, WireSink, TransportEvents {
   private readonly behind: Request[] = [];
   /** Not yet written: a cancel fence is up. */
   private readonly held: Request[] = [];
-  private fence: Fence | undefined;
+  /** `#`: it can hold an answer, so inspection must not reach it. */
+  #fence: Fence | undefined;
   private login: { resolve(): void; reject(e: unknown): void } | undefined;
   private dead: DriverError | undefined;
   /** Counts what arrived, so that silence is seen without a timer per statement. */
@@ -167,7 +178,7 @@ export class WireSession implements Session, WireSink, TransportEvents {
     // statements recurse through release and grant.
     if (this.dead !== undefined) return later(r, fail("dead-peer-waiter"));
     if (r.signal?.aborted === true) return later(r, fail("abort-before-send"));
-    if (this.fence !== undefined) {
+    if (this.#fence !== undefined) {
       this.held.push(r);
       return;
     }
@@ -177,7 +188,7 @@ export class WireSession implements Session, WireSink, TransportEvents {
   private write(r: Request): void {
     let bytes: Bytes;
     try {
-      bytes = r.bytes ?? this.core.query(r.sql, r.params, r.mode);
+      bytes = r.bytes ?? this.core.query(r.sql, r.takeParams(), r.mode);
     } catch (e) {
       const error = e instanceof DriverError ? e : new DriverError(this.i.engine.mapError(e, { phase: "bind", tx: this.txStatus }));
       return later(r, error);
@@ -188,9 +199,9 @@ export class WireSession implements Session, WireSink, TransportEvents {
   }
 
   cancel(target?: Request): Promise<CancelOutcome> {
-    const r = target ?? this.fence?.target ?? this.head ?? this.held[0];
+    const r = target ?? this.#fence?.target ?? this.head ?? this.held[0];
     if (r === undefined || r instanceof Command) return Promise.resolve("idle");
-    if (this.fence !== undefined && this.fence.target === r) return this.fence.outcome;
+    if (this.#fence !== undefined && this.#fence.target === r) return this.#fence.outcome;
     const waiting = this.held.indexOf(r);
     if (waiting >= 0) {
       this.held.splice(waiting, 1);
@@ -199,7 +210,7 @@ export class WireSession implements Session, WireSink, TransportEvents {
     }
     if (r !== this.head && !this.behind.includes(r)) return Promise.resolve("idle");
     const key = this.core.cancelKey();
-    const sole = r === this.head && this.behind.length === 0 && this.fence === undefined;
+    const sole = r === this.head && this.behind.length === 0 && this.#fence === undefined;
     if (sole && key !== null && this.capabilities.cancel === "server-request" && this.i.engine.cancel !== undefined) return this.raise(r, key);
     r.detach(fail("abort-after-send"));
     return Promise.resolve("detached");
@@ -216,7 +227,7 @@ export class WireSession implements Session, WireSink, TransportEvents {
       this.break_(fail("dead-peer-in-flight", { message: "the cancel request was not answered in time; the connection was discarded" }));
     }, this.i.cancelTimeoutMs);
     const fence: Fence = { target, answered: false, result: undefined, error: undefined, canceled: false, held: undefined, outcome, settle, timer, abort };
-    this.fence = fence;
+    this.#fence = fence;
     const done = (held: boolean): void => {
       fence.held = held;
       this.lower();
@@ -228,9 +239,9 @@ export class WireSession implements Session, WireSink, TransportEvents {
   }
 
   private lower(): void {
-    const f = this.fence;
+    const f = this.#fence;
     if (f === undefined || !f.answered || f.held === undefined) return;
-    this.fence = undefined;
+    this.#fence = undefined;
     clearTimeout(f.timer);
     // A request that failed may still reach the server later: nothing more is sent on this connection.
     if (!f.held) this.break_(fail("dead-peer-in-flight", { message: "the cancel request failed; the connection was discarded" }));
@@ -280,7 +291,7 @@ export class WireSession implements Session, WireSink, TransportEvents {
   private look(): void {
     const head = this.head;
     const received = this.received;
-    if (head === undefined || this.fence !== undefined || head !== this.seenHead || received !== this.seenReceived) {
+    if (head === undefined || this.#fence !== undefined || head !== this.seenHead || received !== this.seenReceived) {
       this.seenHead = head;
       this.seenReceived = received;
       this.strikes = 0;
@@ -333,7 +344,7 @@ export class WireSession implements Session, WireSink, TransportEvents {
     this.txStatus = tx;
     const r = this.take();
     if (r === undefined) return this.break_(fail("protocol-violation"));
-    const f = this.fence;
+    const f = this.#fence;
     if (f !== undefined && f.target === r) {
       f.answered = true;
       f.result = result;
@@ -350,7 +361,7 @@ export class WireSession implements Session, WireSink, TransportEvents {
     const r = this.take();
     // An error that answers nothing we sent: no later reply can be matched to its statement.
     if (r === undefined) return this.break_(fail("protocol-violation"));
-    const f = this.fence;
+    const f = this.#fence;
     if (f !== undefined && f.target === r) {
       f.answered = true;
       f.canceled = this.i.engine.isCancelError(raw);
@@ -389,8 +400,8 @@ export class WireSession implements Session, WireSink, TransportEvents {
     clearInterval(this.watcher);
     this.login?.reject(error);
     this.login = undefined;
-    const f = this.fence;
-    this.fence = undefined;
+    const f = this.#fence;
+    this.#fence = undefined;
     if (f !== undefined) {
       clearTimeout(f.timer);
       f.abort.abort();
@@ -410,7 +421,7 @@ export class WireSession implements Session, WireSink, TransportEvents {
     if (this.dead !== undefined) return done(false);
     // Held statements are encoded when the fence drops. A command encoded now would be read as the
     // answer to one of them, so the release waits for the fence too.
-    if (this.fence !== undefined) return void this.fence.outcome.then(() => this.settle(reset, ending, done));
+    if (this.#fence !== undefined) return void this.#fence.outcome.then(() => this.settle(reset, ending, done));
     const pending = this.head !== undefined;
     // Statements still unanswered may open a transaction: wait for them behind a ping. No deadline: a
     // long statement is not a dead peer, and `look` finds a dead one.

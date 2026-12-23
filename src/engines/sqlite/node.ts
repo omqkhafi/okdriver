@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import type { Binding } from "./binding.ts";
+import { Refusal, type Binding } from "./binding.ts";
 
 export function open(path: string): Binding {
   const db = new DatabaseSync(path);
@@ -17,7 +17,7 @@ export function open(path: string): Binding {
         rows = statement.all(...(params as never[])) as unknown as unknown[][];
       } else {
         // Objects keyed by name lose a duplicate column: refuse rather than answer wrongly.
-        if (new Set(names).size !== names.length) throw new RangeError("this Node version cannot return duplicate column names");
+        if (new Set(names).size !== names.length) throw new Refusal("this Node version cannot return duplicate column names");
         rows = (statement.all(...(params as never[])) as Record<string, unknown>[]).map((r) => names.map((n) => r[n]));
       }
       return { names, declared: columns.map((c) => c.type), rows, changes: null };

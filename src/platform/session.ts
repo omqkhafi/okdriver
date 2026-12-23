@@ -1,10 +1,16 @@
 // What the pool and the client need from a session, wire or embedded.
 import type { CancelOutcome, CapabilitySet, ConnectionState, InFlightState, Param, ResetMode, Result, RowMode, ServerInfo, TxStatus, Bytes } from "./contracts/index.ts";
 
+export const NO_PARAMS: readonly Param[] = Object.freeze([]);
+
 /** One statement on its way. The session calls exactly one of `done` and `fail`. */
 export interface Request {
   readonly sql: string;
-  readonly params: readonly Param[];
+  /**
+   * The parameter values, asked for once, when the statement is encoded or executed: the request drops
+   * them as it gives them (ADR 068 decision 9).
+   */
+  takeParams(): readonly Param[];
   readonly mode: RowMode;
   readonly signal: AbortSignal | undefined;
   /** The wire form. Absent for a statement: the session asks the core for `query`. */

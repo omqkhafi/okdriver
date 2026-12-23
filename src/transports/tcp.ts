@@ -8,7 +8,8 @@ export interface TcpOptions {
 }
 
 class TcpTransport implements Transport {
-  private socket: net.Socket | undefined;
+  /** `#`: the socket holds the read buffer and unsent bytes, so inspection must not reach it. */
+  #socket: net.Socket | undefined;
   private over = false;
 
   constructor(private readonly keepAliveDelayMs: number) {}
@@ -35,7 +36,7 @@ class TcpTransport implements Transport {
           },
         },
       });
-      this.socket = socket;
+      this.#socket = socket;
       let connected = false;
       let failure: unknown;
       const onAbort = (): void => {
@@ -66,13 +67,13 @@ class TcpTransport implements Transport {
   }
 
   write(chunk: Bytes): void {
-    this.socket?.write(chunk);
+    this.#socket?.write(chunk);
   }
 
   close(): void {
     this.over = true;
     // Bytes already written (a terminate message) leave before the socket goes.
-    const socket = this.socket;
+    const socket = this.#socket;
     if (socket === undefined) return;
     if (socket.writableLength === 0) socket.destroy();
     else socket.end(() => socket.destroy());

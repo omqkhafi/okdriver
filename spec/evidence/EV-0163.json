@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0163",
+  "claim": "Bun's SQLite binding quotes the value of a bigint outside the 64-bit range in its error message; node:sqlite does not.",
+  "subject": "SQLite binding error message",
+  "observed": {
+    "version": "Bun 1.5.0, Node 22.24.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T08",
+    "repo_path": "tests/security/planted-secret.test.ts"
+  },
+  "how_checked": "A bigint of 29 digits bound to `select ?` under bun and node, printing the message.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
