@@ -19,6 +19,7 @@ export const DECODER_FAULTS: Record<string, Decoder> = {
   'timestamp-through-date': (t, s) => (s !== null && t === 'timestamp with time zone' && s !== '-infinity' && s !== 'infinity' ? new Date(s).toISOString() : decode(t, s)),
 };
 
+let failed = false;
 for (const engine of process.argv.slice(2) as Engine[]) {
   const set = await fullSet(engine);
   if (set.errors.length) throw new Error(set.errors.join('\n'));
@@ -59,6 +60,10 @@ for (const engine of process.argv.slice(2) as Engine[]) {
   }
   const out = { engine, controlDifferences: control, subjectControl, byKind, missed: { count: missed.length, list: missed }, examples, decoder };
   save('faults-' + engine, out);
+  // A miss is expected only on a cell listed as a limit for some oracle.
+  const limited = new Set(CORPUS[engine].flatMap((s) => (s.limits ?? []).map((l) => `${s.id} row 0 column ${l.column}`)));
+  const unexpected = missed.filter((m) => { const [id, , , , row, , column] = m.split(' '); return !limited.has(`${id} row ${row} column ${column}`); });
+  if (control || subjectControl?.length || unexpected.length || Object.values(decoder).some((d) => d.differences === 0)) failed = true;
   console.log(JSON.stringify({ ...out, missed: { count: missed.length, list: missed.slice(0, 10) } }, null, 1));
 }
-process.exit(0);
+process.exit(failed ? 1 : 0);

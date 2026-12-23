@@ -86,6 +86,7 @@ if (import.meta.main) {
     const s = summarise(engine, sets);
     save(label, { ...s, ...(startup.length ? { startupMs: startup } : {}) });
     console.log(JSON.stringify({ ...s, perRun: undefined, differences: s.differences.slice(0, 40), startup }, null, 1));
-    process.exit(0);
+    // The gate: any difference, unstable result or harness error fails the command. Nothing is retried.
+    process.exit(s.differences.length || s.flakyRuns ? 1 : 0);
   }
 }
