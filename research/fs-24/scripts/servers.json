@@ -1,0 +1,6 @@
+[
+  {"id":"my84",  "family":"mysql",   "image":"mysql@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea",   "port":34101},
+  {"id":"my97",  "family":"mysql",   "image":"mysql@sha256:5f4a2cb7e07ec00c119d129fea05b4f6013017ff1967eec9754c33dbb076be96",   "port":34102},
+  {"id":"ma114", "family":"mariadb", "image":"mariadb@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0", "port":34103},
+  {"id":"ma131", "family":"mariadb", "image":"mariadb@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c", "port":34104}
+]
