@@ -1,0 +1,182 @@
+{
+ "target": "proxysql-my97",
+ "cell": "cross",
+ "serverVersion": "9.7.4",
+ "proxy": "ProxySQL 3.0.12",
+ "startedAt": "2026-12-23T14:04:43.445Z",
+ "finishedAt": "2026-12-23T14:05:54.908Z",
+ "protocolSha256": "0e98771605bb01cedbf3c98ccd2d2d3540956258c07a1f72adfe7bbe54dc1717",
+ "rulesSha256": "b888a7a3eed3389c431619927df3a9e29e2e9209d93d21d588084b3dc25c5dfc",
+ "rows": [
+  {
+   "cell": "cross",
+   "variant": "F0",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 400,
+   "sent": 392,
+   "notSent": 8,
+   "onTarget": 115,
+   "late": 15,
+   "absorbed": 0,
+   "noEffect": 262,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.1,
+    "max": 0.17
+   },
+   "cancelMs": {
+    "p50": 0.3,
+    "p99": 1.22,
+    "max": 1.58
+   },
+   "medianRtMs": 11.26,
+   "medianRtSharedMs": 11.2,
+   "otherStatements": 5522,
+   "otherClientHits": 3,
+   "otherLost": 0,
+   "serverThreadsOfBothClients": 1
+  },
+  {
+   "cell": "cross",
+   "variant": "F0",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 93,
+   "notSent": 7,
+   "onTarget": 13,
+   "late": 18,
+   "absorbed": 0,
+   "noEffect": 62,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.01,
+    "max": 0.01
+   },
+   "cancelMs": {
+    "p50": 0.3,
+    "p99": 1.14,
+    "max": 1.14
+   },
+   "medianRtMs": 11.47,
+   "medianRtSharedMs": 14.61,
+   "otherStatements": 1502,
+   "otherClientHits": 4,
+   "otherLost": 0,
+   "serverThreadsOfBothClients": 1
+  },
+  {
+   "cell": "cross",
+   "variant": "F0",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 99,
+   "notSent": 1,
+   "onTarget": 0,
+   "late": 32,
+   "absorbed": 0,
+   "noEffect": 67,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.01,
+    "p99": 0.03,
+    "max": 0.03
+   },
+   "cancelMs": {
+    "p50": 0.31,
+    "p99": 1.22,
+    "max": 1.22
+   },
+   "medianRtMs": 11.38,
+   "medianRtSharedMs": 11.46,
+   "otherStatements": 2044,
+   "otherClientHits": 2,
+   "otherLost": 0,
+   "serverThreadsOfBothClients": 1
+  }
+ ],
+ "examples": [
+  {
+   "variant": "F0",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 10.220947954268194,
+   "cancelDelayMs": 0,
+   "events": [
+    "10.23 kill sent",
+    "10.96 kill done ok",
+    "11.62 target answered clean",
+    "11.63 next sent",
+    "12.94 next answered killed",
+    "12.96 sentinel sent",
+    "43.94 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 10.162914495030417,
+   "cancelDelayMs": 0,
+   "events": [
+    "10.18 kill sent",
+    "11.76 kill done ok",
+    "12.11 target answered clean",
+    "12.12 next sent",
+    "13.21 next answered killed",
+    "13.22 sentinel sent",
+    "44.36 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 11.193562557385302,
+   "cancelDelayMs": 0,
+   "events": [
+    "11.20 kill sent",
+    "11.68 kill done ok",
+    "12.44 target answered clean",
+    "12.45 next sent",
+    "13.79 next answered killed",
+    "13.82 sentinel sent",
+    "44.70 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 10.481403898377902,
+   "cancelDelayMs": 0,
+   "events": [
+    "10.49 kill sent",
+    "10.85 kill done ok",
+    "11.67 target answered clean",
+    "11.72 next sent",
+    "13.21 next answered killed",
+    "13.21 sentinel sent",
+    "44.35 sentinel answered clean"
+   ]
+  },
+  {
+   "variant": "F0",
+   "sql": "SELECT SUM(SLEEP(0.003333)) FROM t3",
+   "offsetMs": 9.714807970728724,
+   "cancelDelayMs": 0,
+   "events": [
+    "9.86 kill sent",
+    "10.94 kill done ok",
+    "11.14 target answered clean",
+    "11.15 next sent",
+    "12.62 next answered killed",
+    "12.62 sentinel sent",
+    "43.51 sentinel answered clean"
+   ]
+  }
+ ]
+}

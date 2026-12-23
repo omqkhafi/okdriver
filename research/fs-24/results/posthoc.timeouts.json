@@ -1,0 +1,102 @@
+{
+ "postHoc": true,
+ "finishedAt": "2026-12-23T14:25:13.237Z",
+ "rows": [
+  {
+   "target": "direct-my84",
+   "server": "8.4.13",
+   "perStatementSelect": "error 3024 after 0.3 s",
+   "nextOnSameClient": "ok 0 after 0.6 s",
+   "sessionSet": "ok after 0 s",
+   "sessionSelect": "error 3024 after 0.3 s",
+   "otherClientAfterSessionSet": "ok 0 after 1.5 s"
+  },
+  {
+   "target": "direct-my97",
+   "server": "9.7.4",
+   "perStatementSelect": "error 3024 after 0.3 s",
+   "nextOnSameClient": "ok 0 after 0.6 s",
+   "sessionSet": "ok after 0 s",
+   "sessionSelect": "error 3024 after 0.3 s",
+   "otherClientAfterSessionSet": "ok 0 after 1.5 s"
+  },
+  {
+   "target": "direct-ma114",
+   "server": "11.4.14-MariaDB-ubu2404",
+   "perStatementSelect": "error 1969 after 0.3 s",
+   "perStatementInsert": "error 1969 after 0.3 s",
+   "nextOnSameClient": "ok 0 after 0.6 s",
+   "sessionSet": "ok after 0 s",
+   "sessionSelect": "error 1969 after 0.3 s",
+   "otherClientAfterSessionSet": "ok 0 after 1.5 s"
+  },
+  {
+   "target": "direct-ma131",
+   "server": "13.1.2-MariaDB-ubu2604",
+   "perStatementSelect": "error 1969 after 0.3 s",
+   "perStatementInsert": "error 1969 after 0.3 s",
+   "nextOnSameClient": "ok 0 after 0.6 s",
+   "sessionSet": "ok after 0 s",
+   "sessionSelect": "error 1969 after 0.3 s",
+   "otherClientAfterSessionSet": "ok 0 after 1.5 s"
+  },
+  {
+   "target": "proxysql-my84",
+   "server": "8.4.13",
+   "perStatementSelect": "error 3024 after 0.3 s",
+   "nextOnSameClient": "ok 0 after 0.6 s",
+   "sessionSet": "ok after 0 s",
+   "sessionSelect": "error 3024 after 0.3 s",
+   "otherClientAfterSessionSet": "error 9001 after 10 s"
+  },
+  {
+   "target": "proxysql-my97",
+   "server": "9.7.4",
+   "perStatementSelect": "error 3024 after 0.3 s",
+   "nextOnSameClient": "ok 0 after 0.6 s",
+   "sessionSet": "ok after 0 s",
+   "sessionSelect": "error 3024 after 0.3 s",
+   "otherClientAfterSessionSet": "error 9001 after 10 s"
+  },
+  {
+   "target": "proxysql-ma114",
+   "server": "11.4.14-MariaDB-ubu2404",
+   "perStatementSelect": "error 1969 after 0.3 s",
+   "perStatementInsert": "error 1969 after 0.3 s",
+   "nextOnSameClient": "ok 0 after 0.6 s",
+   "sessionSet": "ok after 0 s",
+   "sessionSelect": "error 1969 after 0.3 s",
+   "otherClientAfterSessionSet": "error 9001 after 10 s"
+  },
+  {
+   "target": "proxysql-ma131",
+   "server": "13.1.2-MariaDB-ubu2604",
+   "perStatementSelect": "error 1969 after 0.3 s",
+   "perStatementInsert": "error 1969 after 0.3 s",
+   "nextOnSameClient": "ok 0 after 0.6 s",
+   "sessionSet": "ok after 0 s",
+   "sessionSelect": "error 1969 after 0.3 s",
+   "otherClientAfterSessionSet": "error 9001 after 10 s"
+  },
+  {
+   "target": "maxscale-ma114",
+   "server": "11.4.14-MariaDB-ubu2404",
+   "perStatementSelect": "error 1969 after 0.3 s",
+   "perStatementInsert": "error 1969 after 0.3 s",
+   "nextOnSameClient": "ok 0 after 0.6 s",
+   "sessionSet": "ok after 0 s",
+   "sessionSelect": "error 1969 after 0.3 s",
+   "otherClientAfterSessionSet": "ok 0 after 1.5 s"
+  },
+  {
+   "target": "maxscale-ma131",
+   "server": "13.1.2-MariaDB-ubu2604",
+   "perStatementSelect": "error 1969 after 0.3 s",
+   "perStatementInsert": "error 1969 after 0.3 s",
+   "nextOnSameClient": "ok 0 after 0.6 s",
+   "sessionSet": "ok after 0 s",
+   "sessionSelect": "error 1969 after 0.3 s",
+   "otherClientAfterSessionSet": "ok 0 after 1.5 s"
+  }
+ ]
+}

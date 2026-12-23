@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0127",
+  "claim": "A KILL QUERY on MariaDB can take about 2 seconds to be answered, with the statement's own answer held as long.",
+  "subject": "MariaDB KILL QUERY",
+  "observed": {
+    "version": "MariaDB 11.4.14 and 13.1.2",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-24 study, research/fs-24/README.md",
+    "repo_path": "research/fs-24/README.md"
+  },
+  "how_checked": "FS-24 sweep and reach cells, direct: KILL answers of about 2,005 ms in many cells; none on direct MySQL.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MariaDB"
+  }
+}

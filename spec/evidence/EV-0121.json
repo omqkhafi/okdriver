@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0121",
+  "claim": "On a direct connection, not sending the next statement until the KILL QUERY has been answered and the target has answered kept a late KILL off later statements in every recorded trial.",
+  "subject": "MySQL and MariaDB query cancellation",
+  "observed": {
+    "version": "MySQL 8.4.13 and 9.7.4, MariaDB 11.4.14 and 13.1.2",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-24 study, research/fs-24/README.md",
+    "repo_path": "research/fs-24/README.md"
+  },
+  "how_checked": "FS-24 sweep and idle cells with the KILL delayed 0, 5 and 20 ms: 0 late hits in 2,088 to 2,224 kills per server; without the wait, 472 to 524 late hits in 1,720 to 1,794 kills. A statement already pipelined behind the target was still interrupted.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MariaDB and MySQL"
+  }
+}

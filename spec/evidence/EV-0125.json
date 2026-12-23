@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0125",
+  "claim": "MariaDB KILL QUERY ID, sent with the query id looked up by a unique comment in the target's text and without waiting, interrupted the following statement in a few trials.",
+  "subject": "MariaDB KILL QUERY ID",
+  "observed": {
+    "version": "MariaDB 11.4.14 and 13.1.2",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-24 study, research/fs-24/README.md",
+    "repo_path": "research/fs-24/README.md"
+  },
+  "how_checked": "FS-24 sweep cell, variant F5, natural timing: 4 of 1,310 and 1 of 1,254 kills. The cause was not determined.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MariaDB"
+  }
+}

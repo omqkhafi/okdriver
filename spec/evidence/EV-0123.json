@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0123",
+  "claim": "Behind MaxScale SELECT CONNECTION_ID() returns the backend thread id, not the id KILL takes, and KILL QUERY with it can interrupt another client's statement.",
+  "subject": "MaxScale KILL handling",
+  "observed": {
+    "version": "MaxScale 24.02.9 in front of MariaDB 11.4.14 and 13.1.2",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-24 study, research/fs-24/README.md",
+    "repo_path": "research/fs-24/README.md"
+  },
+  "how_checked": "FS-24 ids cell (readconnroute): a second client whose greeting id equaled the first client's CONNECTION_ID() was interrupted instead of the caller, 20 of 20 on both MariaDB versions.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MaxScale"
+  }
+}

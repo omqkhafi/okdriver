@@ -1,0 +1,247 @@
+{
+ "target": "direct-my84",
+ "cell": "sweep",
+ "serverVersion": "8.4.13",
+ "proxy": null,
+ "startedAt": "2026-12-23T13:20:39.157Z",
+ "finishedAt": "2026-12-23T13:21:12.219Z",
+ "protocolSha256": "0e98771605bb01cedbf3c98ccd2d2d3540956258c07a1f72adfe7bbe54dc1717",
+ "rulesSha256": "b888a7a3eed3389c431619927df3a9e29e2e9209d93d21d588084b3dc25c5dfc",
+ "rows": [
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 0,
+   "durationMs": 0,
+   "trials": 600,
+   "sent": 203,
+   "notSent": 397,
+   "onTarget": 29,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 174,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0.07,
+    "p99": 2.54,
+    "max": 2.79
+   },
+   "cancelMs": {
+    "p50": 0.24,
+    "p99": 2.94,
+    "max": 3.01
+   },
+   "medianRtMs": 0.3
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 0,
+   "durationMs": 2,
+   "trials": 600,
+   "sent": 522,
+   "notSent": 78,
+   "onTarget": 446,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 76,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0,
+    "p99": 0.3,
+    "max": 0.65
+   },
+   "cancelMs": {
+    "p50": 0.29,
+    "p99": 0.97,
+    "max": 1.63
+   },
+   "medianRtMs": 2.57
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 0,
+   "durationMs": 10,
+   "trials": 600,
+   "sent": 527,
+   "notSent": 73,
+   "onTarget": 476,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 51,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 0,
+    "p99": 0.28,
+    "max": 1.5
+   },
+   "cancelMs": {
+    "p50": 0.35,
+    "p99": 0.99,
+    "max": 2.6
+   },
+   "medianRtMs": 10.86
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 5,
+   "durationMs": 0,
+   "trials": 100,
+   "sent": 28,
+   "notSent": 72,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 28,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 5.38,
+    "p99": 6.04,
+    "max": 6.04
+   },
+   "cancelMs": {
+    "p50": 5.48,
+    "p99": 6.22,
+    "max": 6.22
+   },
+   "medianRtMs": 0.12
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 5,
+   "durationMs": 2,
+   "trials": 100,
+   "sent": 88,
+   "notSent": 12,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 88,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 4.16,
+    "p99": 5.69,
+    "max": 5.69
+   },
+   "cancelMs": {
+    "p50": 5.49,
+    "p99": 6.12,
+    "max": 6.12
+   },
+   "medianRtMs": 2.67
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 5,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 85,
+   "notSent": 15,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 85,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 3.34,
+    "p99": 6.37,
+    "max": 6.37
+   },
+   "cancelMs": {
+    "p50": 5.53,
+    "p99": 6.49,
+    "max": 6.49
+   },
+   "medianRtMs": 10.7
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 20,
+   "durationMs": 0,
+   "trials": 100,
+   "sent": 53,
+   "notSent": 47,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 53,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 20.43,
+    "p99": 22.32,
+    "max": 22.32
+   },
+   "cancelMs": {
+    "p50": 20.66,
+    "p99": 22.5,
+    "max": 22.5
+   },
+   "medianRtMs": 0.11
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 20,
+   "durationMs": 2,
+   "trials": 100,
+   "sent": 92,
+   "notSent": 8,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 92,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 18.87,
+    "p99": 20.84,
+    "max": 20.84
+   },
+   "cancelMs": {
+    "p50": 20.58,
+    "p99": 21.32,
+    "max": 21.32
+   },
+   "medianRtMs": 2.63
+  },
+  {
+   "cell": "sweep",
+   "variant": "F1",
+   "cancelDelayMs": 20,
+   "durationMs": 10,
+   "trials": 100,
+   "sent": 90,
+   "notSent": 10,
+   "onTarget": 0,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 90,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": {
+    "p50": 19.02,
+    "p99": 20.73,
+    "max": 20.73
+   },
+   "cancelMs": {
+    "p50": 20.6,
+    "p99": 21.36,
+    "max": 21.36
+   },
+   "medianRtMs": 10.86
+  }
+ ],
+ "examples": []
+}

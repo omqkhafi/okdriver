@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0124",
+  "claim": "With MaxScale connection sharing on, KILL QUERY for a running statement answers OK and does not interrupt it.",
+  "subject": "MaxScale KILL handling",
+  "observed": {
+    "version": "MaxScale 24.02.9 in front of MariaDB 11.4.14 and 13.1.2",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-24 study, research/fs-24/README.md",
+    "repo_path": "research/fs-24/README.md"
+  },
+  "how_checked": "FS-24 reach cell with idle_session_pool_time=0s and one routing connection: the statement completed in 50 of 50 trials of each of three variants on both versions.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MaxScale"
+  }
+}

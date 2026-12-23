@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0120",
+  "claim": "A KILL QUERY that reaches a connection with no statement running does not interrupt the next command on it.",
+  "subject": "MySQL and MariaDB KILL QUERY",
+  "observed": {
+    "version": "MySQL 8.4.13 and 9.7.4, MariaDB 11.4.14 and 13.1.2",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-24 study, research/fs-24/README.md",
+    "repo_path": "research/fs-24/README.md"
+  },
+  "how_checked": "FS-24 idle cell: KILL QUERY answered, then a query, a prepare and execute, a ping and query, or an insert in a transaction; 0 of 800 interrupted on each of the four servers, directly and behind ProxySQL 3.0.12.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "MariaDB and MySQL"
+  }
+}

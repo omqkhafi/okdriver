@@ -1,0 +1,157 @@
+{
+ "target": "direct-ma114",
+ "cell": "reach",
+ "serverVersion": "11.4.14-MariaDB-ubu2404",
+ "proxy": null,
+ "startedAt": "2026-12-23T13:24:27.676Z",
+ "finishedAt": "2026-12-23T13:25:09.432Z",
+ "protocolSha256": "0e98771605bb01cedbf3c98ccd2d2d3540956258c07a1f72adfe7bbe54dc1717",
+ "rulesSha256": "b888a7a3eed3389c431619927df3a9e29e2e9209d93d21d588084b3dc25c5dfc",
+ "rows": [
+  {
+   "cell": "reach",
+   "variant": "F0",
+   "trials": 50,
+   "sent": 50,
+   "notSent": 0,
+   "onTarget": 50,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": null,
+   "answers": {
+    "killed 1317 / kill ok": 50
+   },
+   "killsAtHop": 50,
+   "cancelToErrorMs": {
+    "p50": 0.71,
+    "p99": 2.02,
+    "max": 2.02
+   }
+  },
+  {
+   "cell": "reach",
+   "variant": "F1",
+   "trials": 50,
+   "sent": 50,
+   "notSent": 0,
+   "onTarget": 50,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": null,
+   "answers": {
+    "killed 1317 / kill ok": 50
+   },
+   "killsAtHop": 50,
+   "cancelToErrorMs": {
+    "p50": 0.71,
+    "p99": 1.54,
+    "max": 1.54
+   }
+  },
+  {
+   "cell": "reach",
+   "variant": "F2",
+   "trials": 50,
+   "sent": 50,
+   "notSent": 0,
+   "onTarget": 50,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": null,
+   "answers": {
+    "killed 1317 / kill ok": 50
+   },
+   "killsAtHop": 50,
+   "cancelToErrorMs": {
+    "p50": 0.65,
+    "p99": 0.95,
+    "max": 0.95
+   }
+  },
+  {
+   "cell": "reach",
+   "variant": "F3",
+   "trials": 50,
+   "sent": 50,
+   "notSent": 0,
+   "onTarget": 50,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": null,
+   "answers": {
+    "killed 1317 / kill ok": 50
+   },
+   "killsAtHop": 50,
+   "cancelToErrorMs": {
+    "p50": 1.53,
+    "p99": 2.87,
+    "max": 2.87
+   }
+  },
+  {
+   "cell": "reach",
+   "variant": "F4",
+   "trials": 50,
+   "sent": 50,
+   "notSent": 0,
+   "onTarget": 50,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": null,
+   "answers": {
+    "killed 1317 / kill ok": 50
+   },
+   "killsAtHop": 50,
+   "cancelToErrorMs": {
+    "p50": 1.39,
+    "p99": 1.89,
+    "max": 1.89
+   }
+  },
+  {
+   "cell": "reach",
+   "variant": "F5",
+   "trials": 50,
+   "sent": 50,
+   "notSent": 0,
+   "onTarget": 50,
+   "late": 0,
+   "absorbed": 0,
+   "noEffect": 0,
+   "cancelNotClosed": 0,
+   "connLost": 0,
+   "addedMs": null,
+   "cancelMs": null,
+   "answers": {
+    "killed 1317 / kill ok": 50
+   },
+   "killsAtHop": 50,
+   "cancelToErrorMs": {
+    "p50": 1.42,
+    "p99": 2006.94,
+    "max": 2006.94
+   }
+  }
+ ],
+ "examples": []
+}
