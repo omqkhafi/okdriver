@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "noEmit": true, "composite": false, "types": ["bun"], "lib": ["ES2024", "DOM", "DOM.Iterable"] },
+  "include": ["api", "extractor", "corpus", "scripts", "checks.ts"]
+}

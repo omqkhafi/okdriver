@@ -1,0 +1,9 @@
+{
+  "name": "fs-10-research",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "libpg-query": "18.3.0",
+    "oxc-parser": "0.164.0"
+  }
+}
