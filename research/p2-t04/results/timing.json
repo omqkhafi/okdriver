@@ -1,0 +1,180 @@
+{
+  "rounds": 4,
+  "pairsPerRound": 6,
+  "queriesPerSegment": 30000,
+  "clientCpus": "0,1",
+  "serverCpus": "2,3",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "vcpu": 4,
+  "kernel": "6.18.44-fc-v5705",
+  "cells": [
+    {
+      "runtime": "node",
+      "callers": 1,
+      "connections": 1,
+      "mode": "aa",
+      "pairs": 24,
+      "wall": {
+        "ratio": 0.987,
+        "low": 0.972,
+        "high": 1.004,
+        "directUs": 62.128,
+        "fullUs": 60.903
+      },
+      "cpu": {
+        "ratio": 0.999,
+        "low": 0.98,
+        "high": 1.016,
+        "directUs": 26.96,
+        "fullUs": 26.825
+      }
+    },
+    {
+      "runtime": "node",
+      "callers": 1,
+      "connections": 1,
+      "mode": "ab",
+      "pairs": 24,
+      "wall": {
+        "ratio": 1.027,
+        "low": 1.014,
+        "high": 1.056,
+        "directUs": 64.056,
+        "fullUs": 65.429
+      },
+      "cpu": {
+        "ratio": 1.076,
+        "low": 1.053,
+        "high": 1.116,
+        "directUs": 28.315,
+        "fullUs": 30.577
+      }
+    },
+    {
+      "runtime": "node",
+      "callers": 64,
+      "connections": 8,
+      "mode": "aa",
+      "pairs": 24,
+      "wall": {
+        "ratio": 0.987,
+        "low": 0.939,
+        "high": 1.035,
+        "directUs": 15.289,
+        "fullUs": 15.73
+      },
+      "cpu": {
+        "ratio": 0.97,
+        "low": 0.942,
+        "high": 1.036,
+        "directUs": 14.761,
+        "fullUs": 15.035
+      }
+    },
+    {
+      "runtime": "node",
+      "callers": 64,
+      "connections": 8,
+      "mode": "ab",
+      "pairs": 24,
+      "wall": {
+        "ratio": 1.046,
+        "low": 1.007,
+        "high": 1.118,
+        "directUs": 16.108,
+        "fullUs": 17.217
+      },
+      "cpu": {
+        "ratio": 1.119,
+        "low": 1.015,
+        "high": 1.197,
+        "directUs": 15.673,
+        "fullUs": 17.965
+      }
+    },
+    {
+      "runtime": "bun",
+      "callers": 1,
+      "connections": 1,
+      "mode": "aa",
+      "pairs": 24,
+      "wall": {
+        "ratio": 1.024,
+        "low": 0.991,
+        "high": 1.028,
+        "directUs": 65.411,
+        "fullUs": 65.616
+      },
+      "cpu": {
+        "ratio": 1.016,
+        "low": 1.001,
+        "high": 1.026,
+        "directUs": 27.16,
+        "fullUs": 27.706
+      }
+    },
+    {
+      "runtime": "bun",
+      "callers": 1,
+      "connections": 1,
+      "mode": "ab",
+      "pairs": 24,
+      "wall": {
+        "ratio": 1.045,
+        "low": 1.014,
+        "high": 1.058,
+        "directUs": 68.116,
+        "fullUs": 70.482
+      },
+      "cpu": {
+        "ratio": 1.061,
+        "low": 1.021,
+        "high": 1.085,
+        "directUs": 29.807,
+        "fullUs": 30.518
+      }
+    },
+    {
+      "runtime": "bun",
+      "callers": 64,
+      "connections": 8,
+      "mode": "aa",
+      "pairs": 24,
+      "wall": {
+        "ratio": 1.038,
+        "low": 1.005,
+        "high": 1.077,
+        "directUs": 16.172,
+        "fullUs": 16.549
+      },
+      "cpu": {
+        "ratio": 1.032,
+        "low": 1.003,
+        "high": 1.074,
+        "directUs": 14.395,
+        "fullUs": 14.912
+      }
+    },
+    {
+      "runtime": "bun",
+      "callers": 64,
+      "connections": 8,
+      "mode": "ab",
+      "pairs": 24,
+      "wall": {
+        "ratio": 1.022,
+        "low": 0.967,
+        "high": 1.063,
+        "directUs": 18.48,
+        "fullUs": 18.785
+      },
+      "cpu": {
+        "ratio": 1.023,
+        "low": 0.96,
+        "high": 1.089,
+        "directUs": 16.489,
+        "fullUs": 16.907
+      }
+    }
+  ]
+}

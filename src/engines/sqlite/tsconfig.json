@@ -1,6 +1,8 @@
 {
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
+    "lib": ["ESNext", "DOM"],
+    "types": ["bun"],
     "rootDir": ".",
     "outDir": "../../../.build/engines/sqlite",
     "tsBuildInfoFile": "../../../.build/engines/sqlite/tsconfig.tsbuildinfo"

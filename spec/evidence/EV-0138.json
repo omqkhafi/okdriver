@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0138",
+  "claim": "A DuckDB engine skeleton with columnar chunks and a native library passes the shared contract tests with no change under src/platform for it.",
+  "subject": "The wire-free engine contract (ADR 060)",
+  "observed": {
+    "version": "@duckdb/node-api 2.0.1-r.2 (DuckDB 2.0.1), Bun 1.5.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04, research/p2-t04",
+    "repo_path": "tests/contract/duckdb.ts"
+  },
+  "how_checked": "tests/contract/embedded.test.ts; a contract test, not support.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

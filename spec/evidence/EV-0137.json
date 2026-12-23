@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0137",
+  "claim": "On MySQL 8.4.13 and MariaDB 11.4, KILL QUERY with the greeting's connection id ends a multi-row SLEEP with error 1317 and leaves a transaction open. An interrupted one-row SLEEP returns a row on MySQL and error 1317 on MariaDB.",
+  "subject": "KILL QUERY through the platform fence",
+  "observed": {
+    "version": "MySQL 8.4.13, MariaDB 11.4, Bun 1.5.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04, research/p2-t04",
+    "repo_path": "research/p2-t04/README.md"
+  },
+  "how_checked": "tests/contract/mysql.test.ts against real servers.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

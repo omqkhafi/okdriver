@@ -17,7 +17,13 @@ describe("bundle isolation", () => {
       "engines/mysql-family",
       "engines/postgres",
       "engines/sqlite",
+      "entry/mariadb",
+      "entry/mysql",
+      "entry/postgres",
+      "entry/sqlite",
     ]);
+    // An entry holds no engine but its own (ADR 047 decision 5).
+    expect(report.bundled["entry/postgres"]!.filter((f) => f.startsWith("engines/") && !f.startsWith("engines/postgres/"))).toEqual([]);
     for (const [engine, files] of Object.entries(report.bundled)) {
       expect(files).toContain(`${engine}/index.ts`);
     }

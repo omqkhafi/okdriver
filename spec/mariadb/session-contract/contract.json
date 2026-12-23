@@ -670,7 +670,7 @@
           {
             "id": "verify",
             "runs": "reset-all",
-            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone"
+            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone, CONNECTION_ID()"
           },
           {
             "id": "forget-statements",
@@ -793,7 +793,7 @@
             "statement": "SET time_zone='+00:00'"
           },
           {
-            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone"
+            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone, CONNECTION_ID()"
           }
         ]
       },
@@ -820,7 +820,7 @@
             "statement": "SET time_zone='+00:00'"
           },
           {
-            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone"
+            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone, CONNECTION_ID()"
           }
         ]
       },

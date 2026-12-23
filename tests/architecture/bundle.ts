@@ -46,12 +46,13 @@ export interface BundleReport {
 /**
  * Bundles `<root>/<engine>/index.ts` for every `engines/*` project in the policy and checks
  * that the bundle holds only the engine's own folder and the folders its edges allow.
- * Engines without an `index.ts` under `root` are skipped.
+ * Entries (`entry/*`, ADR 047) are bundled too and may also hold the folders their engine may hold.
+ * Projects without an `index.ts` under `root` are skipped.
  */
 export async function checkBundles(root: string, policy: Policy = DEFAULT_POLICY): Promise<BundleReport> {
   const bundled: Record<string, string[]> = {};
   const violations: Violation[] = [];
-  const engines = Object.keys(policy.edges).filter((p) => p.startsWith("engines/")).sort();
+  const engines = Object.keys(policy.edges).filter((p) => p.startsWith("engines/") || p.startsWith("entry/")).sort();
 
   for (const engine of engines) {
     const entry = join(root, engine, "index.ts");
@@ -60,7 +61,9 @@ export async function checkBundles(root: string, policy: Policy = DEFAULT_POLICY
     const rel = (abs: string): string => toPosix(relative(root, abs));
     bundled[engine] = [...graph.keys()].map(rel).sort();
 
-    const allowed = new Set<string | undefined>([engine, ...(policy.edges[engine] ?? [])]);
+    const direct = policy.edges[engine] ?? [];
+    const reached = engine.startsWith("entry/") ? direct.flatMap((p) => policy.edges[p] ?? []) : [];
+    const allowed = new Set<string | undefined>([engine, ...direct, ...reached]);
     const isAllowed = (abs: string): boolean => allowed.has(ownerOf(rel(abs), policy));
 
     for (const file of graph.keys()) {

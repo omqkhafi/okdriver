@@ -1,0 +1,14 @@
+{
+  "study": "P2-T04 allocation budget",
+  "note": "Frozen before the first recorded run; results/rules.sha256 holds its hash and alloc.ts refuses a different file.",
+  "gate": "bytes per query of the whole path <= bytes per query of the direct client + marginBytes, in every runtime and caller count",
+  "marginBytes": 256,
+  "marginReason": "The direct client returns a bare bigint. The whole path returns a Result: the envelope, the rows array and one row object, and it holds one request object. Those are the caller-visible shapes of the contract; 256 bytes is the room for them.",
+  "bytes": {
+    "node": "process.memoryUsage(): heapUsed delta plus arrayBuffers delta over the window, with a semi-space large enough that no collection runs in the window; a run in which one ran is refused",
+    "bun": "BUN_JSC_useGC=false: process.memoryUsage().heapUsed delta, plus the bytes asked of Buffer.alloc, Buffer.allocUnsafe and Buffer.from, which heapUsed does not count; both sides are counted by the same wrapper"
+  },
+  "statement": "SELECT $1::int8 with one bigint above 2^53",
+  "callerAllocations": "The values and the parameter arrays are built before the window.",
+  "run": { "scenarios": [{ "callers": 1, "connections": 1 }, { "callers": 64, "connections": 8 }], "warmup": 20000, "queries": 20000, "windows": 5, "value": "median of the windows" }
+}

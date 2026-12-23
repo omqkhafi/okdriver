@@ -10,6 +10,10 @@
     { "path": "src/engines/sqlite" },
     { "path": "src/verify" },
     { "path": "src/compile" },
-    { "path": "src/adapters" }
+    { "path": "src/adapters" },
+    { "path": "src/entry/postgres" },
+    { "path": "src/entry/mysql" },
+    { "path": "src/entry/mariadb" },
+    { "path": "src/entry/sqlite" }
   ]
 }

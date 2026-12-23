@@ -1,0 +1,130 @@
+import type { Param, Result, RowMode } from "./values.ts";
+
+/** A connection moves forward only. It never goes back to `ready` from `broken` or `closed`. */
+export type ConnectionState = "connecting" | "ready" | "broken" | "closed";
+
+/** Taken from the server's replies, never from the SQL text (backlog TX-02). */
+export type TxStatus = "idle" | "in-transaction" | "failed" | "unknown";
+
+export type PoolerMode = "direct" | "session" | "transaction" | "statement" | "unknown";
+
+/** What the caller declares about the endpoint. A declaration can only restrict (ADR 051). */
+export interface EndpointProfile {
+  readonly pooler?: string;
+  readonly mode?: Exclude<PoolerMode, "unknown">;
+}
+
+export interface ServerInfo {
+  readonly version: string;
+  /** The pooler that the caller declared or the login named, or null. */
+  readonly pooler: string | null;
+  readonly poolerMode: PoolerMode;
+}
+
+/** `server-request`: the driver asks the server to stop a statement. */
+export type CancelCapability = "server-request" | "server-timeout-only" | "local-only" | "none";
+
+/** Frozen when the connection is ready. A capability is claimed only when a check passes (ADR 044). */
+export interface CapabilitySet {
+  readonly cancel: CancelCapability;
+  readonly interactiveTransactions: boolean;
+  readonly rawCells: boolean;
+  /** Statements may be written before earlier ones are answered. */
+  readonly pipelining: boolean;
+  readonly int64: "bigint";
+}
+
+/**
+ * What `cancel()` found. `canceled` and `completed` are the target's real outcome. `detached`: the
+ * caller was released with an AbortError and the server was not asked. `not-sent`: the statement never
+ * left. `idle`: nothing was running.
+ */
+export type CancelOutcome = "canceled" | "completed" | "detached" | "not-sent" | "idle";
+
+export interface QueryOptions {
+  readonly rows?: RowMode;
+  readonly signal?: AbortSignal;
+}
+
+export interface Queryable {
+  query(sql: string, params?: readonly Param[], options?: QueryOptions): Promise<Result>;
+}
+
+export type ResetMode = "all" | "none";
+
+/**
+ * A connection taken from the pool. The handle keeps the generation it was given: after `release` or
+ * `discard`, every call fails with the condition `handle-released` and sends nothing (ADR 064).
+ */
+export interface Connection extends Queryable {
+  readonly state: ConnectionState;
+  readonly txStatus: TxStatus;
+  readonly serverInfo: ServerInfo;
+  readonly capabilities: CapabilitySet;
+  /** Stops the oldest unanswered statement of this connection. */
+  cancel(): Promise<CancelOutcome>;
+  transaction<T>(work: (tx: Queryable) => Promise<T>): Promise<T>;
+  /** `all` (default) resets the session; `none` keeps it. Both roll back an open transaction. */
+  release(options?: { readonly reset?: ResetMode }): void;
+  /** Closes the connection instead of returning it. */
+  discard(): void;
+  /**
+   * Design only (FS-22): asks over a second connection whether the statement in flight still runs.
+   * No engine implements it.
+   */
+  probeInFlight?(): Promise<"running" | "gone" | "unknown">;
+}
+
+export interface PoolStats {
+  readonly size: number;
+  readonly idle: number;
+  readonly busy: number;
+  readonly connecting: number;
+  /** Callers waiting for admission or for a connection. */
+  readonly waiting: number;
+}
+
+export interface Pool extends Queryable {
+  connect(options?: { readonly signal?: AbortSignal }): Promise<Connection>;
+  /** Commit on return, rollback on throw. The connection is released in either case. */
+  transaction<T>(work: (tx: Queryable) => Promise<T>): Promise<T>;
+  stats(): PoolStats;
+  /** Refuses every waiter, waits for busy connections up to `timeoutMs`, then closes all. */
+  close(timeoutMs?: number): Promise<void>;
+}
+
+export interface PoolOptions {
+  readonly max?: number;
+  /** Milliseconds in the queue. Absent: wait until aborted or closed. */
+  readonly queueTimeoutMs?: number;
+  /** TCP connect and login together. Default 10,000. */
+  readonly connectTimeoutMs?: number;
+  /** A connection idle for longer is pinged before use. Default 30,000; `false` turns it off. */
+  readonly pingAfterIdleMs?: number | false;
+  readonly pingTimeoutMs?: number;
+  /** How long a cancel request may take before the connection is discarded. Default 10,000. */
+  readonly cancelTimeoutMs?: number;
+  readonly endpointProfile?: EndpointProfile;
+}
+
+/**
+ * Design only (ADR 064, P11-T02): a connection of its own for notifications, never one of the pool.
+ * It needs a direct or session endpoint and is refused behind a transaction pooler. It never reconnects
+ * without saying so: `gap` is called once for every interval in which notifications may be lost.
+ */
+export interface ListenConnection {
+  listen(channel: string, onNotify: (payload: string, channel: string) => void): Promise<void>;
+  unlisten(channel: string): Promise<void>;
+  onGap(handler: (reason: unknown) => void): void;
+  /** Settles when the listener stops for good: closed by the caller, or the reconnect gave up. */
+  readonly closed: Promise<void>;
+  close(): Promise<void>;
+}
+
+export interface ListenOptions {
+  /** A direct endpoint, where the pool's own endpoint is a pooler. */
+  readonly endpoint?: { readonly host: string; readonly port: number };
+  /** Ping interval that finds a silent link. */
+  readonly heartbeatMs?: number;
+  readonly signal?: AbortSignal;
+}

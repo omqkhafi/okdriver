@@ -8,6 +8,7 @@
 //   - `engines/mysql` and `engines/mariadb` reference `engines/mysql-family` and `platform`.
 //   - Engines never reference each other.
 //
+// ADR 047 adds `entry/<name>`: an entry references its engine, the platform and the transports it needs.
 // Keys and values are project folders relative to `src/`. A project may always import
 // from itself. `src/*/tsconfig.json` `references` must equal this table (edges.test.ts).
 export const ALLOWED_EDGES = {
@@ -21,23 +22,32 @@ export const ALLOWED_EDGES = {
   verify: ["platform"],
   compile: ["platform"],
   adapters: ["platform"],
+  "entry/postgres": ["engines/postgres", "platform", "transports"],
+  "entry/mysql": ["engines/mysql", "platform", "transports"],
+  "entry/mariadb": ["engines/mariadb", "platform", "transports"],
+  "entry/sqlite": ["engines/sqlite", "platform"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type ProjectId = keyof typeof ALLOWED_EDGES;
 
 // External (non-relative) specifiers a project may import, matched exactly. This includes
-// `node:` and `bun:` specifiers. Empty everywhere: a project imports nothing external yet.
+// `node:` and `bun:` specifiers. The transport uses `node:net` (ADR 050); the SQLite engine loads its
+// bindings (ADR 046 decision 2). Everything else imports nothing external.
 export const EXTERNAL_ALLOWLIST = {
   platform: [],
-  transports: [],
+  transports: ["node:net"],
   "engines/postgres": [],
   "engines/mysql-family": [],
   "engines/mysql": [],
   "engines/mariadb": [],
-  "engines/sqlite": [],
+  "engines/sqlite": ["bun:sqlite", "node:sqlite", "better-sqlite3"],
   verify: [],
   compile: [],
   adapters: [],
+  "entry/postgres": [],
+  "entry/mysql": [],
+  "entry/mariadb": [],
+  "entry/sqlite": [],
 } as const satisfies Record<ProjectId, readonly string[]>;
 
 export interface Policy {

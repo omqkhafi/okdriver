@@ -1,0 +1,16 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM"],
+    "types": ["bun"],
+    "rootDir": ".",
+    "outDir": "../../../.build/entry/mariadb",
+    "tsBuildInfoFile": "../../../.build/entry/mariadb/tsconfig.tsbuildinfo"
+  },
+  "include": ["./**/*.ts"],
+  "references": [
+    { "path": "../../engines/mariadb" },
+    { "path": "../../platform" },
+    { "path": "../../transports" }
+  ]
+}
