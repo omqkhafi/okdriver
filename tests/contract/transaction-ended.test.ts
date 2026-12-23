@@ -91,7 +91,8 @@ test("transaction.implicit-commit: without the tracker a new transaction is not 
         failure: () => {},
       },
       { alloc: (n: number) => Buffer.alloc(n), byteLength: (s: string) => Buffer.byteLength(s) } as never,
-      { user: "u", password: () => undefined },
+      // With a database, so that the login sends no schema tracking (ADR 064 decision 7).
+      { user: "u", database: "d", password: () => undefined },
       { collation: 45 },
     );
     const feed = (b: Buffer): void => core.receive(b as never, 0, b.length);

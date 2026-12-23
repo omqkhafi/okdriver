@@ -264,7 +264,7 @@
       },
       "decoding": "none",
       "resetTarget": "startup-value",
-      "note": "Set only on a connection opened without a database, so that a schema change is reported. With the global value OFF nothing is reported, and COM_RESET_CONNECTION returns the global value.",
+      "note": "Set only on a connection opened without a database, so that a schema change is reported. With the global value OFF nothing is reported, and COM_RESET_CONNECTION returns the global value. Where it cannot be set (no CLIENT_SESSION_TRACK, the SET refused, or another value read back) the connect does not fail: a connection that a caller held is closed at release.",
       "sources": [
         "research/p2-t13/README.md"
       ]
@@ -650,7 +650,14 @@
             "runs": "reset-all",
             "statement": "SET session_track_schema=1",
             "with": "no-connect-database",
-            "note": "Sent only when no database was given at connect."
+            "note": "Sent only when no database was given at connect, where the server advertises CLIENT_SESSION_TRACK."
+          },
+          {
+            "id": "verify-track-schema",
+            "runs": "reset-all",
+            "statement": "SELECT @@session_track_schema",
+            "with": "no-connect-database",
+            "note": "Reads the value back, after the login too. Not sent where the SET was refused."
           },
           {
             "id": "set-names",
@@ -823,6 +830,9 @@
             "statement": "SET session_track_schema=1"
           },
           {
+            "statement": "SELECT @@session_track_schema"
+          },
+          {
             "statement": "SET NAMES utf8mb4"
           },
           {
@@ -894,7 +904,7 @@
         "direct"
       ],
       "variable": "session-track-schema",
-      "note": "With no database given at connect there is none to return to, so a connection whose schema changed ends its transaction and is closed, with either reset option."
+      "note": "With no database given at connect there is none to return to, so a connection whose schema changed ends its transaction and is closed, with either reset option. A connection that cannot report a change is closed in the same way when a caller held it, on any endpoint; a pooled statement keeps it."
     }
   }
 }

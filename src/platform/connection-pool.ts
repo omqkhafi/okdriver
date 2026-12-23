@@ -63,7 +63,7 @@ export class ConnectionPool {
   }
 
   release(s: Session): void {
-    if (s.state !== "ready" || this.closed) return this.discard(s);
+    if (s.state !== "ready" || this.closed || s.reusable?.(false) === false) return this.discard(s);
     s.idleSince = clock();
     if (this.waiters.length > 0) (this.waiters.shift() as SessionWaiter).granted(s);
     else this.idle.push(s);

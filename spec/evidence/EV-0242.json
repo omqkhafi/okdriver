@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0242",
+  "claim": "On MySQL 8.4.13 and MariaDB 11.4.14, a pool without a connect-time database closes a held connection whose schema changed, so the next holder does not get that schema; an unchanged one is reused.",
+  "subject": "OKDriver release of a MySQL-family connection without a database",
+  "observed": {
+    "version": "MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "Contract tests of ADR 064 decision 7",
+    "repo_path": "tests/contract/mysql.test.ts"
+  },
+  "how_checked": "The tests failed on both servers before the change (the next holder had the other schema) and passed after it, one run each on a direct connection.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

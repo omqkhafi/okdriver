@@ -478,7 +478,7 @@ class Handle implements Connection {
       if (reusable) this.pool.connections.release(s);
       else this.pool.connections.discard(s);
       this.pool.coordinator.release();
-    });
+    }, true);
   }
 
   discard(): void {

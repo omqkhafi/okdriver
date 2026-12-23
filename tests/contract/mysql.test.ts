@@ -1,11 +1,12 @@
 // Contract tests against real MySQL and MariaDB. They run when OKDRIVER_MYSQL or OKDRIVER_MARIADB is set,
 // as host:port/user/database with an empty password; without them they are skipped, except in the CI job
 // `contract` (wire.ts).
-import { describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createPool as mariadbPool } from "../../src/entry/mariadb/index.ts";
 import { createPool as mysqlPool, mysql } from "../../src/entry/mysql/index.ts";
 import { mariadb } from "../../src/engines/mariadb/index.ts";
-import { AbortError, type PoolOptions } from "../../src/platform/contracts/index.ts";
+import { MysqlFamilyCore } from "../../src/engines/mysql-family/index.ts";
+import { AbortError, type Pool, type PoolOptions, type Queryable } from "../../src/platform/contracts/index.ts";
 import { createWirePool } from "../../src/platform/index.ts";
 import { tcpTransport } from "../../src/transports/index.ts";
 import { conformance, failure } from "./conformance.ts";
@@ -76,6 +77,169 @@ for (const { name, engine, createPool, literal, at } of engines) {
       conn.release();
       await pool.close();
     });
+  });
+
+  describe(`${name} schema of a connection (ADR 064 decision 7)`, () => {
+    const other = "okd_other";
+    const bare = { user: at.credentials.user };
+    const open = (o: PoolOptions = {}) => createPool({ ...o, endpoint: at.endpoint, credentials: bare });
+    /** The schema and the server's id of the connection that answers. */
+    const where = async (on: Queryable): Promise<{ db: unknown; id: unknown }> => (await on.query("select database() as db, connection_id() as id")).rows[0] as { db: unknown; id: unknown };
+    const holder = async (pool: Pool): Promise<{ db: unknown; id: unknown }> => {
+      const conn = await pool.connect();
+      const seen = await where(conn);
+      conn.release();
+      return seen;
+    };
+    beforeAll(async () => {
+      const pool = createPool(config({ max: 1 }));
+      await pool.query(`create database if not exists ${other}`);
+      await pool.query("drop table if exists okd_s");
+      await pool.query("create table okd_s (i int) engine=innodb");
+      await pool.close();
+    });
+    afterAll(async () => {
+      const pool = createPool(config({ max: 1 }));
+      await pool.query("drop table okd_s");
+      await pool.query(`drop database ${other}`);
+      await pool.close();
+    });
+
+    for (const reset of ["all", "none"] as const) {
+      test(`release({ reset: "${reset}" }) after USE: the next holder is not on that schema`, async () => {
+        const pool = open({ max: 1 });
+        const conn = await pool.connect();
+        const before = await where(conn);
+        await conn.query(`use ${other}`);
+        expect((await where(conn)).db).toBe(other);
+        conn.release({ reset });
+        const next = await holder(pool);
+        expect(next.db).toBeNull();
+        expect(next.id).not.toBe(before.id);
+        await pool.close();
+      });
+
+      test(`release({ reset: "${reset}" }) behind a USE not yet answered, in an open transaction`, async () => {
+        const pool = open({ max: 1 });
+        const conn = await pool.connect();
+        await conn.query("begin");
+        await conn.query(`insert into ${at.credentials.database}.okd_s values (1)`);
+        const used = conn.query(`use ${other}`);
+        conn.release({ reset });
+        await used;
+        expect((await holder(pool)).db).toBeNull();
+        expect((await pool.query(`select count(*) as n from ${at.credentials.database}.okd_s`)).rows).toEqual([{ n: 0n }]);
+        await pool.close();
+      });
+    }
+
+    test("USE inside transaction(): the commit resolves as committed and the schema does not stay", async () => {
+      const pool = open({ max: 1 });
+      const before = await holder(pool);
+      const value = await pool.transaction(async (tx) => {
+        await tx.query(`use ${other}`);
+        await tx.query(`insert into ${at.credentials.database}.okd_s values (2)`);
+        return "done";
+      });
+      expect(value).toBe("done");
+      const next = await holder(pool);
+      expect(next.db).toBeNull();
+      expect(next.id).not.toBe(before.id);
+      expect((await pool.query(`select i from ${at.credentials.database}.okd_s`)).rows).toEqual([{ i: 2 }]);
+      await pool.query(`delete from ${at.credentials.database}.okd_s`);
+      await pool.close();
+    });
+
+    test("USE inside transaction() that throws: rolled back, and the schema does not stay", async () => {
+      const pool = open({ max: 1 });
+      const boom = new Error("boom");
+      const failed = pool.transaction(async (tx) => {
+        await tx.query(`use ${other}`);
+        await tx.query(`insert into ${at.credentials.database}.okd_s values (3)`);
+        throw boom;
+      });
+      expect(await failed.catch((e: unknown) => e)).toBe(boom);
+      expect((await holder(pool)).db).toBeNull();
+      expect((await pool.query(`select count(*) as n from ${at.credentials.database}.okd_s`)).rows).toEqual([{ n: 0n }]);
+      await pool.close();
+    });
+
+    test("a USE that the first words do not show, on a pooled statement: the connection is not pooled", async () => {
+      const pool = open({ max: 1 });
+      const before = await where(pool);
+      await pool.query(`/*!use ${other} */`);
+      const next = await where(pool);
+      expect(next.db).toBeNull();
+      expect(next.id).not.toBe(before.id);
+      await pool.close();
+    });
+
+    test("no USE: the connection is reused after release and after transaction()", async () => {
+      const pool = open({ max: 1 });
+      const ids = [(await holder(pool)).id];
+      const conn = await pool.connect();
+      ids.push((await where(conn)).id);
+      conn.release({ reset: "none" });
+      ids.push((await pool.transaction((tx) => where(tx))).id, (await holder(pool)).id);
+      expect(new Set(ids).size).toBe(1);
+      await pool.close();
+    });
+
+    test("a pool with a database: USE then release, the same connection is back on its own database", async () => {
+      const pool = createPool(config({ max: 1 }));
+      const conn = await pool.connect();
+      const before = await where(conn);
+      await conn.query(`use ${other}`);
+      conn.release({ reset: "all" });
+      expect(await holder(pool)).toEqual(before);
+      await pool.close();
+    });
+
+    // The server refuses an unknown variable; it accepts `=0`, and the read-back shows the value.
+    for (const [how, rewrite] of [["refused", ["_schema=1", "_schemX=1"]], ["not applied", ["_schema=1", "_schema=0"]]] as const) {
+      test(`tracking ${how}: a held connection is closed at release, a pooled statement keeps its connection`, async () => {
+        const fault = faulty(tcpTransport());
+        const pool = createWirePool(engine, fault.open, { endpoint: at.endpoint, credentials: bare, max: 1 });
+        fault.next = { rewrite };
+        const first = await where(pool);
+        expect((await where(pool)).id).toBe(first.id);
+        const conn = await pool.connect();
+        expect((await where(conn)).id).toBe(first.id);
+        fault.sent.length = 0;
+        conn.release({ reset: "all" });
+        // Closed, not reset: only the goodbye is written.
+        expect([fault.sent.map((packet) => packet.charCodeAt(4)), fault.closed]).toEqual([[0x01], 1]);
+        // The fault is for one transport: it is set again for the next.
+        fault.next = { rewrite };
+        const second = await where(pool);
+        expect(second.id).not.toBe(first.id);
+        // The commit is reported, and the connection that made it is closed.
+        fault.sent.length = 0;
+        expect(await pool.transaction(async () => "done")).toBe("done");
+        expect((await where(pool)).id).not.toBe(second.id);
+        await pool.close();
+      });
+    }
+  });
+
+  // The capability cannot be taken from a real server's greeting: the core is given packets by the
+  // protocol's definition.
+  test(`${name}: without CLIENT_SESSION_TRACK and a database, only a pooled statement keeps the connection`, () => {
+    const written: string[] = [];
+    const core = new MysqlFamilyCore(
+      { reply: (bytes) => written.push(Buffer.from(bytes).toString("latin1", 5)), loggedIn: () => {}, result: () => {}, failure: () => {} },
+      { alloc: (size: number) => Buffer.alloc(size), byteLength: (s: string) => Buffer.byteLength(s) } as never,
+      { user: "u", password: () => undefined },
+      { collation: 45 },
+    );
+    const feed = (...payload: number[]): void => {
+      const packet = Buffer.from([payload.length, 0, 0, 1, ...payload]);
+      core.receive(packet as never, 0, packet.length);
+    };
+    feed(10, ...Buffer.from("8.4.0"), 0, 7, 0, 0, 0, ...new Array<number>(16).fill(0));
+    feed(0, 0, 0, 2, 0, 0, 0);
+    expect(written.at(-1)).toBe("SET NAMES utf8mb4");
+    expect([core.reusable(true), core.reusable(false)]).toEqual([false, true]);
   });
 
   describe(`${name} cancel (FS-24)`, () => {

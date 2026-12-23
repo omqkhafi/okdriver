@@ -49,6 +49,11 @@ export interface WireCore {
   readonly restarts?: number;
   /** What the server said of the latest of those ends. Absent where it does not say. */
   readonly endedAs?: "committed" | "rolled-back" | undefined;
+  /**
+   * False when the session may not serve another holder (ADR 064). `held`: a caller had the connection,
+   * and could have run anything on it. Absent where every session may be reused.
+   */
+  reusable?(held: boolean): boolean;
   /** The first bytes of the login, or null where the server speaks first. */
   start(): Bytes | null;
   query(sql: string, params: readonly Param[], mode: RowMode): Bytes;

@@ -29,8 +29,8 @@ export interface Profile {
 const LONG_PASSWORD = 1, CONNECT_WITH_DB = 8, PROTOCOL_41 = 0x200, TRANSACTIONS = 0x2000, SECURE_CONNECTION = 0x8000, PLUGIN_AUTH = 0x80000, DEPRECATE_EOF = 0x1000000, SESSION_TRACK = 0x800000;
 /** Server status: session state information follows in this OK packet. */
 const STATE_CHANGED = 0x4000;
-/** The entry type of the transaction state among that information. */
-const TRACK_STATE = 5;
+/** The entry types of the schema and of the transaction state among that information. */
+const TRACK_SCHEMA = 1, TRACK_STATE = 5;
 const MAX_PACKET = 0xffffff;
 const NO_FIELDS: readonly Field[] = Object.freeze([]);
 const NO_ROWS: unknown[] = [];
@@ -39,6 +39,12 @@ const PINS = ["SET NAMES utf8mb4", "SET time_zone='+00:00'"] as const;
 /** Behind the pins where the server can track: the state of the transaction on every OK that changes it (ADR 067). */
 const TRACK = "SET SESSION session_track_transaction_info='STATE'";
 const TRACKED_PINS = [...PINS, TRACK] as const;
+/**
+ * On a connection with no database, which has none to return to (ADR 064 decision 7): set so that the
+ * server names a schema change, and read back.
+ */
+const WATCH = "SET session_track_schema=1";
+const WATCHED = "SELECT @@session_track_schema";
 /** Sent behind the pins: reads them back, and asks which connection the statement ran on. */
 const VERIFY = "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone, CONNECTION_ID()";
 const PINNED = [
@@ -57,7 +63,7 @@ const BY_TYPE: Record<number, Decoder> = { 1: number, 2: number, 3: number, 4: n
 /** String and blob column types: with the binary collation their value is bytes. */
 const STRINGS = new Set([15, 249, 250, 251, 252, 253, 254, 255]);
 
-type Step = "greeting" | "auth" | "pins" | "track" | "head" | "columns" | "rows" | "status";
+type Step = "greeting" | "auth" | "watch" | "pins" | "track" | "head" | "columns" | "rows" | "status";
 
 type Row = unknown[] | Record<string, unknown>;
 
@@ -74,8 +80,14 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
   private version = "";
   private tx: TxStatus = "unknown";
   private pin = 0;
+  /** The capability was negotiated: an OK packet's state changes are in the tracked form. */
+  private sessionTrack = false;
   /** The server advertised the capability and has not refused the variable. */
   private tracking = false;
+  /** A schema change is reported: `session_track_schema` was set and read back as on. */
+  private watched = false;
+  /** The server reported a schema change. Never cleared after the login: the connection is not reused. */
+  private moved = false;
   /** The flags the tracker last named for an open transaction, one bit for each; 0 outside one. */
   private seen = 0;
   /** How often the tracker showed that the open transaction was replaced by a new one. */
@@ -91,9 +103,9 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
   private decodeError: CodecFailure | undefined;
   /** A server error, kept until the server has said what it left of the transaction. */
   #refusal: ServerError | undefined;
-  /** How the next answers are read, oldest first. `verify` is the core's own read-back of the pins. */
-  private mode: RowMode | "verify" | undefined;
-  private readonly modes: (RowMode | "verify")[] = [];
+  /** How the next answers are read, oldest first. `verify` and `watched` are the core's own read-backs. */
+  private mode: RowMode | "verify" | "watched" | undefined;
+  private readonly modes: (RowMode | "verify" | "watched")[] = [];
   private ready = false;
 
   constructor(
@@ -127,7 +139,7 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
     return out;
   }
 
-  private expect(mode: RowMode | "verify"): void {
+  private expect(mode: RowMode | "verify" | "watched"): void {
     if (this.mode === undefined) this.mode = mode;
     else this.modes.push(mode);
   }
@@ -154,11 +166,21 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
     if (this.credentials.database !== undefined) {
       this.expect("array");
       steps.push(this.command(0x02, this.credentials.database)); // COM_INIT_DB: the reset keeps the database
+    } else if (this.watched) {
+      // The reset put the variable back to the global value.
+      steps.push(this.query(WATCH, [], "array"));
+      this.expect("watched");
+      steps.push(this.command(0x03, WATCHED));
     }
     for (const sql of this.tracking ? TRACKED_PINS : PINS) steps.push(this.query(sql, [], "array"));
     this.expect("verify");
     steps.push(this.command(0x03, VERIFY));
     return steps;
+  }
+
+  /** Without a database, a changed schema stays for the next holder, and an unwatched one is not seen. */
+  reusable(held: boolean): boolean {
+    return this.credentials.database !== undefined || (!this.moved && (this.watched || !held));
   }
 
   terminate(): Bytes {
@@ -190,6 +212,13 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
         return this.readGreeting(b, s, e);
       case "auth":
         return this.auth(b, s, e);
+      case "watch":
+        // Refused by the server or a proxy: the login goes on, unwatched.
+        if (b[s] === 0xff) return this.startPins();
+        this.readOk(b, s, e);
+        this.step = "head";
+        this.expect("watched");
+        return this.sink.reply(this.command(0x03, WATCHED));
       case "pins":
         if (b[s] === 0xff) return this.sink.failure(this.serverError(b, s, e), "unknown", true);
         this.readOk(b, s, e);
@@ -213,7 +242,7 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
   protected onGreeting(b: Bytes, _version: number, versionStart: number, versionEnd: number, connectionId: number, capabilitiesHigh: number): void {
     this.version = b.toString("latin1", versionStart, versionEnd);
     this.threadId = connectionId;
-    this.tracking = (capabilitiesHigh & (SESSION_TRACK >>> 16)) !== 0;
+    this.sessionTrack = this.tracking = (capabilitiesHigh & (SESSION_TRACK >>> 16)) !== 0;
     const { user, database } = this.credentials;
     const password = this.credentials.password();
     if (password !== undefined && password !== "") return this.sink.failure({ kind: "unsupported-auth" } satisfies Unsupported, "unknown", true);
@@ -238,8 +267,9 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
     const kind = b[s] as number;
     if (kind === 0x00) {
       this.readOk(b, s, e);
-      this.step = "pins";
-      return this.nextPin();
+      if (this.credentials.database !== undefined || !this.sessionTrack) return this.startPins();
+      this.step = "watch";
+      return this.sink.reply(this.command(0x03, WATCH));
     }
     if (kind === 0xff) return this.sink.failure(this.serverError(b, s, e), "unknown", true);
     // AuthSwitchRequest: the empty answer for an empty password.
@@ -255,6 +285,11 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
 
   private refuseAuth(): void {
     this.sink.failure({ kind: "unsupported-auth" } satisfies Unsupported, "unknown", true);
+  }
+
+  private startPins(): void {
+    this.step = "pins";
+    this.nextPin();
   }
 
   private nextPin(): void {
@@ -278,6 +313,8 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
     if (wrong !== undefined) return this.sink.failure({ kind: "pin-mismatch", variable: wrong[0] } satisfies PinMismatch, this.tx, true);
     if (this.ready) return this.sink.result({ fields: NO_FIELDS, rows: NO_ROWS.slice(), affectedRows: null }, this.tx);
     this.ready = true;
+    // What an `init_connect` chose is the schema every connection starts on.
+    this.moved = false;
     // Through a proxy that answers from its backend the two ids differ; the engine reads them in `pooler`.
     const params = { greetingConnectionId: String(this.threadId), connectionId: String((row as unknown[])[4]) };
     this.sink.loggedIn({ version: this.version, params }, this.tx);
@@ -287,7 +324,7 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
     this.affected = affectedRows;
     this.tx = status & 1 ? "in-transaction" : "idle";
     // Behind the flags: the warning count, then the message and the state changes.
-    if (this.tracking && status & STATE_CHANGED) this.track(b, infoStart, infoEnd);
+    if (this.sessionTrack && status & STATE_CHANGED) this.track(b, infoStart, infoEnd);
   }
 
   protected onEndOfRows(b: Bytes, affectedRows: number, status: number, infoStart: number, infoEnd: number): void {
@@ -310,6 +347,7 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
       const type = b[o];
       const length = lenenc(b, o + 1);
       o = at + length;
+      if (type === TRACK_SCHEMA) this.moved = true;
       if (type !== TRACK_STATE) continue;
       // The entry holds one string, whose length is one byte.
       const state = at + 1;
@@ -414,10 +452,19 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
   }
 
   private answer(fields: readonly Field[], rows: unknown[], affectedRows: number | null): void {
-    const verify = this.mode === "verify";
+    const mode = this.mode;
     this.done();
-    if (verify) return this.verified(rows);
+    if (mode === "verify") return this.verified(rows);
+    if (mode === "watched") return this.readBack(rows);
     this.sink.result({ fields, rows, affectedRows }, this.tx);
+  }
+
+  private readBack(rows: unknown[]): void {
+    // MariaDB and MySQL do not name a boolean variable's type alike.
+    const value = String((rows[0] as unknown[] | undefined)?.[0]);
+    this.watched = value === "1" || value === "ON";
+    if (!this.ready) return this.startPins();
+    this.sink.result({ fields: NO_FIELDS, rows: NO_ROWS.slice(), affectedRows: null }, this.tx);
   }
 
   /**
@@ -426,6 +473,11 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
    * answer would come after theirs: the status is unknown until the next of them answers.
    */
   private refused(error: ServerError): void {
+    // A proxy that takes the SET and refuses the read-back at the login: unwatched, as above.
+    if (!this.ready && this.mode === "watched") {
+      this.done();
+      return this.startPins();
+    }
     if (this.modes.length > 0) {
       this.done();
       return this.sink.failure(error, "unknown", false);
