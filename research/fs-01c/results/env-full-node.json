@@ -1,0 +1,1 @@
+{"set":"full","runtime":"node v24.24.0","flags":["--expose-gc","--experimental-transform-types","--no-warnings"],"rulesSha256":"796fd2bd20da44073721caad6c702d08d3f5be750f2060e905c1697f4c71fc09","cpu":"Intel(R) Xeon(R) Processor @ 2.30GHz","vcpu":4,"kernel":"6.18.44-fc-v5705","startedAt":"2026-12-23T11:52:36.514Z","seconds":266}

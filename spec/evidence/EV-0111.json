@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0111",
+  "claim": "With redesigned hot-path shapes on Bun 1.5.0 and one caller, the whole PostgreSQL contract path costs 1.009 (95% CI 1.005 to 1.016) wall and 1.030 (1.020 to 1.039) CPU of the direct client; with 64 callers over 8 connections CPU is 1.068 (1.058 to 1.081).",
+  "subject": "FS-01 provisional contracts on the PostgreSQL hot path",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, PostgreSQL 19.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-01c, research/fs-01c",
+    "repo_path": "research/fs-01c/README.md"
+  },
+  "how_checked": "128 interleaved pairs per cell under research/fs-01c/rules.json; research/fs-01c/results/summary.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

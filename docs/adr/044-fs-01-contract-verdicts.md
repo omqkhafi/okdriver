@@ -28,10 +28,13 @@ and FS-08 have reported, so this is the study's ADR.
 
    *Note (2026-12-23).* The overhead leg is judged by the paired-ratio rule of FS-01b, not by the direct rung's own spread: interleaved pairs of
    direct and contract rung in one process, the median paired ratio (wall and CPU) with its 95% bootstrap confidence interval, "no measurable
-   overhead" when the upper bound is at most 1.05, "measurable" when the lower bound is above 1.05, inconclusive otherwise or when the interval is
-   wider than 0.10, and a direct-against-direct check that must contain 1.00. This replaces the 15% spread condition above for the re-run. FS-01b's
+   overhead" when the upper bound is at most 1.05, "measurable" when the lower bound is above 1.05, inconclusive otherwise or when the interval of
+   the log ratio is wider than ln(1.10), and a direct-against-direct check that must contain 1.00 under the same width gate. The width gate is
+   relative since FS-01c: FS-01b's absolute gate of 0.10 penalised high ratios (`research/fs-01c/README.md`). This replaces the 15% spread condition above for the re-run. FS-01b's
    outcome was (c), not conclusive on the whole ladder (a Node null-check cell and the 64-caller cells were too wide); on Bun with one caller every
-   rung was measurably over direct, and no candidate cleared the leg (`research/fs-01b/README.md`). Adoption is not decided here (P2-T04, by a new ADR).
+   rung was measurably over direct, and no candidate cleared the leg (`research/fs-01b/README.md`). FS-01c measured each step against the one before
+   it: outcome (c). Redesigned hot-path shapes removed most of the cost, and the WireCore step and the session and client step stayed measurably over
+   at 64 callers (`research/fs-01c/README.md`). Adoption is not decided here (P2-T04, by a new ADR).
 3. **Carried into P2-T04.** The five contracts of decision 1 that fit structurally, plus ConnectionPool and
    WireCore under decision 4, start from the final shapes in `research/fs-01/src/platform/contracts/`
    (revisions R1 to R16 in the study README). WireCore is a candidate only if the final shape removes its
