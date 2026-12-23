@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:okdriver:spec:session-contract:1",
+  "title": "OKDriver session contract, format 1",
+  "description": "The session state of one engine: what the driver sends at connect, what the server reports, what the driver tracks or refuses, and what each pooler mode does to it. Plain data, no code (ADR 063). Rules a schema cannot express are checked by tools/gen-session/check.ts. A (variable, endpoint) pair or an aspect that an endpoint does not list is unverified, never assumed.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "okdriver-session-contract/1" },
+    "engine": { "enum": ["postgres", "mysql", "mariadb", "sqlite"] },
+    "status": { "description": "draft: not yet implemented or tested against a driver.", "enum": ["draft"] },
+    "title": { "$ref": "#/$defs/text" },
+    "description": { "$ref": "#/$defs/text" },
+    "variables": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/variable" } },
+    "sessionDefaults": {
+      "description": "The typed startup values a caller may set (backlog CP-10). The values sent are remembered and are the reset target for the release procedure (P2-T13).",
+      "type": "array",
+      "items": { "$ref": "#/$defs/sessionDefault" }
+    },
+    "serverInfo": {
+      "description": "What the driver surfaces about the server and the path to it (backlog PS-01).",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/serverInfoField" }
+    },
+    "liveness": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/liveness" } },
+    "endpoints": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/endpoint" } },
+    "releaseNeeds": {
+      "description": "What the release and reset procedure needs from this contract. The procedure itself belongs to P2-T13.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/releaseNeed" }
+    },
+    "samples": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/sample" } }
+  },
+  "required": ["format", "engine", "status", "title", "variables", "sessionDefaults", "serverInfo", "liveness", "endpoints", "releaseNeeds", "samples"],
+  "additionalProperties": false,
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "slug": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "sources": {
+      "description": "Tracked repository files that support the entry.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "variable": {
+      "description": "One piece of session state: a setting, a kind of server-side object, or a property of a result.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "description": "The name the server uses.", "$ref": "#/$defs/text" },
+        "kind": { "enum": ["setting", "object", "result-property"] },
+        "roles": {
+          "description": "startup: the driver sends or pins it at connect. reported: the server tells the client its value or changes. tracked: the driver keeps its value or its presence. refused: the driver refuses some values or uses of it.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["startup", "reported", "tracked", "refused"] }
+        },
+        "report": { "enum": ["parameter-status", "session-track", "none", "unverified", "not-applicable"] },
+        "connect": { "$ref": "#/$defs/connect" },
+        "refuse": { "$ref": "#/$defs/refuse" },
+        "decoding": {
+          "description": "How decoding relates to the value. independent: no decoder reads it. pinned: decoding is right only under the pinned value. none: it changes no decoded value.",
+          "enum": ["independent", "pinned", "none"]
+        },
+        "resetTarget": {
+          "description": "What a released connection must hold for it. startup-value: the pinned or caller-chosen value. discarded: the object must not survive. server-default: whatever the server gives.",
+          "enum": ["startup-value", "discarded", "server-default"]
+        },
+        "note": { "$ref": "#/$defs/text" },
+        "sources": { "$ref": "#/$defs/sources" }
+      },
+      "required": ["id", "name", "kind", "roles", "report", "decoding", "resetTarget", "sources"],
+      "additionalProperties": false
+    },
+    "connect": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "description": "send-startup: sent with the login. set-and-verify: set after the login and read back; a different value fails the connect.",
+          "enum": ["send-startup", "set-and-verify"]
+        },
+        "value": { "$ref": "#/$defs/text" },
+        "statement": { "description": "The one statement that sets this variable together with every other variable naming it.", "$ref": "#/$defs/text" }
+      },
+      "required": ["action"],
+      "additionalProperties": false
+    },
+    "refuse": {
+      "type": "object",
+      "properties": {
+        "values": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+        "when": { "$ref": "#/$defs/text" }
+      },
+      "required": ["when"],
+      "additionalProperties": false
+    },
+    "sessionDefault": {
+      "type": "object",
+      "properties": {
+        "key": { "description": "The typed option name.", "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+        "variable": { "$ref": "#/$defs/slug" },
+        "valueType": { "enum": ["string", "identifier-list"] },
+        "encoding": {
+          "description": "verbatim: the string as given. quoted-identifier-list: each element in double quotes with a double quote doubled, joined by a comma and a space. Either way the value is one startup parameter, never part of the options string, and a NUL byte is refused.",
+          "enum": ["verbatim", "quoted-identifier-list"]
+        },
+        "examples": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/encodingExample" } }
+      },
+      "required": ["key", "variable", "valueType", "encoding", "examples"],
+      "additionalProperties": false
+    },
+    "encodingExample": {
+      "type": "object",
+      "properties": {
+        "input": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "encoded": { "type": "string" }
+      },
+      "required": ["input", "encoded"],
+      "additionalProperties": false
+    },
+    "serverInfoField": {
+      "type": "object",
+      "properties": {
+        "field": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+        "values": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+        "from": { "$ref": "#/$defs/text" },
+        "sources": { "$ref": "#/$defs/sources" }
+      },
+      "required": ["field", "from", "sources"],
+      "additionalProperties": false
+    },
+    "liveness": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "default": { "enum": ["on", "off"] },
+        "valueMs": { "type": "integer" },
+        "basis": {
+          "description": "measured: a study ran this value. judgement: the value or the default was not tested. not-decided: no value yet.",
+          "enum": ["measured", "judgement", "not-decided"]
+        },
+        "note": { "$ref": "#/$defs/text" },
+        "sources": { "$ref": "#/$defs/sources" }
+      },
+      "required": ["id", "default", "basis", "sources"],
+      "additionalProperties": false
+    },
+    "endpoint": {
+      "description": "One way of reaching the server: a pooler (or none) in one mode, with its default configuration unless the note says otherwise.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "pooler": { "enum": ["none", "pgbouncer", "supavisor", "pgdog", "odyssey", "proxysql"] },
+        "mode": { "enum": ["direct", "session", "transaction", "statement"] },
+        "version": { "description": "The pooler version the effects were measured on.", "$ref": "#/$defs/text" },
+        "detect": { "description": "What in the login names it. Login evidence may only restrict (ADR 051).", "$ref": "#/$defs/text" },
+        "stateAcrossTransactions": {
+          "description": "Whether session state set in one transaction is there for the next.",
+          "enum": ["kept", "not-kept", "unverified"]
+        },
+        "cancel": { "enum": ["supported", "server-timeout-only", "unverified"] },
+        "namedStatements": { "enum": ["opt-in", "refused", "unverified"] },
+        "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } },
+        "note": { "$ref": "#/$defs/text" },
+        "sources": { "$ref": "#/$defs/sources" }
+      },
+      "required": ["id", "pooler", "mode", "stateAcrossTransactions", "cancel", "namedStatements", "effects"],
+      "additionalProperties": false
+    },
+    "effect": {
+      "description": "What this endpoint does to one variable, as measured. startup: a parameter the client sends at login. report: the value the client is told, against the backend that answers. handover: another client's setting on a shared backend.",
+      "type": "object",
+      "properties": {
+        "variable": { "$ref": "#/$defs/slug" },
+        "startup": { "enum": ["applied", "dropped", "refused", "replaced"] },
+        "report": { "enum": ["accurate", "stale", "not-reported", "replaced"] },
+        "handover": { "enum": ["restored", "leaks", "isolated"] },
+        "note": { "$ref": "#/$defs/text" },
+        "sources": { "$ref": "#/$defs/sources" }
+      },
+      "required": ["variable", "sources"],
+      "additionalProperties": false
+    },
+    "releaseNeed": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "need": { "$ref": "#/$defs/text" },
+        "sources": { "$ref": "#/$defs/sources" }
+      },
+      "required": ["id", "need", "sources"],
+      "additionalProperties": false
+    },
+    "sample": {
+      "description": "A case the format must express. Its facts are checked against the variables and the endpoint, so a sample cannot say something the contract does not.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "title": { "$ref": "#/$defs/text" },
+        "endpoint": { "$ref": "#/$defs/slug" },
+        "given": { "$ref": "#/$defs/text" },
+        "driver": {
+          "description": "pins-and-verifies: the variable is set and read back at connect. refuses: the value is refused. does-not-rely: the driver gives a right result whatever the value or report. no-state-across-transactions: the driver must not expect session state to persist.",
+          "enum": ["pins-and-verifies", "refuses", "does-not-rely", "no-state-across-transactions"]
+        },
+        "value": { "description": "For refuses: the refused value.", "$ref": "#/$defs/text" },
+        "facts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/fact" } },
+        "sources": { "$ref": "#/$defs/sources" }
+      },
+      "required": ["id", "title", "endpoint", "given", "driver", "facts", "sources"],
+      "additionalProperties": false
+    },
+    "fact": {
+      "description": "A variable the sample is about, and optionally what its endpoint effect says.",
+      "type": "object",
+      "properties": {
+        "variable": { "$ref": "#/$defs/slug" },
+        "startup": { "enum": ["applied", "dropped", "refused", "replaced"] },
+        "report": { "enum": ["accurate", "stale", "not-reported", "replaced"] },
+        "handover": { "enum": ["restored", "leaks", "isolated"] }
+      },
+      "required": ["variable"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,811 @@
+{
+  "$schema": "../../session-contract.schema.json",
+  "format": "okdriver-session-contract/1",
+  "engine": "postgres",
+  "status": "draft",
+  "title": "PostgreSQL session contract",
+  "description": "Draft. It states what a driver must do with session state; no driver implements it yet. A pair or aspect that an endpoint does not list is unverified.",
+  "variables": [
+    {
+      "id": "client-encoding",
+      "name": "client_encoding",
+      "kind": "setting",
+      "roles": [
+        "startup",
+        "reported",
+        "tracked",
+        "refused"
+      ],
+      "report": "parameter-status",
+      "connect": {
+        "action": "send-startup",
+        "value": "UTF8"
+      },
+      "refuse": {
+        "when": "The server reports a value other than UTF8."
+      },
+      "decoding": "pinned",
+      "resetTarget": "startup-value",
+      "note": "Text is decoded as UTF-8 (ADR 063).",
+      "sources": [
+        "research/fs-21/README.md"
+      ]
+    },
+    {
+      "id": "date-style",
+      "name": "DateStyle",
+      "kind": "setting",
+      "roles": [
+        "reported",
+        "tracked"
+      ],
+      "report": "parameter-status",
+      "decoding": "independent",
+      "resetTarget": "server-default",
+      "note": "Dates and timestamps are decoded from binary results; the report never proves a text shape.",
+      "sources": [
+        "research/fs-21/README.md"
+      ]
+    },
+    {
+      "id": "interval-style",
+      "name": "IntervalStyle",
+      "kind": "setting",
+      "roles": [
+        "reported",
+        "tracked"
+      ],
+      "report": "parameter-status",
+      "decoding": "independent",
+      "resetTarget": "server-default",
+      "note": "Intervals are decoded from binary results.",
+      "sources": [
+        "research/fs-21/README.md"
+      ]
+    },
+    {
+      "id": "bytea-output",
+      "name": "bytea_output",
+      "kind": "setting",
+      "roles": [
+        "tracked"
+      ],
+      "report": "none",
+      "decoding": "independent",
+      "resetTarget": "server-default",
+      "note": "Never reported. bytea is decoded from binary results. Text that still reaches a decoder is parsed strictly.",
+      "sources": [
+        "research/fs-21/README.md"
+      ]
+    },
+    {
+      "id": "time-zone",
+      "name": "TimeZone",
+      "kind": "setting",
+      "roles": [
+        "startup",
+        "reported",
+        "tracked"
+      ],
+      "report": "parameter-status",
+      "decoding": "independent",
+      "resetTarget": "startup-value",
+      "note": "Sent at connect only when the caller sets the timezone default.",
+      "sources": [
+        "research/fs-21/README.md"
+      ]
+    },
+    {
+      "id": "application-name",
+      "name": "application_name",
+      "kind": "setting",
+      "roles": [
+        "startup",
+        "reported",
+        "tracked"
+      ],
+      "report": "parameter-status",
+      "decoding": "none",
+      "resetTarget": "startup-value",
+      "sources": [
+        "research/fs-06/README.md"
+      ]
+    },
+    {
+      "id": "search-path",
+      "name": "search_path",
+      "kind": "setting",
+      "roles": [
+        "startup",
+        "tracked"
+      ],
+      "report": "unverified",
+      "decoding": "none",
+      "resetTarget": "startup-value",
+      "note": "A reset to the server default would send later queries to the wrong schema (PS-03).",
+      "sources": [
+        "spec/needs/2026-12-sibling-backlog.md"
+      ]
+    },
+    {
+      "id": "custom-setting",
+      "name": "namespace.name settings, such as a tenant id",
+      "kind": "setting",
+      "roles": [
+        "tracked"
+      ],
+      "report": "none",
+      "decoding": "none",
+      "resetTarget": "discarded",
+      "note": "Per-transaction values use set_config with is_local true (PS-04).",
+      "sources": [
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "spec/needs/2026-12-sibling-backlog.md"
+      ]
+    },
+    {
+      "id": "role",
+      "name": "role and session_authorization",
+      "kind": "setting",
+      "roles": [
+        "tracked"
+      ],
+      "report": "unverified",
+      "decoding": "none",
+      "resetTarget": "server-default",
+      "sources": [
+        "spec/needs/2026-12-sibling-backlog.md"
+      ]
+    },
+    {
+      "id": "listen",
+      "name": "LISTEN registrations",
+      "kind": "object",
+      "roles": [
+        "tracked",
+        "refused"
+      ],
+      "report": "not-applicable",
+      "refuse": {
+        "when": "Asked for as a feature on an endpoint known to drop session state between transactions."
+      },
+      "decoding": "none",
+      "resetTarget": "discarded",
+      "sources": [
+        "spec/needs/2026-12-sibling-backlog.md"
+      ]
+    },
+    {
+      "id": "advisory-lock",
+      "name": "session advisory locks",
+      "kind": "object",
+      "roles": [
+        "tracked"
+      ],
+      "report": "not-applicable",
+      "decoding": "none",
+      "resetTarget": "discarded",
+      "sources": [
+        "spec/needs/2026-12-sibling-backlog.md"
+      ]
+    },
+    {
+      "id": "temp-table",
+      "name": "temporary tables",
+      "kind": "object",
+      "roles": [
+        "tracked"
+      ],
+      "report": "not-applicable",
+      "decoding": "none",
+      "resetTarget": "discarded",
+      "sources": [
+        "spec/needs/2026-12-sibling-backlog.md"
+      ]
+    },
+    {
+      "id": "cursor-with-hold",
+      "name": "WITH HOLD cursors",
+      "kind": "object",
+      "roles": [
+        "tracked"
+      ],
+      "report": "not-applicable",
+      "decoding": "none",
+      "resetTarget": "discarded",
+      "sources": [
+        "spec/needs/2026-12-sibling-backlog.md"
+      ]
+    },
+    {
+      "id": "named-statement",
+      "name": "named prepared statements",
+      "kind": "object",
+      "roles": [
+        "tracked",
+        "refused"
+      ],
+      "report": "not-applicable",
+      "refuse": {
+        "when": "The opt-in on a declared or announced pooler, or a login that reports tracking off."
+      },
+      "decoding": "none",
+      "resetTarget": "discarded",
+      "sources": [
+        "docs/adr/058-cross-caller-sharing-depth-policy-named-statements.md",
+        "docs/adr/051-pooler-sequence-unnamed-one-flush-default.md"
+      ]
+    }
+  ],
+  "sessionDefaults": [
+    {
+      "key": "searchPath",
+      "variable": "search-path",
+      "valueType": "identifier-list",
+      "encoding": "quoted-identifier-list",
+      "examples": [
+        {
+          "input": [
+            "app",
+            "public"
+          ],
+          "encoded": "\"app\", \"public\""
+        },
+        {
+          "input": [
+            "$user",
+            "public"
+          ],
+          "encoded": "\"$user\", \"public\""
+        },
+        {
+          "input": [
+            "my schema",
+            "a\"b",
+            "c,d",
+            "e\\f"
+          ],
+          "encoded": "\"my schema\", \"a\"\"b\", \"c,d\", \"e\\f\""
+        }
+      ]
+    },
+    {
+      "key": "timezone",
+      "variable": "time-zone",
+      "valueType": "string",
+      "encoding": "verbatim",
+      "examples": [
+        {
+          "input": [
+            "Asia/Riyadh"
+          ],
+          "encoded": "Asia/Riyadh"
+        }
+      ]
+    },
+    {
+      "key": "applicationName",
+      "variable": "application-name",
+      "valueType": "string",
+      "encoding": "verbatim",
+      "examples": [
+        {
+          "input": [
+            "o'brien \\ worker 1"
+          ],
+          "encoded": "o'brien \\ worker 1"
+        }
+      ]
+    }
+  ],
+  "serverInfo": [
+    {
+      "field": "serverVersion",
+      "from": "server_version ParameterStatus",
+      "sources": [
+        "research/fs-06/README.md"
+      ]
+    },
+    {
+      "field": "pooler",
+      "values": [
+        "none",
+        "pgbouncer",
+        "supavisor",
+        "pgdog",
+        "odyssey",
+        "unknown"
+      ],
+      "from": "the user declaration, else the login; unknown when neither says",
+      "sources": [
+        "docs/adr/051-pooler-sequence-unnamed-one-flush-default.md",
+        "docs/adr/058-cross-caller-sharing-depth-policy-named-statements.md"
+      ]
+    },
+    {
+      "field": "poolerMode",
+      "values": [
+        "direct",
+        "session",
+        "transaction",
+        "statement",
+        "unknown"
+      ],
+      "from": "the user declaration, else pgbouncer.pool_mode; unknown when neither says. A login value may only restrict (ADR 051).",
+      "sources": [
+        "docs/adr/051-pooler-sequence-unnamed-one-flush-default.md",
+        "research/fs-06/README.md"
+      ]
+    }
+  ],
+  "liveness": [
+    {
+      "id": "tcp-keepalive",
+      "default": "on",
+      "valueMs": 60000,
+      "basis": "judgement",
+      "note": "The delay, always passed. 5 s was the only delay run.",
+      "sources": [
+        "research/fs-22/README.md"
+      ]
+    },
+    {
+      "id": "connect-deadline",
+      "default": "on",
+      "basis": "not-decided",
+      "note": "Covers TCP connect and login. That one is needed is measured; the value is not decided.",
+      "sources": [
+        "research/fs-22/README.md"
+      ]
+    },
+    {
+      "id": "acquire-ping",
+      "default": "on",
+      "basis": "not-decided",
+      "note": "The ping is Sync. Sent only when the connection was idle longer than a threshold that is not decided.",
+      "sources": [
+        "research/fs-22/README.md"
+      ]
+    },
+    {
+      "id": "acquire-ping-timeout",
+      "default": "on",
+      "valueMs": 3000,
+      "basis": "judgement",
+      "note": "Measured on an idle loopback server only.",
+      "sources": [
+        "research/fs-22/README.md"
+      ]
+    },
+    {
+      "id": "idle-ping-timer",
+      "default": "off",
+      "basis": "judgement",
+      "sources": [
+        "research/fs-22/README.md"
+      ]
+    },
+    {
+      "id": "statement-timeout",
+      "default": "off",
+      "basis": "judgement",
+      "note": "No driver default. A caller sets a per-operation timeout.",
+      "sources": [
+        "research/fs-22/README.md"
+      ]
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "direct",
+      "pooler": "none",
+      "mode": "direct",
+      "stateAcrossTransactions": "kept",
+      "cancel": "supported",
+      "namedStatements": "opt-in",
+      "effects": [],
+      "note": "Cancel is supported behind the fence of FS-19 only.",
+      "sources": [
+        "research/fs-19/README.md",
+        "research/fs-06/README.md"
+      ]
+    },
+    {
+      "id": "pgbouncer-session",
+      "pooler": "pgbouncer",
+      "mode": "session",
+      "version": "1.26.1",
+      "detect": "pgbouncer.version and pgbouncer.pool_mode in the login",
+      "stateAcrossTransactions": "kept",
+      "cancel": "unverified",
+      "namedStatements": "refused",
+      "effects": [],
+      "sources": [
+        "research/fs-06/README.md",
+        "docs/adr/058-cross-caller-sharing-depth-policy-named-statements.md"
+      ]
+    },
+    {
+      "id": "pgbouncer-transaction",
+      "pooler": "pgbouncer",
+      "mode": "transaction",
+      "version": "1.26.1",
+      "detect": "pgbouncer.version and pgbouncer.pool_mode in the login",
+      "stateAcrossTransactions": "not-kept",
+      "cancel": "supported",
+      "namedStatements": "refused",
+      "effects": [
+        {
+          "variable": "date-style",
+          "report": "accurate",
+          "handover": "restored",
+          "sources": [
+            "research/fs-21/README.md"
+          ]
+        },
+        {
+          "variable": "interval-style",
+          "report": "accurate",
+          "handover": "restored",
+          "sources": [
+            "research/fs-21/README.md"
+          ]
+        },
+        {
+          "variable": "time-zone",
+          "handover": "restored",
+          "sources": [
+            "research/fs-21/README.md"
+          ]
+        },
+        {
+          "variable": "bytea-output",
+          "startup": "refused",
+          "report": "not-reported",
+          "handover": "leaks",
+          "note": "Refused with 08P01 by default; dropped when ignore_startup_parameters lists it.",
+          "sources": [
+            "research/fs-21/README.md"
+          ]
+        }
+      ],
+      "sources": [
+        "research/fs-06/README.md",
+        "research/fs-19/README.md",
+        "docs/adr/058-cross-caller-sharing-depth-policy-named-statements.md"
+      ]
+    },
+    {
+      "id": "pgbouncer-statement",
+      "pooler": "pgbouncer",
+      "mode": "statement",
+      "version": "1.26.1",
+      "stateAcrossTransactions": "unverified",
+      "cancel": "unverified",
+      "namedStatements": "refused",
+      "effects": [],
+      "note": "Statement mode was not measured.",
+      "sources": [
+        "docs/adr/058-cross-caller-sharing-depth-policy-named-statements.md"
+      ]
+    },
+    {
+      "id": "supavisor-session",
+      "pooler": "supavisor",
+      "mode": "session",
+      "version": "2.10.1",
+      "detect": "application_name is Supavisor",
+      "stateAcrossTransactions": "kept",
+      "cancel": "server-timeout-only",
+      "namedStatements": "refused",
+      "effects": [],
+      "note": "Cancel is never sent through Supavisor; FS-19 measured transaction mode only.",
+      "sources": [
+        "research/fs-06/README.md",
+        "research/fs-19/README.md"
+      ]
+    },
+    {
+      "id": "supavisor-transaction",
+      "pooler": "supavisor",
+      "mode": "transaction",
+      "version": "2.10.1",
+      "detect": "application_name is Supavisor",
+      "stateAcrossTransactions": "not-kept",
+      "cancel": "server-timeout-only",
+      "namedStatements": "refused",
+      "effects": [
+        {
+          "variable": "date-style",
+          "startup": "dropped",
+          "report": "stale",
+          "sources": [
+            "research/fs-21/README.md"
+          ]
+        },
+        {
+          "variable": "interval-style",
+          "startup": "dropped",
+          "report": "stale",
+          "sources": [
+            "research/fs-21/README.md"
+          ]
+        },
+        {
+          "variable": "bytea-output",
+          "startup": "dropped",
+          "report": "not-reported",
+          "sources": [
+            "research/fs-21/README.md"
+          ]
+        },
+        {
+          "variable": "application-name",
+          "report": "replaced",
+          "sources": [
+            "research/fs-06/README.md"
+          ]
+        }
+      ],
+      "sources": [
+        "research/fs-06/README.md",
+        "research/fs-19/README.md",
+        "research/fs-21/README.md"
+      ]
+    },
+    {
+      "id": "supavisor-statement",
+      "pooler": "supavisor",
+      "mode": "statement",
+      "stateAcrossTransactions": "unverified",
+      "cancel": "server-timeout-only",
+      "namedStatements": "refused",
+      "effects": [],
+      "note": "Statement mode was not measured.",
+      "sources": [
+        "research/fs-19/README.md"
+      ]
+    },
+    {
+      "id": "pgdog-session",
+      "pooler": "pgdog",
+      "mode": "session",
+      "version": "0.1.66",
+      "detect": "Nothing in the login names it; only a user declaration",
+      "stateAcrossTransactions": "kept",
+      "cancel": "unverified",
+      "namedStatements": "refused",
+      "effects": [],
+      "sources": [
+        "research/fs-06/README.md",
+        "docs/adr/058-cross-caller-sharing-depth-policy-named-statements.md"
+      ]
+    },
+    {
+      "id": "pgdog-transaction",
+      "pooler": "pgdog",
+      "mode": "transaction",
+      "version": "0.1.66",
+      "detect": "Nothing in the login names it; only a user declaration",
+      "stateAcrossTransactions": "not-kept",
+      "cancel": "unverified",
+      "namedStatements": "refused",
+      "effects": [],
+      "note": "Named statements are refused when the pooler is declared; an undeclared one cannot be seen (ADR 058).",
+      "sources": [
+        "research/fs-06/README.md",
+        "research/fs-19/README.md",
+        "docs/adr/058-cross-caller-sharing-depth-policy-named-statements.md"
+      ]
+    },
+    {
+      "id": "pgdog-statement",
+      "pooler": "pgdog",
+      "mode": "statement",
+      "stateAcrossTransactions": "unverified",
+      "cancel": "unverified",
+      "namedStatements": "refused",
+      "effects": [],
+      "note": "Statement mode was not measured.",
+      "sources": [
+        "docs/adr/058-cross-caller-sharing-depth-policy-named-statements.md"
+      ]
+    },
+    {
+      "id": "odyssey-session",
+      "pooler": "odyssey",
+      "mode": "session",
+      "version": "1.5.2",
+      "detect": "Nothing in the login names it; only a user declaration",
+      "stateAcrossTransactions": "kept",
+      "cancel": "unverified",
+      "namedStatements": "refused",
+      "effects": [],
+      "sources": [
+        "research/fs-06/README.md",
+        "docs/adr/058-cross-caller-sharing-depth-policy-named-statements.md"
+      ]
+    },
+    {
+      "id": "odyssey-transaction",
+      "pooler": "odyssey",
+      "mode": "transaction",
+      "version": "1.5.2",
+      "detect": "Nothing in the login names it; only a user declaration",
+      "stateAcrossTransactions": "not-kept",
+      "cancel": "unverified",
+      "namedStatements": "refused",
+      "effects": [],
+      "note": "Named statements are refused when the pooler is declared; an undeclared one cannot be seen (ADR 058).",
+      "sources": [
+        "research/fs-06/README.md",
+        "research/fs-19/README.md",
+        "docs/adr/058-cross-caller-sharing-depth-policy-named-statements.md"
+      ]
+    },
+    {
+      "id": "odyssey-statement",
+      "pooler": "odyssey",
+      "mode": "statement",
+      "stateAcrossTransactions": "unverified",
+      "cancel": "unverified",
+      "namedStatements": "refused",
+      "effects": [],
+      "note": "Statement mode was not measured.",
+      "sources": [
+        "docs/adr/058-cross-caller-sharing-depth-policy-named-statements.md"
+      ]
+    }
+  ],
+  "releaseNeeds": [
+    {
+      "id": "reset-to-startup-values",
+      "need": "The reset target is the set of values sent at connect, including the session defaults, not the server defaults.",
+      "sources": [
+        "docs/adr/057-sibling-project-needs-enter-scope.md",
+        "spec/needs/2026-12-sibling-backlog.md"
+      ]
+    },
+    {
+      "id": "remembered-values",
+      "need": "The driver keeps the sent values for the life of the connection; a report from the server does not replace them.",
+      "sources": [
+        "research/fs-21/README.md"
+      ]
+    },
+    {
+      "id": "discard-objects",
+      "need": "Every variable with reset target discarded must not reach the next owner of the connection.",
+      "sources": [
+        "spec/needs/2026-12-sibling-backlog.md"
+      ]
+    },
+    {
+      "id": "transaction-local-settings",
+      "need": "Per-transaction settings are set with set_config and is_local true.",
+      "sources": [
+        "docs/adr/057-sibling-project-needs-enter-scope.md"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "id": "supavisor-stale-date-style",
+      "title": "Supavisor serves a backend whose DateStyle differs from the last report",
+      "endpoint": "supavisor-transaction",
+      "given": "Another client ran SET DateStyle, or the backend was replaced; the client was told nothing.",
+      "driver": "does-not-rely",
+      "facts": [
+        {
+          "variable": "date-style",
+          "report": "stale"
+        },
+        {
+          "variable": "interval-style",
+          "report": "stale"
+        }
+      ],
+      "sources": [
+        "research/fs-21/README.md"
+      ]
+    },
+    {
+      "id": "bytea-output-never-reported",
+      "title": "bytea_output is never reported and leaks through PgBouncer",
+      "endpoint": "pgbouncer-transaction",
+      "given": "Another client set bytea_output to escape on the shared backend.",
+      "driver": "does-not-rely",
+      "facts": [
+        {
+          "variable": "bytea-output",
+          "report": "not-reported",
+          "handover": "leaks"
+        }
+      ],
+      "sources": [
+        "research/fs-21/README.md"
+      ]
+    },
+    {
+      "id": "supavisor-drops-startup-settings",
+      "title": "Supavisor accepts and drops startup settings",
+      "endpoint": "supavisor-transaction",
+      "given": "A client sends DateStyle, IntervalStyle and bytea_output at login.",
+      "driver": "does-not-rely",
+      "facts": [
+        {
+          "variable": "date-style",
+          "startup": "dropped"
+        },
+        {
+          "variable": "interval-style",
+          "startup": "dropped"
+        },
+        {
+          "variable": "bytea-output",
+          "startup": "dropped"
+        }
+      ],
+      "sources": [
+        "research/fs-21/README.md"
+      ]
+    },
+    {
+      "id": "transaction-pooler-shares-backends",
+      "title": "Session state does not persist behind a transaction pooler",
+      "endpoint": "pgbouncer-transaction",
+      "given": "Eight clients shared two backends and none stayed on one.",
+      "driver": "no-state-across-transactions",
+      "facts": [
+        {
+          "variable": "temp-table"
+        },
+        {
+          "variable": "advisory-lock"
+        },
+        {
+          "variable": "listen"
+        },
+        {
+          "variable": "custom-setting"
+        }
+      ],
+      "sources": [
+        "research/fs-06/README.md",
+        "spec/needs/2026-12-sibling-backlog.md"
+      ]
+    },
+    {
+      "id": "supavisor-replaces-application-name",
+      "title": "Supavisor replaces application_name at login",
+      "endpoint": "supavisor-transaction",
+      "given": "The client sends its own application_name.",
+      "driver": "does-not-rely",
+      "facts": [
+        {
+          "variable": "application-name",
+          "report": "replaced"
+        }
+      ],
+      "sources": [
+        "research/fs-06/README.md"
+      ]
+    },
+    {
+      "id": "named-statement-behind-pooler",
+      "title": "Named statements are refused behind a declared or announced pooler",
+      "endpoint": "pgbouncer-transaction",
+      "given": "The caller opts into named statements.",
+      "driver": "refuses",
+      "facts": [
+        {
+          "variable": "named-statement"
+        }
+      ],
+      "sources": [
+        "docs/adr/058-cross-caller-sharing-depth-policy-named-statements.md",
+        "research/fs-06/README.md"
+      ]
+    }
+  ]
+}

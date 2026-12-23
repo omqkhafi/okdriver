@@ -1,0 +1,272 @@
+{
+  "$schema": "../../session-contract.schema.json",
+  "format": "okdriver-session-contract/1",
+  "engine": "sqlite",
+  "status": "draft",
+  "title": "SQLite session contract",
+  "description": "Draft, for the embedded engine (bun:sqlite, node:sqlite, and better-sqlite3 as an optional peer; ADR 046). No driver implements it yet. The pragmas are the first four variables, in the order they are set at open. There is no server and no pooler. Durable Objects SQLite is not covered. The pragma values are proposed by ADR 063.",
+  "variables": [
+    {
+      "id": "busy-timeout",
+      "name": "busy_timeout",
+      "kind": "setting",
+      "roles": [
+        "startup",
+        "tracked"
+      ],
+      "report": "none",
+      "connect": {
+        "action": "set-and-verify",
+        "value": "5000"
+      },
+      "decoding": "none",
+      "resetTarget": "startup-value",
+      "note": "Milliseconds. Set first. better-sqlite3 alone defaults to 5000.",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "research/fs-08/README.md",
+        "spec/evidence/EV-0025.json"
+      ]
+    },
+    {
+      "id": "journal-mode",
+      "name": "journal_mode",
+      "kind": "setting",
+      "roles": [
+        "startup",
+        "tracked"
+      ],
+      "report": "none",
+      "connect": {
+        "action": "set-and-verify",
+        "value": "wal"
+      },
+      "decoding": "none",
+      "resetTarget": "startup-value",
+      "note": "Set second. A database that cannot use WAL, such as one in memory, is not decided.",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "research/fs-08/README.md"
+      ]
+    },
+    {
+      "id": "synchronous",
+      "name": "synchronous",
+      "kind": "setting",
+      "roles": [
+        "startup",
+        "tracked"
+      ],
+      "report": "none",
+      "connect": {
+        "action": "set-and-verify",
+        "value": "2"
+      },
+      "decoding": "none",
+      "resetTarget": "startup-value",
+      "note": "Set third. 2 is FULL.",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "research/fs-08/README.md"
+      ]
+    },
+    {
+      "id": "foreign-keys",
+      "name": "foreign_keys",
+      "kind": "setting",
+      "roles": [
+        "startup",
+        "tracked"
+      ],
+      "report": "none",
+      "connect": {
+        "action": "set-and-verify",
+        "value": "1"
+      },
+      "decoding": "none",
+      "resetTarget": "startup-value",
+      "note": "Set fourth. The bindings' defaults differ.",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "research/fs-08/README.md"
+      ]
+    },
+    {
+      "id": "library-version",
+      "name": "sqlite_version()",
+      "kind": "result-property",
+      "roles": [
+        "refused"
+      ],
+      "report": "none",
+      "refuse": {
+        "when": "At open, the version is not 3.51.3 or later, 3.50.x with x >= 7, or 3.44.x with x >= 6. The error names the version and the fixed releases."
+      },
+      "decoding": "none",
+      "resetTarget": "server-default",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "spec/evidence/EV-0024.json"
+      ]
+    },
+    {
+      "id": "extension-loading",
+      "name": "loadExtension",
+      "kind": "object",
+      "roles": [
+        "refused"
+      ],
+      "report": "not-applicable",
+      "refuse": {
+        "when": "The caller has not opted in."
+      },
+      "decoding": "none",
+      "resetTarget": "server-default",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "research/fs-08/README.md"
+      ]
+    },
+    {
+      "id": "transaction",
+      "name": "open transactions and savepoints",
+      "kind": "object",
+      "roles": [
+        "tracked"
+      ],
+      "report": "not-applicable",
+      "decoding": "none",
+      "resetTarget": "discarded",
+      "note": "A released connection holds none.",
+      "sources": [
+        "research/fs-08/README.md"
+      ]
+    },
+    {
+      "id": "prepared-statement",
+      "name": "prepared statements and open iterators",
+      "kind": "object",
+      "roles": [
+        "tracked"
+      ],
+      "report": "not-applicable",
+      "decoding": "none",
+      "resetTarget": "discarded",
+      "note": "An open iterator holds a read transaction. bun:sqlite is closed with close(true).",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "research/fs-08/README.md"
+      ]
+    }
+  ],
+  "sessionDefaults": [],
+  "serverInfo": [
+    {
+      "field": "serverVersion",
+      "from": "SELECT sqlite_version() at open",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md"
+      ]
+    },
+    {
+      "field": "binding",
+      "values": [
+        "bun:sqlite",
+        "node:sqlite",
+        "better-sqlite3"
+      ],
+      "from": "the module the engine loaded",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md"
+      ]
+    }
+  ],
+  "liveness": [
+    {
+      "id": "statement-timeout",
+      "default": "off",
+      "basis": "judgement",
+      "note": "The work is synchronous; a timeout applies only while a caller is queued.",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "docs/adr/044-fs-01-contract-verdicts.md"
+      ]
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "direct",
+      "pooler": "none",
+      "mode": "direct",
+      "stateAcrossTransactions": "kept",
+      "cancel": "unverified",
+      "namedStatements": "unverified",
+      "effects": [],
+      "note": "An in-process handle. There are no pooler modes.",
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md"
+      ]
+    }
+  ],
+  "releaseNeeds": [
+    {
+      "id": "discard-objects",
+      "need": "No open transaction, savepoint, statement or iterator may reach the next owner of the handle.",
+      "sources": [
+        "research/fs-08/README.md"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "id": "busy-timeout-first",
+      "title": "busy_timeout is set before any other pragma",
+      "endpoint": "direct",
+      "given": "Another connection holds a lock while the database is opened.",
+      "driver": "pins-and-verifies",
+      "facts": [
+        {
+          "variable": "busy-timeout"
+        }
+      ],
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "spec/evidence/EV-0025.json"
+      ]
+    },
+    {
+      "id": "binding-defaults-overridden",
+      "title": "A binding's defaults are not relied on",
+      "endpoint": "direct",
+      "given": "foreign_keys is 0 on bun:sqlite and busy_timeout is 5000 on better-sqlite3.",
+      "driver": "pins-and-verifies",
+      "facts": [
+        {
+          "variable": "foreign-keys"
+        },
+        {
+          "variable": "busy-timeout"
+        }
+      ],
+      "sources": [
+        "research/fs-08/README.md"
+      ]
+    },
+    {
+      "id": "library-below-floor",
+      "title": "A library without the WAL-reset fix is refused",
+      "endpoint": "direct",
+      "given": "sqlite_version() returns 3.47.2, as node:sqlite bundles on Node 22.13.0.",
+      "driver": "refuses",
+      "facts": [
+        {
+          "variable": "library-version"
+        }
+      ],
+      "sources": [
+        "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
+        "research/fs-08/README.md"
+      ]
+    }
+  ]
+}
