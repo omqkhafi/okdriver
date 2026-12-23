@@ -12,7 +12,7 @@
       "pass": true,
       "windows": {
         "direct": [
-          768,
+          767,
           768,
           769,
           769,
@@ -22,8 +22,8 @@
           996,
           996,
           997,
-          997,
-          997
+          998,
+          999
         ]
       }
     },
@@ -32,8 +32,8 @@
       "callers": 64,
       "connections": 8,
       "direct": 1112,
-      "full": 998,
-      "added": -114,
+      "full": 997,
+      "added": -115,
       "pass": true,
       "windows": {
         "direct": [
@@ -44,9 +44,9 @@
           1113
         ],
         "full": [
-          996,
           997,
-          998,
+          997,
+          997,
           998,
           999
         ]
@@ -70,10 +70,10 @@
         ],
         "full": [
           1113,
-          1113,
           1114,
-          1126,
-          1129
+          1114,
+          1129,
+          1147
         ]
       }
     },
@@ -81,24 +81,304 @@
       "runtime": "node 24.24.0",
       "callers": 64,
       "connections": 8,
-      "direct": 1721,
-      "full": 1071,
-      "added": -650,
+      "direct": 1738,
+      "full": 1099,
+      "added": -639,
       "pass": true,
       "windows": {
         "direct": [
-          1721,
-          1721,
-          1721,
-          1723,
-          1723
+          1734,
+          1736,
+          1738,
+          1738,
+          1740
         ],
         "full": [
-          1067,
-          1068,
-          1071,
-          1095,
-          1108
+          1092,
+          1098,
+          1099,
+          1116,
+          1131
+        ]
+      }
+    },
+    {
+      "cell": "mysql",
+      "runtime": "bun 1.5.0",
+      "callers": 1,
+      "connections": 1,
+      "direct": 620,
+      "full": 849,
+      "added": 229,
+      "marginBytes": 256,
+      "rulesSha256": "1b9f52665f55edfdde8931d31b0fb7aa47220489efbae535012a09ce0aa950b6",
+      "pass": true,
+      "windows": {
+        "direct": [
+          618,
+          620,
+          620,
+          620,
+          620
+        ],
+        "full": [
+          847,
+          848,
+          849,
+          849,
+          849
+        ]
+      }
+    },
+    {
+      "cell": "mysql",
+      "runtime": "bun 1.5.0",
+      "callers": 64,
+      "connections": 8,
+      "direct": 963,
+      "full": 849,
+      "added": -114,
+      "marginBytes": 256,
+      "rulesSha256": "1b9f52665f55edfdde8931d31b0fb7aa47220489efbae535012a09ce0aa950b6",
+      "pass": true,
+      "windows": {
+        "direct": [
+          962,
+          963,
+          963,
+          963,
+          964
+        ],
+        "full": [
+          849,
+          849,
+          849,
+          849,
+          850
+        ]
+      }
+    },
+    {
+      "cell": "mysql",
+      "runtime": "node 24.24.0",
+      "callers": 1,
+      "connections": 1,
+      "direct": 793,
+      "full": 1046,
+      "added": 253,
+      "marginBytes": 256,
+      "rulesSha256": "1b9f52665f55edfdde8931d31b0fb7aa47220489efbae535012a09ce0aa950b6",
+      "pass": true,
+      "windows": {
+        "direct": [
+          792,
+          793,
+          793,
+          793,
+          793
+        ],
+        "full": [
+          1045,
+          1045,
+          1046,
+          1046,
+          1075
+        ]
+      }
+    },
+    {
+      "cell": "mysql",
+      "runtime": "node 24.24.0",
+      "callers": 64,
+      "connections": 8,
+      "direct": 1665,
+      "full": 1034,
+      "added": -631,
+      "marginBytes": 256,
+      "rulesSha256": "1b9f52665f55edfdde8931d31b0fb7aa47220489efbae535012a09ce0aa950b6",
+      "pass": true,
+      "windows": {
+        "direct": [
+          1663,
+          1663,
+          1665,
+          1666,
+          1667
+        ],
+        "full": [
+          1029,
+          1032,
+          1034,
+          1045,
+          1060
+        ]
+      }
+    },
+    {
+      "cell": "mariadb",
+      "runtime": "bun 1.5.0",
+      "callers": 1,
+      "connections": 1,
+      "direct": 620,
+      "full": 848,
+      "added": 228,
+      "marginBytes": 256,
+      "rulesSha256": "1b9f52665f55edfdde8931d31b0fb7aa47220489efbae535012a09ce0aa950b6",
+      "pass": true,
+      "windows": {
+        "direct": [
+          618,
+          620,
+          620,
+          620,
+          620
+        ],
+        "full": [
+          848,
+          848,
+          848,
+          849,
+          849
+        ]
+      }
+    },
+    {
+      "cell": "mariadb",
+      "runtime": "bun 1.5.0",
+      "callers": 64,
+      "connections": 8,
+      "direct": 963,
+      "full": 849,
+      "added": -114,
+      "marginBytes": 256,
+      "rulesSha256": "1b9f52665f55edfdde8931d31b0fb7aa47220489efbae535012a09ce0aa950b6",
+      "pass": true,
+      "windows": {
+        "direct": [
+          962,
+          963,
+          963,
+          963,
+          964
+        ],
+        "full": [
+          849,
+          849,
+          849,
+          849,
+          850
+        ]
+      }
+    },
+    {
+      "cell": "mariadb",
+      "runtime": "node 24.24.0",
+      "callers": 1,
+      "connections": 1,
+      "direct": 793,
+      "full": 1046,
+      "added": 253,
+      "marginBytes": 256,
+      "rulesSha256": "1b9f52665f55edfdde8931d31b0fb7aa47220489efbae535012a09ce0aa950b6",
+      "pass": true,
+      "windows": {
+        "direct": [
+          784,
+          792,
+          793,
+          793,
+          793
+        ],
+        "full": [
+          1042,
+          1045,
+          1046,
+          1046,
+          1076
+        ]
+      }
+    },
+    {
+      "cell": "mariadb",
+      "runtime": "node 24.24.0",
+      "callers": 64,
+      "connections": 8,
+      "direct": 1664,
+      "full": 1037,
+      "added": -627,
+      "marginBytes": 256,
+      "rulesSha256": "1b9f52665f55edfdde8931d31b0fb7aa47220489efbae535012a09ce0aa950b6",
+      "pass": true,
+      "windows": {
+        "direct": [
+          1662,
+          1663,
+          1664,
+          1664,
+          1665
+        ],
+        "full": [
+          1025,
+          1031,
+          1037,
+          1041,
+          1052
+        ]
+      }
+    },
+    {
+      "cell": "service turso",
+      "runtime": "bun 1.5.0",
+      "callers": 1,
+      "connections": 1,
+      "direct": 3880,
+      "full": 4548,
+      "added": 668,
+      "marginBytes": 704,
+      "rulesSha256": "a5f8a0a9239f3c27611afac4e7a7040c04c4995752c11b0be8c6f9fba14a152e",
+      "pass": true,
+      "windows": {
+        "direct": [
+          3877,
+          3878,
+          3880,
+          3880,
+          3906
+        ],
+        "full": [
+          4545,
+          4547,
+          4548,
+          4548,
+          4550
+        ]
+      }
+    },
+    {
+      "cell": "service turso",
+      "runtime": "node 24.24.0",
+      "callers": 1,
+      "connections": 1,
+      "direct": 4487,
+      "full": 5481,
+      "added": 994,
+      "marginBytes": 1024,
+      "rulesSha256": "a5f8a0a9239f3c27611afac4e7a7040c04c4995752c11b0be8c6f9fba14a152e",
+      "pass": true,
+      "windows": {
+        "direct": [
+          4481,
+          4487,
+          4487,
+          4489,
+          4532
+        ],
+        "full": [
+          5480,
+          5480,
+          5481,
+          5484,
+          5542
         ]
       }
     }
