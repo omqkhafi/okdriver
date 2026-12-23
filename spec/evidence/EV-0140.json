@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0140",
+  "claim": "For SELECT $1::int8 on PostgreSQL 19.0, pool.query allocates at most 256 heap bytes per query more than a direct client on Bun 1.5.0 and Node 24.24.0, with 1 caller and with 64 callers on 8 connections.",
+  "subject": "Allocation budget of the pooled query path",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, PostgreSQL 19.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04, research/p2-t04",
+    "repo_path": "research/p2-t04/README.md"
+  },
+  "how_checked": "research/p2-t04/scripts/run.ts; research/p2-t04/results/alloc.json.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

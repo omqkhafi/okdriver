@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0136",
+  "claim": "On PostgreSQL 19.0 directly, an abort of the sole statement in flight ends it with 57014, a cancel inside a transaction leaves it failed, and with a CancelRequest delayed by 200 ms the next statement on the connection is not canceled because nothing is written until the request is answered.",
+  "subject": "PostgreSQL cancel through the platform fence",
+  "observed": {
+    "version": "PostgreSQL 19.0, Bun 1.5.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04, research/p2-t04",
+    "repo_path": "research/p2-t04/README.md"
+  },
+  "how_checked": "tests/contract/postgres.test.ts against a real server; the delay is injected on the real transport.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

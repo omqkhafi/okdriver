@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0139",
+  "claim": "The SQLite engine skeleton passes the shared contract tests under Bun with bun:sqlite.",
+  "subject": "The embedded engine contract on SQLite",
+  "observed": {
+    "version": "Bun 1.5.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04, research/p2-t04",
+    "repo_path": "tests/contract/embedded.test.ts"
+  },
+  "how_checked": "tests/contract/embedded.test.ts.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
