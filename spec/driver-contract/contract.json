@@ -1907,6 +1907,378 @@
         "037",
         "069"
       ]
+    },
+    {
+      "id": "service.query-gives-rows-run-gives-effects",
+      "area": "service",
+      "title": "Rows and effects are two calls on a service",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "On a service target of the SQLite family, query gives the rows and columns with duplicate names kept and no affected-row count, and run gives the affected rows and last inserted id with no rows."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.batch-is-atomic-and-returns-effects-only",
+      "area": "service",
+      "title": "A service batch is atomic and returns effects only",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "A batch applies every statement or none and returns one effects record per statement and no rows. A failure names the statement's index where the service says it."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [
+        "EV-0216"
+      ],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.unsafe-integer-parameter-refused-before-send",
+      "area": "service",
+      "title": "An integer a target would round is not sent",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "Where int64 is checked-number, a parameter beyond 2^53-1 is a data error before anything is sent. An integer beyond 64 bits is refused on every service."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [
+        "EV-0214"
+      ],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.integer-never-rounded",
+      "area": "service",
+      "title": "A service never returns a rounded integer",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "An integer beyond 2^53-1 comes back exact where int64 is bigint and is a data error where it is checked-number."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [
+        "EV-0214"
+      ],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.parameter-types-refused-before-send",
+      "area": "service",
+      "title": "A parameter a service would turn into text is not sent",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "A parameter that is not a primitive, bytes or null, and a number that is not finite, is a data error before anything is sent."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [
+        "EV-0214"
+      ],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.abort-in-flight-is-unknown",
+      "area": "service",
+      "title": "An abort in flight on a service has an unknown outcome",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "A caller's abort of a statement in flight rejects with an AbortError with outcome unknown, unless the service confirms the cancel; no service of v0 does."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [
+        "EV-0215"
+      ],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.session-statement-refused-on-pooled",
+      "area": "service",
+      "title": "A statement that changes connection state is refused on a pooled call",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "On Turso, D1 and Durable Objects, a PRAGMA write, ATTACH, DETACH and CREATE of a temporary object are refused on query, run and batch of the pool with session-statement-on-pooled-query before anything is sent, except PRAGMA defer_foreign_keys on D1 and Durable Objects. The check reads the first words and is a best-effort guard."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.session-state-connection-not-reused",
+      "area": "service",
+      "title": "A connection that changed its own state is not pooled again",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "On Turso a held connection and transaction() run those statements, and the release closes the connection, with either reset option."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.shared-session-state-refused",
+      "area": "service",
+      "title": "State that every caller of a service shares cannot be changed",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "On D1 and Durable Objects the state belongs to the service and no close removes it: a held connection refuses those statements with unsupported-capability. Every statement of a string is read, because these targets run all of them."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.transaction-statements-by-hand-refused",
+      "area": "service",
+      "title": "A transaction statement written by hand is refused on a service",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "BEGIN, COMMIT, END, ROLLBACK, SAVEPOINT and RELEASE are refused with a capability error before anything is sent. The check reads the first words and is a best-effort guard."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.no-interactive-transaction",
+      "area": "service",
+      "title": "A service without interactive transactions refuses transaction()",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "transaction() rejects with unsupported-capability and the pool stays usable."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [
+        "EV-0210",
+        "EV-0211"
+      ],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.transaction-ended-by-the-service-is-seen",
+      "area": "service",
+      "title": "A transaction the service ended is not continued",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "After a failure that ended the transaction, later statements of it are refused and nothing is committed."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [
+        "EV-0217"
+      ],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.committed-rows-are-in-the-database",
+      "area": "service",
+      "title": "What a service call committed is in the database",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "A client that is not the driver reads the committed rows and none of a failed batch or a rolled-back transaction."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [
+        "EV-0210",
+        "EV-0211",
+        "EV-0212",
+        "EV-0213"
+      ],
+      "adrs": [
+        "071"
+      ]
+    },
+    {
+      "id": "service.error-class-from-message",
+      "area": "service",
+      "title": "An error class read from a message has one shim",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "Where a binding gives no code, one module maps its messages to classes, and a test on the real binding fails when the words change."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [
+        "EV-0218"
+      ],
+      "adrs": [
+        "071"
+      ]
     }
   ]
 }

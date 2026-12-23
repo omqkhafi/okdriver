@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { formatIssue } from "../schema/validate.ts";
 import { checkFeatures } from "../gen-matrix/check.ts";
 import { loadFeatures, REPO_ROOT } from "../gen-matrix/load.ts";
-import { ENGINES, outputPath, readClaims, render } from "./generate.ts";
+import { ENGINES, SERVICES, outputPath, readClaims, render } from "./generate.ts";
 
 export function evidenceStatuses(root: string = REPO_ROOT): Map<string, string> {
   const dir = join(root, "spec/evidence");
@@ -19,7 +19,7 @@ export function generate(root: string = REPO_ROOT): { [path: string]: string } {
   const claims = readClaims(input.records, evidenceStatuses(root));
   bad.push(...claims.issues.map((i) => `${i.path}: ${i.reason}`));
   if (bad.length > 0) throw new Error(`the feature records do not pass the checks:\n${bad.join("\n")}`);
-  return Object.fromEntries(ENGINES.map((engine) => [outputPath(engine), render(engine, claims.byEngine.get(engine)!)]));
+  return Object.fromEntries([...ENGINES, ...SERVICES].map((engine) => [outputPath(engine), render(engine, claims.byEngine.get(engine)!)]));
 }
 
 if (import.meta.main) {

@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0220",
+  "claim": "On Turso, D1 and Durable Objects the driver refuses a PRAGMA write, ATTACH, DETACH and a temporary object on a pooled call before it is sent. On Turso a held connection that ran one is closed at release; on D1 and Durable Objects a held connection refuses them too. On sqld 0.24.33 a PRAGMA write does not reach the next statement over HTTP or WebSocket.",
+  "subject": "Session state on the service targets",
+  "observed": {
+    "version": "Bun 1.5.0, @tursodatabase/database 0.8.4, miniflare 5.20261217.1, sqld 0.24.33",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04b",
+    "repo_path": "tests/contract/service-turso.test.ts"
+  },
+  "how_checked": "tests/contract/service-turso.test.ts and service-workerd.test.ts. With the close at release disabled by hand 2 tests failed, and with the Cloudflare guard reading the first statement only the shared-state tests failed. sqld and the workerd behaviour without the guard were probed by hand. Production D1 and Durable Objects were not run.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "@tursodatabase/database"
+  }
+}

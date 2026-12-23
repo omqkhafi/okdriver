@@ -8,5 +8,43 @@
     "level": "full"
   },
   "verified": [],
-  "evidence": []
+  "evidence": [],
+  "service_capabilities": {
+    "d1": {
+      "batchResult": {
+        "value": "counts-only",
+        "evidence": [
+          "EV-0210",
+          "EV-0216"
+        ]
+      }
+    },
+    "durable-objects": {
+      "batchResult": {
+        "value": "counts-only",
+        "evidence": [
+          "EV-0211",
+          "EV-0216"
+        ]
+      }
+    },
+    "libsql": {
+      "batchResult": {
+        "value": "counts-only",
+        "evidence": [
+          "EV-0212",
+          "EV-0216"
+        ]
+      }
+    },
+    "turso": {
+      "batchResult": {
+        "value": "counts-only",
+        "evidence": [
+          "EV-0213",
+          "EV-0216"
+        ]
+      }
+    }
+  }
 }

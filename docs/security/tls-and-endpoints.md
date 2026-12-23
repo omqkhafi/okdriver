@@ -33,7 +33,7 @@ Rules:
 | After the handshake | Channel binding (`SCRAM-SHA-256-PLUS`), required on request | Nothing from the cleartext greeting is trusted for a decision. No RSA public key is fetched from the server for password exchange | As MySQL | |
 | Common failure under `verify-full` | | A server-generated self-signed certificate: give its CA, or name a weaker mode | As MySQL. MariaDB's password-based certificate check is not adopted without its own ADR | |
 
-A Unix socket has no TLS; the option is refused there rather than ignored. A service target (D1, Turso, Durable Objects) uses HTTPS or a binding of the platform, and the driver offers no weaker mode.
+A Unix socket has no TLS; the option is refused there rather than ignored. A service target (D1, Turso, Durable Objects) uses HTTPS or a binding of the platform, and the driver offers no weaker mode. libSQL server (ADR 071) is reached over `https` or `wss` with the runtime's verification; an `http` or `ws` URL is refused unless the caller also writes `tls: "disable"`. The other modes are not built.
 
 ## Multi-host (P6-T06 builds it)
 

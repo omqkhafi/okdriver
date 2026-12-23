@@ -1,6 +1,7 @@
 // The allocation gate. From the repository root, with PostgreSQL 19 at OKDRIVER_PG:
 //   bun research/p2-t04/scripts/run.ts /path/to/node24
-// Writes results/alloc.json and exits non-zero when a cell is over the margin.
+// Writes results/alloc.json and exits non-zero when a cell is over its margin. The service cells (ADR
+// 071) need no server; their rules are ../../p2-t04b/rules.json, frozen the same way.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -34,6 +35,27 @@ for (const { bin, flags, env } of runtimes) {
     cells.push({ runtime: full.runtime, callers, connections, direct: direct.bytesPerQuery, full: full.bytesPerQuery, added, pass, windows: { direct: direct.windows, full: full.windows } });
     console.log(`${full.runtime} ${callers}/${connections}: direct ${direct.bytesPerQuery} B, full ${full.bytesPerQuery} B, added ${added} B, ${pass ? "pass" : "OVER"}`);
   }
+}
+// The service cell: Turso in process, one caller, the core called directly against pool.query.
+const serviceRoot = join(root, "../p2-t04b");
+const serviceText = readFileSync(join(serviceRoot, "rules.json"), "utf8");
+const serviceSha = createHash("sha256").update(serviceText).digest("hex");
+if (!readFileSync(join(serviceRoot, "rules.sha256"), "utf8").startsWith(serviceSha)) throw new Error("the service rules.json is not the frozen file");
+const service = JSON.parse(serviceText) as { marginBytes: { bun: number; node: number }; run: { warmup: number; queries: number; windows: number } };
+for (const { bin, flags, env } of runtimes) {
+  const one = (side: string) => {
+    const r = spawnSync(bin, [...flags, join(serviceRoot, "alloc.ts"), side, `${service.run.warmup}`, `${service.run.queries}`, `${service.run.windows}`], { encoding: "utf8", env: { ...process.env, ...env }, timeout: 300_000 });
+    if (r.status !== 0) throw new Error(`${bin} service ${side} failed: ${r.status} ${r.stderr}`);
+    return JSON.parse(r.stdout) as { runtime: string; bytesPerQuery: number; windows: number[] };
+  };
+  const direct = one("direct");
+  const full = one("full");
+  const added = full.bytesPerQuery - direct.bytesPerQuery;
+  const marginBytes = service.marginBytes[full.runtime.startsWith("bun") ? "bun" : "node"];
+  const pass = added <= marginBytes;
+  over ||= !pass;
+  cells.push({ cell: "service turso", runtime: full.runtime, callers: 1, connections: 1, direct: direct.bytesPerQuery, full: full.bytesPerQuery, added, marginBytes, rulesSha256: serviceSha, pass, windows: { direct: direct.windows, full: full.windows } });
+  console.log(`${full.runtime} service turso: direct ${direct.bytesPerQuery} B, full ${full.bytesPerQuery} B, added ${added} B of ${marginBytes}, ${pass ? "pass" : "OVER"}`);
 }
 writeFileSync(join(root, "results/alloc.json"), JSON.stringify({ rulesSha256: sha, marginBytes: rules.marginBytes, cells }, null, 2) + "\n");
 process.exit(over ? 1 : 0);

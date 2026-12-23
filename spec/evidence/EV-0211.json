@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0211",
+  "claim": "Through the driver's platform, Durable Objects SQLite on local workerd passes the shared conformance suite and the service suite: 19 tests pass and 6 are skipped for having no interactive transaction, and bun:sqlite then reads the committed rows and no rolled-back one.",
+  "subject": "Durable Objects service engine",
+  "observed": {
+    "version": "Bun 1.5.0, miniflare 5.20261217.1 (workerd 1.20261217.1), local",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04b",
+    "repo_path": "tests/contract/service-workerd.test.ts"
+  },
+  "how_checked": "tests/contract/service-workerd.test.ts; with the integer guard removed by hand, 2 of the tests failed. Production Cloudflare was not run.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "workerd"
+  }
+}

@@ -1,11 +1,11 @@
 // The caller's surface. On `pool.query` one object is the admission waiter, the pool waiter and the
 // request in flight, and the caller's promise is the only one (FS-01c rule 4).
-import type { CancelOutcome, CapabilitySet, CommitOutcome, CommitToken, Connection, ConnectionState, EngineDescriptor, InFlightState, Param, Pool, PoolStats, Queryable, QueryOptions, ResetMode, Result, RowMode, ServerInfo, TransactionOptions, TransactionState, TxStatus } from "./contracts/index.ts";
-import { AbortError, CommitOutcomeUnknownError, DriverError } from "./contracts/index.ts";
+import type { Effects, ServiceEngine, ServicePool, CancelOutcome, CapabilitySet, CommitOutcome, CommitToken, Connection, ConnectionState, EngineDescriptor, InFlightState, Param, Pool, PoolStats, Queryable, QueryOptions, ResetMode, Result, RowMode, ServerInfo, TransactionOptions, TransactionState, TxStatus } from "./contracts/index.ts";
+import { AbortError, BatchError, CommitOutcomeUnknownError, DriverError } from "./contracts/index.ts";
 import type { ConnectionPool, SessionWaiter } from "./connection-pool.ts";
 import type { Admission, Coordinator } from "./coordinator.ts";
 import { closed, CONDITIONS, fail } from "./failures.ts";
-import { NO_PARAMS, type Request, type Session } from "./session.ts";
+import { NO_PARAMS, ServiceCall, type Request, type Session } from "./session.ts";
 import { unwatch, watch, type Abortable } from "./signals.ts";
 
 const NONE: readonly Param[] = Object.freeze([]);
@@ -141,6 +141,20 @@ class OptionedPoolQuery extends PoolQuery {
 
   override get signal(): AbortSignal | undefined {
     return this.options.signal;
+  }
+}
+
+/** `run` and `batch` of a service pool: the path of `query`, with the call on the request. */
+class ServiceQuery extends OptionedPoolQuery {
+  constructor(
+    pool: DriverPool,
+    sql: string,
+    params: readonly Param[],
+    options: QueryOptions,
+    resolve: Resolve,
+    readonly call: ServiceCall,
+  ) {
+    super(pool, sql, params, options, resolve);
   }
 }
 
@@ -474,7 +488,7 @@ class Handle implements Connection {
 }
 
 export class DriverPool implements Pool {
-  private closing = false;
+  protected closing = false;
   readonly transactions: EngineDescriptor["transactions"];
 
   constructor(
@@ -583,5 +597,46 @@ export class DriverPool implements Pool {
     this.closing = true;
     this.coordinator.refuseAll(closed);
     await this.connections.drain(timeoutMs);
+  }
+}
+
+/** A pooled call has no connection the caller can name, so nothing may be left on one (ADR 071). */
+const pooledStateRefused = (): DriverError =>
+  fail("session-statement-on-pooled-query", { message: "a statement that changes connection state is refused on query, run and batch of the pool" });
+
+export class DriverServicePool extends DriverPool implements ServicePool {
+  declare readonly engine: ServiceEngine;
+
+  override query(sql: string, params?: readonly Param[], options?: QueryOptions): Promise<Result> {
+    if (this.engine.sessionState?.changedBy(sql) === true) return Promise.reject(pooledStateRefused());
+    return super.query(sql, params, options);
+  }
+
+  run(sql: string, params: readonly Param[] = NONE, options: QueryOptions = {}): Promise<Effects> {
+    if (this.engine.sessionState?.changedBy(sql) === true) return Promise.reject(pooledStateRefused());
+    return this.call(new ServiceCall(), sql, params, options) as Promise<unknown> as Promise<Effects>;
+  }
+
+  batch(statements: readonly { readonly sql: string; readonly params?: readonly Param[] }[], options: QueryOptions = {}): Promise<readonly Effects[]> {
+    const list = statements.map(({ sql, params = NONE }) => ({ sql, params: [...params] }));
+    const refused = list.findIndex(({ sql }) => this.engine.sessionState?.changedBy(sql) === true);
+    if (refused !== -1) return Promise.reject(new BatchError(pooledStateRefused(), refused));
+    return this.call(new ServiceCall(list), "", NONE, options) as Promise<unknown> as Promise<readonly Effects[]>;
+  }
+
+  private call(call: ServiceCall, sql: string, params: readonly Param[], options: QueryOptions): Promise<Result> {
+    const { signal } = options;
+    if (this.closing) return Promise.reject(closed());
+    if (signal?.aborted === true) return Promise.reject(fail("abort-before-send"));
+    const promise = new Promise<Result>(keep);
+    const reject = rejectOf;
+    try {
+      const q = new ServiceQuery(this, sql, params, options, resolveOf, call);
+      if (signal !== undefined) watch(signal, q);
+      this.coordinator.admit(q as Admission);
+    } catch (error) {
+      reject(error);
+    }
+    return promise;
   }
 }

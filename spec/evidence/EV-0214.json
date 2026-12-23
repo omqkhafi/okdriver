@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0214",
+  "claim": "On D1, Durable Objects, libSQL (HTTP and WebSocket) and Turso the driver refuses, before anything is sent, a parameter that is not a primitive, bytes or null and, on the checked-number targets, an integer beyond 2^53-1; it never returns a rounded integer.",
+  "subject": "Parameter and integer guards of the service session",
+  "observed": {
+    "version": "The versions of EV-0210 to EV-0213",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04b",
+    "repo_path": "tests/contract/service.ts"
+  },
+  "how_checked": "service.unsafe-integer-parameter-refused-before-send, service.integer-never-rounded and service.parameter-types-refused-before-send; rows are counted after each refusal. The rounding it guards against is EV-0060.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

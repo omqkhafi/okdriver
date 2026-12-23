@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0213",
+  "claim": "Through the driver's platform, Turso Database in process passes the shared conformance suite and the service suite (24 tests pass and 3 are skipped), and bun:sqlite then reads the committed rows and no rolled-back one.",
+  "subject": "Turso service engine",
+  "observed": {
+    "version": "Bun 1.5.0, @tursodatabase/database 0.8.4",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "P2-T04b",
+    "repo_path": "tests/contract/service-turso.test.ts"
+  },
+  "how_checked": "tests/contract/service-turso.test.ts. Node was not run.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "@tursodatabase/database"
+  }
+}

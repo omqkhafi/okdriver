@@ -8,12 +8,17 @@
     { "path": "src/engines/mysql" },
     { "path": "src/engines/mariadb" },
     { "path": "src/engines/sqlite" },
+    { "path": "src/engines/sqlite-service" },
     { "path": "src/verify" },
     { "path": "src/compile" },
     { "path": "src/adapters" },
     { "path": "src/entry/postgres" },
     { "path": "src/entry/mysql" },
     { "path": "src/entry/mariadb" },
-    { "path": "src/entry/sqlite" }
+    { "path": "src/entry/sqlite" },
+    { "path": "src/entry/d1" },
+    { "path": "src/entry/durable-objects" },
+    { "path": "src/entry/libsql" },
+    { "path": "src/entry/turso" }
   ]
 }

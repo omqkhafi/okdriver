@@ -12,6 +12,13 @@ export interface Dialect {
   readonly table: string;
   /** How an integer literal arrives: MySQL types `1` as BIGINT, which is a bigint (ADR 046). */
   readonly literal?: "number" | "bigint";
+  /** `checked-number`: the target refuses an integer beyond 2^53-1 (ADR 071). */
+  readonly int64?: "checked-number";
+  /**
+   * `none`: the target has no interactive transaction. A target that has one only as `transaction()`
+   * says `object`: a transaction statement written by hand is refused (ADR 071). Absent: both work.
+   */
+  readonly transactions?: "none" | "object";
 }
 
 export async function failure(p: Promise<unknown>): Promise<DriverError> {
@@ -61,9 +68,10 @@ export function conformance(d: Dialect): void {
       const p = d.param;
       test("parameters.bound-not-interpolated", async () => {
         const value = "'; drop table x; --";
-        const params: Param[] = [value, 9007199254740993n];
+        const wide = d.int64 === "checked-number" ? 9007199254740991n : 9007199254740993n;
+        const params: Param[] = [value, wide];
         const result = await pool.query(`select cast(${p(1)} as text) as s, cast(${p(2)} as bigint) as n`, params, { rows: "raw" });
-        expect(result.rows).toEqual([[value, "9007199254740993"]]);
+        expect(result.rows).toEqual([[value, String(wide)]]);
       });
     }
 
@@ -86,7 +94,7 @@ export function conformance(d: Dialect): void {
       second.release();
     });
 
-    test("transaction.commit-and-rollback", async () => {
+    test.skipIf(d.transactions === "none")("transaction.commit-and-rollback", async () => {
       const before = await count();
       await pool.transaction(async (tx) => void (await tx.query(`insert into ${t} values (1)`)));
       expect(await count()).toBe(before + 1);
@@ -99,7 +107,7 @@ export function conformance(d: Dialect): void {
       expect(await count()).toBe(before + 1);
     });
 
-    test("transaction.end-is-last: an unawaited write is rolled back, a later one is refused", async () => {
+    test.skipIf(d.transactions === "none")("transaction.end-is-last: an unawaited write is rolled back, a later one is refused", async () => {
       const before = await count();
       let unawaited!: Promise<unknown>;
       let late!: () => Promise<unknown>;
@@ -115,7 +123,7 @@ export function conformance(d: Dialect): void {
       expect(await count()).toBe(before);
     });
 
-    test("transaction.status-from-server and release.reset-rolls-back", async () => {
+    test.skipIf(d.transactions !== undefined)("transaction.status-from-server and release.reset-rolls-back", async () => {
       for (const reset of ["all", "none"] as const) {
         const before = await count();
         const conn = await pool.connect();
@@ -131,14 +139,14 @@ export function conformance(d: Dialect): void {
       }
     });
 
-    test("release.pool-never-returns-open-transaction", async () => {
+    test.skipIf(d.transactions !== undefined)("release.pool-never-returns-open-transaction", async () => {
       await pool.query("BEGIN");
       const conn = await pool.connect();
       expect(conn.txStatus).toBe("idle");
       conn.release();
     });
 
-    test("transaction.failed-never-commits", async () => {
+    test.skipIf(d.transactions === "none")("transaction.failed-never-commits", async () => {
       const before = await count();
       const outcome = await pool
         .transaction(async (tx) => {

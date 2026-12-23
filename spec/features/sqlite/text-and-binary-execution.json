@@ -29,5 +29,91 @@
         "EV-0139"
       ]
     }
+  },
+  "service_capabilities": {
+    "d1": {
+      "rawCells": {
+        "value": true,
+        "evidence": [
+          "EV-0210"
+        ]
+      },
+      "int64": {
+        "value": "checked-number",
+        "evidence": [
+          "EV-0210",
+          "EV-0214"
+        ]
+      },
+      "queryResult": {
+        "value": "separate",
+        "evidence": [
+          "EV-0210"
+        ]
+      }
+    },
+    "durable-objects": {
+      "rawCells": {
+        "value": true,
+        "evidence": [
+          "EV-0211"
+        ]
+      },
+      "int64": {
+        "value": "checked-number",
+        "evidence": [
+          "EV-0211",
+          "EV-0214"
+        ]
+      },
+      "queryResult": {
+        "value": "separate",
+        "evidence": [
+          "EV-0211"
+        ]
+      }
+    },
+    "libsql": {
+      "rawCells": {
+        "value": true,
+        "evidence": [
+          "EV-0212"
+        ]
+      },
+      "int64": {
+        "value": "bigint",
+        "evidence": [
+          "EV-0212",
+          "EV-0214"
+        ]
+      },
+      "queryResult": {
+        "value": "separate",
+        "evidence": [
+          "EV-0212"
+        ]
+      }
+    },
+    "turso": {
+      "rawCells": {
+        "value": true,
+        "evidence": [
+          "EV-0213"
+        ]
+      },
+      "int64": {
+        "value": "bigint",
+        "evidence": [
+          "EV-0213",
+          "EV-0214"
+        ]
+      },
+      "queryResult": {
+        "value": "separate",
+        "evidence": [
+          "EV-0213"
+        ]
+      }
+    }
   }
 }

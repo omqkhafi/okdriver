@@ -52,6 +52,7 @@
     "acceptance": { "$ref": "#/$defs/textList" },
     "v1_required": { "enum": [true, false] },
     "capabilities": { "description": "What the driver does today, by capability name (ADR 066): `{ value, evidence }`. The names, the values and which record may claim which are checked by tools/gen-capabilities.", "type": "object" },
+    "service_capabilities": { "description": "On a `sqlite` record: the same claims for a SQLite-family service target (ADR 071), by target name. Checked by tools/gen-capabilities.", "type": "object" },
     "evidence": { "description": "Evidence Registry ids (EV-NNNN, each must name a record in spec/evidence/, ADR 055) and test-report links. A status of done always points at proof.", "type": "array", "items": { "$ref": "#/$defs/text" }, "uniqueItems": true }
   },
   "required": ["format", "feature", "engine", "description", "status", "target"],
