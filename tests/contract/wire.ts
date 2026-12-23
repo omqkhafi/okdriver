@@ -3,6 +3,17 @@
 // something else. It records every write and counts closes.
 import type { Bytes, Credentials, Endpoint, Transport, TransportFactory } from "../../src/platform/contracts/index.ts";
 
+/**
+ * The variable that names a real server. Where it is not set the suite is skipped, except with
+ * `OKDRIVER_REQUIRE_SERVERS=1`, which the CI job `contract` sets: a skip must not look like a pass.
+ */
+export function serverVariable(name: string, env: Readonly<Record<string, string | undefined>> = process.env): string | undefined {
+  const value = env[name];
+  if (value !== undefined && value !== "") return value;
+  if (env.OKDRIVER_REQUIRE_SERVERS === "1") throw new Error(`${name} is not set and OKDRIVER_REQUIRE_SERVERS=1: the suites that need it may not be skipped`);
+  return undefined;
+}
+
 export function server(spec: string | undefined): { endpoint: Endpoint; credentials: Credentials } | null {
   if (spec === undefined || spec === "") return null;
   const [address = "", user = "", database = ""] = spec.split("/");

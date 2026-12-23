@@ -129,11 +129,12 @@ export function checkImportGraph(root: string, policy: Policy = DEFAULT_POLICY):
   return violations;
 }
 
-const ENGINE_WORD = /\b(postgres|postgresql|mysql|mariadb|sqlite)\b/i;
+/** The engines, the service targets of the SQLite family (ADR 071) and the DuckDB skeleton (ADR 060). */
+const ENGINE_WORD = /\b(postgres|postgresql|mysql|mariadb|sqlite|duckdb|d1|durable[-_ ]?objects?|libsql|hrana|turso)\b/i;
 
 /**
- * Engine names inside string or template literals in `<root>/platform`. Comments and
- * module specifiers are not checked.
+ * Engine names inside string, template or regular expression literals in `<root>/platform`. Comments
+ * and module specifiers are not checked.
  */
 export function checkEngineLiterals(root: string): Violation[] {
   const dir = join(root, "platform");
@@ -141,7 +142,9 @@ export function checkEngineLiterals(root: string): Violation[] {
   const violations: Violation[] = [];
   for (const abs of listSourceFiles(dir)) {
     const file = toPosix(relative(root, abs));
-    for (const lit of scanSource(readFileSync(abs, "utf8")).literals) {
+    const source = readFileSync(abs, "utf8");
+    const patterns = tokenize(source).filter((t) => t.kind === "regex");
+    for (const lit of [...scanSource(source).literals, ...patterns]) {
       const hit = ENGINE_WORD.exec(lit.value);
       if (hit !== null) {
         violations.push({

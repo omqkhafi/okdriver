@@ -1,14 +1,14 @@
 // Contract tests against a real PostgreSQL. They run when OKDRIVER_PG is set, as host:port/user/database
-// with trust authentication; CI has no server and reports them as skipped.
+// with trust authentication; without it they are skipped, except in the CI job `contract` (wire.ts).
 import { describe, expect, test } from "bun:test";
 import { createPool, postgres } from "../../src/entry/postgres/index.ts";
 import { AbortError, type PoolOptions } from "../../src/platform/contracts/index.ts";
 import { createWirePool } from "../../src/platform/index.ts";
 import { tcpTransport } from "../../src/transports/index.ts";
 import { conformance, failure } from "./conformance.ts";
-import { faulty, server, sleep } from "./wire.ts";
+import { faulty, server, serverVariable, sleep } from "./wire.ts";
 
-const at = server(process.env.OKDRIVER_PG);
+const at = server(serverVariable("OKDRIVER_PG"));
 
 if (at === null) describe.skip("contract: postgres (set OKDRIVER_PG)", () => void test("real server", () => {}));
 else {

@@ -18,13 +18,18 @@ function lint(files: Record<string, string>): string[] {
 
 describe("engine literal lint", () => {
   test("flags each engine name as a whole word, any case, in strings and templates", () => {
-    for (const name of ["postgres", "postgresql", "mysql", "mariadb", "sqlite", "PostgreSQL", "MySQL"]) {
+    for (const name of ["postgres", "postgresql", "mysql", "mariadb", "sqlite", "PostgreSQL", "MySQL", "duckdb", "d1", "durable-objects", "libsql", "hrana", "turso"]) {
       expect(lint({ "a.ts": `export const x = "${name}";` })).toEqual(["platform/a.ts:1"]);
       expect(lint({ "a.ts": `export const x = '${name}';` })).toEqual(["platform/a.ts:1"]);
       expect(lint({ "a.ts": `export const x = \`${name}\`;` })).toEqual(["platform/a.ts:1"]);
     }
     expect(lint({ "a.ts": 'export const x = "engine is mysql, really";' })).toEqual(["platform/a.ts:1"]);
     expect(lint({ "a.ts": "export const x = (y: string) => `${y}-postgres-${y}`;" })).toEqual(["platform/a.ts:1"]);
+  });
+
+  test("flags an engine name inside a regular expression", () => {
+    expect(lint({ "a.ts": "export const x = (v: string) => /^mysql/.test(v);" })).toEqual(["platform/a.ts:1"]);
+    expect(lint({ "a.ts": "export const x = (v: string) => v.match(/turso|d1/);" })).toEqual(["platform/a.ts:1"]);
   });
 
   test("does not flag comments, identifiers, partial words or module specifiers", () => {

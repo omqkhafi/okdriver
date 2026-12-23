@@ -59,7 +59,7 @@ function checked(params: readonly Param[], int64: CapabilitySet["int64"]): reado
 
 function cell(value: unknown, column: number, mode: RowMode, int64: CapabilitySet["int64"]): unknown {
   if (int64 === "checked-number" && unsafeInteger(value)) {
-    throw { kind: "codec", direction: "decode", index: column, type: "INTEGER", reason: "an integer beyond 2^53-1, which this target rounds" } satisfies CodecFailure;
+    throw { kind: "codec", direction: "decode", index: column, reason: "an integer beyond 2^53-1, which this target rounds" } satisfies CodecFailure;
   }
   if (mode !== "raw" || value === null || typeof value === "string" || value instanceof Uint8Array) return value;
   return String(value);

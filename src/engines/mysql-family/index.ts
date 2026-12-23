@@ -83,7 +83,6 @@ export function familyEngine({ id, profile }: FamilyEngine): WireEngine {
     refusedOnPooled,
     inFlight,
     transactionEnd,
-    serialTransactions: true,
     transactions: { begin: "START TRANSACTION", commit: "COMMIT", rollback: "ROLLBACK" },
     newCore: (sink, bytes, credentials) => new MysqlFamilyCore(sink, bytes, credentials, profile),
     capabilities(_facts: LoginFacts, endpoint: EndpointProfile): CapabilitySet {

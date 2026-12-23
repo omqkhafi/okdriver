@@ -39,7 +39,8 @@ describe("capabilities", () => {
   test("capabilities.declared-per-entry: the platform's rules agree with what is declared", () => {
     for (const { id, declared, engine } of ENTRIES) {
       expect([id, declared.verifiableCommit]).toEqual([id, engine.commitProbe !== undefined]);
-      expect([id, declared.pipelining && !declared.pipeliningInTransaction]).toEqual([id, engine.serialTransactions === true]);
+      // What makes `transaction()` write one statement at a time: the MySQL family only (ADR 067).
+      expect([id, declared.pipelining && !declared.pipeliningInTransaction]).toEqual([id, id === "mysql" || id === "mariadb"]);
     }
   });
 

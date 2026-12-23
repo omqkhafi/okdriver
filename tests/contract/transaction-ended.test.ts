@@ -10,7 +10,7 @@ import type { LoginFacts, PoolOptions, TxStatus } from "../../src/platform/contr
 import { createWirePool } from "../../src/platform/index.ts";
 import { tcpTransport } from "../../src/transports/index.ts";
 import { failure } from "./conformance.ts";
-import { faulty, server, sleep } from "./wire.ts";
+import { faulty, server, serverVariable, sleep } from "./wire.ts";
 
 /** Sequence number and payload behind the three length bytes. */
 const packet = (...payload: number[]): Buffer => Buffer.from([payload.length, 0, 0, 1, ...payload]);
@@ -118,8 +118,8 @@ test("transaction.implicit-commit: without the tracker a new transaction is not 
 });
 
 const engines = [
-  { name: "mysql", engine: mysql, createPool: mysqlPool, at: server(process.env.OKDRIVER_MYSQL) },
-  { name: "mariadb", engine: mariadb, createPool: mariadbPool, at: server(process.env.OKDRIVER_MARIADB) },
+  { name: "mysql", engine: mysql, createPool: mysqlPool, at: server(serverVariable("OKDRIVER_MYSQL")) },
+  { name: "mariadb", engine: mariadb, createPool: mariadbPool, at: server(serverVariable("OKDRIVER_MARIADB")) },
 ];
 
 for (const { name, engine, createPool, at } of engines) {

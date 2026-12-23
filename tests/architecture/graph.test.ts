@@ -1,8 +1,8 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { checkEngineDeepImports, checkEngineLiterals, checkGlobals, checkImportGraph, formatViolation, type Rule, type Violation } from "./check.ts";
+import { checkEngineDeepImports, checkEngineLiterals, checkGlobals, checkImportGraph, formatViolation, listSourceFiles, type Rule, type Violation } from "./check.ts";
 import { DEFAULT_POLICY } from "./edges.ts";
 
 const SRC = resolve(import.meta.dir, "../../src");
@@ -18,6 +18,12 @@ describe("real tree", () => {
 
   test("src passes the engine literal lint", () => {
     expect(format(checkEngineLiterals(SRC), "src/")).toEqual([]);
+  });
+
+  test("the lints read every file of src/platform", () => {
+    const all = readdirSync(join(SRC, "platform"), { recursive: true, withFileTypes: true }).filter((e) => e.isFile());
+    const read = new Set(listSourceFiles(join(SRC, "platform")));
+    expect(all.map((e) => join(e.parentPath, e.name)).filter((f) => !read.has(f) && !f.endsWith("tsconfig.json"))).toEqual([]);
   });
 
   test("engines import the platform through its contracts only", () => {

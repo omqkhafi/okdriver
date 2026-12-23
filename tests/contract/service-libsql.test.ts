@@ -1,11 +1,13 @@
 // libSQL server over Hrana HTTP and WebSocket. Runs when OKDRIVER_SQLD is set to the server's HTTP URL
-// (no authentication); CI has no server and reports the suite as skipped. The image FS-23 used:
+// (no authentication); without it the suite is skipped, except in the CI job `contract` (wire.ts). The image
+// FS-23 used, sqld 0.24.33:
 // ghcr.io/tursodatabase/libsql-server@sha256:df2fc3d8753aa096b0df0d1f2a16d6009442992f62b2bc6292d96b8a3f5f6de9
 import { describe, expect, test } from "bun:test";
 import { capabilities, createPool } from "../../src/entry/libsql/index.ts";
 import { KEPT, KEPT_ROWS, serviceSuite } from "./service.ts";
+import { serverVariable } from "./wire.ts";
 
-const at = process.env.OKDRIVER_SQLD;
+const at = serverVariable("OKDRIVER_SQLD");
 
 if (at === undefined) describe.skip("contract: libsql (set OKDRIVER_SQLD)", () => void test("real server", () => {}));
 else {

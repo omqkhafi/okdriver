@@ -1,12 +1,12 @@
 // What PostgreSQL's replies say beyond the status: the command tag that ended a transaction, and COPY, which
-// is refused (ADR 067). A real server, set as for the other contract tests; CI reports them as skipped.
+// is refused (ADR 067). A real server, set as for the other contract tests.
 import { describe, expect, test } from "bun:test";
 import { createPool } from "../../src/entry/postgres/index.ts";
 import type { PoolOptions } from "../../src/platform/contracts/index.ts";
 import { failure } from "./conformance.ts";
-import { server } from "./wire.ts";
+import { server, serverVariable } from "./wire.ts";
 
-const at = server(process.env.OKDRIVER_PG);
+const at = server(serverVariable("OKDRIVER_PG"));
 
 if (at === null) describe.skip("postgres replies (set OKDRIVER_PG)", () => void test("real server", () => {}));
 else {

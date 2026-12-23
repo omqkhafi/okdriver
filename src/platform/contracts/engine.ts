@@ -109,11 +109,6 @@ export interface EngineDescriptor {
    * never decided here. `unknown` where the engine cannot tell, and where this is absent.
    */
   transactionEnd?(sql: string, failure: DriverError | undefined): TransactionState;
-  /**
-   * An error reply carries no transaction status, so `transaction()` writes a statement only when the
-   * one before it is answered: nothing is on its way when the server ends the transaction.
-   */
-  readonly serialTransactions?: boolean;
   /** Absent where no lookup was shown to be correct. */
   readonly commitProbe?: CommitProbe;
   /** A plain string: the platform does not know the engine names (ADR 044 decision 5). */
