@@ -1,0 +1,23 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0080",
+  "claim": "The sqlite3 CLI and node:sqlite both return a TEXT value that contains a NUL byte only up to the first NUL, while bun:sqlite returns it whole.",
+  "subject": "SQLite clients as differential oracles",
+  "observed": {
+    "version": "sqlite3 CLI 3.45.1, Node 22.24.0, Bun 1.5.0",
+    "date": "2026-12-23"
+  },
+  "source": {
+    "text": "FS-15, research/fs-15",
+    "repo_path": "research/fs-15/README.md"
+  },
+  "how_checked": "sh scripts/limits.sh in research/fs-15; results/limits.txt.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "product-major-release",
+      "citing-adr-reopened"
+    ],
+    "product": "SQLite"
+  }
+}
