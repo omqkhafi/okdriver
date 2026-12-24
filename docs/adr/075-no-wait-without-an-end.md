@@ -52,16 +52,27 @@ What a second connection of the same role, not a superuser, reads about the firs
 5. **It cancels no statement of the callback.** Those take their own signal. Once it has fired no
    further statement of the transaction is sent (`abort-before-send`), and the callback is waited for
    as before.
-6. **Before COMMIT is sent** the call rejects with `AbortError`, condition `transaction-aborted`:
-   rolled back, or its connection discarded. The error of a callback that also failed is the `cause`.
-   An end that the server made (ADR 067 decision 12) is reported first. A signal that had fired
-   before the call, or while it was queued, keeps `abort-before-send` and `abort-while-queued`.
+6. **Before COMMIT is sent** the call rejects with `AbortError`, condition `transaction-aborted`, and
+   says `rolled-back` only for what the driver saw: every statement of the callback is answered, none
+   of them ended the transaction, and the driver's ROLLBACK is answered, or the connection was
+   discarded with no statement unanswered. A statement left unanswered when the connection is given
+   up, or whose connection was lost before its answer, makes `statementOutcome` and
+   `transactionState` `unknown`, with `retry: "never"`. A ROLLBACK that the server refused, on a
+   connection that stays, is `unknown` too. The error of a callback that also failed is the `cause`.
+   An end that the server made (ADR 067 decision 12) is reported first, also where the statement's
+   answer arrives only behind the driver's ROLLBACK, as on an engine that pipelines. A signal that had
+   fired before the call, or while it was queued, keeps `abort-before-send` and
+   `abort-while-queued`.
 7. **Once COMMIT is sent, never a plain abort:** `CommitOutcomeUnknownError`, with its token where
    one was captured. No server cancel is sent: a COMMIT cut short is what could not be told apart. A
    COMMIT already answered stands.
 8. **An answer owed means the connection is discarded.** A signal that fires while BEGIN, COMMIT,
    ROLLBACK or an unawaited statement is unanswered gives the connection up: it never goes back to the
-   pool, and no background wait holds it. A held handle then reads `closed`.
+   pool, and no background wait holds it. A held handle then reads `closed`. A discard says nothing of
+   what an unanswered statement did: the server may have run it, a COMMIT written by hand or a
+   statement that commits implicitly included. So the call reports `unknown` (decision 6), and
+   `CommitOutcomeUnknownError` for the driver's own COMMIT (decision 7). A statement whose answer
+   already said that it ended the transaction is reported instead.
 9. **A ROLLBACK asked after the signal fired is waited for at most `cancelTimeoutMs`,** then the
    connection is discarded. A healthy connection is kept, and a dead one does not hold the caller.
 10. **Services and embedded engines take the same option.** libSQL and Turso discard the session as
@@ -86,6 +97,10 @@ What a second connection of the same role, not a superuser, reads about the firs
 - The release behind a COMMIT is not the caller's wait. A lost answer to its reset behind a session
   pooler keeps that connection busy, and later calls end at the queue deadline.
 - A statement of the callback without a signal of its own is waited for.
+- A signal that fires while an unawaited statement is waited for discards at once, so an answer just
+  behind it is not seen: the call reads `unknown` where a healthy server would have said more.
+- On PostgreSQL a statement written behind a hand-written `COMMIT` or `ROLLBACK` runs outside the
+  transaction (ADR 067). The state reported is the transaction's, not that statement's.
 - TLS and a transport over a proxy were not run: there is neither yet.
 
 ## Basis

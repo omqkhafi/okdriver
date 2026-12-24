@@ -1471,7 +1471,7 @@
         ]
       },
       "observable": {
-        "statement": "A signal given to transaction() ends its waits for a connection, BEGIN, COMMIT and ROLLBACK. Before COMMIT is sent the call rejects with AbortError and nothing is committed; after that it rejects with CommitOutcomeUnknownError, or resolves where COMMIT was answered. A connection that owes an answer is discarded."
+        "statement": "A signal given to transaction() ends its waits for a connection, BEGIN, COMMIT and ROLLBACK. Before COMMIT is sent the driver sends none, and the call rejects with AbortError: transaction state rolled-back only where every statement of the callback was answered, none of them ended the transaction, and ROLLBACK was answered or the connection was discarded. Where an answer was not seen, statement outcome and transaction state are unknown. Where a statement's answer said that it ended the transaction, the call rejects with that transaction state. Once COMMIT is sent it rejects with CommitOutcomeUnknownError, or resolves where COMMIT was answered. A connection that owes an answer is discarded."
       },
       "checks": [
         {

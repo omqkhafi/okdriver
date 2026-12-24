@@ -56,9 +56,15 @@ function owed<T>(signal: AbortSignal | undefined, graceMs: number, cut: () => vo
   });
 }
 
+/** What the driver saw of a transaction that it did not commit. */
+type Seen = "rolled-back" | "unknown";
+
+/** The fields of an end that the driver did not see: nothing to run again, and no claim of a rollback. */
+const UNSEEN = { statementOutcome: "unknown", transactionState: "unknown", retry: "never" } as const;
+
 /** What `transaction()` rejects with where its signal ended it before COMMIT was written. */
-function aborted(cause: unknown, override?: Partial<ErrorFields>): DriverError {
-  const error = fail("transaction-aborted", override);
+function aborted(cause: unknown, seen: Seen): DriverError {
+  const error = fail("transaction-aborted", seen === "rolled-back" ? undefined : { ...UNSEEN, message: "aborted before COMMIT was sent; an answer was not seen, so what the transaction did is not known" });
   if (cause !== undefined && cause !== CUT) error.cause = cause;
   return error;
 }
@@ -300,6 +306,12 @@ class TransactionRun implements Queryable {
   last: Promise<void> | undefined;
   /** The session's count of replaced transactions when this one began. */
   private began: number | undefined;
+  /** BEGIN is answered: only from here on does the server's status speak of this transaction. */
+  started = false;
+  /** Statements handed to the session that it is not done with, also those whose caller was detached. */
+  private owing = 0;
+  /** A statement was given up without its answer: what it did is not known. */
+  private lostOne = false;
 
   constructor(
     private readonly engine: EngineDescriptor,
@@ -312,6 +324,12 @@ class TransactionRun implements Queryable {
   /** BEGIN is answered. */
   begun(): void {
     this.began = this.session.restarts;
+    this.started = true;
+  }
+
+  /** Every statement sent has its answer. */
+  get allAnswered(): boolean {
+    return this.owing === 0 && !this.lostOne;
   }
 
   /** The server's status says that the transaction is over, or its tracker that this is another one. */
@@ -373,7 +391,10 @@ class TransactionRun implements Queryable {
       free?.();
       return Promise.reject(fail("abort-before-send", { transactionState: "open" }));
     }
+    this.owing++;
     return run(this.session, sql, params, options, (error) => {
+      this.owing--;
+      if (error instanceof DriverError && error.statementOutcome === "unknown") this.lostOne = true;
       free?.();
       if (this.ended !== undefined || !this.over) return error;
       const ended = (this.ended = endedBy(this.engine, sql, error as DriverError | undefined, this.endedAs));
@@ -504,11 +525,30 @@ class Handle implements Connection {
       const { last } = statements;
       if (last !== undefined) await wait(() => last);
     };
+    // The end by the server that is known by now: a statement's answer, or the status, said so.
+    const endSeen = (): DriverError | undefined =>
+      statements.ended ?? (statements.started && !this.released && statements.over ? endedBy(this.pool.engine, "", undefined, statements.endedAs) : undefined);
     // A transaction that the server opened in place of this one is rolled back, never committed.
     const endReplacement = async (): Promise<void> => {
       const tx = this.session.txStatus;
       // `failed`: a statement written behind the end failed in the new transaction.
       if (!this.released && (tx === "in-transaction" || tx === "failed")) await end(rollback).catch(() => {});
+    };
+    // Ends a transaction that is not going to be committed. An end by the server comes first. `rolled-back`
+    // is said only where every statement has its answer, none of them ended the transaction, and either
+    // ROLLBACK is answered or the connection is given up (ADR 075).
+    const abandon = async (): Promise<DriverError | Seen> => {
+      const before = endSeen();
+      if (before !== undefined) {
+        await endReplacement();
+        return before;
+      }
+      let rolledBack = false;
+      // A failed rollback leaves the session unpooled.
+      if (!this.released) await end(rollback).then(() => (rolledBack = true), () => {});
+      // A statement written ahead of ROLLBACK may only now have said that it ended the transaction.
+      if (statements.ended !== undefined) return statements.ended;
+      return statements.allAnswered && (rolledBack || this.session.state !== "ready") ? "rolled-back" : "unknown";
     };
     let value: T;
     try {
@@ -526,47 +566,56 @@ class Handle implements Connection {
       value = await work(tx);
     } catch (error) {
       await drain().catch(() => {});
+      const seen = await abandon();
       // What the server did to the transaction comes first: the caller's error alone would hide it.
-      const { ended } = statements;
-      if (ended !== undefined) {
-        await endReplacement();
-        if (error !== ended) ended.cause = error;
-        throw ended;
+      if (typeof seen !== "string") {
+        if (error !== seen && error !== CUT) seen.cause = error;
+        throw seen;
       }
-      // The caller's error is the one to report; a failed rollback leaves the session unpooled.
-      if (!this.released) await end(rollback).catch(() => {});
-      if (fired()) throw aborted(error);
+      // Else the caller's error is the one to report.
+      if (fired()) throw aborted(error, seen);
       throw error;
     }
     try {
       await drain();
     } catch {
-      // A statement nobody awaited was still unanswered: what it did is not known.
-      throw aborted(CUT, { statementOutcome: "unknown", transactionState: "unknown" });
+      // The signal gave up a statement nobody awaited, and the connection with it.
+      const seen = await abandon();
+      throw typeof seen === "string" ? aborted(CUT, seen) : seen;
     }
     this.check();
     // No statement of the callback ended it and it is over: nothing can be committed.
-    const over = statements.ended ?? (statements.over ? endedBy(this.pool.engine, "", undefined, statements.endedAs) : undefined);
+    const over = endSeen();
     if (over !== undefined) {
       await endReplacement();
       throw over;
     }
-    if (fired()) {
-      await end(rollback).catch(() => {});
-      throw aborted(undefined);
-    }
-    if (this.session.txStatus === "failed") {
-      await end(rollback).catch(() => {});
-      if (fired()) throw aborted(undefined);
-      throw new DriverError({ class: "internal", phase: "commit", statementOutcome: "rejected-no-effects", transactionState: "rolled-back", retry: "caller-decides", redacted: false, message: "a statement failed inside the transaction; it was rolled back, not committed" });
+    if (fired() || this.session.txStatus === "failed") {
+      const seen = await abandon();
+      if (typeof seen !== "string") throw seen;
+      if (fired()) throw aborted(undefined, seen);
+      const failed = { class: "internal", phase: "commit", redacted: false } as const;
+      throw new DriverError(
+        seen === "rolled-back"
+          ? { ...failed, statementOutcome: "rejected-no-effects", transactionState: "rolled-back", retry: "caller-decides", message: "a statement failed inside the transaction; it was rolled back, not committed" }
+          : { ...failed, ...UNSEEN, message: "a statement failed inside the transaction and COMMIT was not sent; what the transaction did is not known" },
+      );
     }
     try {
       await end(commit);
     } catch (error) {
+      // A statement written ahead of COMMIT said that it ended the transaction.
+      if (statements.ended !== undefined) throw statements.ended;
       const unanswered = { ...CONDITIONS["commit-outcome-unknown"], redacted: false, condition: "commit-outcome-unknown" };
       // No server cancel: a COMMIT cut short is exactly what could not be told apart.
       if (error === CUT) throw new CommitOutcomeUnknownError({ ...unanswered, message: "the caller aborted while COMMIT was unanswered; the connection was discarded and the outcome is unknown" }, token);
-      if (!lost(error)) throw statements.ended ?? error;
+      if (!lost(error)) {
+        if (statements.allAnswered || !(error instanceof DriverError) || error.statementOutcome !== "not-sent") throw error;
+        // COMMIT never left, on a connection that was lost with a statement unanswered.
+        const gone = fail("dead-peer-in-flight", { phase: "commit" });
+        gone.cause = error;
+        throw gone;
+      }
       throw new CommitOutcomeUnknownError({ ...unanswered, vendor: error.vendor }, token);
     }
     // Answered ahead of COMMIT: a statement nobody awaited that ended the transaction by itself.

@@ -80,6 +80,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [072](072-conformance-runner.md) | Conformance runner: driver-agnostic checks in `src/verify`, adapters that translate and never repair, four verdicts | Accepted |
 | [073](073-version-and-pooler-matrix.md) | Version and pooler matrix: every upstream series and real poolers, nightly, with `supported` and `past-eol` levels | Accepted |
 | [074](074-statements-that-leave-state.md) | Statements that leave state: what `pool.query` refuses on every engine, and what an embedded SQLite release restores | Proposed |
+| [075](075-no-wait-without-an-end.md) | No wait without an end: a statement cut off on its way is given up, and `transaction()` takes a signal | Proposed |
 
 ## Template
 

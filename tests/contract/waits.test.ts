@@ -45,12 +45,18 @@ function watched(): { signal: AbortSignal; abort(): void; readonly listening: nu
   };
 }
 
-/** Fault injection on the real transport: from the write that holds `word` on, nothing is read any more. */
-function deafFrom(): { open: TransportFactory; arm(word: string): void; readonly heard: Promise<void>; opened: number; after: (() => void) | undefined } {
+/**
+ * Fault injection on the real transport: from the write that holds `word` on, nothing is read any more.
+ * `written` resolves at the write itself, before any answer can be read. After `dropAnswer`, the next
+ * bytes that arrive are not delivered: the connection is reported lost in their place.
+ */
+function deafFrom(): { open: TransportFactory; arm(word: string): void; written(word: string): Promise<void>; dropAnswer(): void; readonly heard: Promise<void>; opened: number; after: (() => void) | undefined } {
   const inner = tcpTransport();
   let word: string | undefined;
   let sent!: () => void;
   let heard = Promise.resolve();
+  let awaited: { word: string; resolve: () => void } | undefined;
+  let drop = false;
   const self = {
     opened: 0,
     /** Once, right behind the next bytes that arrive. */
@@ -62,6 +68,8 @@ function deafFrom(): { open: TransportFactory; arm(word: string): void; readonly
       word = next;
       heard = new Promise((resolve) => (sent = resolve));
     },
+    written: (next: string) => new Promise<void>((resolve) => (awaited = { word: next, resolve })),
+    dropAnswer: (): void => void (drop = true),
     open: () => {
       const transport = inner();
       self.opened++;
@@ -73,6 +81,11 @@ function deafFrom(): { open: TransportFactory; arm(word: string): void; readonly
           {
             data: (buf, start, end) => {
               if (deaf) return;
+              if (drop) {
+                drop = false;
+                deaf = true;
+                return events.end(new Error("injected: the connection is lost"));
+              }
               events.data(buf, start, end);
               const after = self.after;
               self.after = undefined;
@@ -90,6 +103,10 @@ function deafFrom(): { open: TransportFactory; arm(word: string): void; readonly
           setTimeout(sent, 100);
         }
         write(chunk);
+        if (awaited !== undefined && chunk.toString("latin1", 0, chunk.length).includes(awaited.word)) {
+          awaited.resolve();
+          awaited = undefined;
+        }
       };
       return transport;
     },
@@ -470,6 +487,110 @@ for (const { name, engine, variable, sleep: sleeping } of ENGINES) {
         conn = await pool.connect();
         conn.release();
         await recovered(pool, 1);
+      });
+
+      // A statement of the callback that ends the transaction by itself. The row is in the table in every
+      // case, so `rolled-back` would be false. MySQL and MariaDB also commit at DDL.
+      const ends = [
+        { what: "a hand-written COMMIT", sql: "commit", said: "committed" },
+        ...(pg ? [] : [{ what: "an implicit commit", sql: "create table okd_waits_ddl (n int)", said: "implicitly-committed" }]),
+      ];
+      for (const { what, sql, said } of ends) {
+        for (const lost of [true, false]) {
+          for (const throws of [true, false]) {
+            test(`transaction.signal: ${what} nobody awaited, ${lost ? "its answer lost" : "a healthy server"}, the callback ${throws ? "throws" : "returns"}: never rolled-back`, async () => {
+              await observer.run("drop table if exists okd_waits_ddl");
+              const { line, pool } = await warm({ cancelTimeoutMs: 500 });
+              const s = watched();
+              const own = new Error("the callback's own");
+              const error = await rejected(
+                pool.transaction(
+                  async (tx) => {
+                    await work(tx);
+                    const written = line.written(sql);
+                    if (lost) line.arm(sql);
+                    tx.query(sql).catch(() => {});
+                    // MySQL and MariaDB write a statement a turn after it is asked for.
+                    await written;
+                    s.abort();
+                    if (throws) throw own;
+                  },
+                  { signal: s.signal },
+                ),
+              );
+              await sleep(300);
+              expect(await rows()).toBe(1);
+              expect(error.transactionState).toBe(lost ? "unknown" : (said as DriverError["transactionState"]));
+              if (lost) expect([error.name, error.condition, error.statementOutcome, error.retry]).toEqual(["AbortError", "transaction-aborted", "unknown", "never"]);
+              expect(error.cause).toBe(throws ? own : undefined);
+              expect(s.listening).toBe(0);
+              await recovered(pool, 1);
+              await observer.run("drop table if exists okd_waits_ddl");
+            });
+          }
+        }
+      }
+
+      // The signal fires later, while the answer is waited for: behind a ROLLBACK on PostgreSQL, which
+      // is cut short, and ahead of it on MySQL and MariaDB.
+      test("transaction.signal: fired while a hand-written COMMIT's lost answer is waited for: unknown", async () => {
+        const { line, pool } = await warm();
+        const s = watched();
+        const own = new Error("the callback's own");
+        const written = line.written("commit");
+        const call = rejected(
+          pool.transaction(
+            async (tx) => {
+              await work(tx);
+              line.arm("commit");
+              tx.query("commit").catch(() => {});
+              throw own;
+            },
+            { signal: s.signal },
+          ),
+        );
+        await written;
+        await line.heard;
+        s.abort();
+        const error = await call;
+        await sleep(300);
+        expect(await rows()).toBe(1);
+        expect([error.condition, error.statementOutcome, error.transactionState]).toEqual(["transaction-aborted", "unknown", "unknown"]);
+        expect(error.cause).toBe(own);
+        await recovered(pool, 1);
+      });
+
+      // The same where the statement was awaited and failed because its connection was lost: the server ran
+      // it, and the driver saw no answer.
+      test("transaction.signal: a COMMIT whose connection is lost before the answer: unknown, with a signal and without", async () => {
+        for (const abort of [true, false]) {
+          const { line, pool } = await warm();
+          const s = watched();
+          const error = await rejected(
+            pool.transaction(
+              async (tx) => {
+                await work(tx);
+                line.dropAnswer();
+                await tx.query("commit").catch(() => {});
+                if (abort) s.abort();
+              },
+              { signal: s.signal },
+            ),
+          );
+          await sleep(300);
+          expect(await rows()).toBe(1);
+          expect([error.statementOutcome, error.transactionState]).toEqual(["unknown", "unknown"]);
+          await recovered(pool, 1);
+        }
+      });
+
+      test("transaction.signal: an ordinary abort, every statement answered, still says rolled-back", async () => {
+        const { pool } = await warm();
+        const s = watched();
+        const error = await rejected(pool.transaction(async (tx) => (await work(tx), s.abort()), { signal: s.signal }));
+        expect([error.name, error.condition, error.statementOutcome, error.transactionState]).toEqual(["AbortError", "transaction-aborted", "rejected-no-effects", "rolled-back"]);
+        expect(await rows()).toBe(0);
+        await recovered(pool, 0);
       });
 
       test.skipIf(pg)("a statement nobody awaited is still unanswered: the outcome is unknown", async () => {
