@@ -15,6 +15,7 @@ Repository tooling. It is not part of `src/` and not published (`package.json` `
 | `evidence/check.ts` | `checkEvidence(input)`: the shape of the Evidence Registry records, the rules between fields, every `[V]` tag in the tracked Markdown outside `research/` and `.claude/`, and the `evidence` ids of the feature records (ADR 055). It returns the issues, the records cited nowhere, and the derived map of who cites each record. |
 | `evidence/load.ts` | Reads the records, the feature records and the tracked Markdown (`git ls-files`) for the check. |
 | `gen-protocol/` | The reader generator for the message tables of `spec/protocol/` (ADR 070). See `gen-protocol/README.md`. |
+| `fault-proxy/` | A TCP proxy for tests that breaks a connection at a chosen byte, reproducible by seed. See `fault-proxy/README.md`. |
 | `perf-report/index.ts`, `report.ts` | `bun tools/perf-report/index.ts` prints the report-only performance summary (package tarball size, runtime dependencies, one line per skipped measurement) and appends it to `$GITHUB_STEP_SUMMARY` when set. It always exits 0. `--baseline <measures.json>` applies the PERF.md flag thresholds. |
 | `**/*.test.ts` | Tests. |
 

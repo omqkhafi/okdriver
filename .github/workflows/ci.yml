@@ -23,6 +23,8 @@
 #          libSQL server 0.24.33 (ADR 071). OKDRIVER_REQUIRE_SERVERS=1 makes a missing variable a failure,
 #          so no server suite is skipped here. `checks` runs the same files without servers, skipped.
 #          Then the conformance runner (ADR 072) on OKDriver: any `differs` or `error` fails.
+#          tests/contract holds the fixed set of the fault proxy (tools/fault-proxy); it runs once more on
+#          Node. The sweep and the random seeds are in fault.yml.
 # conformance-reference
 #          The runner on the reference drivers of conformance/, nightly and by hand only. The report is
 #          an artifact. A `differs` does not fail the run; an `error` or a driver that cannot run does.
@@ -354,6 +356,11 @@ jobs:
           docker exec ${{ job.services.sqld.id }} sqld --version
       - run: bun install --frozen-lockfile
       - run: bun test tests/contract
+      # Sockets differ between the runtimes: the fixed set of the fault runs on Node too. `bun test` above
+      # ran it on Bun. The second client of these runs is still Bun's, so bun stays on the path.
+      - name: Fault proxy fixed set on Node
+        if: ${{ !cancelled() }}
+        run: node --experimental-transform-types --no-warnings --import ./tests/security/node-register.mjs tests/contract/fault-run.ts fixed
       - name: Conformance runner on OKDriver
         if: ${{ !cancelled() }}
         run: bun conformance/run.ts okdriver --check
