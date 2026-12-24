@@ -6,12 +6,6 @@ import { DIGEST_SEEDS } from "../../tools/sim/digest.ts";
 import { TARGETS, TARGET_NAMES, type TargetName } from "../../tools/sim/targets.ts";
 import { PLANTED } from "./plants.ts";
 
-/**
- * Seeds of the fixed set that show a finding still open. They are not run here: sim.test.ts runs each as a
- * program of its own.
- */
-const KNOWN: Partial<Record<TargetName, readonly number[]>> = { mysql: [122] };
-
 /** The first seed, from 1, that catches each plant. */
 const CAUGHT: Record<string, Record<TargetName, number>> = {
   "broken-handed-out": { postgres: 24, mysql: 86, mariadb: 86 },
@@ -53,7 +47,6 @@ if (import.meta.main) {
     unplanted[name] = [];
     const hashes: string[] = [];
     for (let seed = DIGEST_SEEDS.from; seed <= DIGEST_SEEDS.to; seed++) {
-      if (KNOWN[name]?.includes(seed)) continue;
       const { violations, trace, hash } = await runSeed(TARGETS[name], seed);
       if (seed <= 2) hashes.push(hash);
       if (violations.length > 0) unplanted[name].push(`seed ${seed}: ${violations.map((v) => `${v.check} ${v.detail}`).join("; ")}`);

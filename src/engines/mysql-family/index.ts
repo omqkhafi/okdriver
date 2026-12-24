@@ -48,6 +48,8 @@ async function kill(request: CancelRequest, profile: Profile): Promise<void> {
   let done!: () => void;
   let lost!: (e: unknown) => void;
   const answered = new Promise<void>((resolve, reject) => ((done = resolve), (lost = reject)));
+  // A cancel given up while its connection opens leaves below, before anything awaits this.
+  answered.catch(() => {});
   let sent = false;
   const sink: WireSink = {
     reply: (bytes) => transport.write(bytes),

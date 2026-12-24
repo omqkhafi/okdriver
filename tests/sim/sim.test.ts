@@ -51,15 +51,13 @@ describe("a planted defect is caught, and its seed is clean without it", () => {
     });
 });
 
-// Open finding (ADR 077): in the MySQL family, `kill()` rejects the promise of its own answer when the
-// cancel is given up while its connection is still opening, and nothing is waiting on that promise yet. The
-// rejection is unhandled, which ends a Node process by default. These fail once that is fixed: then take
-// the seed out of KNOWN in fixed.ts and delete these.
-describe("known: a cancel given up while its connection opens leaves a rejection nobody handles", () => {
+// The first finding (ADR 077): in the MySQL family, a cancel given up while its connection opened left a
+// rejection nobody handled. Each seed gives up a cancel there.
+describe("a cancel given up while its connection opens leaves no rejection behind", () => {
   for (const [name, seed] of [["mysql", 122], ["mariadb", 1272]] as const)
-    test(`known: ${name} seed ${seed}`, async () => {
+    test(`${name} seed ${seed} is clean`, async () => {
       const { code, out } = await cli(name, String(seed));
-      expect(out).toContain("unhandled: 1 rejections nobody handled");
-      expect(code).toBe(1);
+      expect(out).toContain(`${name} seed ${seed}: ok`);
+      expect(code).toBe(0);
     });
 });
