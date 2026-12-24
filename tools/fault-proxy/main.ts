@@ -1,7 +1,7 @@
 // The proxy by hand: `bun tools/fault-proxy/main.ts --to 127.0.0.1:5432 [--listen 6543]
 // [--protocol postgres|mysql] [--plan '<json>']`. It prints positions, message types and lengths only.
 import { startProxy } from "./proxy.ts";
-import type { Protocol } from "./messages.ts";
+import type { Protocol } from "../../src/verify/recorder/framing.ts";
 import type { Plan } from "./plan.ts";
 
 const flag = (name: string): string | undefined => {

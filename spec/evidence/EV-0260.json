@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0260",
+  "claim": "No planted password, parameter, cell, statement literal, server text or name is in a wire trace, also when the stream is cut after any byte, has a wrong length, is damaged at random or holds a message nobody knows.",
+  "subject": "The wire recorder",
+  "observed": {
+    "version": "Bun 1.5.0, Node 22.24",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "ADR 079",
+    "repo_path": "tests/security/recorder-secrets.test.ts"
+  },
+  "how_checked": "Scripted PostgreSQL and MySQL conversations with planted values; each trace searched for each value raw, in hex, in base64 and in pieces. Defects planted in a copy of the rules are each found by the same search.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

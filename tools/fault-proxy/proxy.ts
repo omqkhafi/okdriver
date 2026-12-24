@@ -2,7 +2,8 @@
 // pooler. It holds no payload once it is forwarded and records none: message types and lengths, and
 // byte counts. A plan by message needs `protocol` and a plaintext stream; a plan by bytes needs neither.
 import net from "node:net";
-import { Framer, type Direction, type Link, type Message, type Protocol } from "./messages.ts";
+import { Framer, type Direction, type Link, type Message, type Protocol } from "../../src/verify/recorder/framing.ts";
+import type { Tap } from "../../src/verify/recorder/index.ts";
 import type { Plan } from "./plan.ts";
 
 export interface ProxyOptions {
@@ -12,6 +13,11 @@ export interface ProxyOptions {
   /** Default 0: any free port. */
   readonly port?: number;
   readonly host?: string;
+  /**
+   * One for each connection accepted, fed with what the proxy passes on, in each direction: with
+   * `Recorder.connection` it records a driver that is not ours (ADR 079).
+   */
+  readonly record?: () => Tap;
   /** Once for every message that passed the framer, also one the fault then held back. */
   readonly onMessage?: (connection: number, direction: Direction, index: number, message: Message) => void;
 }
@@ -104,6 +110,7 @@ export function startProxy(options: ProxyOptions): Promise<FaultProxy> {
     connections.push(record);
     const upstream = net.connect({ ...options.target, allowHalfOpen: true });
     const link: Link = { bare: false };
+    const tap = options.record?.();
     /** Set by close and reset: nothing more passes either way. */
     let dead = false;
     for (const s of [client, upstream]) {
@@ -152,6 +159,8 @@ export function startProxy(options: ProxyOptions): Promise<FaultProxy> {
         held = held.slice(count);
         stream.bytes += bytes.length;
         while (complete.length > 0 && complete[0]!.end <= stream.bytes) stream.messages.push(complete.shift()!.message);
+        if (direction === "up") tap?.client(bytes);
+        else tap?.server(bytes);
         outlet.put(bytes);
       };
 

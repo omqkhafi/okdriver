@@ -5,9 +5,8 @@ or pooler. No dependency. Runs on Bun and Node.
 
 | File | What it is |
 | --- | --- |
-| `proxy.ts` | `startProxy({ target, protocol?, plan?, onMessage? })`. |
+| `proxy.ts` | `startProxy({ target, protocol?, plan?, record?, onMessage? })`. |
 | `plan.ts` | A plan as plain data, and `planFromSeed(seed, shape)`. The plan's types and the generator are the simulator's (`src/verify/sim/plan.ts`). |
-| `messages.ts` | Where PostgreSQL and MySQL-protocol messages end. Its own reader, not the one of `src`. |
 | `main.ts` | By hand: `bun tools/fault-proxy/main.ts --to 127.0.0.1:5432 --protocol postgres --plan '<json>'`. |
 
 ## A plan
@@ -22,6 +21,9 @@ or pooler. No dependency. Runs on Bun and Node.
   or a socket chunk.
 - `fault`: `delay` (`ms`), `fragment` (`size`), `silence`, `close` (FIN), `reset` (RST). All but the first two
   break the connection; close and reset do so on both sides.
+
+Where a message ends is read by `src/verify/recorder/framing.ts`, the wire recorder's own reader, never the one of
+`src/engines`. `record` hands what passes to the recorder (ADR 079); see `tools/wire-trace`.
 
 A plan by message needs `protocol` and a plaintext stream. A plan by bytes needs neither. What the proxy
 prints and keeps: message types, lengths and byte counts, never payload.

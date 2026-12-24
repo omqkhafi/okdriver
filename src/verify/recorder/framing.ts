@@ -1,6 +1,7 @@
 // Where one protocol message ends and the next begins, for PostgreSQL and the MySQL protocol, plaintext
-// only. Deliberately not the readers of `src`: one bug must not hide in both. It keeps the header bytes
-// of the message being read and nothing else of the stream: a message is a type and a length.
+// only. Deliberately not the readers of `src/engines`: one bug must not hide in both. The fault proxy and
+// the wire recorder both cut their streams here (ADR 079). It keeps the header bytes of the message being
+// read and nothing else of the stream: a message is a type and a length.
 
 export type Protocol = "postgres" | "mysql";
 /** `up`: client to server. `down`: server to client. */
@@ -26,18 +27,29 @@ export class Framer {
   start = 0;
   /** Its total length, once its header is read. */
   length: number | undefined;
-  private type = "";
+  /** The message being read, or the last one, declares a length no message of the protocol has. */
+  bad = false;
+  /** Of the message whose header is read, or the last one. */
+  type = "";
   private readonly head: number[] = [];
   private seen = 0;
   /** PostgreSQL up: the startup messages have no type byte. */
   private untyped: boolean;
 
-  constructor(
-    private readonly protocol: Protocol,
-    private readonly direction: Direction,
-    private readonly link: Link,
-  ) {
+  private readonly protocol: Protocol;
+  private readonly direction: Direction;
+  private readonly link: Link;
+
+  constructor(protocol: Protocol, direction: Direction, link: Link) {
+    this.protocol = protocol;
+    this.direction = direction;
+    this.link = link;
     this.untyped = protocol === "postgres" && direction === "up";
+  }
+
+  /** Bytes of the message being read that are still to come, once its header is read. */
+  get remaining(): number | undefined {
+    return this.length === undefined ? undefined : this.length - this.seen;
   }
 
   /** Takes the next byte of the stream. Returns the message that this byte completes. */
@@ -47,6 +59,16 @@ export class Framer {
       this.head.push(byte);
       this.header();
     }
+    return this.complete();
+  }
+
+  /** Takes `count` bytes of the body at once: at most `remaining`. */
+  skip(count: number): Message | undefined {
+    this.seen += count;
+    return this.complete();
+  }
+
+  private complete(): Message | undefined {
     if (this.length === undefined || this.seen < this.length) return undefined;
     const message = { type: this.type, length: this.length };
     this.index++;
@@ -88,11 +110,13 @@ export class Framer {
         this.type = code === 80877102 ? "cancel" : "startup";
         this.untyped = false;
       }
+      this.bad = int32(h, 0) < 8;
       this.length = Math.max(8, int32(h, 0));
       return;
     }
     if (h.length < 5) return;
     this.type = String.fromCharCode(h[0]!);
+    this.bad = int32(h, 1) < 4;
     this.length = Math.max(5, 1 + int32(h, 1));
   }
 }

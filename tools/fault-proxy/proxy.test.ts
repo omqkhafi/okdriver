@@ -1,7 +1,7 @@
 // The proxy against a plain socket server and a plain socket client: what arrives, and how it ends.
 import { describe, expect, test } from "bun:test";
 import net from "node:net";
-import { Framer } from "./messages.ts";
+import { Framer } from "../../src/verify/recorder/framing.ts";
 import { planFromSeed, type Fault, type Plan, type Position, type Shape } from "./plan.ts";
 import { startProxy, type FaultProxy, type ProxyOptions } from "./proxy.ts";
 
