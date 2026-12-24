@@ -16,6 +16,9 @@ export const READS: Readonly<Record<string, readonly string[]>> = {
   "tests/contract/fault-observer.ts": ["tests/contract/fault-observer-child.ts"],
   "tests/contract/fault-proxy-faults.test.ts": ["tests/contract/fault-plants.ts"],
   "tests/contract/fault-run.ts": [],
+  // The schema of a trace, and the reference drivers' script, run as a process.
+  "tests/contract/recorder-auth.test.ts": ["spec/wire-trace.schema.json", "conformance/record.ts"],
+  "tests/contract/recorder.test.ts": ["tests/contract/recorder-run.ts"],
   "tests/contract/servers.test.ts": ["tests/contract/**"],
   // Built and run as processes. A file named here is loaded, imports and all; a glob is only read.
   "tests/contract/service-workerd.test.ts": ["tests/contract/workerd/run.mjs", "tests/contract/workerd/worker.ts", "tests/contract/workerd/bun-test.ts"],
@@ -28,6 +31,7 @@ export const READS: Readonly<Record<string, readonly string[]>> = {
   "tests/contract/vocabulary.test.ts": ["spec/error-taxonomy.schema.json", "spec/errors/**", "spec/driver-contract/**", "spec/contract.schema.json", "tests/contract/*.ts"],
   "tests/contract/workerd/run.mjs": [],
   "tests/matrix/blocked.test.ts": [],
+  "tests/recorder/recorder.test.ts": ["spec/wire-trace.schema.json", "tools/wire-trace/main.ts"],
   "tests/security/node-register.mjs": ["tests/security/node-test.mjs"],
   "tests/security/node-run.mjs": ["tests/security/*.test.ts", "tests/security/node-register.mjs"],
   "tests/sim/sim.test.ts": ["tests/sim/fixed.ts", "tools/sim/main.ts"],
@@ -60,6 +64,8 @@ export const READS: Readonly<Record<string, readonly string[]>> = {
   "tools/gen-session/session-contract.test.ts": ["spec/*/session-contract/**", "spec/session-contract.schema.json", "spec/errors/taxonomy.json"],
   "tools/matrix/report.test.ts": ["tools/matrix/targets.json", ".github/workflows/ci.yml"],
   "tools/schema/meta.ts": ["tools/schema/meta.schema.json"],
+  // Reads the trace files it is given, and no file of the repository.
+  "tools/wire-trace/main.ts": [],
   "tools/schema/validate.test.ts": ["spec/**/*.schema.json"],
   "tools/ci-plan/plan.test.ts": [".github/workflows/**", "tools/ci-plan/alloc-jobs.json", "research/p2-t04/scripts/run.ts"],
   "tools/ci-plan/plan.ts": [],
