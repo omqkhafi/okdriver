@@ -234,6 +234,8 @@ bun scripts/real/aggregate.ts && bun scripts/verdict.ts      # results/real-matr
 bunx tsc -p research/fs-05/tsconfig.json --noEmit            # from the repository root: typechecks this folder once, outside every src project
 ```
 
+`scripts/sharing-cost.ts` needs `work/raw/sharing.jsonl`, which is not committed: in a fresh clone it stops and names the command that produces it. `results/sharing-cost.md` is the committed run's table.
+
 ## Files
 
 - `rules.json` the frozen rule; `results/simplest.json` the simplicity order (made before any measurement).
