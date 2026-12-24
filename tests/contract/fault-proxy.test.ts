@@ -2,7 +2,7 @@
 // sweep and the random seeds run by .github/workflows/fault.yml. Variables as in postgres.test.ts.
 import { describe, expect, test } from "bun:test";
 import { planFromSeed, type Plan } from "../../tools/fault-proxy/plan.ts";
-import { describeFinding, isKnown } from "./fault-run.ts";
+import { describeFinding } from "./fault-run.ts";
 import { fixedSet, openGround, resolve, runScript, serverAt, stableCounters, STEPS, ENGINES, type Ground, type Report } from "./fault-script.ts";
 import { serverVariable } from "./wire.ts";
 
@@ -73,15 +73,3 @@ for (const engine of ENGINES) {
     }, 120_000);
   });
 }
-
-// Keeps the open finding out of the nightly run's failures, and nothing else.
-describe("fault proxy: the known finding", () => {
-  const finding = { plan: { connection: 0, direction: "up" as const, at: { message: 2, offset: 0 }, fault: { kind: "silence" as const } }, delivered: ["startup", "P"], violations: [{ check: "settles" as const, step: "login" as const, detail: "" }], ends: {} };
-
-  test("is a PostgreSQL silence upward, behind a Parse with no Sync, that does not settle", () => {
-    expect(isKnown("postgres", finding)).toBe(true);
-    expect(isKnown("mysql", finding)).toBe(false);
-    expect(isKnown("postgres", { ...finding, delivered: ["startup", "P", "S"] })).toBe(false);
-    expect(isKnown("postgres", { ...finding, violations: [...finding.violations, { check: "outcome" as const, step: "write" as const, detail: "" }] })).toBe(false);
-  });
-});

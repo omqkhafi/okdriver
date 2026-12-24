@@ -24,6 +24,7 @@ export const CONDITIONS = {
   "abort-while-queued": row("cancelled", "queue", "not-sent", "caller-decides", "aborted while waiting for admission"),
   "abort-before-send": row("cancelled", "execute", "not-sent", "caller-decides", "aborted before send"),
   "abort-after-send": row("cancelled", "execute", "unknown", "never", "aborted after send; the caller is detached and the outcome is unknown"),
+  "transaction-aborted": { ...row("cancelled", "execute", "rejected-no-effects", "caller-decides", "aborted before COMMIT was sent; the transaction was rolled back or its connection discarded"), transactionState: "rolled-back" },
   "admission-timeout": row("timeout", "queue", "not-sent", "safe", "no session was admitted before the deadline"),
   "connect-failed": row("connection", "connect", "not-sent", "safe", "every connect attempt failed"),
   "dead-peer-in-flight": row("connection", "execute", "unknown", "never", "the peer is dead; the outcome of the statement is unknown"),

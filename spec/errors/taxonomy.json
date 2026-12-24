@@ -19,6 +19,7 @@
   "conditions": [
     { "id": "abort-while-queued", "class": "cancelled", "phase": "queue", "statementOutcome": "not-sent", "retry": "caller-decides", "message": "aborted while waiting for admission", "source": "ADR 044 decision 10" },
     { "id": "abort-before-send", "class": "cancelled", "statementOutcome": "not-sent", "retry": "caller-decides", "message": "aborted before send", "source": "research/fs-23" },
+    { "id": "transaction-aborted", "class": "cancelled", "statementOutcome": "rejected-no-effects", "transactionState": "rolled-back", "retry": "caller-decides", "message": "aborted before COMMIT was sent; the transaction was rolled back or its connection discarded", "source": "ADR 075" },
     { "id": "abort-after-send", "class": "cancelled", "statementOutcome": "unknown", "transactionState": "unknown", "retry": "never", "message": "aborted after send; the caller is detached and the outcome is unknown", "source": "ADR 044 decision 10; research/fs-19" },
     { "id": "deadline-after-send", "class": "timeout", "statementOutcome": "unknown", "transactionState": "unknown", "retry": "never", "message": "the deadline passed after send; the outcome is unknown", "source": "research/fs-22; research/fs-23" },
     { "id": "admission-timeout", "class": "timeout", "phase": "queue", "statementOutcome": "not-sent", "retry": "safe", "message": "no session was admitted before the deadline", "source": "ADR 044 decision 10; CP-01" },

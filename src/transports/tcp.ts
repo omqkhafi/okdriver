@@ -70,6 +70,10 @@ class TcpTransport implements Transport {
     this.#socket?.write(chunk);
   }
 
+  sending(): boolean {
+    return (this.#socket?.writableLength ?? 0) > 0;
+  }
+
   close(): void {
     this.over = true;
     // Bytes already written (a terminate message) leave before the socket goes.

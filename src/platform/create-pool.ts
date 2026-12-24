@@ -21,7 +21,7 @@ function assemble(engine: WireEngine | EmbeddedEngine, max: number, o: PoolOptio
     pingTimeoutMs: o.pingTimeoutMs ?? DEFAULTS.ping,
     create,
   });
-  return new DriverPool(engine, connections, new Coordinator(max, o.queueTimeoutMs ?? DEFAULTS.queue));
+  return new DriverPool(engine, connections, new Coordinator(max, o.queueTimeoutMs ?? DEFAULTS.queue), o.cancelTimeoutMs ?? DEFAULTS.cancel);
 }
 
 export interface WirePoolConfig extends PoolOptions {
@@ -72,5 +72,5 @@ export function createServicePool(engine: ServiceEngine, config: ServicePoolConf
     pingTimeoutMs: config.pingTimeoutMs ?? DEFAULTS.ping,
     create: () => ServiceSession.open(engine, credentials, config.connectTimeoutMs ?? DEFAULTS.connect, config.endpointProfile),
   });
-  return new DriverServicePool(engine, connections, new Coordinator(max, config.queueTimeoutMs ?? DEFAULTS.queue));
+  return new DriverServicePool(engine, connections, new Coordinator(max, config.queueTimeoutMs ?? DEFAULTS.queue), config.cancelTimeoutMs ?? DEFAULTS.cancel);
 }

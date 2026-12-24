@@ -1030,7 +1030,7 @@
         ]
       },
       "observable": {
-        "statement": "A statement with no byte from the server for suspectAfterMs is checked over a second connection. The connection is discarded only when the server says twice that it runs nothing for it; a slow statement is left alone. probeInFlight() asks the same question."
+        "statement": "A statement with no byte from the server for suspectAfterMs is checked over a second connection. The connection is discarded only when the server says twice that it runs nothing for it, with nothing received and nothing left to send; a slow statement and a slow upload are left alone, and a backend that waits to read from its client runs nothing. probeInFlight() asks the same question."
       },
       "checks": [
         {
@@ -1044,7 +1044,8 @@
       ],
       "adrs": [
         "065",
-        "067"
+        "067",
+        "075"
       ]
     },
     {
@@ -1453,6 +1454,34 @@
       "evidence": [],
       "adrs": [
         "067"
+      ]
+    },
+    {
+      "id": "transaction.signal",
+      "area": "transaction",
+      "title": "The signal of transaction() ends its own waits",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb",
+          "sqlite"
+        ]
+      },
+      "observable": {
+        "statement": "A signal given to transaction() ends its waits for a connection, BEGIN, COMMIT and ROLLBACK. Before COMMIT is sent the driver sends none, and the call rejects with AbortError: transaction state rolled-back only where every statement of the callback was answered, none of them ended the transaction, and ROLLBACK was answered or the connection was discarded. Where an answer was not seen, statement outcome and transaction state are unknown. Where a statement's answer said that it ended the transaction, the call rejects with that transaction state. Once COMMIT is sent it rejects with CommitOutcomeUnknownError, or resolves where COMMIT was answered. A connection that owes an answer is discarded."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "075"
       ]
     },
     {

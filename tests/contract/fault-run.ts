@@ -68,17 +68,6 @@ export async function cleanRun(engine: EngineName): Promise<Report> {
   return clean;
 }
 
-/**
- * The open finding that fault-proxy-known.test.ts holds: PostgreSQL has read a Parse and not its Sync,
- * says `active` for ever, and the check of a silent statement leaves the connection alone.
- */
-export const isKnown = (engine: EngineName, f: Finding): boolean =>
-  engine === "postgres" &&
-  f.plan.direction === "up" &&
-  f.plan.fault.kind === "silence" &&
-  f.delivered.lastIndexOf("P") > f.delivered.lastIndexOf("S") &&
-  f.violations.every((v) => v.check === "settles" || v.check === "recovers");
-
 const replay = (engine: EngineName, plan: Plan): string =>
   `bun tests/contract/fault-run.ts replay ${engine} ${plan.seed === undefined ? `--plan '${JSON.stringify(plan)}'` : `--seed ${plan.seed}`}`;
 
@@ -116,16 +105,14 @@ async function main(): Promise<boolean> {
       failed ||= report.violations.length > 0;
       continue;
     }
-    const { findings: all, unfired } = await runPlans(engine, plans, jobs);
-    const known = all.filter((f) => isKnown(engine, f));
-    const findings = all.filter((f) => !isKnown(engine, f));
+    const { findings, unfired } = await runPlans(engine, plans, jobs);
     failed ||= findings.length > 0 || unfired.length > 0;
     const report = flag("report");
-    if (report !== undefined) writeFileSync(`${report}.${engine}.json`, JSON.stringify({ engine, runtime, mode, plans: plans.length, findings, known, unfired }));
+    if (report !== undefined) writeFileSync(`${report}.${engine}.json`, JSON.stringify({ engine, runtime, mode, plans: plans.length, findings, unfired }));
     console.log(`\n${engine} on ${runtime}: ${mode}${mode === "random" ? ` from seed ${flag("seed")}` : ""}, ${plans.length} plans in ${Math.round((performance.now() - started) / 1000)} s; messages ${clean.shape.map((c, i) => `connection ${i}: ${c.up} up, ${c.down} down`).join("; ")}`);
-    console.log("| Fault | Positions tried | Failed | Known finding |\n| --- | --- | --- | --- |");
+    console.log("| Fault | Positions tried | Failed |\n| --- | --- | --- |");
     const of = (list: readonly { plan: Plan }[] | readonly Plan[], kind: Kind): number => list.filter((x) => ("plan" in x ? x.plan : x).fault.kind === kind).length;
-    for (const kind of KINDS) console.log(`| ${kind} | ${of(plans, kind)} | ${of(findings, kind)} | ${of(known, kind)} |`);
+    for (const kind of KINDS) console.log(`| ${kind} | ${of(plans, kind)} | ${of(findings, kind)} |`);
     if (unfired.length > 0) console.log(`not reached: ${unfired.length}, first ${JSON.stringify(unfired[0])}`);
     const checks = new Map<string, Finding[]>();
     for (const f of findings) for (const v of f.violations) checks.set(`${v.check} at ${v.step}`, [...(checks.get(`${v.check} at ${v.step}`) ?? []), f]);
