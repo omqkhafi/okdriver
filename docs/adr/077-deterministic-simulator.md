@@ -70,15 +70,15 @@ exactly.
 
 - A failure that depends on timing or order is a number: `bun tools/sim/main.ts <engine> <seed> --trace`.
 - Five planted defects are each found, at a seed that is clean without them [V EV-0256].
+- Its first finding was in the driver: `kill()` of the MySQL family rejected a promise that nothing
+  waited for when the cancel was given up while its connection opened [V EV-0255]. The promise has a
+  handler from the start, and the seeds that showed it are tests that they are clean.
 - A change in what the driver sends changes the traces. No hash is committed, so nothing needs
   rewriting; the seeds the tests name for a plant or a finding may then need to be found again.
 - A new source of time or chance in the driver fails a test until the table has it.
 
 ## Not done
 
-- **An open finding.** `kill()` of the MySQL family rejects a promise that nothing waits for when the
-  cancel is given up while its connection opens [V EV-0255]. A `known:` test holds it. This decision does
-  not change the driver.
 - **What the simulator cannot show:** another order of promise callbacks than the language's, or anything
   between two statements of one synchronous block; a timer that fires late; a kernel's buffers, TCP
   itself, TLS; a password exchange with real cryptography; a server's locks, deadlocks and isolation, or

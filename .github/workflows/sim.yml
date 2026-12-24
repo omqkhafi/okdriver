@@ -2,7 +2,6 @@
 # request. The fixed seeds run on every pull request in ci.yml. No server and no install.
 #
 # The night's first seed is printed, and a red night prints for each finding the command that replays it.
-# The one open finding of ADR 077 is counted and does not fail the run (--known-open).
 name: Sim
 
 on:
@@ -50,4 +49,4 @@ jobs:
           # A range of its own each day; it starts over after 20000 days, within the 32 bits of a seed.
           seed="${SEED:-$(( ($(date -u +%s) / 86400 % 20000) * 200000 + 1 ))}"
           echo "seeds ${seed}..$(( seed + COUNT - 1 ))" | tee -a "$GITHUB_STEP_SUMMARY"
-          bun tools/sim/main.ts "${{ matrix.engine }}" "${seed}..$(( seed + COUNT - 1 ))" --known-open | tee -a "$GITHUB_STEP_SUMMARY"
+          bun tools/sim/main.ts "${{ matrix.engine }}" "${seed}..$(( seed + COUNT - 1 ))" | tee -a "$GITHUB_STEP_SUMMARY"

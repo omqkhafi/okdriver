@@ -7,8 +7,6 @@
 // --no-faults    no fault in the network, whatever the seed would draw
 // --plant <name> with a defect of tests/sim/plants.ts around the driver
 // --twice        with --digest: run the range twice and fail if the two differ
-// --known-open   count a seed that shows only the open finding of ADR 077 (the MySQL family's `kill()`)
-//                apart, and do not fail for it. For the nightly run.
 //
 // Exit 1 when a seed has a violation, 2 on a wrong command line. For Node, bundle it first:
 //   bun build tools/sim/main.ts --target=node --outfile .build/sim/main.mjs
@@ -19,7 +17,7 @@ import { PLANTED } from "../../tests/sim/plants.ts";
 import { digest } from "./digest.ts";
 import { TARGETS, TARGET_NAMES, type TargetName } from "./targets.ts";
 
-const USAGE = "usage: sim <postgres|mysql|mariadb|all> <seed|from..to> [--trace] [--no-faults] [--plant name] [--known-open] [--digest [--twice]]";
+const USAGE = "usage: sim <postgres|mysql|mariadb|all> <seed|from..to> [--trace] [--no-faults] [--plant name] [--digest [--twice]]";
 
 function fail(why: string): never {
   console.error(`${why}\n${USAGE}`);
@@ -34,7 +32,6 @@ const { values, positionals } = parseArgs({
     plant: { type: "string" },
     digest: { type: "boolean" },
     twice: { type: "boolean" },
-    "known-open": { type: "boolean" },
   },
 });
 
@@ -60,12 +57,6 @@ const run = (name: TargetName, seed: number): Promise<RunResult> =>
     faults: values["no-faults"] !== true && planted?.faults !== false,
     ...(planted === undefined ? {} : { plant: planted.plant }),
   });
-
-/** The open finding and nothing else: one `kill()` of the MySQL family, given up while it was connecting. */
-const onlyKnown = (name: TargetName, result: RunResult, seen: number): boolean =>
-  name !== "postgres" &&
-  result.violations.every((violation) => violation.check === "unhandled") &&
-  reasons.slice(seen).every((reason) => (reason as Error | undefined)?.message === "aborted");
 
 const describe = (result: RunResult): string =>
   result.violations.map((violation) => `  ${violation.check}: ${violation.detail}`).join("\n");
@@ -93,23 +84,18 @@ if (values.digest === true) {
   let bad = false;
   for (const name of names) {
     const failed: RunResult[] = [];
-    let known = 0;
     let simulated = 0;
     const started = performance.now();
     for (let seed = from; seed <= to; seed++) {
-      const seen = reasons.length;
       const result = await run(name, seed);
       simulated += result.simulatedMs;
-      if (result.violations.length === 0) continue;
-      if (values["known-open"] === true && onlyKnown(name, result, seen)) known++;
-      else failed.push(result);
+      if (result.violations.length > 0) failed.push(result);
     }
     const real = (performance.now() - started) / 1000;
     console.log(
       `${name}: seeds ${from}..${to} (${to - from + 1}), ${failed.length} failed, ${real.toFixed(1)} s real, ` +
         `${(simulated / 1000).toFixed(0)} s simulated, ${(simulated / 1000 / real).toFixed(0)} simulated s per real s`,
     );
-    if (known > 0) console.log(`  ${known} seeds showed the open finding of ADR 077`);
     if (failed.length > 0) console.log(`  failed seeds: ${failed.map((result) => result.seed).join(" ")}`);
     for (const result of failed.slice(0, 5))
       console.log(`${name} seed ${result.seed}, replay: bun tools/sim/main.ts ${name} ${result.seed} --trace\n${describe(result)}`);
