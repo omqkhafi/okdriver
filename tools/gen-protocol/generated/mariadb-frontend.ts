@@ -4,27 +4,20 @@ import type { ByteAllocator, Bytes } from "../../../src/platform/contracts/index
 
 export abstract class MariadbFrontendReader {
   // `#`: the bytes of a message in flight stay out of inspection output.
+  /** A message that has not arrived whole: its bytes so far are the first `#held` of this buffer. */
   #carry: Bytes | null = null;
+  #held = 0;
 
   constructor(protected readonly bytes: ByteAllocator) {}
 
   receive(buf: Bytes, start: number, end: number): void {
-    const carried = this.#carry;
-    if (carried !== null) {
-      // A message split across reads: join it once.
-      const joined = this.bytes.alloc(carried.length + end - start);
-      joined.set(carried, 0);
-      joined.set(buf.subarray(start, end), carried.length);
-      this.#carry = null;
-      buf = joined;
-      start = 0;
-      end = joined.length;
+    if (this.#carry !== null) {
+      start = this.#join(buf, start, end);
+      if (start < 0) return;
     }
     let off = start;
     while (end - off >= 4) {
-      const length = buf[off]! | (buf[off + 1]! << 8) | (buf[off + 2]! << 16);
-      if (length >= 0xffffff) throw new Error("a split packet is not supported");
-      const next = off + 4 + length;
+      const next = off + this.#size(buf, off);
       if (next > end) break;
       this.packet(buf, off + 4, next, buf[off + 3]!);
       off = next;
@@ -33,7 +26,49 @@ export abstract class MariadbFrontendReader {
       const rest = this.bytes.alloc(end - off);
       rest.set(buf.subarray(off, end), 0);
       this.#carry = rest;
+      this.#held = rest.length;
     }
+  }
+
+  /** The bytes of the message whose header starts at `off`, header included. Throws before any is kept. */
+  #size(b: Bytes, off: number): number {
+    const length = b[off]! | (b[off + 1]! << 8) | (b[off + 2]! << 16);
+    if (length >= 0xffffff) throw new Error("a split packet is not supported");
+    const size = 4 + length;
+    return size;
+  }
+
+  /**
+   * Adds a read to the held message and hands it on when it is whole. Returns where the read goes on, or
+   * -1 when all of it went into the message. The buffer is grown by doubling, never past the message and
+   * never to the announced length ahead of the bytes.
+   */
+  #join(buf: Bytes, start: number, end: number): number {
+    let carry = this.#carry!;
+    let held = this.#held;
+    let size = held < 4 ? 4 : this.#size(carry, 0);
+    for (;;) {
+      const take = Math.min(size - held, end - start);
+      if (held + take > carry.length) {
+        const grown = this.bytes.alloc(Math.min(size, Math.max(2 * carry.length, held + take)));
+        grown.set(carry.subarray(0, held), 0);
+        carry = grown;
+      }
+      carry.set(buf.subarray(start, start + take), held);
+      held += take;
+      start += take;
+      if (held < size) {
+        this.#carry = carry;
+        this.#held = held;
+        return -1;
+      }
+      const whole = this.#size(carry, 0);
+      if (whole === size) break;
+      size = whole;
+    }
+    this.#carry = null;
+    this.packet(carry, 4, size, carry[3]!);
+    return start;
   }
 
   protected readHandshakeResponse41(b: Bytes, s: number, e: number): void {

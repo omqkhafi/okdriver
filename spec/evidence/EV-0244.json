@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0244",
+  "claim": "A SQLSTATE without its form is dropped with class internal, a server version that is over 256 characters or holds a control character is not kept, and the PostgreSQL parameter map has no prototype and keeps at most 64 bounded entries.",
+  "subject": "OKDriver handling of server-chosen strings",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "Gate S work on stage 3",
+    "repo_path": "tests/security/server-input.test.ts"
+  },
+  "how_checked": "The tests failed before the change and passed after it on Bun and Node, against scripted peers and, for the parameter map, the core fed bytes.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -76,6 +76,8 @@ The optional fields `schema`, `table`, `column`, `constraint` and `dataType` hol
 | timezone-not-supported-by-pooler | capability | connect | not-sent | never | ADR 064 decision 4; research/p2-t13 |
 | listen-on-pooled-statement | capability | from context | not-sent | never | ADR 064 decision 6 |
 | session-statement-on-pooled-query | capability | from context | not-sent | never | ADR 064 decision 6 |
+| session-state-refused | capability | from context | not-sent | never | ADR 064 decision 6 |
+| message-too-large | resource | from context | unknown | never | ADR 068 decision 10 |
 | position-not-available | resource | from context | rejected-no-effects | never | ADR 069 |
 | slot-past-stored-position | resource | from context | not-sent | never | ADR 069; EV-0173 |
 | transaction-too-large | resource | fetch | applied | never | ADR 069 |

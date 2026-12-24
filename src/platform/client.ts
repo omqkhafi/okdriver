@@ -5,7 +5,7 @@ import { AbortError, BatchError, CommitOutcomeUnknownError, DriverError } from "
 import type { ConnectionPool, SessionWaiter } from "./connection-pool.ts";
 import type { Admission, Coordinator } from "./coordinator.ts";
 import { closed, CONDITIONS, fail } from "./failures.ts";
-import { NO_PARAMS, ServiceCall, type Request, type Session } from "./session.ts";
+import { NO_PARAMS, ServiceCall, sharedBackends, type Request, type Session } from "./session.ts";
 import { unwatch, watch, type Abortable } from "./signals.ts";
 
 const NONE: readonly Param[] = Object.freeze([]);
@@ -273,6 +273,9 @@ class TransactionRun implements Queryable {
 
   query(sql: string, params: readonly Param[] = NONE, options?: QueryOptions): Promise<Result> {
     if (!this.open || this.released()) return Promise.reject(fail("handle-released"));
+    // Refused here and not in `send`: it takes no place in the order of statements.
+    const refused = refusedOnHeld(this.engine, this.session, sql);
+    if (refused !== undefined) return Promise.reject(refused);
     // An engine that pipelines, and not inside `transaction()`, gets one statement at a time (ADR 067).
     const { pipelining, pipeliningInTransaction } = this.session.capabilities;
     if (!pipelining || pipeliningInTransaction) return this.send(sql, params, options);
@@ -320,6 +323,17 @@ class TransactionRun implements Queryable {
       return error === undefined ? error : ended;
     });
   }
+}
+
+const STATE_OF: Record<TxStatus, TransactionState> = { idle: "none", "in-transaction": "open", failed: "failed-open", unknown: "unknown" };
+
+/**
+ * A held connection behind shared backends refuses what `pool.query` refuses: session state set there
+ * would reach other clients (ADR 064 decision 6). Best effort, first words only.
+ */
+function refusedOnHeld(engine: EngineDescriptor, session: Session, sql: string): DriverError | undefined {
+  if (!sharedBackends(session.serverInfo) || engine.refusedOnPooled?.(sql) === undefined) return undefined;
+  return fail("session-state-refused", { transactionState: STATE_OF[session.txStatus] });
 }
 
 function run(session: Session, sql: string, params: readonly Param[] = NONE, options?: QueryOptions, answered?: (error: unknown) => unknown): Promise<Result> {
@@ -380,6 +394,8 @@ class Handle implements Connection {
 
   query(sql: string, params?: readonly Param[], options?: QueryOptions): Promise<Result> {
     if (this.released) return Promise.reject(fail("handle-released"));
+    const refused = refusedOnHeld(this.pool.engine, this.session, sql);
+    if (refused !== undefined) return Promise.reject(refused);
     return run(this.session, sql, params, options);
   }
 

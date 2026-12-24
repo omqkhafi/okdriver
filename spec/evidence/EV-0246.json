@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0246",
+  "claim": "Behind a declared transaction pooler, or a named one of unknown mode, a held connection and transaction() refuse session statements with session-state-refused and write nothing; direct and session mode pass them.",
+  "subject": "OKDriver held connections behind shared backends",
+  "observed": {
+    "version": "Bun 1.5.0, PostgreSQL 19, MySQL 8.4, MariaDB 11.4",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "Gate S work on stage 3",
+    "repo_path": "tests/contract/held-connection.test.ts"
+  },
+  "how_checked": "The tests failed on all three servers before the change and passed after it. The servers are direct and the pooler is declared in endpointProfile: no pooler was run.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

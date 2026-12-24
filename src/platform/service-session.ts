@@ -6,6 +6,7 @@ import {
   BatchFailure,
   codecErrorFields,
   DriverError,
+  isServerText,
   SERVICE_TRANSACTIONS,
   type CancelOutcome,
   type CapabilitySet,
@@ -146,7 +147,7 @@ export class ServiceSession implements Session {
         }, connectTimeoutMs);
       });
       const facts = await Promise.race([core.open(deadline.signal), late]);
-      const info = Object.freeze({ version: facts.version, pooler: null, poolerMode: "direct" as const });
+      const info = Object.freeze({ version: isServerText(facts.version) ? facts.version : "", pooler: null, poolerMode: "direct" as const });
       return new ServiceSession(engine, core, info, Object.freeze(engine.capabilities(facts, profile)));
     } catch (e) {
       void core.close().catch(() => {});

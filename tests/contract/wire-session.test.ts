@@ -17,7 +17,7 @@ test("connection.unasked-error-breaks: a server error with no command in flight 
     capabilities: () => ({}),
     mapError: () => ({ class: "internal", phase: "execute", statementOutcome: "unknown", transactionState: "unknown", retry: "never", redacted: true, message: "server" }),
   } as unknown as WireEngine;
-  const connecting = WireSession.connect({ engine, openTransport: () => transport, endpoint: { host: "", port: 0 }, credentials: { user: "", password: () => undefined }, profile: {}, connectTimeoutMs: 1000, cancelTimeoutMs: 1000, suspectAfterMs: false });
+  const connecting = WireSession.connect({ engine, openTransport: () => transport, endpoint: { host: "", port: 0 }, credentials: { user: "", password: () => undefined }, profile: {}, connectTimeoutMs: 1000, cancelTimeoutMs: 1000, suspectAfterMs: false, maxMessageBytes: 1 << 26 });
   await Promise.resolve();
   sink.loggedIn({ version: "1", params: {} }, "idle");
   const session = await connecting;

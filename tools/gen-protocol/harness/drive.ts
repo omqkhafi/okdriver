@@ -34,7 +34,9 @@ export function show(v: unknown): string {
 export function trace(make: Make, modes: readonly RowMode[], chunks: readonly Uint8Array[]): string[] {
   const events: string[] = [];
   const sink: WireSink = {
-    loggedIn: (info, tx) => events.push(`loggedIn ${show(info)} ${tx}`),
+    // What was told, not the map's prototype: the core keeps the server's parameters in an object with
+    // none (ADR 068), which tests/security/server-input.test.ts asserts.
+    loggedIn: (info, tx) => events.push(`loggedIn ${show({ ...info, params: { ...info.params } })} ${tx}`),
     result: (result, tx) => events.push(`result ${show(result)} ${tx}`),
     failure: (error, tx, fatal) => events.push(`failure ${show(error)} ${tx} ${fatal}`),
     reply: (bytes) => events.push(`reply ${show(bytes)}`),

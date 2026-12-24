@@ -16,6 +16,13 @@ export interface EndpointProfile {
   readonly mode?: Exclude<PoolerMode, "unknown">;
 }
 
+/** The longest server-chosen string the driver keeps. */
+export const MAX_SERVER_TEXT = 256;
+const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
+
+/** True for a server-chosen string the driver may keep: bounded and free of control characters (ADR 068). */
+export const isServerText = (text: string): boolean => text.length <= MAX_SERVER_TEXT && !CONTROL.test(text);
+
 export interface ServerInfo {
   readonly version: string;
   /** The pooler that the caller declared or the login named, or null. */
