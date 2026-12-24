@@ -1028,14 +1028,21 @@
         ],
         "words": [
           "SET",
-          "RESET"
+          "RESET",
+          "LOAD",
+          "PREPARE",
+          "DECLARE",
+          "CREATE",
+          "SELECT INTO"
         ],
         "except": [
           "SET LOCAL",
           "SET TRANSACTION",
-          "SET CONSTRAINTS"
+          "SET CONSTRAINTS",
+          "PREPARE TRANSACTION"
         ],
-        "error": "session-statement-on-pooled-query"
+        "error": "session-statement-on-pooled-query",
+        "note": "LOAD, PREPARE (not PREPARE TRANSACTION), DECLARE of a cursor WITH HOLD, CREATE of a temporary object (TEMP, TEMPORARY or a name in pg_temp; not with ON COMMIT DROP, which leaves nothing behind) and SELECT INTO a temporary table, also behind EXPLAIN ANALYZE. A cursor without WITH HOLD ends with its transaction. DISCARD ALL does not unload what LOAD loaded."
       },
       {
         "id": "pooled-listen",
@@ -1083,15 +1090,21 @@
         "words": [
           "SET",
           "RESET",
-          "LISTEN"
+          "LISTEN",
+          "LOAD",
+          "PREPARE",
+          "DECLARE",
+          "CREATE",
+          "SELECT INTO"
         ],
         "except": [
           "SET LOCAL",
           "SET TRANSACTION",
-          "SET CONSTRAINTS"
+          "SET CONSTRAINTS",
+          "PREPARE TRANSACTION"
         ],
         "error": "session-state-refused",
-        "note": "Best effort, not a safety guarantee: only the first words are read, so set_config(..., false) and functions that set state get through."
+        "note": "Best effort, not a safety guarantee: only the first words are read, so set_config(..., false) and functions that set state get through. LOAD, PREPARE (not PREPARE TRANSACTION), DECLARE of a cursor WITH HOLD, CREATE of a temporary object (TEMP, TEMPORARY or a name in pg_temp; not with ON COMMIT DROP, which leaves nothing behind) and SELECT INTO a temporary table, also behind EXPLAIN ANALYZE. A cursor without WITH HOLD ends with its transaction. DISCARD ALL does not unload what LOAD loaded."
       }
     ],
     "transactionSettings": {
@@ -1136,7 +1149,7 @@
       },
       {
         "id": "session-statement-on-pooled-query",
-        "when": "SET or RESET is run through pool.query, where the next statement can run on another connection",
+        "when": "a statement that would leave state on its connection is run through pool.query, where the next statement can run on another connection",
         "phase": "before-send",
         "condition": "session-statement-on-pooled-query"
       }

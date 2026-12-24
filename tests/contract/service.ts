@@ -202,7 +202,7 @@ export function sharedStateSuite(s: ServiceTarget): void {
 
     test("service.session-statement-refused-on-pooled: and in any statement of a string", async () => {
       const pool = s.open({ max: 1 });
-      for (const sql of [WRITE, `select 1; ${WRITE}`, "ATTACH ':memory:' AS other", "DETACH other", "CREATE TEMP TABLE t (a)"]) {
+      for (const sql of [WRITE, `select 1; ${WRITE}`, `EXPLAIN ${WRITE}`, `select 1; explain query plan ${WRITE}`, "ATTACH ':memory:' AS other", "DETACH other", "CREATE TEMP TABLE t (a)"]) {
         for (const work of [pool.query(sql), pool.run(sql), pool.batch([{ sql }])]) {
           const error = await failure(work);
           expect([sql, error.condition, error.statementOutcome]).toEqual([sql, "session-statement-on-pooled-query", "not-sent"]);
@@ -215,7 +215,7 @@ export function sharedStateSuite(s: ServiceTarget): void {
     test("service.shared-session-state-refused: on a held connection too", async () => {
       const pool = s.open({ max: 1 });
       const conn = await pool.connect();
-      for (const sql of [WRITE, `select 1; ${WRITE}`]) {
+      for (const sql of [WRITE, `select 1; ${WRITE}`, `EXPLAIN ${WRITE}`]) {
         const error = await failure(conn.query(sql));
         expect([sql, error.condition, error.statementOutcome]).toEqual([sql, "unsupported-capability", "not-sent"]);
       }

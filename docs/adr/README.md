@@ -79,6 +79,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [071](071-service-core-v0.md) | ServiceCore v0 for the SQLite-family services: rows and effects apart, effects-only batch, unknown cancel outcome, refusals before send | Accepted |
 | [072](072-conformance-runner.md) | Conformance runner: driver-agnostic checks in `src/verify`, adapters that translate and never repair, four verdicts | Accepted |
 | [073](073-version-and-pooler-matrix.md) | Version and pooler matrix: every upstream series and real poolers, nightly, with `supported` and `past-eol` levels | Accepted |
+| [074](074-statements-that-leave-state.md) | Statements that leave state: what `pool.query` refuses on every engine, and what an embedded SQLite release restores | Proposed |
 
 ## Template
 
