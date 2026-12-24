@@ -1,0 +1,82 @@
+# The version and pooler matrix (ADR 073): nightly and by hand, never on a pull request.
+#
+# plan     reads the target ids from tools/matrix/targets.json.
+# target   one job per target: starts its containers, runs its suite and uploads its result. A container
+#          that does not start is a failed result, never a skip. A `past-eol` failure leaves the job green.
+# matrix   one table in the job summary. Fails when a `supported` target or a pooler failed or has no result.
+name: Matrix
+
+on:
+  schedule:
+    - cron: "47 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: matrix-${{ github.ref }}
+
+jobs:
+  plan:
+    name: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      targets: ${{ steps.list.outputs.targets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - id: list
+        run: echo "targets=$(bun tools/matrix/run.ts --list)" >> "$GITHUB_OUTPUT"
+
+  target:
+    name: matrix (${{ matrix.target }})
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.plan.outputs.targets) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun --version && docker --version
+      - run: bun install --frozen-lockfile
+      - run: bun tools/matrix/run.ts "${{ matrix.target }}" --out matrix-result
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: matrix-result-${{ matrix.target }}
+          path: matrix-result/
+          if-no-files-found: ignore
+          overwrite: true
+
+  matrix:
+    name: matrix
+    needs: [plan, target]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: matrix-result-*
+          path: matrix-results
+      - name: The table, and whether the run fails
+        run: bun tools/matrix/run.ts --summary matrix-results

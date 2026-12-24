@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not part of this repository. The files in this folder are the record of decisions from PR #6 on, and roadmap section 19 is a snapshot as of Revision 2. The next ADR is 073. Name files `NNN-short-title.md`.
+ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not part of this repository. The files in this folder are the record of decisions from PR #6 on, and roadmap section 19 is a snapshot as of Revision 2. The next ADR is 074. Name files `NNN-short-title.md`.
 
 ## Index
 
@@ -78,6 +78,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [070](070-protocol-message-tables-and-generator.md) | Protocol message tables as data and the reader generator; both generated readers replace the hand-written parsers | Accepted |
 | [071](071-service-core-v0.md) | ServiceCore v0 for the SQLite-family services: rows and effects apart, effects-only batch, unknown cancel outcome, refusals before send | Accepted |
 | [072](072-conformance-runner.md) | Conformance runner: driver-agnostic checks in `src/verify`, adapters that translate and never repair, four verdicts | Accepted |
+| [073](073-version-and-pooler-matrix.md) | Version and pooler matrix: every upstream series and real poolers, nightly, with `supported` and `past-eol` levels | Accepted |
 
 ## Template
 
