@@ -58,7 +58,7 @@ ADR 044 names the contracts by class and leaves their members to P2. ADR 057 to 
 
 ### Allocation budget
 
-20. On PostgreSQL, `pool.query` may allocate at most 256 heap bytes per query more than a direct client (`research/p2-t04/rules.json`, frozen before the first run). Bun 1.5.0 and Node 24.24.0 pass [V EV-0140]. The Node cell with one caller passes by 8 bytes.
+20. On PostgreSQL, `pool.query` may allocate at most 256 heap bytes per query more than a direct client (`research/p2-t04/rules.json`, frozen before the first run). A cell of the gate is judged on the median of five fresh processes per side, the sides alternating, because one odd process could otherwise decide it (`research/p2-t04/rules-processes.json`, `research/p2-t04/README.md`); the limit is unchanged. Bun 1.5.0 and Node 24.24.0 pass [V EV-0140]. The Node cell with one caller passes by 8 bytes.
 
 ## Consequences
 
