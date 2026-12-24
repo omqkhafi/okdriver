@@ -1,7 +1,7 @@
 // The embedded SQLite skeleton: ADR 046 (bindings, integer rule, library floor) and ADR 063/064 (open
 // pragmas, reset).
-import { codecErrorFields, NO_CAPABILITIES } from "../../platform/contracts/index.ts";
-import type { CapabilitySet, CodecFailure, EmbeddedCore, EmbeddedEngine, ErrorClass, ErrorFields, LoginFacts, Param, Phase, ResetMode, Result, RowMode, TransactionState, TxStatus, Field } from "../../platform/contracts/index.ts";
+import { codecErrorFields, NO_CAPABILITIES, READING_PRAGMAS, sessionStatement } from "../../platform/contracts/index.ts";
+import type { CapabilitySet, CodecFailure, EmbeddedCore, EmbeddedEngine, ErrorClass, ErrorFields, LoginFacts, Param, Phase, ResetMode, Result, RowMode, SessionStatement, TransactionState, TxStatus, Field } from "../../platform/contracts/index.ts";
 import { Refusal, type Binding, type Executed } from "./binding.ts";
 
 const SAFE = BigInt(Number.MAX_SAFE_INTEGER);
@@ -12,6 +12,22 @@ const PRAGMAS = [
   ["synchronous", 2],
   ["foreign_keys", 1],
 ] as const;
+
+/** These take a value and change only the database file, which every caller shares anyway. */
+const FILE_PRAGMAS = /^(?:user_version|application_id|schema_version|incremental_vacuum|optimize|wal_checkpoint)$/;
+/** What a read cannot answer: the value a new handle has. */
+const UNREADABLE: Readonly<Record<string, number>> = { case_sensitive_like: 0 };
+
+/**
+ * A statement that leaves state on the handle. A PRAGMA with a value counts unless it is known to only
+ * read or to change only the file, so an unknown name counts. EXPLAIN does not stop a PRAGMA from being
+ * applied.
+ */
+function changesHandle(sql: string): SessionStatement | undefined {
+  const statement = sessionStatement(sql, true);
+  if (statement?.kind === "pragma" && (READING_PRAGMAS.test(statement.name) || FILE_PRAGMAS.test(statement.name))) return undefined;
+  return statement;
+}
 
 async function binding(path: string): Promise<Binding> {
   let load: (path: string) => Binding;
@@ -64,6 +80,8 @@ function bindable(p: Param, i: number): unknown {
 
 class SqliteCore implements EmbeddedCore {
   private db!: Binding;
+  /** What each PRAGMA held had before a holder gave it a value, for the next reset. */
+  private readonly written = new Map<string, string>();
   constructor(private readonly path: string) {}
 
   async open(): Promise<LoginFacts> {
@@ -87,7 +105,27 @@ class SqliteCore implements EmbeddedCore {
 
   execute(sql: string, params: readonly Param[], mode: RowMode): Result {
     const bound = params.map(bindable);
+    const statement = changesHandle(sql);
+    if (statement?.kind === "pragma") this.remember(statement);
     return toResult(this.db.execute(sql, bound), mode);
+  }
+
+  private remember({ schema, name }: Extract<SessionStatement, { kind: "pragma" }>): void {
+    // An attached database is detached by the reset; a release never changes the journal mode.
+    if ((schema !== undefined && schema !== "main" && schema !== "temp") || name === "journal_mode" || !/^\w+$/.test(name)) return;
+    const key = schema === "temp" ? `temp.${name}` : name;
+    if (this.written.has(key)) return;
+    const value = this.db.execute(`PRAGMA ${key}`, []).rows?.[0]?.[0] ?? UNREADABLE[name];
+    if (value !== undefined && value !== null) this.written.set(key, typeof value === "string" ? `'${value.replaceAll("'", "''")}'` : String(value));
+  }
+
+  private restore(): void {
+    for (const [key, value] of this.written) {
+      this.db.execute(`PRAGMA ${key}=${value}`, []);
+      // An exclusive lock is let go only by the next read of the file.
+      if (key.endsWith("locking_mode")) this.db.execute("select 1 from sqlite_master limit 1", []);
+    }
+    this.written.clear();
   }
 
   txStatus(): TxStatus {
@@ -97,6 +135,8 @@ class SqliteCore implements EmbeddedCore {
   reset(reset: ResetMode): void {
     if (this.db.inTransaction()) this.db.execute("ROLLBACK", []);
     if (reset === "none") return;
+    // First: a `query_only` left on would stop the steps below.
+    this.restore();
     const quoted = (name: unknown): string => `"${String(name).replaceAll('"', '""')}"`;
     for (const [, name] of this.db.execute("PRAGMA database_list", []).rows ?? []) {
       if (name !== "main" && name !== "temp") this.db.execute(`DETACH ${quoted(name)}`, []);
@@ -149,6 +189,7 @@ export function sqliteEngine(options: SqliteOptions = {}): EmbeddedEngine {
     newCore: () => new SqliteCore(options.path ?? ":memory:"),
     capabilities: () => CAPABILITIES,
     pooler: () => null,
+    refusedOnPooled: (sql) => (changesHandle(sql) === undefined ? undefined : "session-statement-on-pooled-query"),
     mapError,
     transactionEnd,
   };

@@ -1,6 +1,7 @@
 // D1 and Durable Objects give the SQLite code token inside the message and no other field. Only the
 // token is read; the message is never copied.
-import { byCode, changesSession, COMMENT, type Classified } from "./shared.ts";
+import { COMMENT } from "../../platform/contracts/index.ts";
+import { byCode, changesSession, type Classified } from "./shared.ts";
 
 export function classify(raw: unknown): Classified {
   const message = raw instanceof Error ? raw.message : "";

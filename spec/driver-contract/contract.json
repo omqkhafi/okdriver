@@ -1492,7 +1492,8 @@
         "engines": [
           "postgres",
           "mysql",
-          "mariadb"
+          "mariadb",
+          "sqlite"
         ],
         "forks": [
           {
@@ -1506,6 +1507,10 @@
           {
             "engine": "mariadb",
             "statement": "SET (but not SET TRANSACTION) and USE."
+          },
+          {
+            "engine": "sqlite",
+            "statement": "The embedded engine: ATTACH, DETACH, a PRAGMA that sets connection state (also behind EXPLAIN) and the CREATE of a temporary object."
           }
         ]
       },

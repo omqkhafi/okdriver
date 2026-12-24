@@ -28,6 +28,8 @@ const STATEMENTS: Readonly<Record<string, string>> = {
   USE: "USE information_schema",
   ATTACH: "ATTACH ':memory:' AS okd",
   DETACH: "DETACH okd",
+  PRAGMA: "PRAGMA foreign_keys = 0",
+  CREATE: "CREATE TEMP TABLE okd (i int)",
 };
 const statement = (engine: string, word: string): string => (engine === "postgres" && word === "SET" ? "SET statement_timeout = 0" : STATEMENTS[word]!);
 
@@ -99,9 +101,7 @@ describe("session contract conditions are the driver's", () => {
     });
   }
 
-  // Open finding: the embedded SQLite driver accepts ATTACH and DETACH on pool.query, and the attached
-  // database stays on the handle for the next caller. `failing` turns red when the driver is fixed.
-  test.failing("sqlite: on pool.query (open finding: nothing is refused)", async () => {
+  test("sqlite: on pool.query", async () => {
     const got = await compare("sqlite", () => sqlitePool(), () => true);
     expect(got.named.length).toBeGreaterThan(0);
     expect(got.raised).toEqual(got.named);

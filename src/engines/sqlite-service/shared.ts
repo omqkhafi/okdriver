@@ -1,6 +1,6 @@
 // What the SQLite-family service engines share (ADR 071): the descriptor, the classes of SQLite code
-// tokens and the guard on transaction statements. Nothing here knows a transport.
-import { narrow, NO_CAPABILITIES, endpointRestrictions, SERVICE_TRANSACTIONS } from "../../platform/contracts/index.ts";
+// tokens and the guards on transaction statements. Nothing here knows a transport.
+import { narrow, NO_CAPABILITIES, endpointRestrictions, LEAD, READING_PRAGMAS, SERVICE_TRANSACTIONS, sessionStatement } from "../../platform/contracts/index.ts";
 import type { CapabilitySet, ErrorClass, ErrorFields, Field, Phase, SealedCredentials, ServiceCore, ServiceEngine, StatementOutcome, TransactionState, TxStatus } from "../../platform/contracts/index.ts";
 
 /** What a failure is, in words that hold nothing the service wrote. `code` is a token, never a text. */
@@ -41,31 +41,16 @@ export function fields(id: string, c: Classified, context: { readonly phase: Pha
   };
 }
 
-/** After white space, comments and empty statements. */
-const LEAD = /^(?:\s|;|--[^\n]*(?:\n|$)|\/\*[\s\S]*?(?:\*\/|$))*/.source;
 const TRANSACTION_WORD = new RegExp(`${LEAD}(?:begin|commit|end|rollback|savepoint|release)\\b`, "i");
-const SESSION_WORD = new RegExp(`${LEAD}(?:pragma|attach|detach|create)\\b`, "i");
-
-export const COMMENT = /--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g;
-const NAME = /(?:"[^"]*"|'[^']*'|`[^`]*`|\[[^\]]*\]|\w+)/.source;
-/** A PRAGMA with a value, as `name = v` or `name(v)`. */
-const PRAGMA_VALUE = new RegExp(`^[\\s;]*pragma\\s*(?:${NAME}\\s*\\.\\s*)?(${NAME})\\s*([=(])`, "i");
-/** Those whose argument says what to read. */
-const READS = /^(?:table_info|table_xinfo|table_list|index_list|index_info|index_xinfo|foreign_key_list|foreign_key_check|integrity_check|quick_check)$/i;
-const TEMPORARY = /^[\s;]*create\s+(?:(?:temp|temporary)\b|(?:unique\s+|virtual\s+)?(?:table|view|index|trigger)\s+(?:if\s+not\s+exists\s+)?(?:temp|"temp"|'temp'|`temp`|\[temp\])\s*\.)/i;
 
 /**
  * True for one statement that leaves state behind it: a PRAGMA write, ATTACH, DETACH, or a temporary
  * object. `exempt` names a pragma that the target resets by itself. Read from the first words.
  */
 export function changesSession(sql: string, exempt?: string): boolean {
-  if (!SESSION_WORD.test(sql)) return false;
-  const text = sql.replace(COMMENT, " ");
-  if (/^[\s;]*(?:attach|detach)\b/i.test(text) || TEMPORARY.test(text)) return true;
-  const [, written, form] = PRAGMA_VALUE.exec(text) ?? [];
-  if (written === undefined) return false;
-  const name = written.replace(/^["'`[]|["'`\]]$/g, "").toLowerCase();
-  return name !== exempt && !(form === "(" && READS.test(name));
+  const statement = sessionStatement(sql);
+  if (statement?.kind !== "pragma") return statement !== undefined;
+  return statement.name !== exempt && !(statement.form === "(" && READING_PRAGMAS.test(statement.name));
 }
 
 export const column = (name: string, type: string | null): Field => ({ name, typeId: type ?? "", format: "text", flags: 0 });

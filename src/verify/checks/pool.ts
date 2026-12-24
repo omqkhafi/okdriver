@@ -79,6 +79,7 @@ export const POOL_CHECKS: readonly Check[] = [
   {
     id: "pool.stats",
     engines: ALL,
+    policy: "the names of the five counters are OKDriver's own",
     needs: ["pool", "held-connection", "stats"],
     async run(t) {
       const pool = await t.open();
