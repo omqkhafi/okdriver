@@ -1,6 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "lib": ["ESNext", "DOM"],
+    "erasableSyntaxOnly": true,
     "rootDir": ".",
     "outDir": "../../.build/verify",
     "tsBuildInfoFile": "../../.build/verify/tsconfig.tsbuildinfo"

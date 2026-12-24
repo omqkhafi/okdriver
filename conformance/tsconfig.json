@@ -1,0 +1,15 @@
+{
+  // Not part of the root solution: it needs `bun install` in this folder. Run `bunx tsc -p conformance/tsconfig.json`.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "noEmit": true,
+    "lib": ["ESNext", "DOM"],
+    "types": ["bun"],
+    // The drivers ship their own types in different forms, and some none.
+    "noImplicitAny": false
+  },
+  "include": ["./*.ts", "./adapters/*.ts"]
+}

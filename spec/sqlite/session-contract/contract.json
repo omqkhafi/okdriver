@@ -384,7 +384,7 @@
           "DETACH"
         ],
         "except": [],
-        "error": "session-state-refused"
+        "error": "session-statement-on-pooled-query"
       }
     ],
     "transactionSettings": {
@@ -399,10 +399,10 @@
         "condition": "handle-released"
       },
       {
-        "id": "session-state-refused",
-        "when": "a statement that would set session state is run where no release can undo it",
+        "id": "session-statement-on-pooled-query",
+        "when": "ATTACH or DETACH is run through pool.query, whose connection goes back to the pool",
         "phase": "before-send",
-        "condition": "session-state-refused"
+        "condition": "session-statement-on-pooled-query"
       },
       {
         "id": "session-default-not-applied",

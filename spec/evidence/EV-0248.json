@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0248",
+  "claim": "The conformance runner runs on pg 8.23.1, postgres.js 4.3.0, Bun.sql 1.5.0, the PostgreSQL driver of Drizzle 1.0.0-rc.6, mysql2 3.27.0, MariaDB Connector/Node.js 3.5.6, better-sqlite3 13.2.0 and OKDriver, with no check ending in error.",
+  "subject": "The conformance runner of src/verify and the first report of each subject",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, PostgreSQL 19.0, MySQL 8.4.13, MariaDB 11.4.14, SQLite 3.54.1",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "P3-T01",
+    "repo_path": "conformance/results/2026-12-24/report.json"
+  },
+  "how_checked": "conformance/run.ts on every subject against servers in Docker; better-sqlite3 on Node, the rest on Bun.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -1,0 +1,1878 @@
+{
+  "format": "okdriver-conformance-report/1",
+  "contractVersion": "0.1.0",
+  "meaning": "A verdict compares a driver with OKDriver's Driver Contract. `differs` means the driver does something else than the contract says, not that it has a bug. `policy` marks a behaviour that is OKDriver's own choice. `error` means the check could not finish and is never a pass.",
+  "runs": [
+    {
+      "driver": "okdriver",
+      "version": "0.0.0+a8aae25",
+      "engine": "postgres",
+      "runtime": "bun 1.5.0",
+      "server": "postgres 19.0 (Debian 19.0-2.pgdg13+1)",
+      "monitor": "Bun.sql (built in)",
+      "options": [],
+      "results": [
+        {
+          "id": "result-modes.default-row-plain-object",
+          "verdict": "pass"
+        },
+        {
+          "id": "result-modes.raw-cells",
+          "verdict": "pass"
+        },
+        {
+          "id": "result-modes.cut-result-fails",
+          "verdict": "pass"
+        },
+        {
+          "id": "parameters.bound-not-interpolated",
+          "verdict": "pass"
+        },
+        {
+          "id": "errors.typed-and-no-server-text",
+          "policy": "the error fields are OKDriver's, and so is keeping the server's text and the cause out by default (ADR 061)",
+          "verdict": "pass"
+        },
+        {
+          "id": "connection.message-size-bound",
+          "policy": "a bound on one server message, typed, is OKDriver's (ADR 068)",
+          "verdict": "pass"
+        },
+        {
+          "id": "connection.single-socket",
+          "verdict": "pass"
+        },
+        {
+          "id": "handle.release-generation",
+          "verdict": "pass"
+        },
+        {
+          "id": "handle.broken-never-reconnects",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-and-rollback",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.end-is-last",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.status-from-server",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.ended-by-server",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.rollback-never-overtakes",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-outcome-unknown",
+          "policy": "a typed outcome for a lost COMMIT is OKDriver's (ADR 067)",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.resolve-outcome",
+          "policy": "a lookup of a lost COMMIT is OKDriver's (ADR 067)",
+          "verdict": "pass"
+        },
+        {
+          "id": "release.reset-rolls-back",
+          "verdict": "pass"
+        },
+        {
+          "id": "release.pool-never-returns-open-transaction",
+          "verdict": "pass"
+        },
+        {
+          "id": "release.never-fails-the-committed",
+          "verdict": "pass"
+        },
+        {
+          "id": "waiters.every-waiter-settles",
+          "verdict": "pass"
+        },
+        {
+          "id": "waiters.default-acquire-deadline",
+          "policy": "a queue deadline of 30 seconds by default is OKDriver's (ADR 067)",
+          "verdict": "pass"
+        },
+        {
+          "id": "pool.stats",
+          "verdict": "pass"
+        },
+        {
+          "id": "cancel.shared-signal-one-listener",
+          "verdict": "pass"
+        },
+        {
+          "id": "cancel.sole-statement-only",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "pass"
+        },
+        {
+          "id": "cancel.detach-typed-abort-error",
+          "policy": "a typed AbortError with an unknown outcome is OKDriver's (ADR 065)",
+          "verdict": "pass"
+        },
+        {
+          "id": "cancel.reports-real-outcome",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.no-default-statement-timeout",
+          "policy": "setting no statement timeout is OKDriver's default",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.connect-deadline",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.ping-after-idle",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.in-flight-suspect-check",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.kill-storm",
+          "verdict": "pass"
+        },
+        {
+          "id": "query.copy-refused",
+          "policy": "refusing COPY until a COPY API exists is OKDriver's (ADR 067)",
+          "verdict": "pass"
+        }
+      ]
+    },
+    {
+      "driver": "okdriver",
+      "version": "0.0.0+a8aae25",
+      "engine": "mysql",
+      "runtime": "bun 1.5.0",
+      "server": "mysql 8.4.13",
+      "monitor": "Bun.sql (built in)",
+      "options": [],
+      "results": [
+        {
+          "id": "result-modes.default-row-plain-object",
+          "verdict": "pass"
+        },
+        {
+          "id": "result-modes.raw-cells",
+          "verdict": "pass"
+        },
+        {
+          "id": "result-modes.cut-result-fails",
+          "verdict": "pass"
+        },
+        {
+          "id": "errors.typed-and-no-server-text",
+          "policy": "the error fields are OKDriver's, and so is keeping the server's text and the cause out by default (ADR 061)",
+          "verdict": "pass"
+        },
+        {
+          "id": "connection.message-size-bound",
+          "policy": "a bound on one server message, typed, is OKDriver's (ADR 068)",
+          "verdict": "pass"
+        },
+        {
+          "id": "connection.single-socket",
+          "verdict": "pass"
+        },
+        {
+          "id": "handle.release-generation",
+          "verdict": "pass"
+        },
+        {
+          "id": "handle.broken-never-reconnects",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-and-rollback",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.end-is-last",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.status-from-server",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.ended-by-server",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.implicit-commit",
+          "policy": "reporting an implicit commit as a transaction state is OKDriver's (ADR 067)",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.rollback-never-overtakes",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-outcome-unknown",
+          "policy": "a typed outcome for a lost COMMIT is OKDriver's (ADR 067)",
+          "verdict": "pass"
+        },
+        {
+          "id": "release.reset-rolls-back",
+          "verdict": "pass"
+        },
+        {
+          "id": "release.pool-never-returns-open-transaction",
+          "verdict": "pass"
+        },
+        {
+          "id": "release.never-fails-the-committed",
+          "verdict": "pass"
+        },
+        {
+          "id": "waiters.every-waiter-settles",
+          "verdict": "pass"
+        },
+        {
+          "id": "waiters.default-acquire-deadline",
+          "policy": "a queue deadline of 30 seconds by default is OKDriver's (ADR 067)",
+          "verdict": "pass"
+        },
+        {
+          "id": "pool.stats",
+          "verdict": "pass"
+        },
+        {
+          "id": "cancel.shared-signal-one-listener",
+          "verdict": "pass"
+        },
+        {
+          "id": "cancel.sole-statement-only",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "pass"
+        },
+        {
+          "id": "cancel.detach-typed-abort-error",
+          "policy": "a typed AbortError with an unknown outcome is OKDriver's (ADR 065)",
+          "verdict": "pass"
+        },
+        {
+          "id": "cancel.reports-real-outcome",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.connect-deadline",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.ping-after-idle",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.in-flight-suspect-check",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.kill-storm",
+          "verdict": "pass"
+        }
+      ]
+    },
+    {
+      "driver": "okdriver",
+      "version": "0.0.0+a8aae25",
+      "engine": "mariadb",
+      "runtime": "bun 1.5.0",
+      "server": "mariadb 11.4.14-MariaDB-ubu2404",
+      "monitor": "Bun.sql (built in)",
+      "options": [],
+      "results": [
+        {
+          "id": "result-modes.default-row-plain-object",
+          "verdict": "pass"
+        },
+        {
+          "id": "result-modes.raw-cells",
+          "verdict": "pass"
+        },
+        {
+          "id": "result-modes.cut-result-fails",
+          "verdict": "pass"
+        },
+        {
+          "id": "errors.typed-and-no-server-text",
+          "policy": "the error fields are OKDriver's, and so is keeping the server's text and the cause out by default (ADR 061)",
+          "verdict": "pass"
+        },
+        {
+          "id": "connection.message-size-bound",
+          "policy": "a bound on one server message, typed, is OKDriver's (ADR 068)",
+          "verdict": "pass"
+        },
+        {
+          "id": "connection.single-socket",
+          "verdict": "pass"
+        },
+        {
+          "id": "handle.release-generation",
+          "verdict": "pass"
+        },
+        {
+          "id": "handle.broken-never-reconnects",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-and-rollback",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.end-is-last",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.status-from-server",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.ended-by-server",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.implicit-commit",
+          "policy": "reporting an implicit commit as a transaction state is OKDriver's (ADR 067)",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.rollback-never-overtakes",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-outcome-unknown",
+          "policy": "a typed outcome for a lost COMMIT is OKDriver's (ADR 067)",
+          "verdict": "pass"
+        },
+        {
+          "id": "release.reset-rolls-back",
+          "verdict": "pass"
+        },
+        {
+          "id": "release.pool-never-returns-open-transaction",
+          "verdict": "pass"
+        },
+        {
+          "id": "release.never-fails-the-committed",
+          "verdict": "pass"
+        },
+        {
+          "id": "waiters.every-waiter-settles",
+          "verdict": "pass"
+        },
+        {
+          "id": "waiters.default-acquire-deadline",
+          "policy": "a queue deadline of 30 seconds by default is OKDriver's (ADR 067)",
+          "verdict": "pass"
+        },
+        {
+          "id": "pool.stats",
+          "verdict": "pass"
+        },
+        {
+          "id": "cancel.shared-signal-one-listener",
+          "verdict": "pass"
+        },
+        {
+          "id": "cancel.sole-statement-only",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "pass"
+        },
+        {
+          "id": "cancel.detach-typed-abort-error",
+          "policy": "a typed AbortError with an unknown outcome is OKDriver's (ADR 065)",
+          "verdict": "pass"
+        },
+        {
+          "id": "cancel.reports-real-outcome",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.connect-deadline",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.ping-after-idle",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.in-flight-suspect-check",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.kill-storm",
+          "verdict": "pass"
+        }
+      ]
+    },
+    {
+      "driver": "okdriver",
+      "version": "0.0.0+a8aae25",
+      "engine": "sqlite",
+      "runtime": "bun 1.5.0",
+      "server": "SQLite 3.54.1",
+      "monitor": "bun:sqlite",
+      "options": [],
+      "results": [
+        {
+          "id": "result-modes.default-row-plain-object",
+          "verdict": "pass"
+        },
+        {
+          "id": "result-modes.raw-cells",
+          "verdict": "pass"
+        },
+        {
+          "id": "errors.typed-and-no-server-text",
+          "policy": "the error fields are OKDriver's, and so is keeping the server's text and the cause out by default (ADR 061)",
+          "verdict": "pass"
+        },
+        {
+          "id": "handle.release-generation",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-and-rollback",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.end-is-last",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.status-from-server",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.ended-by-server",
+          "verdict": "pass"
+        },
+        {
+          "id": "release.reset-rolls-back",
+          "verdict": "pass"
+        },
+        {
+          "id": "release.pool-never-returns-open-transaction",
+          "verdict": "pass"
+        },
+        {
+          "id": "waiters.every-waiter-settles",
+          "verdict": "pass"
+        },
+        {
+          "id": "waiters.default-acquire-deadline",
+          "policy": "a queue deadline of 30 seconds by default is OKDriver's (ADR 067)",
+          "verdict": "pass"
+        },
+        {
+          "id": "pool.stats",
+          "verdict": "pass"
+        },
+        {
+          "id": "cancel.shared-signal-one-listener",
+          "verdict": "pass"
+        }
+      ]
+    },
+    {
+      "driver": "pg",
+      "version": "8.23.1",
+      "engine": "postgres",
+      "runtime": "bun 1.5.0",
+      "server": "postgres 19.0 (Debian 19.0-2.pgdg13+1)",
+      "monitor": "Bun.sql (built in)",
+      "options": [
+        {
+          "option": "connectionTimeoutMillis",
+          "why": "set only where a check asks for a connect or queue timeout; it is pg's one option for both"
+        },
+        {
+          "option": "rowMode: 'array'",
+          "why": "set only where a check asks for rows by position"
+        },
+        {
+          "option": "types.getTypeParser",
+          "why": "returns the server's text, set only where a check asks for raw cells"
+        },
+        {
+          "option": "on('error')",
+          "why": "a listener on the pool and on each client; without one an idle error ends the process"
+        }
+      ],
+      "results": [
+        {
+          "id": "result-modes.default-row-plain-object",
+          "verdict": "pass"
+        },
+        {
+          "id": "result-modes.raw-cells",
+          "verdict": "pass"
+        },
+        {
+          "id": "result-modes.cut-result-fails",
+          "verdict": "pass"
+        },
+        {
+          "id": "parameters.bound-not-interpolated",
+          "verdict": "pass"
+        },
+        {
+          "id": "errors.typed-and-no-server-text",
+          "policy": "the error fields are OKDriver's, and so is keeping the server's text and the cause out by default (ADR 061)",
+          "verdict": "differs",
+          "expected": "a class, phase, statement outcome, transaction state and retry advice, no server text and no cause",
+          "seen": "no class, phase, statementOutcome, transactionState, retry; the message holds server text: column \"okd_secret_value\" does not exist"
+        },
+        {
+          "id": "connection.message-size-bound",
+          "policy": "a bound on one server message, typed, is OKDriver's (ADR 068)",
+          "verdict": "not-offered",
+          "reason": "max-message-bytes: no bound on a server message"
+        },
+        {
+          "id": "connection.single-socket",
+          "verdict": "pass"
+        },
+        {
+          "id": "handle.release-generation",
+          "verdict": "differs",
+          "expected": "a statement after release fails",
+          "seen": "it succeeded with {\"rows\":[],\"fields\":[]}"
+        },
+        {
+          "id": "handle.broken-never-reconnects",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-and-rollback",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller writes BEGIN and COMMIT"
+        },
+        {
+          "id": "transaction.end-is-last",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller writes BEGIN and COMMIT"
+        },
+        {
+          "id": "transaction.status-from-server",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.ended-by-server",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller writes BEGIN and COMMIT"
+        },
+        {
+          "id": "transaction.rollback-never-overtakes",
+          "verdict": "differs",
+          "expected": "rows after a release asked during the write: []",
+          "seen": "[1]"
+        },
+        {
+          "id": "transaction.commit-outcome-unknown",
+          "policy": "a typed outcome for a lost COMMIT is OKDriver's (ADR 067)",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller writes BEGIN and COMMIT"
+        },
+        {
+          "id": "transaction.resolve-outcome",
+          "policy": "a lookup of a lost COMMIT is OKDriver's (ADR 067)",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller writes BEGIN and COMMIT"
+        },
+        {
+          "id": "release.reset-rolls-back",
+          "verdict": "differs",
+          "expected": "committed rows after the next holder wrote 6: [6]",
+          "seen": "[]"
+        },
+        {
+          "id": "release.pool-never-returns-open-transaction",
+          "verdict": "differs",
+          "expected": "committed rows: [7]",
+          "seen": "[]"
+        },
+        {
+          "id": "release.never-fails-the-committed",
+          "verdict": "pass"
+        },
+        {
+          "id": "waiters.every-waiter-settles",
+          "verdict": "differs",
+          "expected": "a call queued when close() is called settles",
+          "seen": "still pending"
+        },
+        {
+          "id": "waiters.default-acquire-deadline",
+          "policy": "a queue deadline of 30 seconds by default is OKDriver's (ADR 067)",
+          "verdict": "differs",
+          "expected": "a queued call with no deadline set is refused after 30 s",
+          "seen": "still queued after 36 s"
+        },
+        {
+          "id": "pool.stats",
+          "verdict": "differs",
+          "expected": "with one connection held and one call queued, {\"size\":1,\"idle\":0,\"busy\":1,\"connecting\":0,\"waiting\":1}",
+          "seen": "{\"size\":1,\"idle\":0,\"busy\":\"undefined\",\"connecting\":\"undefined\",\"waiting\":1}"
+        },
+        {
+          "id": "cancel.shared-signal-one-listener",
+          "verdict": "not-offered",
+          "reason": "signal: no AbortSignal option on a query"
+        },
+        {
+          "id": "cancel.sole-statement-only",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: no cancel() on a connection"
+        },
+        {
+          "id": "cancel.detach-typed-abort-error",
+          "policy": "a typed AbortError with an unknown outcome is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: no cancel() on a connection"
+        },
+        {
+          "id": "cancel.reports-real-outcome",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: no cancel() on a connection"
+        },
+        {
+          "id": "liveness.no-default-statement-timeout",
+          "policy": "setting no statement timeout is OKDriver's default",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.connect-deadline",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.ping-after-idle",
+          "verdict": "not-offered",
+          "reason": "ping-after-idle: no ping option"
+        },
+        {
+          "id": "liveness.in-flight-suspect-check",
+          "verdict": "not-offered",
+          "reason": "suspect-check: no check of a silent statement"
+        },
+        {
+          "id": "liveness.kill-storm",
+          "verdict": "pass"
+        },
+        {
+          "id": "query.copy-refused",
+          "policy": "refusing COPY until a COPY API exists is OKDriver's (ADR 067)",
+          "verdict": "differs",
+          "expected": "`copy t to stdout` through query() fails",
+          "seen": "it succeeded with {\"rows\":[],\"fields\":[]}"
+        }
+      ]
+    },
+    {
+      "driver": "postgres.js",
+      "version": "4.3.0",
+      "engine": "postgres",
+      "runtime": "bun 1.5.0",
+      "server": "postgres 19.0 (Debian 19.0-2.pgdg13+1)",
+      "monitor": "Bun.sql (built in)",
+      "options": [
+        {
+          "option": "onnotice",
+          "why": "drops server notices, which would otherwise be printed"
+        },
+        {
+          "option": "connect_timeout",
+          "why": "set only where a check asks for a connect timeout"
+        }
+      ],
+      "results": [
+        {
+          "id": "result-modes.default-row-plain-object",
+          "verdict": "pass"
+        },
+        {
+          "id": "result-modes.raw-cells",
+          "verdict": "differs",
+          "expected": "a type id and a format on every field",
+          "seen": "[{\"name\":\"a\",\"typeId\":23},{\"name\":\"b\",\"typeId\":25},{\"name\":\"c\",\"typeId\":25}]"
+        },
+        {
+          "id": "result-modes.cut-result-fails",
+          "verdict": "pass"
+        },
+        {
+          "id": "parameters.bound-not-interpolated",
+          "verdict": "pass"
+        },
+        {
+          "id": "errors.typed-and-no-server-text",
+          "policy": "the error fields are OKDriver's, and so is keeping the server's text and the cause out by default (ADR 061)",
+          "verdict": "differs",
+          "expected": "a class, phase, statement outcome, transaction state and retry advice, no server text and no cause",
+          "seen": "no class, phase, statementOutcome, transactionState, retry; the message holds server text: column \"okd_secret_value\" does not exist"
+        },
+        {
+          "id": "connection.message-size-bound",
+          "policy": "a bound on one server message, typed, is OKDriver's (ADR 068)",
+          "verdict": "not-offered",
+          "reason": "max-message-bytes: no bound on a server message"
+        },
+        {
+          "id": "connection.single-socket",
+          "verdict": "pass"
+        },
+        {
+          "id": "handle.release-generation",
+          "verdict": "differs",
+          "expected": "a second release fails",
+          "seen": "it succeeded"
+        },
+        {
+          "id": "handle.broken-never-reconnects",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-and-rollback",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.end-is-last",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.status-from-server",
+          "verdict": "not-offered",
+          "reason": "tx-status: no transaction status on a connection"
+        },
+        {
+          "id": "transaction.ended-by-server",
+          "verdict": "differs",
+          "expected": "transaction() rejects and nothing sent after the end is in the database",
+          "seen": "transaction() resolved, rows 1, 2"
+        },
+        {
+          "id": "transaction.rollback-never-overtakes",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-outcome-unknown",
+          "policy": "a typed outcome for a lost COMMIT is OKDriver's (ADR 067)",
+          "verdict": "differs",
+          "expected": "the statement outcome to be \"unknown\"",
+          "seen": "\"undefined\""
+        },
+        {
+          "id": "transaction.resolve-outcome",
+          "policy": "a lookup of a lost COMMIT is OKDriver's (ADR 067)",
+          "verdict": "not-offered",
+          "reason": "resolve-outcome: no lookup of a lost COMMIT"
+        },
+        {
+          "id": "release.reset-rolls-back",
+          "verdict": "pass",
+          "reason": "not checked, not offered: reset-modes"
+        },
+        {
+          "id": "release.pool-never-returns-open-transaction",
+          "verdict": "differs",
+          "expected": "committed rows: [7]",
+          "seen": "[]"
+        },
+        {
+          "id": "release.never-fails-the-committed",
+          "verdict": "pass"
+        },
+        {
+          "id": "waiters.every-waiter-settles",
+          "verdict": "pass",
+          "reason": "not checked, not offered: signal, queue-timeout"
+        },
+        {
+          "id": "waiters.default-acquire-deadline",
+          "policy": "a queue deadline of 30 seconds by default is OKDriver's (ADR 067)",
+          "verdict": "differs",
+          "expected": "a queued call with no deadline set is refused after 30 s",
+          "seen": "still queued after 36 s"
+        },
+        {
+          "id": "pool.stats",
+          "verdict": "not-offered",
+          "reason": "stats: no pool counters"
+        },
+        {
+          "id": "cancel.shared-signal-one-listener",
+          "verdict": "not-offered",
+          "reason": "signal: no AbortSignal option on a query"
+        },
+        {
+          "id": "cancel.sole-statement-only",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: cancel() is on a query object, not a connection, and answers nothing"
+        },
+        {
+          "id": "cancel.detach-typed-abort-error",
+          "policy": "a typed AbortError with an unknown outcome is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: cancel() is on a query object, not a connection, and answers nothing"
+        },
+        {
+          "id": "cancel.reports-real-outcome",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: cancel() is on a query object, not a connection, and answers nothing"
+        },
+        {
+          "id": "liveness.no-default-statement-timeout",
+          "policy": "setting no statement timeout is OKDriver's default",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.connect-deadline",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.ping-after-idle",
+          "verdict": "not-offered",
+          "reason": "ping-after-idle: no ping option"
+        },
+        {
+          "id": "liveness.in-flight-suspect-check",
+          "verdict": "not-offered",
+          "reason": "suspect-check: no check of a silent statement"
+        },
+        {
+          "id": "liveness.kill-storm",
+          "verdict": "pass"
+        },
+        {
+          "id": "query.copy-refused",
+          "policy": "refusing COPY until a COPY API exists is OKDriver's (ADR 067)",
+          "verdict": "differs",
+          "expected": "the failure's class to be \"capability\"",
+          "seen": "\"undefined\""
+        }
+      ]
+    },
+    {
+      "driver": "Bun.sql",
+      "version": "1.5.0",
+      "engine": "postgres",
+      "runtime": "bun 1.5.0",
+      "server": "postgres 19.0 (Debian 19.0-2.pgdg13+1)",
+      "monitor": "pg",
+      "options": [
+        {
+          "option": "connectionTimeout",
+          "why": "set only where a check asks for a connect timeout"
+        }
+      ],
+      "results": [
+        {
+          "id": "result-modes.default-row-plain-object",
+          "verdict": "pass"
+        },
+        {
+          "id": "result-modes.raw-cells",
+          "verdict": "differs",
+          "expected": "a type id and a format on every field",
+          "seen": "[]"
+        },
+        {
+          "id": "result-modes.cut-result-fails",
+          "verdict": "pass"
+        },
+        {
+          "id": "parameters.bound-not-interpolated",
+          "verdict": "pass"
+        },
+        {
+          "id": "errors.typed-and-no-server-text",
+          "policy": "the error fields are OKDriver's, and so is keeping the server's text and the cause out by default (ADR 061)",
+          "verdict": "differs",
+          "expected": "a class, phase, statement outcome, transaction state and retry advice, no server text and no cause",
+          "seen": "no class, phase, statementOutcome, transactionState, retry; the message holds server text: column \"okd_secret_value\" does not exist"
+        },
+        {
+          "id": "connection.message-size-bound",
+          "policy": "a bound on one server message, typed, is OKDriver's (ADR 068)",
+          "verdict": "not-offered",
+          "reason": "max-message-bytes: no bound on a server message"
+        },
+        {
+          "id": "connection.single-socket",
+          "verdict": "pass"
+        },
+        {
+          "id": "handle.release-generation",
+          "verdict": "differs",
+          "expected": "a second release fails",
+          "seen": "it succeeded"
+        },
+        {
+          "id": "handle.broken-never-reconnects",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-and-rollback",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.end-is-last",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.status-from-server",
+          "verdict": "not-offered",
+          "reason": "tx-status: no transaction status on a connection"
+        },
+        {
+          "id": "transaction.ended-by-server",
+          "verdict": "differs",
+          "expected": "transaction() rejects and nothing sent after the end is in the database",
+          "seen": "transaction() resolved, rows 1, 2"
+        },
+        {
+          "id": "transaction.rollback-never-overtakes",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-outcome-unknown",
+          "policy": "a typed outcome for a lost COMMIT is OKDriver's (ADR 067)",
+          "verdict": "differs",
+          "expected": "the statement outcome to be \"unknown\"",
+          "seen": "\"undefined\""
+        },
+        {
+          "id": "transaction.resolve-outcome",
+          "policy": "a lookup of a lost COMMIT is OKDriver's (ADR 067)",
+          "verdict": "not-offered",
+          "reason": "resolve-outcome: no lookup of a lost COMMIT"
+        },
+        {
+          "id": "release.reset-rolls-back",
+          "verdict": "pass",
+          "reason": "not checked, not offered: reset-modes"
+        },
+        {
+          "id": "release.pool-never-returns-open-transaction",
+          "verdict": "differs",
+          "expected": "committed rows: [7]",
+          "seen": "[]"
+        },
+        {
+          "id": "release.never-fails-the-committed",
+          "verdict": "pass"
+        },
+        {
+          "id": "waiters.every-waiter-settles",
+          "verdict": "pass",
+          "reason": "not checked, not offered: signal, queue-timeout"
+        },
+        {
+          "id": "waiters.default-acquire-deadline",
+          "policy": "a queue deadline of 30 seconds by default is OKDriver's (ADR 067)",
+          "verdict": "differs",
+          "expected": "a queued call with no deadline set is refused after 30 s",
+          "seen": "still queued after 36 s"
+        },
+        {
+          "id": "pool.stats",
+          "verdict": "not-offered",
+          "reason": "stats: no pool counters"
+        },
+        {
+          "id": "cancel.shared-signal-one-listener",
+          "verdict": "not-offered",
+          "reason": "signal: no AbortSignal option on a query"
+        },
+        {
+          "id": "cancel.sole-statement-only",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: cancel() is on a query object, not a connection, and answers nothing"
+        },
+        {
+          "id": "cancel.detach-typed-abort-error",
+          "policy": "a typed AbortError with an unknown outcome is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: cancel() is on a query object, not a connection, and answers nothing"
+        },
+        {
+          "id": "cancel.reports-real-outcome",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: cancel() is on a query object, not a connection, and answers nothing"
+        },
+        {
+          "id": "liveness.no-default-statement-timeout",
+          "policy": "setting no statement timeout is OKDriver's default",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.connect-deadline",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.ping-after-idle",
+          "verdict": "not-offered",
+          "reason": "ping-after-idle: no ping option"
+        },
+        {
+          "id": "liveness.in-flight-suspect-check",
+          "verdict": "not-offered",
+          "reason": "suspect-check: no check of a silent statement"
+        },
+        {
+          "id": "liveness.kill-storm",
+          "verdict": "pass"
+        },
+        {
+          "id": "query.copy-refused",
+          "policy": "refusing COPY until a COPY API exists is OKDriver's (ADR 067)",
+          "verdict": "differs",
+          "expected": "the failure's class to be \"capability\"",
+          "seen": "\"undefined\""
+        }
+      ]
+    },
+    {
+      "driver": "drizzle-orm/postgres",
+      "version": "1.0.0-rc.6",
+      "engine": "postgres",
+      "runtime": "bun 1.5.0",
+      "server": "postgres 19.0 (Debian 19.0-2.pgdg13+1)",
+      "monitor": "Bun.sql (built in)",
+      "options": [
+        {
+          "option": "mode",
+          "why": "'array' or 'buffer', set only where a check asks for rows by position or raw cells"
+        },
+        {
+          "option": "acquireTimeoutMillis, connectTimeout",
+          "why": "set only where a check asks for a queue or connect timeout"
+        }
+      ],
+      "results": [
+        {
+          "id": "result-modes.default-row-plain-object",
+          "verdict": "differs",
+          "expected": "a plain object row",
+          "seen": "[1,\"x\",null]"
+        },
+        {
+          "id": "result-modes.raw-cells",
+          "verdict": "differs",
+          "expected": "a type id and a format on every field",
+          "seen": "[{\"name\":\"a\"},{\"name\":\"b\"},{\"name\":\"c\"}]"
+        },
+        {
+          "id": "result-modes.cut-result-fails",
+          "verdict": "pass"
+        },
+        {
+          "id": "parameters.bound-not-interpolated",
+          "verdict": "pass"
+        },
+        {
+          "id": "errors.typed-and-no-server-text",
+          "policy": "the error fields are OKDriver's, and so is keeping the server's text and the cause out by default (ADR 061)",
+          "verdict": "differs",
+          "expected": "a class, phase, statement outcome, transaction state and retry advice, no server text and no cause",
+          "seen": "no class, phase, statementOutcome, transactionState, retry; the message holds server text: column \"okd_secret_value\" does not exist"
+        },
+        {
+          "id": "connection.message-size-bound",
+          "policy": "a bound on one server message, typed, is OKDriver's (ADR 068)",
+          "verdict": "not-offered",
+          "reason": "max-message-bytes: no bound on a server message"
+        },
+        {
+          "id": "connection.single-socket",
+          "verdict": "pass"
+        },
+        {
+          "id": "handle.release-generation",
+          "verdict": "differs",
+          "expected": "a second release fails",
+          "seen": "it succeeded"
+        },
+        {
+          "id": "handle.broken-never-reconnects",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-and-rollback",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.end-is-last",
+          "verdict": "differs",
+          "expected": "a statement sent after the callback ended fails",
+          "seen": "it succeeded with {\"rows\":[],\"fields\":[]}"
+        },
+        {
+          "id": "transaction.status-from-server",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.ended-by-server",
+          "verdict": "differs",
+          "expected": "transaction() rejects and nothing sent after the end is in the database",
+          "seen": "transaction() resolved, rows 1, 2"
+        },
+        {
+          "id": "transaction.rollback-never-overtakes",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-outcome-unknown",
+          "policy": "a typed outcome for a lost COMMIT is OKDriver's (ADR 067)",
+          "verdict": "differs",
+          "expected": "the statement outcome to be \"unknown\"",
+          "seen": "\"undefined\""
+        },
+        {
+          "id": "transaction.resolve-outcome",
+          "policy": "a lookup of a lost COMMIT is OKDriver's (ADR 067)",
+          "verdict": "not-offered",
+          "reason": "resolve-outcome: no lookup of a lost COMMIT"
+        },
+        {
+          "id": "release.reset-rolls-back",
+          "verdict": "pass",
+          "reason": "not checked, not offered: reset-modes"
+        },
+        {
+          "id": "release.pool-never-returns-open-transaction",
+          "verdict": "pass"
+        },
+        {
+          "id": "release.never-fails-the-committed",
+          "verdict": "pass"
+        },
+        {
+          "id": "waiters.every-waiter-settles",
+          "verdict": "differs",
+          "expected": "a queued call that was aborted fails within 8000 ms",
+          "seen": "still pending"
+        },
+        {
+          "id": "waiters.default-acquire-deadline",
+          "policy": "a queue deadline of 30 seconds by default is OKDriver's (ADR 067)",
+          "verdict": "pass"
+        },
+        {
+          "id": "pool.stats",
+          "verdict": "differs",
+          "expected": "with one connection held and one call queued, {\"size\":1,\"idle\":0,\"busy\":1,\"connecting\":0,\"waiting\":1}",
+          "seen": "{\"size\":1,\"idle\":0,\"busy\":\"undefined\",\"connecting\":\"undefined\",\"waiting\":1}"
+        },
+        {
+          "id": "cancel.shared-signal-one-listener",
+          "verdict": "pass"
+        },
+        {
+          "id": "cancel.sole-statement-only",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: a query is canceled by its AbortSignal; no cancel() on a connection"
+        },
+        {
+          "id": "cancel.detach-typed-abort-error",
+          "policy": "a typed AbortError with an unknown outcome is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: a query is canceled by its AbortSignal; no cancel() on a connection"
+        },
+        {
+          "id": "cancel.reports-real-outcome",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: a query is canceled by its AbortSignal; no cancel() on a connection"
+        },
+        {
+          "id": "liveness.no-default-statement-timeout",
+          "policy": "setting no statement timeout is OKDriver's default",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.connect-deadline",
+          "verdict": "differs",
+          "expected": "a call to a peer that never answers, with a connect timeout of 1000 ms fails within 6000 ms",
+          "seen": "still pending"
+        },
+        {
+          "id": "liveness.ping-after-idle",
+          "verdict": "not-offered",
+          "reason": "ping-after-idle: no ping option"
+        },
+        {
+          "id": "liveness.in-flight-suspect-check",
+          "verdict": "not-offered",
+          "reason": "suspect-check: no check of a silent statement"
+        },
+        {
+          "id": "liveness.kill-storm",
+          "verdict": "pass"
+        },
+        {
+          "id": "query.copy-refused",
+          "policy": "refusing COPY until a COPY API exists is OKDriver's (ADR 067)",
+          "verdict": "differs",
+          "expected": "the failure's class to be \"capability\"",
+          "seen": "\"undefined\""
+        }
+      ]
+    },
+    {
+      "driver": "mysql2",
+      "version": "3.27.0",
+      "engine": "mysql",
+      "runtime": "bun 1.5.0",
+      "server": "mysql 8.4.13",
+      "monitor": "Bun.sql (built in)",
+      "options": [
+        {
+          "option": "rowsAsArray",
+          "why": "set only where a check asks for rows by position or raw cells"
+        },
+        {
+          "option": "typeCast",
+          "why": "returns the server's bytes, set only where a check asks for raw cells"
+        },
+        {
+          "option": "connectTimeout",
+          "why": "set only where a check asks for a connect timeout"
+        },
+        {
+          "option": "on('error')",
+          "why": "a listener on each connection; without one a lost connection can end the process"
+        }
+      ],
+      "results": [
+        {
+          "id": "result-modes.default-row-plain-object",
+          "verdict": "pass"
+        },
+        {
+          "id": "result-modes.raw-cells",
+          "verdict": "differs",
+          "expected": "a type id and a format on every field",
+          "seen": "[{\"name\":\"a\",\"typeId\":8},{\"name\":\"b\",\"typeId\":253},{\"name\":\"c\",\"typeId\":6}]"
+        },
+        {
+          "id": "result-modes.cut-result-fails",
+          "verdict": "pass"
+        },
+        {
+          "id": "errors.typed-and-no-server-text",
+          "policy": "the error fields are OKDriver's, and so is keeping the server's text and the cause out by default (ADR 061)",
+          "verdict": "differs",
+          "expected": "a class, phase, statement outcome, transaction state and retry advice, no server text and no cause",
+          "seen": "no class, phase, statementOutcome, transactionState, retry; the message holds server text: Unknown column 'okd_secret_value' in 'field list'"
+        },
+        {
+          "id": "connection.message-size-bound",
+          "policy": "a bound on one server message, typed, is OKDriver's (ADR 068)",
+          "verdict": "not-offered",
+          "reason": "max-message-bytes: no bound on a server message"
+        },
+        {
+          "id": "connection.single-socket",
+          "verdict": "pass"
+        },
+        {
+          "id": "handle.release-generation",
+          "verdict": "differs",
+          "expected": "a second release fails",
+          "seen": "it succeeded"
+        },
+        {
+          "id": "handle.broken-never-reconnects",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-and-rollback",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller calls beginTransaction and commit"
+        },
+        {
+          "id": "transaction.end-is-last",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller calls beginTransaction and commit"
+        },
+        {
+          "id": "transaction.status-from-server",
+          "verdict": "not-offered",
+          "reason": "tx-status: no transaction status on a connection"
+        },
+        {
+          "id": "transaction.ended-by-server",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller calls beginTransaction and commit"
+        },
+        {
+          "id": "transaction.implicit-commit",
+          "policy": "reporting an implicit commit as a transaction state is OKDriver's (ADR 067)",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller calls beginTransaction and commit"
+        },
+        {
+          "id": "transaction.rollback-never-overtakes",
+          "verdict": "differs",
+          "expected": "rows after a release asked during the write: []",
+          "seen": "[1]"
+        },
+        {
+          "id": "transaction.commit-outcome-unknown",
+          "policy": "a typed outcome for a lost COMMIT is OKDriver's (ADR 067)",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller calls beginTransaction and commit"
+        },
+        {
+          "id": "release.reset-rolls-back",
+          "verdict": "differs",
+          "expected": "committed rows after the next holder wrote 6: [6]",
+          "seen": "[]"
+        },
+        {
+          "id": "release.pool-never-returns-open-transaction",
+          "verdict": "differs",
+          "expected": "committed rows: [7]",
+          "seen": "[]"
+        },
+        {
+          "id": "release.never-fails-the-committed",
+          "verdict": "pass"
+        },
+        {
+          "id": "waiters.every-waiter-settles",
+          "verdict": "pass",
+          "reason": "not checked, not offered: signal, queue-timeout"
+        },
+        {
+          "id": "waiters.default-acquire-deadline",
+          "policy": "a queue deadline of 30 seconds by default is OKDriver's (ADR 067)",
+          "verdict": "differs",
+          "expected": "a queued call with no deadline set is refused after 30 s",
+          "seen": "still queued after 36 s"
+        },
+        {
+          "id": "pool.stats",
+          "verdict": "not-offered",
+          "reason": "stats: no public pool counters"
+        },
+        {
+          "id": "cancel.shared-signal-one-listener",
+          "verdict": "not-offered",
+          "reason": "signal: no AbortSignal option on a query"
+        },
+        {
+          "id": "cancel.sole-statement-only",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: no cancel() on a connection"
+        },
+        {
+          "id": "cancel.detach-typed-abort-error",
+          "policy": "a typed AbortError with an unknown outcome is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: no cancel() on a connection"
+        },
+        {
+          "id": "cancel.reports-real-outcome",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: no cancel() on a connection"
+        },
+        {
+          "id": "liveness.connect-deadline",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.ping-after-idle",
+          "verdict": "not-offered",
+          "reason": "ping-after-idle: no ping option"
+        },
+        {
+          "id": "liveness.in-flight-suspect-check",
+          "verdict": "not-offered",
+          "reason": "suspect-check: no check of a silent statement"
+        },
+        {
+          "id": "liveness.kill-storm",
+          "verdict": "pass"
+        }
+      ]
+    },
+    {
+      "driver": "mariadb (Connector/Node.js)",
+      "version": "3.5.6",
+      "engine": "mariadb",
+      "runtime": "bun 1.5.0",
+      "server": "mariadb 11.4.14-MariaDB-ubu2404",
+      "monitor": "Bun.sql (built in)",
+      "options": [
+        {
+          "option": "rowsAsArray",
+          "why": "set only where a check asks for rows by position or raw cells"
+        },
+        {
+          "option": "typeCast",
+          "why": "returns the server's bytes, set only where a check asks for raw cells"
+        },
+        {
+          "option": "connectTimeout, initializationTimeout, acquireTimeout",
+          "why": "set only where a check asks for a connect or queue timeout"
+        },
+        {
+          "option": "logger.error",
+          "why": "drops the pool's printed warnings"
+        }
+      ],
+      "results": [
+        {
+          "id": "result-modes.default-row-plain-object",
+          "verdict": "pass"
+        },
+        {
+          "id": "result-modes.raw-cells",
+          "verdict": "differs",
+          "expected": "a type id and a format on every field",
+          "seen": "[{\"name\":\"a\",\"typeId\":3},{\"name\":\"b\",\"typeId\":253},{\"name\":\"c\",\"typeId\":6}]"
+        },
+        {
+          "id": "result-modes.cut-result-fails",
+          "verdict": "pass"
+        },
+        {
+          "id": "errors.typed-and-no-server-text",
+          "policy": "the error fields are OKDriver's, and so is keeping the server's text and the cause out by default (ADR 061)",
+          "verdict": "differs",
+          "expected": "a class, phase, statement outcome, transaction state and retry advice, no server text and no cause",
+          "seen": "no class, phase, statementOutcome, transactionState, retry; the message holds server text: (conn:312, no: 1054, SQLState: 42S22) Unknown column 'okd_secret_value' in 'SELECT' sql: select okd_secret_value - parameters:[]"
+        },
+        {
+          "id": "connection.message-size-bound",
+          "policy": "a bound on one server message, typed, is OKDriver's (ADR 068)",
+          "verdict": "not-offered",
+          "reason": "max-message-bytes: no bound on a server message"
+        },
+        {
+          "id": "connection.single-socket",
+          "verdict": "pass"
+        },
+        {
+          "id": "handle.release-generation",
+          "verdict": "differs",
+          "expected": "a second release fails",
+          "seen": "it succeeded"
+        },
+        {
+          "id": "handle.broken-never-reconnects",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-and-rollback",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller calls beginTransaction and commit"
+        },
+        {
+          "id": "transaction.end-is-last",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller calls beginTransaction and commit"
+        },
+        {
+          "id": "transaction.status-from-server",
+          "verdict": "not-offered",
+          "reason": "tx-status: no public transaction status"
+        },
+        {
+          "id": "transaction.ended-by-server",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller calls beginTransaction and commit"
+        },
+        {
+          "id": "transaction.implicit-commit",
+          "policy": "reporting an implicit commit as a transaction state is OKDriver's (ADR 067)",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller calls beginTransaction and commit"
+        },
+        {
+          "id": "transaction.rollback-never-overtakes",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.commit-outcome-unknown",
+          "policy": "a typed outcome for a lost COMMIT is OKDriver's (ADR 067)",
+          "verdict": "not-offered",
+          "reason": "transaction: no callback transaction; a caller calls beginTransaction and commit"
+        },
+        {
+          "id": "release.reset-rolls-back",
+          "verdict": "pass",
+          "reason": "not checked, not offered: reset-modes"
+        },
+        {
+          "id": "release.pool-never-returns-open-transaction",
+          "verdict": "differs",
+          "expected": "committed rows: [7]",
+          "seen": "[]"
+        },
+        {
+          "id": "release.never-fails-the-committed",
+          "verdict": "pass"
+        },
+        {
+          "id": "waiters.every-waiter-settles",
+          "verdict": "pass",
+          "reason": "not checked, not offered: signal"
+        },
+        {
+          "id": "waiters.default-acquire-deadline",
+          "policy": "a queue deadline of 30 seconds by default is OKDriver's (ADR 067)",
+          "verdict": "differs",
+          "expected": "a queued call with no deadline set is refused after 30 s",
+          "seen": "rejected after 10 s"
+        },
+        {
+          "id": "pool.stats",
+          "verdict": "differs",
+          "expected": "with one connection held and one call queued, {\"size\":1,\"idle\":0,\"busy\":1,\"connecting\":0,\"waiting\":1}",
+          "seen": "{\"size\":1,\"idle\":0,\"busy\":1,\"connecting\":\"undefined\",\"waiting\":1}"
+        },
+        {
+          "id": "cancel.shared-signal-one-listener",
+          "verdict": "not-offered",
+          "reason": "signal: no AbortSignal option on a query"
+        },
+        {
+          "id": "cancel.sole-statement-only",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: no cancel() on a connection"
+        },
+        {
+          "id": "cancel.detach-typed-abort-error",
+          "policy": "a typed AbortError with an unknown outcome is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: no cancel() on a connection"
+        },
+        {
+          "id": "cancel.reports-real-outcome",
+          "policy": "cancel() on a connection, with its outcomes, is OKDriver's (ADR 065)",
+          "verdict": "not-offered",
+          "reason": "cancel: no cancel() on a connection"
+        },
+        {
+          "id": "liveness.connect-deadline",
+          "verdict": "pass"
+        },
+        {
+          "id": "liveness.ping-after-idle",
+          "verdict": "not-offered",
+          "reason": "ping-after-idle: the pool validates by its own minDelayValidation, not a ping deadline"
+        },
+        {
+          "id": "liveness.in-flight-suspect-check",
+          "verdict": "not-offered",
+          "reason": "suspect-check: no check of a silent statement"
+        },
+        {
+          "id": "liveness.kill-storm",
+          "verdict": "pass"
+        }
+      ]
+    },
+    {
+      "driver": "better-sqlite3",
+      "version": "13.2.0",
+      "engine": "sqlite",
+      "runtime": "node 24.24.0",
+      "server": "SQLite 3.54.1",
+      "monitor": "node:sqlite",
+      "options": [
+        {
+          "option": "raw(true)",
+          "why": "set only where a check asks for rows by position"
+        }
+      ],
+      "results": [
+        {
+          "id": "result-modes.default-row-plain-object",
+          "verdict": "pass"
+        },
+        {
+          "id": "result-modes.raw-cells",
+          "verdict": "not-offered",
+          "reason": "raw-rows: no mode that returns the engine's text"
+        },
+        {
+          "id": "errors.typed-and-no-server-text",
+          "policy": "the error fields are OKDriver's, and so is keeping the server's text and the cause out by default (ADR 061)",
+          "verdict": "differs",
+          "expected": "a class, phase, statement outcome, transaction state and retry advice, no server text and no cause",
+          "seen": "no class, phase, statementOutcome, transactionState, retry; the message holds server text: no such column: okd_secret_value"
+        },
+        {
+          "id": "handle.release-generation",
+          "verdict": "not-offered",
+          "reason": "held-connection: one Database is one connection; nothing is checked out"
+        },
+        {
+          "id": "transaction.commit-and-rollback",
+          "verdict": "pass"
+        },
+        {
+          "id": "transaction.end-is-last",
+          "verdict": "not-offered",
+          "reason": "transaction-handle: the callback of transaction() has no handle; its statements run on the database"
+        },
+        {
+          "id": "transaction.status-from-server",
+          "verdict": "not-offered",
+          "reason": "held-connection: one Database is one connection; nothing is checked out"
+        },
+        {
+          "id": "transaction.ended-by-server",
+          "verdict": "differs",
+          "expected": "transaction() rejects and nothing sent after the end is in the database",
+          "seen": "transaction() rejected, rows 1, 2"
+        },
+        {
+          "id": "release.reset-rolls-back",
+          "verdict": "not-offered",
+          "reason": "held-connection: one Database is one connection; nothing is checked out"
+        },
+        {
+          "id": "release.pool-never-returns-open-transaction",
+          "verdict": "not-offered",
+          "reason": "pool: one Database is one connection"
+        },
+        {
+          "id": "waiters.every-waiter-settles",
+          "verdict": "not-offered",
+          "reason": "pool: one Database is one connection"
+        },
+        {
+          "id": "waiters.default-acquire-deadline",
+          "policy": "a queue deadline of 30 seconds by default is OKDriver's (ADR 067)",
+          "verdict": "not-offered",
+          "reason": "pool: one Database is one connection"
+        },
+        {
+          "id": "pool.stats",
+          "verdict": "not-offered",
+          "reason": "pool: one Database is one connection"
+        },
+        {
+          "id": "cancel.shared-signal-one-listener",
+          "verdict": "not-offered",
+          "reason": "signal: the driver is synchronous"
+        }
+      ]
+    }
+  ],
+  "notRun": [],
+  "leftOut": [
+    {
+      "id": "transaction.failed-never-commits",
+      "reason": "forked: the behaviour differs by engine, and each engine's own suite checks it"
+    },
+    {
+      "id": "transaction.cancel-state",
+      "reason": "forked: the behaviour differs by engine, and each engine's own suite checks it"
+    },
+    {
+      "id": "cancel.handle-greeting-id",
+      "reason": "forked: the behaviour differs by engine, and each engine's own suite checks it"
+    },
+    {
+      "id": "cancel.capability-per-endpoint",
+      "reason": "forked: the behaviour differs by engine, and each engine's own suite checks it"
+    },
+    {
+      "id": "result-modes.affected-rows-from-server",
+      "reason": "forked: the behaviour differs by engine, and each engine's own suite checks it"
+    },
+    {
+      "id": "session.refused-on-pooled-query",
+      "reason": "forked: the behaviour differs by engine, and each engine's own suite checks it"
+    },
+    {
+      "id": "change-stream.typed-positions",
+      "reason": "forked: the behaviour differs by engine, and each engine's own suite checks it"
+    },
+    {
+      "id": "change-stream.acknowledge-is-the-consumers",
+      "reason": "forked: the behaviour differs by engine, and each engine's own suite checks it"
+    },
+    {
+      "id": "change-stream.heartbeat",
+      "reason": "forked: the behaviour differs by engine, and each engine's own suite checks it"
+    },
+    {
+      "id": "change-stream.position-unavailable",
+      "reason": "forked: the behaviour differs by engine, and each engine's own suite checks it"
+    },
+    {
+      "id": "change-stream.whole-transactions",
+      "reason": "OKDriver has no change-stream reader yet, so no subject could pass and no check could be shown to work"
+    },
+    {
+      "id": "change-stream.at-least-once",
+      "reason": "OKDriver has no change-stream reader yet, so no subject could pass and no check could be shown to work"
+    },
+    {
+      "id": "change-stream.snapshot-handoff",
+      "reason": "OKDriver has no change-stream reader yet, so no subject could pass and no check could be shown to work"
+    },
+    {
+      "id": "change-stream.connection-loss",
+      "reason": "OKDriver has no change-stream reader yet, so no subject could pass and no check could be shown to work"
+    },
+    {
+      "id": "change-stream.bounded-slow-reader",
+      "reason": "OKDriver has no change-stream reader yet, so no subject could pass and no check could be shown to work"
+    },
+    {
+      "id": "change-stream.relation-marker",
+      "reason": "OKDriver has no change-stream reader yet, so no subject could pass and no check could be shown to work"
+    },
+    {
+      "id": "change-stream.incomplete-values",
+      "reason": "OKDriver has no change-stream reader yet, so no subject could pass and no check could be shown to work"
+    },
+    {
+      "id": "service.query-gives-rows-run-gives-effects",
+      "reason": "applies only to service targets of the SQLite family (ADR 071), and no subject of this runner is one"
+    },
+    {
+      "id": "service.batch-is-atomic-and-returns-effects-only",
+      "reason": "applies only to service targets of the SQLite family (ADR 071), and no subject of this runner is one"
+    },
+    {
+      "id": "service.unsafe-integer-parameter-refused-before-send",
+      "reason": "applies only to service targets of the SQLite family (ADR 071), and no subject of this runner is one"
+    },
+    {
+      "id": "service.integer-never-rounded",
+      "reason": "applies only to service targets of the SQLite family (ADR 071), and no subject of this runner is one"
+    },
+    {
+      "id": "service.parameter-types-refused-before-send",
+      "reason": "applies only to service targets of the SQLite family (ADR 071), and no subject of this runner is one"
+    },
+    {
+      "id": "service.abort-in-flight-is-unknown",
+      "reason": "applies only to service targets of the SQLite family (ADR 071), and no subject of this runner is one"
+    },
+    {
+      "id": "service.session-statement-refused-on-pooled",
+      "reason": "applies only to service targets of the SQLite family (ADR 071), and no subject of this runner is one"
+    },
+    {
+      "id": "service.session-state-connection-not-reused",
+      "reason": "applies only to service targets of the SQLite family (ADR 071), and no subject of this runner is one"
+    },
+    {
+      "id": "service.shared-session-state-refused",
+      "reason": "applies only to service targets of the SQLite family (ADR 071), and no subject of this runner is one"
+    },
+    {
+      "id": "service.transaction-statements-by-hand-refused",
+      "reason": "applies only to service targets of the SQLite family (ADR 071), and no subject of this runner is one"
+    },
+    {
+      "id": "service.no-interactive-transaction",
+      "reason": "applies only to service targets of the SQLite family (ADR 071), and no subject of this runner is one"
+    },
+    {
+      "id": "service.transaction-ended-by-the-service-is-seen",
+      "reason": "applies only to service targets of the SQLite family (ADR 071), and no subject of this runner is one"
+    },
+    {
+      "id": "service.committed-rows-are-in-the-database",
+      "reason": "applies only to service targets of the SQLite family (ADR 071), and no subject of this runner is one"
+    },
+    {
+      "id": "service.error-class-from-message",
+      "reason": "applies only to service targets of the SQLite family (ADR 071), and no subject of this runner is one"
+    },
+    {
+      "id": "capabilities.frozen-per-connection",
+      "reason": "states a property of OKDriver's capability object (ADR 066), which an adapter could not translate from another driver"
+    },
+    {
+      "id": "capabilities.declared-per-entry",
+      "reason": "states a property of OKDriver's capability object (ADR 066), which an adapter could not translate from another driver"
+    },
+    {
+      "id": "capabilities.connection-only-narrows",
+      "reason": "states a property of OKDriver's capability object (ADR 066), which an adapter could not translate from another driver"
+    },
+    {
+      "id": "capabilities.proxy-by-connection-id",
+      "reason": "states a property of OKDriver's capability object (ADR 066), which an adapter could not translate from another driver"
+    },
+    {
+      "id": "connection.pins-verified",
+      "reason": "a read-back that differs can only be made by rewriting the server's reply inside the driver's own protocol bytes"
+    },
+    {
+      "id": "connection.unasked-error-breaks",
+      "reason": "from outside, the condition cannot be told from a lost connection without a scripted server"
+    },
+    {
+      "id": "cancel.fence",
+      "reason": "needs the cancel request held up on its own connection and the writes of the other one read; neither is visible as a behaviour of a call"
+    },
+    {
+      "id": "cancel.bounded-wait-discards-the-connection",
+      "reason": "needs the cancel request alone to be lost, which the relay cannot pick out of a driver's connections for every protocol"
+    },
+    {
+      "id": "release.behind-cancel-fence",
+      "reason": "needs a release while the fence is up, and the fence cannot be held up from outside (see cancel.fence)"
+    },
+    {
+      "id": "liveness.keepalive-on",
+      "reason": "a socket option that no call shows; the contract has no test for it either"
+    },
+    {
+      "id": "liveness.terminal-error-listener",
+      "reason": "a missing listener ends the process that runs the checks, so it has no verdict of its own; liveness.kill-storm fails on an unhandled error"
+    },
+    {
+      "id": "listen.dedicated-connection",
+      "reason": "design only: OKDriver has no listen() yet, so no subject could pass and no check could be shown to work"
+    },
+    {
+      "id": "session.state-refused-behind-shared-backends",
+      "reason": "needs a pooler that shares backends in front of the server, and the run has none"
+    },
+    {
+      "id": "hot-path.allocation-budget",
+      "reason": "a performance budget, checked by the allocation gate (research/p2-t04)"
+    }
+  ]
+}

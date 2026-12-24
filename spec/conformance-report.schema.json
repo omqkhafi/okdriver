@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:okdriver:spec:conformance-report:1",
+  "title": "OKDriver conformance report, format 1",
+  "description": "What the runner of src/verify found for each subject, one verdict per contract behaviour (ADR 072). Plain data. The Markdown beside a report is generated from it.",
+  "type": "object",
+  "properties": {
+    "format": { "const": "okdriver-conformance-report/1" },
+    "contractVersion": { "$ref": "#/$defs/text" },
+    "meaning": { "$ref": "#/$defs/text" },
+    "runs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/run" } },
+    "notRun": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": { "driver": { "$ref": "#/$defs/text" }, "engine": { "$ref": "#/$defs/engine" }, "error": { "$ref": "#/$defs/text" } },
+        "required": ["driver", "engine", "error"],
+        "additionalProperties": false
+      }
+    },
+    "leftOut": {
+      "description": "The contract ids with no check, each with the reason.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": { "id": { "$ref": "#/$defs/text" }, "reason": { "$ref": "#/$defs/text" } },
+        "required": ["id", "reason"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["format", "contractVersion", "meaning", "runs", "notRun", "leftOut"],
+  "additionalProperties": false,
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "engine": { "enum": ["postgres", "mysql", "mariadb", "sqlite"] },
+    "run": {
+      "type": "object",
+      "properties": {
+        "driver": { "$ref": "#/$defs/text" },
+        "version": { "$ref": "#/$defs/text" },
+        "engine": { "$ref": "#/$defs/engine" },
+        "runtime": { "$ref": "#/$defs/text" },
+        "server": { "$ref": "#/$defs/text" },
+        "monitor": { "description": "The second client that read what the database holds.", "$ref": "#/$defs/text" },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": { "option": { "$ref": "#/$defs/text" }, "why": { "$ref": "#/$defs/text" } },
+            "required": ["option", "why"],
+            "additionalProperties": false
+          }
+        },
+        "results": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/result" } }
+      },
+      "required": ["driver", "version", "engine", "runtime", "server", "monitor", "options", "results"],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/text" },
+        "verdict": { "enum": ["pass", "differs", "not-offered", "error"] },
+        "policy": { "description": "Present where the behaviour is OKDriver's own choice.", "$ref": "#/$defs/text" },
+        "expected": { "$ref": "#/$defs/text" },
+        "seen": { "type": "string" },
+        "reason": { "$ref": "#/$defs/text" }
+      },
+      "required": ["id", "verdict"],
+      "additionalProperties": false
+    }
+  }
+}
