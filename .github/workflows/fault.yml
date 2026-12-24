@@ -5,8 +5,7 @@
 # random   plans drawn from seeds. The night's first seed is printed, and a red night prints for each
 #          finding the plan and the command that replays it.
 #
-# A known finding (tests/contract/fault-proxy-known.test.ts) is counted in its own column and fails
-# nothing; any other finding, and a position that was not reached, fails the job.
+# Any finding, and a position that was not reached, fails the job.
 name: Fault
 
 on:

@@ -53,6 +53,7 @@ The optional fields `schema`, `table`, `column`, `constraint` and `dataType` hol
 | --- | --- | --- | --- | --- | --- |
 | abort-while-queued | cancelled | queue | not-sent | caller-decides | ADR 044 decision 10 |
 | abort-before-send | cancelled | from context | not-sent | caller-decides | research/fs-23 |
+| transaction-aborted | cancelled | from context | rejected-no-effects | caller-decides | ADR 075 |
 | abort-after-send | cancelled | from context | unknown | never | ADR 044 decision 10; research/fs-19 |
 | deadline-after-send | timeout | from context | unknown | never | research/fs-22; research/fs-23 |
 | admission-timeout | timeout | queue | not-sent | safe | ADR 044 decision 10; CP-01 |

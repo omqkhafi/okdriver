@@ -1,6 +1,6 @@
 // The caller's surface. On `pool.query` one object is the admission waiter, the pool waiter and the
 // request in flight, and the caller's promise is the only one (FS-01c rule 4).
-import type { Effects, ServiceEngine, ServicePool, CancelOutcome, CapabilitySet, CommitOutcome, CommitToken, Connection, ConnectionState, EngineDescriptor, InFlightState, Param, Pool, PoolStats, Queryable, QueryOptions, ResetMode, Result, RowMode, ServerInfo, TransactionOptions, TransactionState, TxStatus } from "./contracts/index.ts";
+import type { Effects, ErrorFields, ServiceEngine, ServicePool, CancelOutcome, CapabilitySet, CommitOutcome, CommitToken, Connection, ConnectionState, EngineDescriptor, InFlightState, Param, Pool, PoolStats, Queryable, QueryOptions, ResetMode, Result, RowMode, ServerInfo, TransactionOptions, TransactionState, TxStatus } from "./contracts/index.ts";
 import { AbortError, BatchError, CommitOutcomeUnknownError, DriverError } from "./contracts/index.ts";
 import type { ConnectionPool, SessionWaiter } from "./connection-pool.ts";
 import type { Admission, Coordinator } from "./coordinator.ts";
@@ -9,9 +9,65 @@ import { NO_PARAMS, ServiceCall, sharedBackends, type Request, type Session } fr
 import { unwatch, watch, type Abortable } from "./signals.ts";
 
 const NONE: readonly Param[] = Object.freeze([]);
+const nothing = (): void => {};
+/** The signal of `transaction()` ended a wait of its own: the connection is discarded. */
+const CUT: unique symbol = Symbol("cut");
 const ARRAY: QueryOptions = Object.freeze({ rows: "array" });
 /** How long `resolveOutcome` waits between lookups while the server still works on the transaction. */
 const PENDING_DELAYS_MS = [50, 100, 200, 400, 800] as const;
+
+/**
+ * What the connection owes `transaction()` itself (BEGIN, COMMIT, ROLLBACK and the statements nobody
+ * awaited), waited for as long as its signal allows (ADR 075). A signal that fires ends the wait at once;
+ * behind one that has fired already there are `graceMs`, as for a cancel. Either way `cut` then gives the
+ * connection up and the promise rejects with `CUT`. `answered` is called where an answer arrives, in the
+ * same turn: an answer that is in stands.
+ */
+function owed<T>(signal: AbortSignal | undefined, graceMs: number, cut: () => void, start: (answered: () => void) => Promise<T>): Promise<T> {
+  if (signal === undefined) return start(nothing);
+  return new Promise<T>((resolve, reject) => {
+    let over = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const waiting: Abortable = {
+      aborted: () => {
+        if (over) return;
+        answered();
+        reject(CUT);
+        cut();
+      },
+    };
+    const answered = (): void => {
+      over = true;
+      clearTimeout(timer);
+      unwatch(signal, waiting);
+    };
+    if (signal.aborted) timer = setTimeout(waiting.aborted, graceMs);
+    else watch(signal, waiting);
+    start(answered).then(
+      (value) => {
+        answered();
+        resolve(value);
+      },
+      (error: unknown) => {
+        answered();
+        reject(error);
+      },
+    );
+  });
+}
+
+/** What the driver saw of a transaction that it did not commit. */
+type Seen = "rolled-back" | "unknown";
+
+/** The fields of an end that the driver did not see: nothing to run again, and no claim of a rollback. */
+const UNSEEN = { statementOutcome: "unknown", transactionState: "unknown", retry: "never" } as const;
+
+/** What `transaction()` rejects with where its signal ended it before COMMIT was written. */
+function aborted(cause: unknown, seen: Seen): DriverError {
+  const error = fail("transaction-aborted", seen === "rolled-back" ? undefined : { ...UNSEEN, message: "aborted before COMMIT was sent; an answer was not seen, so what the transaction did is not known" });
+  if (cause !== undefined && cause !== CUT) error.cause = cause;
+  return error;
+}
 
 /** After COMMIT was written, is what it did unknown? A rejection by the server is an answer. */
 function lost(error: unknown): error is DriverError {
@@ -90,10 +146,11 @@ class PoolQuery implements Request, Abortable {
 
   aborted(): void {
     if (this.session !== undefined && this.session !== null) return void this.session.cancel(this);
-    // Not queued means that a ping is on its way: `granted` sees the aborted signal.
     if (this.session === null ? this.pool.connections.remove(this as SessionWaiter) : this.pool.coordinator.remove(this as Admission)) {
-      this.refused(fail("abort-while-queued"));
+      return this.refused(fail("abort-while-queued"));
     }
+    // Not queued means that a ping is on its way. The caller is told now; `granted` gives the session back.
+    this.detach(fail("abort-while-queued"));
   }
 
   done(result: Result): void {
@@ -249,16 +306,30 @@ class TransactionRun implements Queryable {
   last: Promise<void> | undefined;
   /** The session's count of replaced transactions when this one began. */
   private began: number | undefined;
+  /** BEGIN is answered: only from here on does the server's status speak of this transaction. */
+  started = false;
+  /** Statements handed to the session that it is not done with, also those whose caller was detached. */
+  private owing = 0;
+  /** A statement was given up without its answer: what it did is not known. */
+  private lostOne = false;
 
   constructor(
     private readonly engine: EngineDescriptor,
     private readonly session: Session,
     private readonly released: () => boolean,
+    /** The signal of `transaction()`: once it has fired, no further statement is sent. */
+    private readonly signal: AbortSignal | undefined,
   ) {}
 
   /** BEGIN is answered. */
   begun(): void {
     this.began = this.session.restarts;
+    this.started = true;
+  }
+
+  /** Every statement sent has its answer. */
+  get allAnswered(): boolean {
+    return this.owing === 0 && !this.lostOne;
   }
 
   /** The server's status says that the transaction is over, or its tracker that this is another one. */
@@ -316,7 +387,14 @@ class TransactionRun implements Queryable {
       free?.();
       return Promise.reject(fail("transaction-ended", { transactionState: this.ended.transactionState, message: this.ended.message }));
     }
+    if (this.signal?.aborted === true) {
+      free?.();
+      return Promise.reject(fail("abort-before-send", { transactionState: "open" }));
+    }
+    this.owing++;
     return run(this.session, sql, params, options, (error) => {
+      this.owing--;
+      if (error instanceof DriverError && error.statementOutcome === "unknown") this.lostOne = true;
       free?.();
       if (this.ended !== undefined || !this.over) return error;
       const ended = (this.ended = endedBy(this.engine, sql, error as DriverError | undefined, this.endedAs));
@@ -418,68 +496,127 @@ class Handle implements Connection {
     this.check();
     const probe = options?.verifiableCommit === true ? this.pool.engine.commitProbe : undefined;
     if (options?.verifiableCommit === true && probe === undefined) throw fail("unsupported-capability");
+    const signal = options?.signal;
+    // Asked again after every wait: a method, so that the compiler does not take the first answer for all.
+    const fired = (): boolean => signal?.aborted === true;
+    if (fired()) throw fail("abort-before-send");
     let token: CommitToken | undefined;
     const { begin, commit, rollback } = this.pool.transactions;
-    const statements = new TransactionRun(this.pool.engine, this.session, () => this.released);
+    const statements = new TransactionRun(this.pool.engine, this.session, () => this.released, signal);
     // The queryable handed out holds nothing else of the run.
     const tx: Queryable = { query: (sql, params, options) => statements.query(sql, params, options) };
+    // An answer is still owed, so the connection goes nowhere but away. Where the release rode along with
+    // COMMIT or ROLLBACK, this handle is released already and the release gives the slot back.
+    const cut = (): void => {
+      if (this.released) this.pool.connections.discard(this.session);
+      else this.discard();
+    };
+    const wait = <V>(start: (answered: () => void) => Promise<V>): Promise<V> => owed(signal, this.pool.cancelTimeoutMs, cut, start);
     // The end of the transaction is the last thing this object writes (CX-03): a statement asked for
     // later is refused, and one asked for earlier is written earlier.
-    const end = (sql: string): Promise<Result> => {
-      const answered = run(this.session, sql);
-      if (release) this.release({ reset: "all" }, true);
-      return answered;
-    };
+    const end = (sql: string): Promise<Result> =>
+      wait((answered) => {
+        const sent = run(this.session, sql, NONE, undefined, signal === undefined ? undefined : (error) => (answered(), error));
+        if (release) this.release({ reset: "all" }, true);
+        return sent;
+      });
     const drain = async (): Promise<void> => {
       statements.open = false;
-      if (statements.last !== undefined) await statements.last;
+      const { last } = statements;
+      if (last !== undefined) await wait(() => last);
     };
+    // The end by the server that is known by now: a statement's answer, or the status, said so.
+    const endSeen = (): DriverError | undefined =>
+      statements.ended ?? (statements.started && !this.released && statements.over ? endedBy(this.pool.engine, "", undefined, statements.endedAs) : undefined);
     // A transaction that the server opened in place of this one is rolled back, never committed.
     const endReplacement = async (): Promise<void> => {
       const tx = this.session.txStatus;
       // `failed`: a statement written behind the end failed in the new transaction.
       if (!this.released && (tx === "in-transaction" || tx === "failed")) await end(rollback).catch(() => {});
     };
+    // Ends a transaction that is not going to be committed. An end by the server comes first. `rolled-back`
+    // is said only where every statement has its answer, none of them ended the transaction, and either
+    // ROLLBACK is answered or the connection is given up (ADR 075).
+    const abandon = async (): Promise<DriverError | Seen> => {
+      const before = endSeen();
+      if (before !== undefined) {
+        await endReplacement();
+        return before;
+      }
+      let rolledBack = false;
+      // A failed rollback leaves the session unpooled.
+      if (!this.released) await end(rollback).then(() => (rolledBack = true), () => {});
+      // A statement written ahead of ROLLBACK may only now have said that it ended the transaction.
+      if (statements.ended !== undefined) return statements.ended;
+      return statements.allAnswered && (rolledBack || this.session.state !== "ready") ? "rolled-back" : "unknown";
+    };
     let value: T;
     try {
-      const begun = run(this.session, begin);
-      // Behind BEGIN in the same flight: the id costs no round trip (ADR 049).
-      const captured = probe === undefined ? undefined : run(this.session, probe.capture, NONE, ARRAY);
-      captured?.catch(() => {});
-      await begun;
-      statements.begun();
-      if (captured !== undefined) token = Object.freeze({ engine: this.pool.engine.id, id: String(((await captured).rows[0] as unknown[])[0]) });
+      await wait(async () => {
+        const begun = run(this.session, begin);
+        // Behind BEGIN in the same flight: the id costs no round trip (ADR 049).
+        const captured = probe === undefined ? undefined : run(this.session, probe.capture, NONE, ARRAY);
+        captured?.catch(() => {});
+        await begun;
+        statements.begun();
+        if (captured !== undefined) token = Object.freeze({ engine: this.pool.engine.id, id: String(((await captured).rows[0] as unknown[])[0]) });
+      });
+      // The signal fired between the answer to BEGIN and here: the callback does not run.
+      if (fired()) throw CUT;
       value = await work(tx);
     } catch (error) {
-      await drain();
+      await drain().catch(() => {});
+      const seen = await abandon();
       // What the server did to the transaction comes first: the caller's error alone would hide it.
-      const { ended } = statements;
-      if (ended !== undefined) {
-        await endReplacement();
-        if (error !== ended) ended.cause = error;
-        throw ended;
+      if (typeof seen !== "string") {
+        if (error !== seen && error !== CUT) seen.cause = error;
+        throw seen;
       }
-      // The caller's error is the one to report; a failed rollback leaves the session unpooled.
-      if (!this.released) await end(rollback).catch(() => {});
+      // Else the caller's error is the one to report.
+      if (fired()) throw aborted(error, seen);
       throw error;
     }
-    await drain();
+    try {
+      await drain();
+    } catch {
+      // The signal gave up a statement nobody awaited, and the connection with it.
+      const seen = await abandon();
+      throw typeof seen === "string" ? aborted(CUT, seen) : seen;
+    }
     this.check();
     // No statement of the callback ended it and it is over: nothing can be committed.
-    const over = statements.ended ?? (statements.over ? endedBy(this.pool.engine, "", undefined, statements.endedAs) : undefined);
+    const over = endSeen();
     if (over !== undefined) {
       await endReplacement();
       throw over;
     }
-    if (this.session.txStatus === "failed") {
-      await end(rollback).catch(() => {});
-      throw new DriverError({ class: "internal", phase: "commit", statementOutcome: "rejected-no-effects", transactionState: "rolled-back", retry: "caller-decides", redacted: false, message: "a statement failed inside the transaction; it was rolled back, not committed" });
+    if (fired() || this.session.txStatus === "failed") {
+      const seen = await abandon();
+      if (typeof seen !== "string") throw seen;
+      if (fired()) throw aborted(undefined, seen);
+      const failed = { class: "internal", phase: "commit", redacted: false } as const;
+      throw new DriverError(
+        seen === "rolled-back"
+          ? { ...failed, statementOutcome: "rejected-no-effects", transactionState: "rolled-back", retry: "caller-decides", message: "a statement failed inside the transaction; it was rolled back, not committed" }
+          : { ...failed, ...UNSEEN, message: "a statement failed inside the transaction and COMMIT was not sent; what the transaction did is not known" },
+      );
     }
     try {
       await end(commit);
     } catch (error) {
-      if (!lost(error)) throw statements.ended ?? error;
-      throw new CommitOutcomeUnknownError({ ...CONDITIONS["commit-outcome-unknown"], redacted: false, condition: "commit-outcome-unknown", vendor: error.vendor }, token);
+      // A statement written ahead of COMMIT said that it ended the transaction.
+      if (statements.ended !== undefined) throw statements.ended;
+      const unanswered = { ...CONDITIONS["commit-outcome-unknown"], redacted: false, condition: "commit-outcome-unknown" };
+      // No server cancel: a COMMIT cut short is exactly what could not be told apart.
+      if (error === CUT) throw new CommitOutcomeUnknownError({ ...unanswered, message: "the caller aborted while COMMIT was unanswered; the connection was discarded and the outcome is unknown" }, token);
+      if (!lost(error)) {
+        if (statements.allAnswered || !(error instanceof DriverError) || error.statementOutcome !== "not-sent") throw error;
+        // COMMIT never left, on a connection that was lost with a statement unanswered.
+        const gone = fail("dead-peer-in-flight", { phase: "commit" });
+        gone.cause = error;
+        throw gone;
+      }
+      throw new CommitOutcomeUnknownError({ ...unanswered, vendor: error.vendor }, token);
     }
     // Answered ahead of COMMIT: a statement nobody awaited that ended the transaction by itself.
     if (statements.ended !== undefined) throw statements.ended;
@@ -513,6 +650,7 @@ export class DriverPool implements Pool {
     readonly engine: EngineDescriptor,
     readonly connections: ConnectionPool,
     readonly coordinator: Coordinator,
+    readonly cancelTimeoutMs: number,
   ) {
     this.transactions = engine.transactions;
   }
@@ -570,7 +708,9 @@ export class DriverPool implements Pool {
           reject(error);
         },
         aborted: () => {
-          if (admitted ? this.connections.remove(waiter) : this.coordinator.remove(waiter)) waiter.refused(fail("abort-while-queued"));
+          if (admitted ? this.connections.remove(waiter) : this.coordinator.remove(waiter)) return waiter.refused(fail("abort-while-queued"));
+          // Not queued: a ping is on its way. The caller is told now; `granted` gives the session back.
+          reject(fail("abort-while-queued"));
         },
       };
       if (signal !== undefined) watch(signal, waiter);
@@ -597,7 +737,8 @@ export class DriverPool implements Pool {
   }
 
   async transaction<T>(work: (tx: Queryable) => Promise<T>, options?: TransactionOptions): Promise<T> {
-    const handle = (await this.connect()) as Handle;
+    const signal = options?.signal;
+    const handle = (await this.connect(signal === undefined ? undefined : { signal })) as Handle;
     try {
       return await handle.transact(work, true, options);
     } finally {

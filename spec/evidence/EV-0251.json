@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0251",
+  "claim": "On Linux loopback socket.writableLength of Node and Bun stays at the size of a write until the kernel has taken it, and the kernel then holds 3 to 5 MiB of a slow upload that the process cannot see, more for a peer that stops reading.",
+  "subject": "The TCP socket of node:net",
+  "observed": {
+    "version": "Node 22.22, Bun 1.5.0, Linux 6.18",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "ADR 075",
+    "repo_path": "tests/contract/waits.test.ts"
+  },
+  "how_checked": "A local server that read slowly or not at all, with writableLength and the bytes received read on both runtimes.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -54,6 +54,13 @@ export interface TransactionOptions {
    * with `unsupported-capability` where the engine has no lookup. Off by default (ADR 067).
    */
   readonly verifiableCommit?: boolean;
+  /**
+   * Ends `transaction()`'s own waits: for a connection, BEGIN, COMMIT and ROLLBACK (ADR 075). Before
+   * COMMIT is sent it rejects with `AbortError` and nothing is committed; after that, never a plain
+   * abort: `CommitOutcomeUnknownError`, or the answer where one had arrived. A statement of the callback
+   * takes its own signal: this one cancels none of them, and once it has fired none is sent.
+   */
+  readonly signal?: AbortSignal;
 }
 
 /** What the server says of the statement in flight, asked over a second connection (FS-22). */
@@ -122,7 +129,10 @@ export interface PoolOptions {
    * Default 30,000; `false` turns it off.
    */
   readonly suspectAfterMs?: number | false;
-  /** How long a cancel request may take before the connection is discarded. Default 10,000. */
+  /**
+   * How long a cancel request may take before the connection is discarded, and how long the ROLLBACK of
+   * a `transaction()` whose signal has fired is waited for. Default 10,000.
+   */
   readonly cancelTimeoutMs?: number;
   readonly endpointProfile?: EndpointProfile;
 }
