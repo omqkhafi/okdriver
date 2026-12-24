@@ -402,7 +402,7 @@
         "id": "session-state-refused",
         "when": "a statement that would set session state is run where no release can undo it",
         "phase": "before-send",
-        "condition": "unsupported-capability"
+        "condition": "session-state-refused"
       },
       {
         "id": "session-default-not-applied",

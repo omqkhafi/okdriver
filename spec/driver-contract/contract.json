@@ -1914,6 +1914,60 @@
       ]
     },
     {
+      "id": "connection.message-size-bound",
+      "area": "connection",
+      "title": "A server message over the size limit fails typed and discards the connection",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "A message whose header announces more than the limit is not buffered. After login the limit is the pool option maxMessageBytes (64 MiB by default), before it 64 KiB. The statement fails with message-too-large, naming the option and the size, its outcome unknown once it was sent, and the connection is not used again."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "068"
+      ]
+    },
+    {
+      "id": "session.state-refused-behind-shared-backends",
+      "area": "session",
+      "title": "A held connection behind shared backends refuses session state",
+      "since": "0.1.0",
+      "applies": {
+        "variance": "identical",
+        "engines": [
+          "postgres",
+          "mysql",
+          "mariadb"
+        ]
+      },
+      "observable": {
+        "statement": "Where a release only ends the transaction because backends are shared, conn.query and transaction() refuse SET and RESET and LISTEN (PostgreSQL) or SET and USE (MySQL family) with session-state-refused before anything is sent. Transaction-scoped forms pass. First words only: best effort."
+      },
+      "checks": [
+        {
+          "method": "shared-test",
+          "description": "The contract test whose name starts with this id, under tests/contract."
+        }
+      ],
+      "evidence": [],
+      "adrs": [
+        "064"
+      ]
+    },
+    {
       "id": "service.query-gives-rows-run-gives-effects",
       "area": "service",
       "title": "Rows and effects are two calls on a service",

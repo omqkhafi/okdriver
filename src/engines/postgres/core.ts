@@ -1,7 +1,7 @@
 // PostgreSQL protocol 3.0, extended query with the unnamed statement in one flight (ADR 051). Sans-IO.
 // The request is one buffer of exact size; the reply is read in place, by the reader generated from
 // spec/protocol/postgres.json (ADR 070). Here is what the messages mean.
-import type { ByteAllocator, Bytes, CodecFailure, CodecRegistry, Decoder, Field, Param, ResetMode, RowMode, SealedCredentials, TxStatus, WireCore, WireSink } from "../../platform/contracts/index.ts";
+import { isServerText, MAX_SERVER_TEXT, type ByteAllocator, type Bytes, type CodecFailure, type CodecRegistry, type Decoder, type Field, type Param, type ResetMode, type RowMode, type SealedCredentials, type TxStatus, type WireCore, type WireSink } from "../../platform/contracts/index.ts";
 import { PostgresBackendReader } from "./reader.ts";
 
 export interface ServerError {
@@ -38,6 +38,9 @@ export function put32(b: Uint8Array, o: number, v: number): number {
 
 const txOf = (b: number): TxStatus => (b === 0x49 ? "idle" : b === 0x54 ? "in-transaction" : b === 0x45 ? "failed" : "unknown");
 
+/** How many parameters are kept. PostgreSQL reports under twenty. */
+const MAX_PARAMS = 64;
+
 const NO_FIELDS: readonly Field[] = Object.freeze([]);
 const NO_PARAMS: readonly Param[] = Object.freeze([]);
 
@@ -66,7 +69,9 @@ type Row = unknown[] | Record<string, unknown>;
 export class PostgresCore extends PostgresBackendReader<void, Row, Record<string, string>> implements WireCore {
   private starting = true;
   // `#` below: rows and server errors of a statement in flight stay out of inspection output.
-  private readonly params: Record<string, string> = {};
+  /** No prototype: the server chooses the names, `__proto__` among them. */
+  private readonly params: Record<string, string> = Object.create(null) as Record<string, string>;
+  private kept = 0;
   /** A credential: `#` keeps it out of inspection output. */
   #key: CancelKey | null = null;
   private fields: readonly Field[] = NO_FIELDS;
@@ -230,7 +235,25 @@ export class PostgresCore extends PostgresBackendReader<void, Row, Record<string
   }
 
   protected onParameterStatus(b: Bytes, nameStart: number, nameEnd: number, valueStart: number, valueEnd: number): void {
-    this.params[b.toString("utf8", nameStart, nameEnd)] = b.toString("utf8", valueStart, valueEnd);
+    // Bounded before a string is made of it: a name or value over the bound is not kept at all.
+    if (nameEnd - nameStart > MAX_SERVER_TEXT) return;
+    const name = b.toString("utf8", nameStart, nameEnd);
+    if (!isServerText(name)) return;
+    const known = name in this.params;
+    const value = valueEnd - valueStart > MAX_SERVER_TEXT ? undefined : b.toString("utf8", valueStart, valueEnd);
+    if (value === undefined || !isServerText(value)) {
+      // The value it had is no longer the server's.
+      if (known) {
+        delete this.params[name];
+        this.kept--;
+      }
+      return;
+    }
+    if (!known) {
+      if (this.kept === MAX_PARAMS) return;
+      this.kept++;
+    }
+    this.params[name] = value;
   }
 
   /** The tag's words and trailing number, read in place. The range ends before the zero byte. */

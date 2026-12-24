@@ -40,6 +40,13 @@ export interface WireSink {
   failure(raw: unknown, tx: TxStatus, fatal: boolean): void;
 }
 
+/** Thrown by a reader whose peer announced a message over `limit`, both counted with the header. */
+export interface OversizedMessage {
+  readonly kind: "oversized-message";
+  readonly size: number;
+  readonly limit: number;
+}
+
 /** Sans-IO. Each encoder returns one buffer of exact size that the session writes as it is (rule 1). */
 export interface WireCore {
   /**
@@ -62,6 +69,11 @@ export interface WireCore {
   /** The commands of a release, in order, each answered once. `reset: "none"` only ends a transaction. */
   release(reset: ResetMode, rollback: boolean): readonly Bytes[];
   terminate(): Bytes;
+  /**
+   * The largest server message taken, header included. A core starts at the bound that holds before
+   * login; the session raises it to the pool's `maxMessageBytes` when the login completes (ADR 068).
+   */
+  messageLimit: number;
   /** `buf[start, end)`, valid only during the call. */
   receive(buf: Bytes, start: number, end: number): void;
   /**

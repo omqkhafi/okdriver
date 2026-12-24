@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0247",
+  "claim": "With the size bound and the grown read buffer in place, every wire cell of the per-query allocation gate adds what it added before the change, within 1 byte, and passes.",
+  "subject": "OKDriver allocation budget of the pooled query path",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, PostgreSQL 19, MySQL 8.4, MariaDB 11.4",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "Gate S work on stage 3",
+    "repo_path": "research/p2-t04/scripts/run.ts"
+  },
+  "how_checked": "One run of the gate on the base commit and two after the change. One of the two after-runs put the Node 24 MySQL 1/1 cell over (added 293 B) because the direct client, which uses no driver code, read 753 B where it reads 793 B; the whole path read 1046 B in all runs. Six further runs of each side of that cell gave direct 793 B and whole path 1046 to 1047 B.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

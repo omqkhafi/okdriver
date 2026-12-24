@@ -31,6 +31,8 @@ export const CONDITIONS = {
   "commit-outcome-unknown": row("connection", "commit", "unknown", "never", "the connection was lost around COMMIT; the outcome is unknown"),
   "session-statement-on-pooled-query": row("capability", "execute", "not-sent", "never", "SET and RESET are refused on pool.query; use tx({ settings }) or, where the endpoint keeps session state, a held connection"),
   "listen-on-pooled-statement": row("capability", "execute", "not-sent", "never", "LISTEN on a pooled statement loses notifications; use a dedicated listen connection"),
+  "session-state-refused": row("capability", "execute", "not-sent", "never", "a statement that sets session state is refused on a held connection behind shared backends; nothing was sent"),
+  "message-too-large": row("resource", "execute", "unknown", "never", "a server message is over the size limit (option maxMessageBytes); the connection was discarded"),
   "protocol-violation": row("protocol", "execute", "unknown", "never", "the peer sent bytes that break the protocol"),
   "unsupported-capability": row("capability", "execute", "not-sent", "never", "this target does not support the operation"),
   "transaction-ended": row("internal", "execute", "not-sent", "never", "the server ended the transaction; nothing more is sent in it"),

@@ -3,6 +3,7 @@
 import {
   DriverError,
   AbortError,
+  isServerText,
   type Bytes,
   type CancelOutcome,
   type CapabilitySet,
@@ -11,6 +12,7 @@ import {
   type EndpointProfile,
   type InFlightState,
   type LoginFacts,
+  type OversizedMessage,
   type Param,
   type PoolerMode,
   type ResetMode,
@@ -26,7 +28,7 @@ import {
   type WireSink,
 } from "./contracts/index.ts";
 import { fail } from "./failures.ts";
-import { NO_PARAMS, type Request, type Session } from "./session.ts";
+import { NO_PARAMS, sharedBackends, type Request, type Session } from "./session.ts";
 
 export interface WireSessionInit {
   readonly engine: WireEngine;
@@ -38,6 +40,15 @@ export interface WireSessionInit {
   readonly cancelTimeoutMs: number;
   /** `false`: no side-channel check (ADR 067). */
   readonly suspectAfterMs: number | false;
+  /** The largest server message once logged in (ADR 068). */
+  readonly maxMessageBytes: number;
+}
+
+/** The server announced a message over the limit. What was sent may have run; at login nothing was. */
+function oversized({ size, limit }: OversizedMessage, connecting: boolean): DriverError {
+  const which = connecting ? "that holds until login completes (option maxMessageBytes applies after it)" : "(option maxMessageBytes)";
+  const message = `the server announced a message of ${size} bytes, over the ${limit} byte limit ${which}; the connection was discarded`;
+  return fail("message-too-large", connecting ? { phase: "auth", statementOutcome: "not-sent", transactionState: "none", message } : { message });
 }
 
 const RANK: Record<PoolerMode, number> = { unknown: 0, direct: 1, session: 2, transaction: 3, statement: 4 };
@@ -47,7 +58,7 @@ export function serverInfoOf(facts: LoginFacts, declared: EndpointProfile, login
   const said = declared.mode ?? "unknown";
   const heard = login?.mode ?? "unknown";
   return Object.freeze({
-    version: facts.version,
+    version: isServerText(facts.version) ? facts.version : "",
     pooler: login?.pooler ?? declared.pooler ?? null,
     poolerMode: RANK[heard] > RANK[said] ? heard : said,
   });
@@ -284,6 +295,7 @@ export class WireSession implements Session, WireSink, TransportEvents {
     this.serverInfo = serverInfoOf(facts, this.i.profile, this.i.engine.pooler(facts));
     this.capabilities = Object.freeze(this.i.engine.capabilities(facts, { ...this.i.profile, ...(this.serverInfo.pooler === null ? {} : { pooler: this.serverInfo.pooler }) }));
     this.txStatus = tx;
+    this.core.messageLimit = this.i.maxMessageBytes;
     this.state = "ready";
     this.login?.resolve();
     this.login = undefined;
@@ -393,8 +405,9 @@ export class WireSession implements Session, WireSink, TransportEvents {
     this.received = (this.received + 1) | 0;
     try {
       this.core.receive(buf, start, end);
-    } catch {
-      this.break_(fail("protocol-violation"));
+    } catch (e) {
+      const large = (e as OversizedMessage | null)?.kind === "oversized-message";
+      this.break_(large ? oversized(e as OversizedMessage, this.state === "connecting") : fail("protocol-violation"));
     }
   }
 
@@ -439,10 +452,8 @@ export class WireSession implements Session, WireSink, TransportEvents {
     // long statement is not a dead peer, and `look` finds a dead one.
     if (pending && !ending) return this.behindAll((ok) => (ok ? this.settle(reset, false, done, held) : done(false)));
     // Backends shared between clients, or a pooler whose mode nobody stated: end the transaction only.
-    const { poolerMode, pooler } = this.serverInfo;
-    const shared = poolerMode === "transaction" || poolerMode === "statement" || (poolerMode === "unknown" && pooler !== null);
     // A session that goes no further is not reset: its transaction ends and it is closed.
-    const mode = shared || !this.reusable(held) ? "none" : reset;
+    const mode = sharedBackends(this.serverInfo) || !this.reusable(held) ? "none" : reset;
     let steps: readonly Bytes[];
     try {
       steps = this.core.release(mode, !ending && this.txStatus !== "idle");

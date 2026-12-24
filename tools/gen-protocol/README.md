@@ -1,6 +1,6 @@
 # gen-protocol
 
-Reads the message tables of `spec/protocol/` and writes a TypeScript reader (ADR 070). The generator is not published. Its readers of what a server sends are the parsers of `src/engines/postgres` and `src/engines/mysql-family`.
+Reads the message tables of `spec/protocol/` and writes a TypeScript reader (ADR 070). The generator is not published. Its readers of what a server sends are the parsers of `src/engines/postgres` and `src/engines/mysql-family`. Those bound each message and grow the buffer of a split one (ADR 068 decision 10).
 
 | Path | What it is |
 | --- | --- |

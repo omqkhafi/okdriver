@@ -1,4 +1,4 @@
-import { codecErrorFields, endpointRestrictions, narrow, NO_CAPABILITIES, type CancelRequest, type CapabilitySet, type CodecFailure, type EndpointProfile, type ErrorClass, type ErrorFields, type LoginFacts, type Phase, type TransactionState, type TxStatus, type WireEngine, type WireSink } from "../../platform/contracts/index.ts";
+import { codecErrorFields, endpointRestrictions, isSqlState, narrow, NO_CAPABILITIES, type CancelRequest, type CapabilitySet, type CodecFailure, type EndpointProfile, type ErrorClass, type ErrorFields, type LoginFacts, type Phase, type TransactionState, type TxStatus, type WireEngine, type WireSink } from "../../platform/contracts/index.ts";
 import { inFlight, refusedOnPooled, transactionEnd } from "./failures.ts";
 import { MysqlFamilyCore, type PinMismatch, type Profile, type ServerError, type Unsupported } from "./core.ts";
 
@@ -24,14 +24,16 @@ function mapError(engine: string, raw: unknown, context: { readonly phase: Phase
   }
   if (kind === "codec") return codecErrorFields(engine, raw as CodecFailure, context.phase, transactionState);
   const { errno, sqlState } = raw as ServerError;
-  const cls = BY_ERRNO[errno] ?? "internal";
+  // A handshake error carries no SQLSTATE. One that is there and has not its form drops the class with it.
+  const formed = isSqlState(sqlState);
+  const cls = sqlState === "" || formed ? (BY_ERRNO[errno] ?? "internal") : "internal";
   return {
     ...at,
     class: cls,
     statementOutcome: context.phase === "auth" ? "not-sent" : "rejected-effects-possible",
     retry: cls === "deadlock" ? "safe-in-new-transaction" : "never",
     redacted: true,
-    vendor: { code: errno, sqlState },
+    vendor: formed ? { code: errno, sqlState } : { code: errno },
     message: `${engine} ${errno} ${cls}`,
   };
 }
@@ -59,7 +61,16 @@ async function kill(request: CancelRequest, profile: Profile): Promise<void> {
   const core = new MysqlFamilyCore(sink, transport, credentials, profile);
   signal.addEventListener("abort", () => (transport.close(), lost(new Error("aborted"))), { once: true });
   try {
-    await transport.open(endpoint, { data: (b, s, e) => core.receive(b, s, e), end: (e) => lost(e ?? new Error("closed")) }, signal);
+    const data = (b: Parameters<typeof core.receive>[0], s: number, e: number): void => {
+      // A broken or oversized message must not be thrown into the socket's handler.
+      try {
+        core.receive(b, s, e);
+      } catch (error) {
+        transport.close();
+        lost(error);
+      }
+    };
+    await transport.open(endpoint, { data, end: (e) => lost(e ?? new Error("closed")) }, signal);
     await answered;
     transport.write(core.terminate());
   } finally {

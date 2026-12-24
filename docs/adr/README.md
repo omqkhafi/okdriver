@@ -73,7 +73,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [065](065-platform-contracts-v0.md) | Platform contracts v0: members, cancel fence, handle generation, hot-path shapes and the allocation budget | Accepted |
 | [066](066-capability-model-and-generated-entry-capabilities.md) | One capability model, and frozen capabilities per entry generated from the feature records | Accepted |
 | [067](067-failure-semantics-on-the-platform-contracts.md) | Failure semantics on the platform contracts: ordering and release, a default queue deadline, a lost COMMIT and its lookup, the check of a silent statement | Accepted |
-| [068](068-security-model-secrets-tls-and-shared-endpoints.md) | Security model: secret handling, TLS policy and shared endpoints | Proposed |
+| [068](068-security-model-secrets-tls-and-shared-endpoints.md) | Security model: secret handling, TLS policy and shared endpoints | Accepted |
 | [069](069-change-stream-contract.md) | Change-stream contract: whole transactions, typed resume positions, at-least-once | Proposed |
 | [070](070-protocol-message-tables-and-generator.md) | Protocol message tables as data and the reader generator; both generated readers replace the hand-written parsers | Accepted |
 | [071](071-service-core-v0.md) | ServiceCore v0 for the SQLite-family services: rows and effects apart, effects-only batch, unknown cancel outcome, refusals before send | Accepted |

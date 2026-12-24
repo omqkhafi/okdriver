@@ -4,6 +4,14 @@ import type { CancelOutcome, CapabilitySet, ConnectionState, InFlightState, Para
 export const NO_PARAMS: readonly Param[] = Object.freeze([]);
 
 /**
+ * Backends that a pooler shares between clients, or a pooler whose mode nobody stated. There a release
+ * only ends the transaction, and a held connection refuses session state (ADR 064).
+ */
+export function sharedBackends({ poolerMode, pooler }: ServerInfo): boolean {
+  return poolerMode === "transaction" || poolerMode === "statement" || (poolerMode === "unknown" && pooler !== null);
+}
+
+/**
  * What a request of `run` or `batch` asks for. The statements of a batch hold parameter values, so they
  * are in a `#` field and leave it once (ADR 068).
  */

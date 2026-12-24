@@ -14,6 +14,20 @@ export interface Planted {
 
 export type Login = "ok" | "refuse" | "cleartext-password";
 
+/** What a test makes the server say at login. A size is that of one whole message, header included. */
+export interface Hostile {
+  /** A message header that announces this size, with no body behind it, in place of the login. */
+  readonly loginHeader?: number;
+  /** A whole message of this size during the login, which then goes on. */
+  readonly loginMessage?: number;
+  /** The server version stated. */
+  readonly version?: string;
+}
+
+/** A header that announces a message of `size` bytes: nothing of the body is sent. */
+const pgHeader = (type: string, size: number): Buffer => Buffer.concat([Buffer.from(type), int32(size - 1)]);
+const myHeader = (sequence: number, size: number): Buffer => Buffer.from([(size - 4) & 0xff, ((size - 4) >> 8) & 0xff, (size - 4) >> 16, sequence]);
+
 export interface Peer {
   readonly port: number;
   /** Cancel requests (PostgreSQL) and KILL statements (MySQL family) seen. */
@@ -78,7 +92,7 @@ const pgRow = (oid: number, value: string): Buffer[] => [
  * breaks the protocol. `stall-row`, `stall-error` and `half-row` answer in part and then say nothing: a
  * whole row, an error, or half of a row, with the answer's end missing.
  */
-export async function postgresPeer(planted: Planted, login: Login = "ok"): Promise<Peer> {
+export async function postgresPeer(planted: Planted, login: Login = "ok", hostile: Hostile = {}): Promise<Peer> {
   /** Connections with a statement that waits for a cancel request, by process id. */
   const hanging = new Map<number, () => void>();
   let pid = 100;
@@ -104,7 +118,10 @@ export async function postgresPeer(planted: Planted, login: Login = "ok"): Promi
         started = true;
         if (login === "refuse") return void socket.end(pgError("FATAL", "28P01", planted));
         if (login === "cleartext-password") return void socket.write(pg("R", int32(3)));
-        socket.write(Buffer.concat([pg("R", int32(0)), pg("S", cstr("server_version"), cstr("19.0")), pg("K", int32(mine), int32(7)), pgReady("I")]));
+        if (hostile.loginHeader !== undefined) return void socket.write(pgHeader("N", hostile.loginHeader));
+        // A NoticeResponse with one field: 5 bytes of header, the field's code and two zero bytes.
+        const notice = hostile.loginMessage === undefined ? [] : [pg("N", Buffer.from("M"), Buffer.alloc(hostile.loginMessage - 8, "x"), Buffer.alloc(2))];
+        socket.write(Buffer.concat([pg("R", int32(0)), ...notice, pg("S", cstr("server_version"), cstr(hostile.version ?? "19.0")), pg("K", int32(mine), int32(7)), pgReady("I")]));
       }
       while (carry.length >= 5 && carry.length >= 1 + carry.readInt32BE(1)) {
         const type = String.fromCharCode(carry[0]!);
@@ -130,6 +147,12 @@ export async function postgresPeer(planted: Planted, login: Login = "ok"): Promi
         else if (statement === "stall-row") socket.write(Buffer.concat(pgRow(25, planted.cell).slice(0, 2)));
         else if (statement === "stall-error") socket.write(pgError("ERROR", "23505", planted));
         else if (statement === "half-row") socket.write(Buffer.concat(pgRow(25, planted.cell).slice(0, 2)).subarray(0, -1));
+        // `header:N` announces a message of N bytes and sends no body; `row:N` is a row in a message of N bytes.
+        else if (statement.startsWith("header:")) socket.write(pgHeader("D", Number(statement.slice(7))));
+        else if (statement.startsWith("row:")) reply(...pgRow(25, "x".repeat(Number(statement.slice(4)) - 11)));
+        else if (statement.startsWith("state:")) reply(pgError("ERROR", statement.slice(6), planted));
+        else if (statement === "named") reply(pg("T", int16(1), cstr(planted.cell), int32(0), int16(0), int32(20), int16(-1), int32(-1), int16(0)), pg("D", int16(1), int32(1), Buffer.from("z")), pgDone("SELECT 1"));
+        else if (statement === "unterminated") socket.write(pg("E", Buffer.from("Mabc")));
         else if (statement === "junk") socket.write(Buffer.concat([Buffer.from("D"), int32(1), Buffer.from(quote(planted))]));
         else if (statement !== "silent") reply(pgDone("OK"));
       }
@@ -146,7 +169,10 @@ const packet = (sequence: number, ...body: (Buffer | number[])[]): Buffer => {
   const payload = Buffer.concat(body.map((b) => (Array.isArray(b) ? Buffer.from(b) : b)));
   return Buffer.concat([Buffer.from([payload.length & 0xff, (payload.length >> 8) & 0xff, payload.length >> 16, sequence]), payload]);
 };
-const text = (s: string): Buffer => Buffer.concat([Buffer.from([Buffer.byteLength(s)]), Buffer.from(s)]);
+const text = (s: string): Buffer => {
+  const n = Buffer.byteLength(s);
+  return Buffer.concat([Buffer.from(n < 251 ? [n] : [0xfd, n & 0xff, (n >> 8) & 0xff, n >> 16]), Buffer.from(s)]);
+};
 const ok = (sequence: number, status = 2): Buffer => packet(sequence, [0, 0, 0, status, 0, 0, 0]);
 const err = (sequence: number, errno: number, state: string, message: string): Buffer =>
   packet(sequence, [0xff, errno & 0xff, errno >> 8], Buffer.from(`#${state}${message}`));
@@ -161,7 +187,7 @@ const resultSet = (columns: readonly (readonly [name: string, type: number])[], 
   ]);
 
 /** The same statement names as `postgresPeer`; the transaction is `START TRANSACTION` to `COMMIT`. */
-export async function mysqlPeer(planted: Planted, login: Login = "ok"): Promise<Peer> {
+export async function mysqlPeer(planted: Planted, login: Login = "ok", hostile: Hostile = {}): Promise<Peer> {
   const hanging = new Map<number, () => void>();
   let thread = 100;
   const self = { port: 0, cancels: 0, close: async () => {} };
@@ -172,7 +198,13 @@ export async function mysqlPeer(planted: Planted, login: Login = "ok"): Promise<
     let inTransaction = false;
     const id = Buffer.alloc(4);
     id.writeUInt32LE(mine);
-    socket.write(packet(0, [10], Buffer.from("8.4.0\0"), id, Buffer.alloc(44)));
+    if (hostile.loginHeader !== undefined) socket.write(myHeader(0, hostile.loginHeader));
+    else {
+      // The bytes behind what is read of a greeting pad it to the size asked for.
+      const version = Buffer.from(`${hostile.version ?? "8.4.0"}\0`);
+      const pad = hostile.loginMessage === undefined ? 44 : hostile.loginMessage - 4 - 1 - version.length - 4;
+      socket.write(packet(0, [10], version, id, Buffer.alloc(pad)));
+    }
     socket.on("data", (chunk: Buffer) => {
       carry = Buffer.concat([carry, chunk]);
       while (carry.length >= 4 && carry.length >= 4 + carry.readUIntLE(0, 3)) {
@@ -202,7 +234,10 @@ export async function mysqlPeer(planted: Planted, login: Login = "ok"): Promise<
           else if (sql === "ROLLBACK") {
             inTransaction = false;
             socket.write(ok(1));
-          } else if (sql.startsWith("fail")) socket.write(err(1, 1062, "23000", quote(planted)));
+          } else if (sql.startsWith("header:")) socket.write(myHeader(1, Number(sql.slice(7))));
+          else if (sql.startsWith("row:")) socket.write(resultSet([["v", 253]], ["x".repeat(Number(sql.slice(4)) - 8)]));
+          else if (sql.startsWith("state:")) socket.write(err(1, 1062, sql.slice(6), quote(planted)));
+          else if (sql.startsWith("fail")) socket.write(err(1, 1062, "23000", quote(planted)));
           else if (sql === "cell") socket.write(resultSet([["v", 253]], [planted.cell]));
           else if (sql === "stall-row") socket.write(resultSet([["v", 253]], [planted.cell]).subarray(0, -11));
           else if (sql === "half-row") socket.write(resultSet([["v", 253]], [planted.cell]).subarray(0, -12));

@@ -1,6 +1,6 @@
 // Vendor code to fields. The full table is spec/errors/tables/postgres.json; this skeleton reads the
 // class from the SQLSTATE and never copies server text (ADR 061 decision 3).
-import { codecErrorFields, type CodecFailure, type ErrorClass, type ErrorFields, type Phase, type TransactionState, type TxStatus } from "../../platform/contracts/index.ts";
+import { codecErrorFields, isSqlState, type CodecFailure, type ErrorClass, type ErrorFields, type Phase, type TransactionState, type TxStatus } from "../../platform/contracts/index.ts";
 import type { ServerError, UnsupportedAuth, UnsupportedCopy } from "./core.ts";
 
 const BY_PREFIX: Record<string, ErrorClass> = {
@@ -39,8 +39,9 @@ export function mapError(raw: unknown, context: { readonly phase: Phase; readonl
       message: into ? "COPY FROM STDIN is not supported; the copy was failed" : "COPY TO STDOUT is not supported; the data was read and dropped",
     };
   }
-  const { code } = raw as ServerError;
-  const cls = BY_CODE[code] ?? BY_PREFIX[code.slice(0, 2)] ?? "internal";
+  const sent = (raw as ServerError).code;
+  const code = isSqlState(sent) ? sent : undefined;
+  const cls = code === undefined ? "internal" : (BY_CODE[code] ?? BY_PREFIX[code.slice(0, 2)] ?? "internal");
   const before = context.phase === "connect" || context.phase === "auth";
   return {
     ...at,
@@ -48,7 +49,7 @@ export function mapError(raw: unknown, context: { readonly phase: Phase; readonl
     statementOutcome: before ? "not-sent" : cls === "syntax" ? "rejected-no-effects" : "rejected-effects-possible",
     retry: cls === "serialization" || cls === "deadlock" ? "safe-in-new-transaction" : "never",
     redacted: true,
-    vendor: { code, sqlState: code },
-    message: `postgres ${code} ${cls}`,
+    ...(code === undefined ? {} : { vendor: { code, sqlState: code } }),
+    message: code === undefined ? `postgres ${cls}` : `postgres ${code} ${cls}`,
   };
 }

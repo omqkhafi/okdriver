@@ -57,7 +57,6 @@ The one thing no study had measured is what a pooler does with `search_path` as 
 ## Not done
 
 - **Decision 4:** the typed startup values as PostgreSQL startup parameters, their read-back, `session-default-not-applied` for them and the Supavisor `timezone` refusal. The MySQL and MariaDB pins of ADR 063 are built.
-- **Decision 6:** the refusal of `SET`, `RESET` and `LISTEN` on `pool.tx` and a held connection behind a transaction or statement pooler. The same part of decision 7 for `SET` and `USE` behind ProxySQL is not built either. A release there already sends only the end of the transaction.
 - **Decision 9:** `tx({ settings })`, and its refusal on the other engines.
 - **The dedicated `LISTEN` connection is a P2-T04 item.** `listen-on-pooled-statement` points to it, and its API is not designed.
 

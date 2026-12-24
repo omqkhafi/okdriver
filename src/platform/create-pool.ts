@@ -10,6 +10,8 @@ import { ServiceSession } from "./service-session.ts";
 import type { Session } from "./session.ts";
 import { WireSession } from "./wire-session.ts";
 
+const DEFAULT_MAX_MESSAGE_BYTES = 64 * 1024 * 1024;
+
 const DEFAULTS = { connect: 10_000, pingAfterIdle: 30_000, ping: 3_000, cancel: 10_000, queue: 30_000, suspectAfter: 30_000 } as const;
 
 function assemble(engine: WireEngine | EmbeddedEngine, max: number, o: PoolOptions, create: () => Promise<Session>): Pool {
@@ -25,10 +27,17 @@ function assemble(engine: WireEngine | EmbeddedEngine, max: number, o: PoolOptio
 export interface WirePoolConfig extends PoolOptions {
   readonly endpoint: Endpoint;
   readonly credentials: Credentials;
+  /**
+   * The largest message taken from the server once logged in, header included: a row or an error is one
+   * message. Default 64 MiB. Before login the limit is 64 KiB and this does not change it (ADR 068).
+   */
+  readonly maxMessageBytes?: number;
 }
 
 export function createWirePool(engine: WireEngine, openTransport: TransportFactory, config: WirePoolConfig): Pool {
   const credentials = seal(config.credentials);
+  const maxMessageBytes = config.maxMessageBytes ?? DEFAULT_MAX_MESSAGE_BYTES;
+  if (!Number.isSafeInteger(maxMessageBytes) || maxMessageBytes < 1) throw new RangeError("maxMessageBytes must be a positive integer");
   return assemble(engine, config.max ?? 10, config, () =>
     WireSession.connect({
       engine,
@@ -39,6 +48,7 @@ export function createWirePool(engine: WireEngine, openTransport: TransportFacto
       connectTimeoutMs: config.connectTimeoutMs ?? DEFAULTS.connect,
       cancelTimeoutMs: config.cancelTimeoutMs ?? DEFAULTS.cancel,
       suspectAfterMs: config.suspectAfterMs ?? DEFAULTS.suspectAfter,
+      maxMessageBytes,
     }),
   );
 }

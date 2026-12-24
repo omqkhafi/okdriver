@@ -20,6 +20,9 @@ export type StatementOutcome = (typeof STATEMENT_OUTCOMES)[number];
 export type TransactionState = (typeof TRANSACTION_STATES)[number];
 export type Retry = (typeof RETRIES)[number];
 
+/** A SQLSTATE has one form. A server that sends anything else there gets it dropped (ADR 068). */
+export const isSqlState = (code: string): boolean => /^[0-9A-Z]{5}$/.test(code);
+
 export interface VendorInfo {
   readonly code: string | number;
   readonly sqlState?: string;

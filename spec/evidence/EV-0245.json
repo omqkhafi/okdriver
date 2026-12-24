@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0245",
+  "claim": "For one 32 MiB message read in 64 KiB pieces, the generated PostgreSQL reader copied 17,179,803,648 bytes before the change and 67,043,328 after it, with 10 allocations and none of the announced length up front.",
+  "subject": "OKDriver generated protocol readers",
+  "observed": {
+    "version": "Bun 1.5.0",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "Gate S work on stage 3",
+    "repo_path": "tools/gen-protocol/split.test.ts"
+  },
+  "how_checked": "The test counts the bytes passed to set() on every buffer the allocator gave out. Run once on the reader before the change and once after it.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
