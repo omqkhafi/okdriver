@@ -1,5 +1,7 @@
 # Release pipeline for OKDriver (ADR 043). Read docs/RELEASING.md before touching this file.
 #
+# full     A tag needs a full run of ci.yml that passed on this exact commit (ADR 078): `full-run` looks
+#          for one (nightly or by hand) and `full` reuses it, or runs one. A dry run needs none.
 # build    Two independent builds on two runners: frozen install, typecheck, typecheck:tests,
 #          typecheck:tools, bun test, then `bun pm pack`. Each leg uploads its tarball and the tarball's sha256.
 # verify   Fails unless the two tarballs are byte-identical, runs the shared pack check, makes an
@@ -34,8 +36,47 @@ env:
   NPM_MIN_VERSION: "11.15.0"
 
 jobs:
+  full-run:
+    name: full-run lookup
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      reused: ${{ steps.find.outputs.reused }}
+    steps:
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAGGED: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+        run: |
+          if [ "$TAGGED" != true ]; then
+            reused="no tag: nothing is staged"
+          else
+            url="$(for event in schedule workflow_dispatch; do
+              gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&status=success&event=$event&per_page=1" \
+                --jq '.workflow_runs[].html_url'
+            done | head -n 1)"
+            reused="${url:+a full run of this commit passed: $url}"
+          fi
+          echo "reused=$reused" >> "$GITHUB_OUTPUT"
+          echo "${reused:-no full run of $GITHUB_SHA passed: running one}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Never skipped, so that no job below is skipped with it: with `reused` set, its parts do nothing.
+  full:
+    name: full
+    needs: full-run
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      reason: release ${{ github.ref_name }}
+      reused: ${{ needs.full-run.outputs.reused }}
+
   build:
     name: build ${{ matrix.leg }}
+    needs: full
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

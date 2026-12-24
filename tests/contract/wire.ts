@@ -5,12 +5,14 @@ import type { Bytes, Credentials, Endpoint, Transport, TransportFactory } from "
 
 /**
  * The variable that names a real server. Where it is not set the suite is skipped, except with
- * `OKDRIVER_REQUIRE_SERVERS=1`, which the CI job `contract` sets: a skip must not look like a pass.
+ * `OKDRIVER_REQUIRE_SERVERS=1`, which CI sets where servers run: a skip must not look like a pass.
+ * A partial run (ADR 078) names in `OKDRIVER_NOT_PLANNED` the variables of the servers it did not
+ * start, and only their suites may skip there.
  */
 export function serverVariable(name: string, env: Readonly<Record<string, string | undefined>> = process.env): string | undefined {
   const value = env[name];
   if (value !== undefined && value !== "") return value;
-  if (env.OKDRIVER_REQUIRE_SERVERS === "1") throw new Error(`${name} is not set and OKDRIVER_REQUIRE_SERVERS=1: the suites that need it may not be skipped`);
+  if (env.OKDRIVER_REQUIRE_SERVERS === "1" && !(env.OKDRIVER_NOT_PLANNED ?? "").split(",").includes(name)) throw new Error(`${name} is not set and OKDRIVER_REQUIRE_SERVERS=1: the suites that need it may not be skipped`);
   return undefined;
 }
 

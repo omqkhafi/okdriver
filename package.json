@@ -21,6 +21,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "plan": "bun tools/ci-plan/plan.ts",
     "check:session": "bun test tools/gen-session",
     "gen:codec": "bun tools/gen-codec/index.ts",
     "gen:capabilities": "bun tools/gen-capabilities/index.ts",

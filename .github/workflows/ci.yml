@@ -1,15 +1,30 @@
-# CI for OKDriver.
+# CI for OKDriver. What runs depends on what changed (ADR 078, tools/ci-plan):
 #
-# checks   The repo's own gates on the Bun pinned in .bun-version: install from the frozen
-#          lockfile, typecheck src/, typecheck the tests, typecheck tools/, run bun test.
+# pull request   only what the changed files reach, test files included.
+# push to main   light: the typechecks and the repository's own consistency tests. No server.
+# full           everything: nightly, by hand with a reason, and for a release tag (release.yml calls
+#                this file, or reuses a full run that passed on the same commit).
+#
+# changes  Plans the run: diffs the commit against its first parent with tools/ci-plan/plan.ts (git and
+#          Bun only: no install, no API, no token) and writes the summary: every changed file, the rule it
+#          matched, what runs, and what does not and why. Locally: `bun run plan`.
+#
+# The required names (checks, node 22, node 24, node 26, bun latest, workerd, pack) report on every run:
+# those jobs have no job-level condition on the plan, only step-level ones, so an unplanned job passes
+# having done nothing, and each is red when `changes` did not succeed. `alloc-gate` and `contract` are
+# final jobs that always report (tools/ci-plan/gate.ts).
+#
+# checks   On the Bun pinned in .bun-version: install from the frozen lockfile, the three typechecks, and
+#          the planned test files (all of them in a full run). No server.
 # node     Maintained Node.js lines. Each leg runs the runtime smoke test on that major,
 #          with no install step and no Bun. The matrix is the supported lines per ADR 029.
 #          Then the simulator (ADR 077): the pinned Bun bundles it and prints the trace hashes of the
 #          fixed seeds, and that Node must print the same, twice over. No install step.
 # security tests/security on Node 24, because `util.inspect` differs from Bun's. No install step. On Bun
 #          the same files run in `checks`.
-# bun      The Bun pinned in .bun-version, "latest" (current stable release) and "canary"
-#          (informative only, not a gate). Smoke test only.
+# bun      The Bun pinned in .bun-version and "latest" (current stable release). Smoke test only.
+# bun-canary
+#          The same on "canary": informative only, not a gate, in full runs only.
 # workerd  The workerd version pinned in package.json and bun.lock, run through `workerd test`
 #          with the fixed compatibilityDate in tests/runtime/workerd.capnp. Then the same trace
 #          hashes of the simulator, in tests/runtime/sim.capnp.
@@ -19,23 +34,26 @@
 #          The blocking per-query allocation gate (research/p2-t04, ADR 065) on Bun and Node, against
 #          PostgreSQL 19, MySQL 8.4 and MariaDB 11.4. Node is pinned to the version the budget's figures
 #          come from: the closest cell has 3 bytes of room. Every cell is the median of five processes per side
-#          (research/p2-t04/rules-processes.json). One job per engine and runtime (`alloc-gate-cells`), so
-#          that only one process measures on a runner at a time; `alloc-gate` needs them all, checks
-#          that their filters cover every cell once, and writes the cell table to its summary.
-# contract tests/contract against real PostgreSQL 19, MySQL 8.4, MariaDB 11.4 (the alloc-gate digests) and
-#          libSQL server 0.24.33 (ADR 071). OKDRIVER_REQUIRE_SERVERS=1 makes a missing variable a failure,
-#          so no server suite is skipped here. `checks` runs the same files without servers, skipped.
-#          Then the conformance runner (ADR 072) on OKDriver: any `differs` or `error` fails.
-#          tests/contract holds the fixed set of the fault proxy (tools/fault-proxy); it runs once more on
-#          Node. The sweep and the random seeds are in fault.yml.
+#          (research/p2-t04/rules-processes.json). One job per planned entry of tools/ci-plan/alloc-jobs.json
+#          (`alloc-gate-cells`), so that only one process measures on a runner at a time; `alloc-gate` needs
+#          them all, checks that the entries cover every cell once, and writes the cell table to its summary.
+# contract `contract-run` runs the planned files of tests/contract against real PostgreSQL 19, MySQL 8.4,
+#          MariaDB 11.4 (the alloc-gate digests) and libSQL server 0.24.33 (ADR 071), starting only the
+#          planned servers. OKDRIVER_REQUIRE_SERVERS=1 makes a missing variable a failure, except for the
+#          variables of unplanned servers, named in OKDRIVER_NOT_PLANNED. Then the conformance runner
+#          (ADR 072) on OKDriver: any `differs` or `error` fails. The fixed set of the fault proxy
+#          (tools/fault-proxy) runs once more on Node. The sweep and the random seeds are in fault.yml.
+#          `contract` is the verdict.
 # conformance-reference
-#          The runner on the reference drivers of conformance/, nightly and by hand only. The report is
+#          The runner on the reference drivers of conformance/, full runs only. The report is
 #          an artifact. A `differs` does not fail the run; an `error` or a driver that cannot run does.
 # perf-report
-#          Report-only (PERF.md). Writes the package size and the runtime dependency count to the
-#          job summary. Never fails on a number. It runs its own single `bun pm pack` because the
+#          Report-only (PERF.md), with `pack`. Writes the package size and the runtime dependency count to
+#          the job summary. Never fails on a number. It runs its own single `bun pm pack` because the
 #          pack job's tarballs live on that runner; sharing them would need an artifact step in
 #          the pack job.
+# nightly-report
+#          A red nightly run lists the pull requests merged since the last full run that passed.
 #
 # Every job passes the runtime it asked for in EXPECT_RUNTIME, so a job that landed on the
 # wrong runtime fails instead of passing.
@@ -48,40 +66,121 @@ on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
+    inputs:
+      reason:
+        description: "Why a full run is wanted. Shown in the summary."
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      reason:
+        description: "Why the caller needs a full run."
+        required: true
+        type: string
+      reused:
+        description: "Set when nothing has to run: what stands in for this run."
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
 
+# By event too: a push must not replace a full run that is waiting for the same branch.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  checks:
-    name: checks
+  changes:
+    name: changes
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      typecheck: ${{ steps.plan.outputs.typecheck }}
+      tests: ${{ steps.plan.outputs.tests }}
+      node: ${{ steps.plan.outputs.node }}
+      bun: ${{ steps.plan.outputs.bun }}
+      canary: ${{ steps.plan.outputs.canary }}
+      security: ${{ steps.plan.outputs.security }}
+      workerd: ${{ steps.plan.outputs.workerd }}
+      pack: ${{ steps.plan.outputs.pack }}
+      perf: ${{ steps.plan.outputs.perf }}
+      alloc: ${{ steps.plan.outputs.alloc }}
+      alloc_matrix: ${{ steps.plan.outputs.alloc_matrix }}
+      contract: ${{ steps.plan.outputs.contract }}
+      contract_tests: ${{ steps.plan.outputs.contract_tests }}
+      conformance: ${{ steps.plan.outputs.conformance }}
+      fault: ${{ steps.plan.outputs.fault }}
+      postgres: ${{ steps.plan.outputs.postgres }}
+      mysql: ${{ steps.plan.outputs.mysql }}
+      mariadb: ${{ steps.plan.outputs.mariadb }}
+      sqld: ${{ steps.plan.outputs.sqld }}
+      not_planned: ${{ steps.plan.outputs.not_planned }}
+      reference: ${{ steps.plan.outputs.reference }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The commit and its first parent: for a pull request, the merge commit and its base.
+          fetch-depth: 2
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - name: Plan
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          REASON: ${{ inputs.reason }}
+          REUSED: ${{ inputs.reused }}
+        run: bun tools/ci-plan/plan.ts --github --base HEAD^1 --head HEAD
+
+  checks:
+    name: checks
+    needs: changes
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # A required name reports on every run. It is red when the plan was not made (ADR 078).
+      - name: The plan was made
+        env:
+          CHANGES: ${{ needs.changes.result }}
+        run: test "$CHANGES" = success
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changes.outputs.typecheck == 'true' || needs.changes.outputs.tests != ''
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: needs.changes.outputs.typecheck == 'true' || needs.changes.outputs.tests != ''
         with:
           bun-version-file: .bun-version
       # The D1 and Durable Objects suites run miniflare, which needs Node.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: needs.changes.outputs.typecheck == 'true' || needs.changes.outputs.tests != ''
         with:
           node-version: "24"
           package-manager-cache: false
-      - run: bun --version
-      - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun run typecheck:tests
-      - run: bun run typecheck:tools
-      - run: bun test
+      - if: needs.changes.outputs.typecheck == 'true' || needs.changes.outputs.tests != ''
+        run: bun --version && bun install --frozen-lockfile
+      - if: needs.changes.outputs.typecheck == 'true'
+        run: bun run typecheck
+      - if: needs.changes.outputs.typecheck == 'true'
+        run: bun run typecheck:tests
+      - if: needs.changes.outputs.typecheck == 'true'
+        run: bun run typecheck:tools
+      - name: Planned tests
+        if: needs.changes.outputs.tests != ''
+        env:
+          TESTS: ${{ needs.changes.outputs.tests }}
+        run: |
+          if [ "$TESTS" = all ]; then bun test; else bun test $TESTS; fi
 
   node:
     name: node ${{ matrix.node }}
+    needs: changes
+    if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     strategy:
@@ -91,19 +190,31 @@ jobs:
     env:
       EXPECT_RUNTIME: node:${{ matrix.node }}
     steps:
+      # A required name reports on every run. It is red when the plan was not made (ADR 078).
+      - name: The plan was made
+        env:
+          CHANGES: ${{ needs.changes.result }}
+        run: test "$CHANGES" = success
+      - name: Not planned
+        if: needs.changes.outputs.node != 'true'
+        run: echo "nothing this job loads changed; the summary of the changes job says why"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changes.outputs.node == 'true'
         with:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: needs.changes.outputs.node == 'true'
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
-      - run: node --version
-      - run: node tests/runtime/run.mjs
+      - if: needs.changes.outputs.node == 'true'
+        run: node --version && node tests/runtime/run.mjs
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: needs.changes.outputs.node == 'true'
         with:
           bun-version-file: .bun-version
       - name: The simulator gives the trace hashes that Bun gives
+        if: needs.changes.outputs.node == 'true'
         run: |
           bun tools/sim/main.ts all 1..300 --digest > "$RUNNER_TEMP/bun.digest"
           bun build tools/sim/main.ts --target=node --outfile .build/sim/main.mjs
@@ -113,6 +224,8 @@ jobs:
 
   security:
     name: security (node 24)
+    needs: changes
+    if: needs.changes.outputs.security == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
@@ -130,20 +243,49 @@ jobs:
 
   bun:
     name: bun ${{ matrix.bun }}
+    needs: changes
+    if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    continue-on-error: ${{ matrix.bun == 'canary' }}
     strategy:
       fail-fast: false
       matrix:
-        bun: ["pinned", "latest", "canary"]
+        bun: ["pinned", "latest"]
         include:
           - bun: pinned
             version-file: .bun-version
           - bun: latest
             version: latest
-          - bun: canary
-            version: canary
+    env:
+      EXPECT_RUNTIME: bun
+    steps:
+      # A required name reports on every run. It is red when the plan was not made (ADR 078).
+      - name: The plan was made
+        env:
+          CHANGES: ${{ needs.changes.result }}
+        run: test "$CHANGES" = success
+      - name: Not planned
+        if: needs.changes.outputs.bun != 'true'
+        run: echo "nothing this job loads changed; the summary of the changes job says why"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changes.outputs.bun == 'true'
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: needs.changes.outputs.bun == 'true'
+        with:
+          bun-version: ${{ matrix.version }}
+          bun-version-file: ${{ matrix.version-file }}
+      - if: needs.changes.outputs.bun == 'true'
+        run: bun --version && bun tests/runtime/run.mjs
+
+  bun-canary:
+    name: bun canary
+    needs: changes
+    if: needs.changes.outputs.canary == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    continue-on-error: true
     env:
       EXPECT_RUNTIME: bun
     steps:
@@ -152,28 +294,43 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: ${{ matrix.version }}
-          bun-version-file: ${{ matrix.version-file }}
+          bun-version: canary
       - run: bun --version
       - run: bun tests/runtime/run.mjs
 
   workerd:
     name: workerd
+    needs: changes
+    if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       EXPECT_RUNTIME: workerd
     steps:
+      # A required name reports on every run. It is red when the plan was not made (ADR 078).
+      - name: The plan was made
+        env:
+          CHANGES: ${{ needs.changes.result }}
+        run: test "$CHANGES" = success
+      - name: Not planned
+        if: needs.changes.outputs.workerd != 'true'
+        run: echo "nothing this job loads changed; the summary of the changes job says why"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changes.outputs.workerd == 'true'
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: needs.changes.outputs.workerd == 'true'
         with:
           bun-version-file: .bun-version
-      - run: bun install --frozen-lockfile
-      - run: node_modules/.bin/workerd --version
-      - run: node_modules/.bin/workerd test tests/runtime/workerd.capnp
+      - if: needs.changes.outputs.workerd == 'true'
+        run: bun install --frozen-lockfile
+      - if: needs.changes.outputs.workerd == 'true'
+        run: node_modules/.bin/workerd --version
+      - if: needs.changes.outputs.workerd == 'true'
+        run: node_modules/.bin/workerd test tests/runtime/workerd.capnp
       - name: The simulator gives the trace hashes that Bun gives
+        if: needs.changes.outputs.workerd == 'true'
         run: |
           bun build tests/runtime/sim-worker.ts --target=browser --outfile .build/sim/worker.mjs
           bun tools/sim/main.ts all 1..300 --digest > .build/sim/bun.digest
@@ -181,17 +338,31 @@ jobs:
 
   pack:
     name: pack
+    needs: changes
+    if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
+      # A required name reports on every run. It is red when the plan was not made (ADR 078).
+      - name: The plan was made
+        env:
+          CHANGES: ${{ needs.changes.result }}
+        run: test "$CHANGES" = success
+      - name: Not planned
+        if: needs.changes.outputs.pack != 'true'
+        run: echo "nothing this job loads changed; the summary of the changes job says why"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changes.outputs.pack == 'true'
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: needs.changes.outputs.pack == 'true'
         with:
           bun-version-file: .bun-version
-      - run: bun --version
+      - if: needs.changes.outputs.pack == 'true'
+        run: bun --version
       - name: Pack twice from two copies with different mtimes
+        if: needs.changes.outputs.pack == 'true'
         run: |
           cp -a . "$RUNNER_TEMP/copy-a"
           cp -a . "$RUNNER_TEMP/copy-b"
@@ -207,24 +378,18 @@ jobs:
           sha256sum "$RUNNER_TEMP/pack-a/okdriver.tgz" "$RUNNER_TEMP/pack-b/okdriver.tgz"
           cmp "$RUNNER_TEMP/pack-a/okdriver.tgz" "$RUNNER_TEMP/pack-b/okdriver.tgz"
       - name: Check the pack
+        if: needs.changes.outputs.pack == 'true'
         run: bun .github/scripts/check-pack.mjs "$RUNNER_TEMP/pack-a/okdriver.tgz"
 
   alloc-gate-cells:
     name: alloc-gate (${{ matrix.engine }}, ${{ matrix.runtime }})
+    needs: changes
+    if: needs.changes.outputs.alloc == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ matrix.minutes }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { engine: postgres, runtime: bun, only: "bun postgres ", minutes: 10 }
-          - { engine: postgres, runtime: node, only: "node postgres ", minutes: 10 }
-          - { engine: mysql, runtime: bun, only: "bun mysql ", minutes: 10 }
-          - { engine: mysql, runtime: node, only: "node mysql ", minutes: 10 }
-          - { engine: mariadb, runtime: bun, only: "bun mariadb ", minutes: 10 }
-          - { engine: mariadb, runtime: node, only: "node mariadb ", minutes: 10 }
-          - { engine: turso, runtime: bun, only: "bun service turso", minutes: 6 }
-          - { engine: turso, runtime: node, only: "node service turso", minutes: 6 }
+      matrix: ${{ fromJSON(needs.changes.outputs.alloc_matrix) }}
     services:
       postgres:
         image: ${{ matrix.engine == 'postgres' && 'postgres:19@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8' || '' }}
@@ -274,55 +439,58 @@ jobs:
           if-no-files-found: ignore
           overwrite: true
 
-  # The one name the branch ruleset requires. `always()`: a skipped required check counts as passed.
+  # A name the branch ruleset may require. `always()`: a skipped required check counts as passed.
   alloc-gate:
     name: alloc-gate
-    needs: alloc-gate-cells
+    needs: [changes, alloc-gate-cells]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Every matrix job passed
-        env:
-          RESULT: ${{ needs.alloc-gate-cells.result }}
-        run: |
-          echo "alloc-gate-cells: $RESULT"
-          test "$RESULT" = success
-      - if: ${{ always() }}
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - if: ${{ always() }}
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
-      - name: The matrix covers every cell exactly once
+      - name: Every planned cell job passed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          PLANNED: ${{ needs.changes.outputs.alloc }}
+          PART: ${{ needs.alloc-gate-cells.result }}
+        run: bun tools/ci-plan/gate.ts
+      - name: The jobs cover every cell exactly once
         if: ${{ always() }}
-        run: bun research/p2-t04/scripts/run.ts --check-matrix .github/workflows/ci.yml
-      - if: ${{ always() }}
+        run: bun research/p2-t04/scripts/run.ts --check-matrix tools/ci-plan/alloc-jobs.json
+      - if: ${{ always() && needs.changes.outputs.alloc == 'true' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: alloc-cells-*
           path: alloc-cells
       - name: Cell table
-        if: ${{ always() }}
+        if: ${{ always() && needs.changes.outputs.alloc == 'true' }}
+        env:
+          PLANNED: ${{ needs.changes.outputs.alloc_matrix }}
         run: |
           set -o pipefail
-          bun research/p2-t04/scripts/run.ts --summary alloc-cells | tee -a "$GITHUB_STEP_SUMMARY"
+          bun research/p2-t04/scripts/run.ts --summary alloc-cells --planned "$PLANNED" | tee -a "$GITHUB_STEP_SUMMARY"
 
-  contract:
-    name: contract
+  contract-run:
+    name: contract (run)
+    needs: changes
+    if: needs.changes.outputs.contract == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       OKDRIVER_REQUIRE_SERVERS: "1"
-      OKDRIVER_PG: 127.0.0.1:55440/postgres/okd
-      OKDRIVER_MYSQL: 127.0.0.1:55306/root/okd
-      OKDRIVER_MARIADB: 127.0.0.1:55307/root/okd
-      OKDRIVER_SQLD: http://127.0.0.1:58080
+      OKDRIVER_NOT_PLANNED: ${{ needs.changes.outputs.not_planned }}
+      OKDRIVER_PG: ${{ needs.changes.outputs.postgres == 'true' && '127.0.0.1:55440/postgres/okd' || '' }}
+      OKDRIVER_MYSQL: ${{ needs.changes.outputs.mysql == 'true' && '127.0.0.1:55306/root/okd' || '' }}
+      OKDRIVER_MARIADB: ${{ needs.changes.outputs.mariadb == 'true' && '127.0.0.1:55307/root/okd' || '' }}
+      OKDRIVER_SQLD: ${{ needs.changes.outputs.sqld == 'true' && 'http://127.0.0.1:58080' || '' }}
     services:
       postgres:
-        image: postgres:19@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
+        image: ${{ needs.changes.outputs.postgres == 'true' && 'postgres:19@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8' || '' }}
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: okd
@@ -330,7 +498,7 @@ jobs:
         options: >-
           --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d okd" --health-interval 2s --health-retries 60
       mysql:
-        image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+        image: ${{ needs.changes.outputs.mysql == 'true' && 'mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea' || '' }}
         env:
           MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
           MYSQL_DATABASE: okd
@@ -339,7 +507,7 @@ jobs:
         options: >-
           --health-cmd "mysql -h 127.0.0.1 -e 'select 1'" --health-interval 2s --health-retries 90
       mariadb:
-        image: mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
+        image: ${{ needs.changes.outputs.mariadb == 'true' && 'mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0' || '' }}
         env:
           MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
           MARIADB_DATABASE: okd
@@ -348,7 +516,7 @@ jobs:
         options: >-
           --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 2s --health-retries 90
       sqld:
-        image: ghcr.io/tursodatabase/libsql-server@sha256:df2fc3d8753aa096b0df0d1f2a16d6009442992f62b2bc6292d96b8a3f5f6de9
+        image: ${{ needs.changes.outputs.sqld == 'true' && 'ghcr.io/tursodatabase/libsql-server@sha256:df2fc3d8753aa096b0df0d1f2a16d6009442992f62b2bc6292d96b8a3f5f6de9' || '' }}
         ports: ["58080:8080"]
         # The image has no curl: the check is that the port answers.
         options: >-
@@ -367,25 +535,66 @@ jobs:
           package-manager-cache: false
       - run: bun --version && node --version
       - name: Server versions
+        env:
+          PG: ${{ job.services.postgres.id }}
+          MYSQL: ${{ job.services.mysql.id }}
+          MARIADB: ${{ job.services.mariadb.id }}
+          SQLD: ${{ job.services.sqld.id }}
         run: |
-          docker exec ${{ job.services.postgres.id }} postgres --version
-          docker exec ${{ job.services.mysql.id }} mysqld --version
-          docker exec ${{ job.services.mariadb.id }} mariadbd --version
-          docker exec ${{ job.services.sqld.id }} sqld --version
+          if [ -n "$PG" ]; then docker exec "$PG" postgres --version; fi
+          if [ -n "$MYSQL" ]; then docker exec "$MYSQL" mysqld --version; fi
+          if [ -n "$MARIADB" ]; then docker exec "$MARIADB" mariadbd --version; fi
+          if [ -n "$SQLD" ]; then docker exec "$SQLD" sqld --version; fi
+          echo "not planned: ${OKDRIVER_NOT_PLANNED:-none}"
       - run: bun install --frozen-lockfile
-      - run: bun test tests/contract
+      - name: Planned contract files
+        if: needs.changes.outputs.contract_tests != ''
+        env:
+          TESTS: ${{ needs.changes.outputs.contract_tests }}
+        run: bun test $TESTS
       # Sockets differ between the runtimes: the fixed set of the fault runs on Node too. `bun test` above
       # ran it on Bun. The second client of these runs is still Bun's, so bun stays on the path.
       - name: Fault proxy fixed set on Node
-        if: ${{ !cancelled() }}
-        run: node --experimental-transform-types --no-warnings --import ./tests/security/node-register.mjs tests/contract/fault-run.ts fixed
+        if: ${{ !cancelled() && needs.changes.outputs.fault != '' }}
+        env:
+          ENGINES: ${{ needs.changes.outputs.fault }}
+        run: |
+          failed=0
+          for engine in $ENGINES; do
+            node --experimental-transform-types --no-warnings --import ./tests/security/node-register.mjs tests/contract/fault-run.ts fixed "$engine" || failed=1
+          done
+          exit $failed
       - name: Conformance runner on OKDriver
-        if: ${{ !cancelled() }}
-        run: bun conformance/run.ts okdriver --check
+        if: ${{ !cancelled() && needs.changes.outputs.conformance != '' }}
+        env:
+          ENGINES: ${{ needs.changes.outputs.conformance }}
+        run: bun conformance/run.ts okdriver --check --engine "$ENGINES"
+
+  # A name the branch ruleset may require: the verdict of `contract-run`.
+  contract:
+    name: contract
+    needs: [changes, contract-run]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - name: Every planned part passed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          PLANNED: ${{ needs.changes.outputs.contract }}
+          PART: ${{ needs.contract-run.result }}
+        run: bun tools/ci-plan/gate.ts
 
   conformance-reference:
     name: conformance-reference
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: changes
+    if: needs.changes.outputs.reference == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -449,6 +658,8 @@ jobs:
 
   perf-report:
     name: perf-report
+    needs: changes
+    if: needs.changes.outputs.perf == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -463,3 +674,37 @@ jobs:
       - run: bun --version
       - name: Write the report to the job summary
         run: bun tools/perf-report/index.ts
+
+  nightly-report:
+    name: nightly-report
+    needs: [changes, checks, node, security, bun, workerd, pack, alloc-gate, contract, conformance-reference, perf-report]
+    if: ${{ always() && github.event_name == 'schedule' && contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Merged since the last full run that passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last="$(for event in schedule workflow_dispatch; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=success&event=$event&per_page=1" \
+              --jq '.workflow_runs[] | "\(.created_at) \(.head_sha)"'
+          done | sort | tail -n 1 | cut -d ' ' -f 2)"
+          {
+            echo "## Red nightly run"
+            echo
+            if [ -z "$last" ]; then
+              echo "No full run on main has passed yet."
+            else
+              echo "Merged since the last full run that passed ($last):"
+              echo
+              git log --first-parent --format='- %h %s' "$last..HEAD"
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
