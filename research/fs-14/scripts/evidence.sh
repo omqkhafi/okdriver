@@ -11,7 +11,7 @@ FILTER=${EV_FILTER:-*}; BENCH_ARGS=${EV_BENCH:---requests $N --no-warmup}; TAG=$
 PSQL=(env PGPASSWORD=postgres psql -h localhost -p $PG_PORT -U postgres -qAt)
 PGLOG=${EV_PGLOG:-1}   # 0: trace only (a heavy profile makes the server log too large to read)
 [ "$PGLOG" = 1 ] && "${PSQL[@]}" -c "ALTER SYSTEM SET log_min_duration_statement = 0" -c "ALTER SYSTEM SET log_line_prefix = '%p|'" -c "SELECT pg_reload_conf()" >/dev/null
-trap '"${PSQL[@]}" -c "ALTER SYSTEM RESET log_min_duration_statement" -c "ALTER SYSTEM RESET log_line_prefix" -c "SELECT pg_reload_conf()" >/dev/null; pkill -f pgtrace.ts || true' EXIT
+trap 'stop_server; [ -z "${TP:-}" ] || kill "$TP" 2>/dev/null || true; "${PSQL[@]}" -c "ALTER SYSTEM RESET log_min_duration_statement" -c "ALTER SYSTEM RESET log_line_prefix" -c "SELECT pg_reload_conf()" >/dev/null' EXIT
 for line in "${CONFIGS[@]}"; do
   name="${line%%|*}"
   case "$name" in $FILTER) ;; *) continue;; esac
@@ -23,6 +23,7 @@ for line in "${CONFIGS[@]}"; do
   ( cd "$HARNESS" && "$LOADGEN" bench/index.ts "http://localhost:$PORT" "ev-$TAG$name" $BENCH_ARGS ) > "$EV/$TAG$name.bench.txt" 2>&1 || true
   stop_server
   kill -TERM $TP; wait $TP || true
+  TP=
   unset DATABASE_URL
   [ "$PGLOG" = 1 ] || continue
   docker logs --since "$since" drizzle-benchmarks-pg2 2>&1 | node "$(dirname "$0")/pglog-summary.ts" > "$EV/$TAG$name.pglog.json"

@@ -1,0 +1,11 @@
+{
+  "study": "How the allocation gate judges a cell: processes per side",
+  "note": "Frozen before the first recorded run; results/rules-processes.sha256 holds its hash and run.ts refuses a different file.",
+  "appliesTo": "every cell of the gate: PostgreSQL, MySQL, MariaDB and the service cell, on every runtime and caller count",
+  "unchanged": "Margins, statements, the byte count, warmup, queries and windows stay as frozen in rules.json, rules-mysql.json and ../p2-t04b/rules.json.",
+  "processes": 5,
+  "order": "fresh processes, the sides alternating: direct, full, direct, full, ...",
+  "value": "a side's figure is its median process (a process's figure is the median of its windows, as before); added = full - direct of those two medians",
+  "report": "the lowest and highest process of each side beside its median",
+  "reason": "On Node 24.24.0 a whole process can read 40 B per query low, in all of its windows: 753 B for 793 B in the MySQL direct client, in 8 of 159 processes (about 5%), following V8's background compile timing. One process per side let it decide a cell. A median is wrong only when most of a side's processes are odd: per side and cell, at a rate of 5% that is 0.73% with three processes and 0.12% with five; at 10%, twice the observed rate, 2.8% and 0.86%. Five processes cost five times the run time of one; two cells are within 3 to 7 B of their margin, so three was not taken."
+}

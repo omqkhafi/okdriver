@@ -29,6 +29,18 @@ The negative figures are the direct side's own queue: its callers wait through a
 
 The first runs failed (Bun +457 B, Node +399 B). The margin was not changed. What was changed: one promise executor for all queries in place of a closure per call; closures moved out of per-query methods, whose scope object was built on every call; an integer monotonic clock in place of `Date.now()`; and a smaller request object. On Node the 1 / 1 cell then sat on the line (256 and 257 B over repeated runs) until the options field was moved to a second class.
 
+### How a cell is judged
+
+`rules-processes.json` (hash in `results/rules-processes.sha256`), committed before the first run under it, for every cell of the gate. Each side runs in **5 fresh processes, the sides alternating**, and its figure is the **median process**. `run.ts` prints the lowest and highest process beside it. Margins, statements and window sizes did not change. `--only "node mysql 1/1"` runs one cell and writes no result file. Before this, one process per side decided a cell; the figures in the tables of this file were taken that way.
+
+The cause, on Node 24.24.0 and the MySQL direct client with one caller (EV-0247): some processes read 753 B where the others read 793 B, in all five windows. 8 of 159 processes did, about 5%.
+
+- A sampling heap profile with object sizes, taken in an extra window after the measured ones, puts the whole difference at one site: allocations made in the frames of the harness's own worker loop, about 40 B per query. Node's stream functions allocate the same in both kinds; only their inlining differs.
+- With `--trace-opt` and `--trace-deopt`, the four low processes traced never compiled Node's internal `writeGeneric` with TurboFan: its Maglev code was dropped ("dependent prototype chain changed") and not replaced by a TurboFan compile. The processes at 793 B did compile it.
+- With compilation on the main thread (`--no-concurrent-recompilation`, `--single-threaded`, `--predictable`; one run of each) the direct client reads 753 B. So the split follows the timing of V8's background compiler.
+- **Not shown:** which object the 40 B are, and that `writeGeneric` causes it rather than goes with it. The profiler gives sizes of folded allocations, not types.
+- **Not removed from the harness:** the flags that make compilation deterministic also move the whole path (1046 B to 1076 B with the first three, 1021 B with `--no-maglev`), so they change what the gate measures.
+
 ### How bytes are counted
 
 - Node: `heapUsed` plus `arrayBuffers` delta, with a young generation of 1024 MiB; a run in which a collection happens is refused.
