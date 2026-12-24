@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0250",
+  "claim": "MySQL and MariaDB show a thread that reads a partial command, also between the packets of one command, as `Sleep`, and one that runs, waits for a lock or writes an unread result as `Query`.",
+  "subject": "information_schema.processlist of MySQL and MariaDB",
+  "observed": {
+    "version": "MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "ADR 075",
+    "repo_path": "tests/contract/waits.test.ts"
+  },
+  "how_checked": "A raw socket client sent partial packets to real servers, and a second session of the same user read command and state for each. tests/contract/waits.test.ts gives up a slow upload once sending() is taken away.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

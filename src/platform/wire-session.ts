@@ -149,6 +149,7 @@ export class WireSession implements Session, WireSink, TransportEvents {
   private watcher: ReturnType<typeof setInterval> | undefined;
   private seenHead: Request | undefined;
   private seenReceived = 0;
+  private seenSending = false;
   private strikes = 0;
   private probing = false;
 
@@ -303,8 +304,9 @@ export class WireSession implements Session, WireSink, TransportEvents {
     if (every !== false && this.i.engine.inFlight !== undefined) this.watch(every);
   }
 
-  // The check of a silent statement (FS-22, ADR 067). Not a statement timeout: only the server's own
-  // word that it runs nothing ends the connection, and it has to say so twice with nothing received.
+  // The check of a silent statement (FS-22, ADR 067, ADR 075). Not a statement timeout: only the server's
+  // own word that it runs nothing ends the connection, and it has to say so twice with nothing received
+  // and nothing left to send. A server that is still reading a request says that it runs nothing.
 
   private watch(everyMs: number): void {
     this.watcher = setInterval(() => this.look(), everyMs);
@@ -315,7 +317,11 @@ export class WireSession implements Session, WireSink, TransportEvents {
   private look(): void {
     const head = this.head;
     const received = this.received;
-    if (head === undefined || this.#fence !== undefined || head !== this.seenHead || received !== this.seenReceived) {
+    const sending = this.transport.sending?.() === true;
+    // Bytes still leaving, or that left since the last look, are progress.
+    const leaving = sending || this.seenSending;
+    this.seenSending = sending;
+    if (head === undefined || this.#fence !== undefined || leaving || head !== this.seenHead || received !== this.seenReceived) {
       this.seenHead = head;
       this.seenReceived = received;
       this.strikes = 0;
@@ -327,7 +333,8 @@ export class WireSession implements Session, WireSink, TransportEvents {
       this.probing = false;
       // Something arrived while the server was being asked: that answer is about the past.
       if (this.head !== head || this.received !== received) return;
-      if (state !== "gone") this.strikes = 0;
+      // As above: a request that began to leave during the question makes the answer about the past.
+      if (state !== "gone" || this.transport.sending?.() === true) this.strikes = 0;
       else if (++this.strikes === 2) this.break_(fail("dead-peer-in-flight", { message: "the server no longer runs the statement and its answer did not arrive; the connection was discarded" }));
     });
   }

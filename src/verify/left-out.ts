@@ -49,6 +49,7 @@ export const LEFT_OUT: readonly { readonly id: string; readonly reason: string }
   ...ids(CAPABILITIES, ["capabilities.frozen-per-connection", "capabilities.declared-per-entry", "capabilities.connection-only-narrows", "capabilities.proxy-by-connection-id"]),
   { id: "connection.pins-verified", reason: "a read-back that differs can only be made by rewriting the server's reply inside the driver's own protocol bytes" },
   { id: "connection.unasked-error-breaks", reason: "from outside, the condition cannot be told from a lost connection without a scripted server" },
+  { id: "transaction.signal", reason: "an option of OKDriver's transaction() that the drivers of the runner do not take, so an adapter could not translate it" },
   { id: "cancel.fence", reason: "needs the cancel request held up on its own connection and the writes of the other one read; neither is visible as a behaviour of a call" },
   { id: "cancel.bounded-wait-discards-the-connection", reason: "needs the cancel request alone to be lost, which the relay cannot pick out of a driver's connections for every protocol" },
   { id: "release.behind-cancel-fence", reason: "needs a release while the fence is up, and the fence cannot be held up from outside (see cancel.fence)" },

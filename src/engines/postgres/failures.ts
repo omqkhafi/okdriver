@@ -55,11 +55,15 @@ export const commitProbe: CommitProbe = {
 };
 
 export const inFlight: InFlightProbe = {
-  lookup: (key) => ({ sql: "SELECT state FROM pg_stat_activity WHERE pid = $1::int4", params: [(key as CancelKey).pid] }),
+  lookup: (key) => ({ sql: "SELECT state, wait_event FROM pg_stat_activity WHERE pid = $1::int4", params: [(key as CancelKey).pid] }),
   verdict(rows) {
     // No row is not evidence: behind a pooler nobody declared, the key is not a backend's.
-    const state = first(rows);
+    const [state, waits] = (rows[0] as unknown[] | undefined) ?? [];
     if (typeof state !== "string") return "unknown";
+    // A backend that waits to read from its client runs nothing, whatever `state` says: it is `active`
+    // from the Parse on, also while the rest of the statement never comes (ADR 075). `ClientWrite`, a
+    // result the client reads slowly, is not this.
+    if (waits === "ClientRead") return "gone";
     return state === "active" ? "running" : state.startsWith("idle") ? "gone" : "unknown";
   },
 };
