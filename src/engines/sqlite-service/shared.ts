@@ -44,11 +44,12 @@ export function fields(id: string, c: Classified, context: { readonly phase: Pha
 const TRANSACTION_WORD = new RegExp(`${LEAD}(?:begin|commit|end|rollback|savepoint|release)\\b`, "i");
 
 /**
- * True for one statement that leaves state behind it: a PRAGMA write, ATTACH, DETACH, or a temporary
- * object. `exempt` names a pragma that the target resets by itself. Read from the first words.
+ * True for one statement that leaves state behind it: a PRAGMA write (EXPLAIN in front does not stop it
+ * from being applied), ATTACH, DETACH, or a temporary object. `exempt` names a pragma that the target
+ * resets by itself. Read from the first words.
  */
 export function changesSession(sql: string, exempt?: string): boolean {
-  const statement = sessionStatement(sql);
+  const statement = sessionStatement(sql, true);
   if (statement?.kind !== "pragma") return statement !== undefined;
   return statement.name !== exempt && !(statement.form === "(" && READING_PRAGMAS.test(statement.name));
 }

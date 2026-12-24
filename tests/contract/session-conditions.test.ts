@@ -29,9 +29,24 @@ const STATEMENTS: Readonly<Record<string, string>> = {
   ATTACH: "ATTACH ':memory:' AS okd",
   DETACH: "DETACH okd",
   PRAGMA: "PRAGMA foreign_keys = 0",
-  CREATE: "CREATE TEMP TABLE okd (i int)",
+  CREATE: "CREATE TEMPORARY TABLE okd (i int)",
+  LOAD: "LOAD 'auto_explain'",
+  PREPARE: "PREPARE okd FROM 'select 1'",
+  DECLARE: "DECLARE okd CURSOR WITH HOLD FOR SELECT 1",
+  "SELECT INTO": "SELECT 1 INTO @okd",
+  LOCK: "LOCK TABLES okd READ",
+  FLUSH: "FLUSH TABLES WITH READ LOCK",
+  BACKUP: "BACKUP STAGE START",
+  HANDLER: "HANDLER okd OPEN",
+  GET: "GET DIAGNOSTICS @okd = NUMBER",
 };
-const statement = (engine: string, word: string): string => (engine === "postgres" && word === "SET" ? "SET statement_timeout = 0" : STATEMENTS[word]!);
+/** Where PostgreSQL writes the same word another way. */
+const POSTGRES: Readonly<Record<string, string>> = {
+  SET: "SET statement_timeout = 0",
+  PREPARE: "PREPARE okd AS SELECT 1",
+  "SELECT INTO": "SELECT 1 AS a INTO TEMP okd",
+};
+const statement = (engine: string, word: string): string => (engine === "postgres" ? (POSTGRES[word] ?? STATEMENTS[word]!) : STATEMENTS[word]!);
 
 /** `proxysql-transaction` is a declared ProxySQL in transaction mode. */
 function profile(endpoint: string): EndpointProfile {

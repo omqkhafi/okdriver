@@ -78,6 +78,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [070](070-protocol-message-tables-and-generator.md) | Protocol message tables as data and the reader generator; both generated readers replace the hand-written parsers | Accepted |
 | [071](071-service-core-v0.md) | ServiceCore v0 for the SQLite-family services: rows and effects apart, effects-only batch, unknown cancel outcome, refusals before send | Accepted |
 | [072](072-conformance-runner.md) | Conformance runner: driver-agnostic checks in `src/verify`, adapters that translate and never repair, four verdicts | Accepted |
+| [073](073-statements-that-leave-state.md) | Statements that leave state: what `pool.query` refuses on every engine, and what an embedded SQLite release restores | Proposed |
 
 ## Template
 

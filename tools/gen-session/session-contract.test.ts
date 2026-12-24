@@ -79,12 +79,12 @@ describe("decided values", () => {
     expect(release.transactionSettings).toMatchObject({ statement: "SELECT set_config($1, $2, true)", flight: "with-begin", errorField: "batchIndex" });
   });
 
-  test("pool.query refuses SET, RESET and LISTEN on every PostgreSQL endpoint", () => {
+  test("pool.query refuses the same words on every PostgreSQL endpoint (ADR 064, ADR 073)", () => {
     const { release } = load("postgres");
     const endpoints: string[] = load("postgres").endpoints.map((e: Doc) => e.id);
     for (const endpoint of endpoints) {
       const rules = release.refusals.filter((r: Doc) => r.holders.includes("pool-statement") && r.endpoints.includes(endpoint));
-      expect(rules.flatMap((r: Doc) => r.words).sort()).toEqual(["LISTEN", "RESET", "SET"]);
+      expect(rules.flatMap((r: Doc) => r.words).sort()).toEqual(["CREATE", "DECLARE", "LISTEN", "LOAD", "PREPARE", "RESET", "SELECT INTO", "SET"]);
     }
     expect(byId(release.samples, "set-on-pool-query")).toMatchObject({ error: "session-statement-on-pooled-query", sends: [] });
     expect(byId(release.samples, "listen-on-pool-query")).toMatchObject({ error: "listen-on-pooled-statement", sends: [] });

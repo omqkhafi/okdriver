@@ -722,12 +722,21 @@
         ],
         "words": [
           "SET",
-          "USE"
+          "USE",
+          "PREPARE",
+          "CREATE",
+          "LOCK",
+          "FLUSH",
+          "BACKUP",
+          "HANDLER",
+          "GET",
+          "SELECT INTO"
         ],
         "except": [
           "SET TRANSACTION"
         ],
-        "error": "session-statement-on-pooled-query"
+        "error": "session-statement-on-pooled-query",
+        "note": "CREATE only of a temporary object; LOCK TABLES and LOCK INSTANCE; FLUSH TABLES only WITH READ LOCK or FOR EXPORT; BACKUP LOCK and BACKUP STAGE (not END); HANDLER only OPEN; GET DIAGNOSTICS; SELECT INTO only a user variable. The text of an executable comment counts, except for USE. The family shares one rule, so a word that only one server has is refused on both."
       },
       {
         "id": "behind-transaction-pooler",
@@ -740,12 +749,21 @@
         ],
         "words": [
           "SET",
-          "USE"
+          "USE",
+          "PREPARE",
+          "CREATE",
+          "LOCK",
+          "FLUSH",
+          "BACKUP",
+          "HANDLER",
+          "GET",
+          "SELECT INTO"
         ],
         "except": [
           "SET TRANSACTION"
         ],
-        "error": "session-state-refused"
+        "error": "session-state-refused",
+        "note": "CREATE only of a temporary object; LOCK TABLES and LOCK INSTANCE; FLUSH TABLES only WITH READ LOCK or FOR EXPORT; BACKUP LOCK and BACKUP STAGE (not END); HANDLER only OPEN; GET DIAGNOSTICS; SELECT INTO only a user variable. The text of an executable comment counts, except for USE. The family shares one rule, so a word that only one server has is refused on both."
       }
     ],
     "transactionSettings": {
@@ -767,7 +785,7 @@
       },
       {
         "id": "session-statement-on-pooled-query",
-        "when": "SET or USE is run through pool.query, where the next statement can run on another connection",
+        "when": "a statement that would leave state on its connection is run through pool.query, where the next statement can run on another connection",
         "phase": "before-send",
         "condition": "session-statement-on-pooled-query"
       },

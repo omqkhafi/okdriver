@@ -3,7 +3,7 @@
 // itself does not. First words only: a best-effort guard.
 
 /** After white space, comments and empty statements. */
-export const LEAD: string = /^(?:\s|;|--[^\n]*(?:\n|$)|\/\*[\s\S]*?(?:\*\/|$))*/.source;
+export const LEAD: string = /^(?:\s|;|--[^\n]*(?:\n|$)|\/\*[^*]*(?:\*(?!\/)[^*]*)*(?:\*\/|$))*/.source;
 export const COMMENT: RegExp = /--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g;
 
 /** The cheap test: an ordinary statement fails on its first word and nothing is allocated. */

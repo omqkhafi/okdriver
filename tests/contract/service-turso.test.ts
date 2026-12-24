@@ -89,7 +89,7 @@ describe("contract: turso session state", () => {
   }
 
   test("service.session-statement-refused-on-pooled: a PRAGMA write", () =>
-    refusedOnPool(["PRAGMA foreign_keys = 1", "  pragma main.foreign_keys(1)", "-- x\nPRAGMA/* y */\"foreign_keys\"=1"]));
+    refusedOnPool(["PRAGMA foreign_keys = 1", "  pragma main.foreign_keys(1)", "-- x\nPRAGMA/* y */\"foreign_keys\"=1", "EXPLAIN PRAGMA foreign_keys=1", "explain /* x */ query plan PRAGMA foreign_keys(1)"]));
   test("service.session-statement-refused-on-pooled: ATTACH", () => refusedOnPool([`ATTACH '${other}' AS other`, `/* x */ ; attach database '${other}' as other`]));
   test("service.session-statement-refused-on-pooled: DETACH", () => refusedOnPool(["DETACH other", "detach database other"]));
   test("service.session-statement-refused-on-pooled: CREATE of a temporary object", () =>

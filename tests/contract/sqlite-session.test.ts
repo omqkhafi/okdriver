@@ -2,6 +2,9 @@
 // and nothing from a holder once it is released. Runs on Bun, and on Node through the loader of
 // tests/security: `node --experimental-transform-types --import ./tests/security/node-register.mjs <this file>`.
 import { describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createPool } from "../../src/entry/sqlite/index.ts";
 import type { DriverError, Pool, Queryable } from "../../src/platform/contracts/index.ts";
 
@@ -144,5 +147,30 @@ describe("embedded sqlite session state", () => {
     (await pool.connect()).release();
     expect(await cell(pool, "PRAGMA cache_size")).toBe("-2000");
     await pool.close();
+  });
+
+  test("session.refused-on-pooled-query: a release restores a journal mode of one handle, not one of the file", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "okdriver-journal-"));
+    const mode = (on: Queryable): Promise<string> => cell(on, "PRAGMA journal_mode");
+    const held = async (pool: Pool, ...modes: string[]): Promise<string> => {
+      const conn = await pool.connect();
+      for (const value of modes) await conn.query(`PRAGMA journal_mode=${value}`);
+      conn.release();
+      return mode(pool);
+    };
+    const pool = createPool({ path: join(dir, "journal.db") });
+    await pool.query("create table t (a)");
+    for (const value of ["memory", "off", "persist", "truncate"]) expect([value, await held(pool, value)]).toEqual([value, "delete"]);
+    // `wal` is in the file from now on, also when a mode of one handle follows it.
+    expect(await held(pool, "wal")).toBe("wal");
+    for (const value of ["memory", "off", "persist", "truncate"]) expect([value, await held(pool, value)]).toEqual([value, "wal"]);
+    expect(await held(pool, "delete")).toBe("delete");
+    expect(await held(pool, "wal", "memory")).toBe("wal");
+    await pool.close();
+
+    const memory = createPool();
+    expect(await held(memory, "off")).toBe("memory");
+    await memory.close();
+    rmSync(dir, { recursive: true, force: true });
   });
 });

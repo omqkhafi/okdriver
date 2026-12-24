@@ -1498,15 +1498,15 @@
         "forks": [
           {
             "engine": "postgres",
-            "statement": "SET (but not SET LOCAL, TRANSACTION or CONSTRAINTS), RESET and LISTEN."
+            "statement": "SET (but not SET LOCAL, TRANSACTION or CONSTRAINTS), RESET, LISTEN, LOAD, PREPARE (but not PREPARE TRANSACTION), DECLARE of a cursor WITH HOLD, the CREATE of a temporary object (but not with ON COMMIT DROP) and SELECT INTO a temporary table, also behind EXPLAIN ANALYZE. Not seen: state set inside a function, a DO block or a procedure, such as set_config or an advisory lock."
           },
           {
             "engine": "mysql",
-            "statement": "SET (but not SET TRANSACTION) and USE."
+            "statement": "SET (but not SET TRANSACTION), USE, PREPARE, CREATE of a temporary object, LOCK TABLES and LOCK INSTANCE, FLUSH TABLES WITH READ LOCK or FOR EXPORT, BACKUP STAGE and BACKUP LOCK, HANDLER OPEN, GET DIAGNOSTICS and SELECT INTO a user variable, also in an executable comment (USE excepted). Not seen: state set inside a function, a procedure or the text of EXECUTE IMMEDIATE, such as GET_LOCK, and an assignment with := in an expression."
           },
           {
             "engine": "mariadb",
-            "statement": "SET (but not SET TRANSACTION) and USE."
+            "statement": "SET (but not SET TRANSACTION), USE, PREPARE, CREATE of a temporary object, LOCK TABLES and LOCK INSTANCE, FLUSH TABLES WITH READ LOCK or FOR EXPORT, BACKUP STAGE and BACKUP LOCK, HANDLER OPEN, GET DIAGNOSTICS and SELECT INTO a user variable, also in an executable comment (USE excepted). Not seen: state set inside a function, a procedure or the text of EXECUTE IMMEDIATE, such as GET_LOCK, and an assignment with := in an expression."
           },
           {
             "engine": "sqlite",
@@ -1515,7 +1515,7 @@
         ]
       },
       "observable": {
-        "statement": "A session statement on pool.query is refused with a typed error before anything is sent; a held connection accepts it."
+        "statement": "A statement that the driver recognises as leaving state on its connection is refused on pool.query with a typed error before anything is sent; a held connection that keeps its own backend accepts it. The driver reads the words of the statement and does not parse SQL: what they cannot show is not refused."
       },
       "checks": [
         {
@@ -2144,7 +2144,7 @@
         ]
       },
       "observable": {
-        "statement": "On Turso, D1 and Durable Objects, a PRAGMA write, ATTACH, DETACH and CREATE of a temporary object are refused on query, run and batch of the pool with session-statement-on-pooled-query before anything is sent, except PRAGMA defer_foreign_keys on D1 and Durable Objects. The check reads the first words and is a best-effort guard."
+        "statement": "On Turso, D1 and Durable Objects, a PRAGMA write (also behind EXPLAIN, which applies it), ATTACH, DETACH and CREATE of a temporary object are refused on query, run and batch of the pool with session-statement-on-pooled-query before anything is sent, except PRAGMA defer_foreign_keys on D1 and Durable Objects. The check reads the first words and is a best-effort guard."
       },
       "checks": [
         {

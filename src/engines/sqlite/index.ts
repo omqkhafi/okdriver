@@ -19,6 +19,12 @@ const FILE_PRAGMAS = /^(?:user_version|application_id|schema_version|incremental
 const UNREADABLE: Readonly<Record<string, number>> = { case_sensitive_like: 0 };
 
 /**
+ * `wal` is written into the database file, and `delete` takes it out again: every caller shares that,
+ * so a release leaves it. The other modes (memory, off, persist, truncate) live on one handle only.
+ */
+const inTheFile = (mode: unknown): boolean => mode === "wal" || mode === "delete";
+
+/**
  * A statement that leaves state on the handle. A PRAGMA with a value counts unless it is known to only
  * read or to change only the file, so an unknown name counts. EXPLAIN does not stop a PRAGMA from being
  * applied.
@@ -111,16 +117,23 @@ class SqliteCore implements EmbeddedCore {
   }
 
   private remember({ schema, name }: Extract<SessionStatement, { kind: "pragma" }>): void {
-    // An attached database is detached by the reset; a release never changes the journal mode.
-    if ((schema !== undefined && schema !== "main" && schema !== "temp") || name === "journal_mode" || !/^\w+$/.test(name)) return;
+    // An attached database is detached by the reset.
+    if ((schema !== undefined && schema !== "main" && schema !== "temp") || !/^\w+$/.test(name)) return;
     const key = schema === "temp" ? `temp.${name}` : name;
-    if (this.written.has(key)) return;
+    const journal = name === "journal_mode";
+    if (this.written.has(key) && !journal) return;
     const value = this.db.execute(`PRAGMA ${key}`, []).rows?.[0]?.[0] ?? UNREADABLE[name];
+    // The journal mode to return to is the last one the file itself had, not an earlier one.
+    if (this.written.has(key) && !inTheFile(value)) return;
     if (value !== undefined && value !== null) this.written.set(key, typeof value === "string" ? `'${value.replaceAll("'", "''")}'` : String(value));
   }
 
   private restore(): void {
-    for (const [key, value] of this.written) {
+    if (this.written.size === 0) return;
+    // Journal mode last: a `query_only` or a lock that is still on could stop it.
+    const last = ([key]: [string, string]): number => Number(key.endsWith("journal_mode"));
+    for (const [key, value] of [...this.written].sort((a, b) => last(a) - last(b))) {
+      if (key.endsWith("journal_mode") && inTheFile(this.db.execute(`PRAGMA ${key}`, []).rows?.[0]?.[0])) continue;
       this.db.execute(`PRAGMA ${key}=${value}`, []);
       // An exclusive lock is let go only by the next read of the file.
       if (key.endsWith("locking_mode")) this.db.execute("select 1 from sqlite_master limit 1", []);
