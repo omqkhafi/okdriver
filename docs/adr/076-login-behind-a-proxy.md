@@ -1,4 +1,4 @@
-# 075. The login behind a proxy: backends stay shared, and a proxy is not taken for the server
+# 076. The login behind a proxy: backends stay shared, and a proxy is not taken for the server
 
 ## Status
 
@@ -22,10 +22,11 @@ The matrix of ADR 073 found two defects behind ProxySQL 3.0.12.
 
 ### Login
 
-1. **The read-back is `SHOW VARIABLES`** for `character_set_client`, `character_set_connection`,
+1. **The login's read-back is `SHOW VARIABLES`** for `character_set_client`, `character_set_connection`,
    `character_set_results`, `time_zone` and `pseudo_thread_id`. ProxySQL sends it to the backend and
    goes on sharing. `pseudo_thread_id` is what `CONNECTION_ID()` returns. A pin that is not as set
-   still breaks the connection (ADR 063 decision 5). The schema tracker is read back the same way.
+   still breaks the connection (ADR 063 decision 5). The schema tracker is read back the same way. The
+   login does not know yet who answers, so this holds for every login.
 2. **`select @@version_comment limit 1` goes in the same flight**, ahead of the read-back. ProxySQL
    answers these bytes itself with `(ProxySQL)`, before its query rules, with any configured
    `server_version`, and it does not end the sharing. The comparison there is by case. A server
@@ -40,9 +41,17 @@ The matrix of ADR 073 found two defects behind ProxySQL 3.0.12.
    schema tracker is set up in the same flight, and not at all behind ProxySQL, which names no schema
    change. Such a connection there does not return to the pool after a release.
 
+### The reset
+
+6. **A reset of a connection that is not proxied reads back with `SELECT @@`**: the three character
+   sets and `time_zone` in one row, and on a database-less connection `@@session_track_schema`. No
+   backend is shared there, and the reset runs behind every `transaction()`: with `SHOW VARIABLES` a
+   `transaction()` of one `select 1` on a direct server took several times as long. A reset of a
+   proxied connection keeps `SHOW VARIABLES`. A wrong pin breaks the connection in both forms.
+
 ### A transaction without the tracker
 
-6. **Behind a savepoint.** Where the tracker is off and a transaction is open, a statement that could
+7. **Behind a savepoint.** Where the tracker is off and a transaction is open, a statement that could
    end it is written as `SAVEPOINT okd_same_transaction`, the statement, `RELEASE SAVEPOINT
    okd_same_transaction`, in one flight. The server refuses the `RELEASE` when the transaction is not
    the same one. It is then treated as ADR 067 decision 17 treats a cleared flag. It costs no round
@@ -55,10 +64,10 @@ The matrix of ADR 073 found two defects behind ProxySQL 3.0.12.
      CHAIN` or by `completion_type`.
    - `select @@version_comment limit 1` is asked about: ProxySQL's answer to it says that no
      transaction is open.
-7. **Behind a proxy, the status after an error is asked with `DO 1`**, not `COM_PING`. ProxySQL
+8. **Behind a proxy, the status after an error is asked with `DO 1`**, not `COM_PING`. ProxySQL
    answers a ping itself, with the flags from before the error, so a deadlock read as a transaction
    still open and the next statement ran as autocommit.
-8. **Behind a proxy that is not ProxySQL, a `DO 1` whose answer nothing waits for** follows a marked statement that failed
+9. **Behind a proxy that is not ProxySQL, a `DO 1` whose answer nothing waits for** follows a marked statement that failed
    and left no transaction. MaxScale 24.02.9 with connection sharing otherwise keeps the backend for
    that session until one more command arrives.
 
@@ -69,6 +78,8 @@ The matrix of ADR 073 found two defects behind ProxySQL 3.0.12.
   five, was seven.
 - Behind ProxySQL: four, was five (seven without a database). Behind another proxy: four, without a
   database five.
+- A reset has as many steps as before, and on a direct server its read-back is the `SELECT @@` it
+  was before this decision.
 - With `max_connections=2` a pool of 20 has all its queries answered on 2 backends.
 - Behind any proxy the tracker is not sent, also behind MaxScale without connection sharing. The flags
   alone see `COMMIT`, `ROLLBACK`, DDL and a `CALL` that commits. The savepoint adds `BEGIN`, `START
@@ -102,6 +113,8 @@ The matrix of ADR 073 found two defects behind ProxySQL 3.0.12.
 - `tests/matrix/proxysql.test.ts`: real ProxySQL 3.0.12 in five configurations, in front of MySQL
   8.4.13: identification, the pins with a second client on the backend, each end of a transaction,
   the pool of 20.
+- `tests/contract/mysql.test.ts`: the texts of the login and of a reset, and a wrong pin in the reset of
+  a direct connection. The time of a `transaction()` in both forms is measured in PR #94.
 - `tests/contract/transaction-ended.test.ts`: the savepoint on real MySQL 8.4.13 and MariaDB 11.4.14
   with the tracker taken away.
 - The matrix targets `maxscale`, `maxscale-sharing` and the MySQL and MariaDB servers run the new

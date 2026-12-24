@@ -52,7 +52,7 @@ test("transaction.status-from-server: txStatus follows SERVER_STATUS_IN_TRANS, a
   feed(ok(AUTOCOMMIT));
   for (const b of readBack("7")) feed(b);
   seen.length = 0;
-  // A `select` cannot end a transaction, so it is not put between savepoints (ADR 075).
+  // A `select` cannot end a transaction, so it is not put between savepoints (ADR 076).
   const ask = (answer: Buffer): void => {
     core.query("select x", [], "array");
     feed(answer);
@@ -272,7 +272,7 @@ for (const { name, engine, createPool, at } of engines) {
     });
 
     // The server refuses the variable's name as written, so the login goes on without the tracker, which
-    // is how a connection behind a proxy is: the savepoint around the statement is what tells (ADR 075).
+    // is how a connection behind a proxy is: the savepoint around the statement is what tells (ADR 076).
     test("transaction.implicit-commit: without the tracker a new transaction is still seen", async () => {
       const fault = faulty(tcpTransport());
       const pool = createWirePool(engine, fault.open, config({ max: 1 }));

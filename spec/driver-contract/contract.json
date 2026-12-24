@@ -636,7 +636,7 @@
       "adrs": [
         "051",
         "065",
-        "075"
+        "076"
       ]
     },
     {
@@ -1179,7 +1179,7 @@
         ]
       },
       "observable": {
-        "statement": "A statement inside transaction(fn) that commits implicitly (DDL, BEGIN, START TRANSACTION) makes transaction() reject with transaction state implicitly-committed, also when the statement failed: what came before it is committed. A new transaction is seen through the session tracker, or, on a MySQL or MariaDB connection without it such as one behind a proxy, through a savepoint around each statement that could end one, and behind a bare COMMIT or ROLLBACK through the status flags. On PostgreSQL and both, where the connection's capability implicitCommitDetection is partial, some ends are not seen (ADR 067, ADR 075)."
+        "statement": "A statement inside transaction(fn) that commits implicitly (DDL, BEGIN, START TRANSACTION) makes transaction() reject with transaction state implicitly-committed, also when the statement failed: what came before it is committed. A new transaction is seen through the session tracker, or, on a MySQL or MariaDB connection without it such as one behind a proxy, through a savepoint around each statement that could end one, and behind a bare COMMIT or ROLLBACK through the status flags. On PostgreSQL and both, where the connection's capability implicitCommitDetection is partial, some ends are not seen (ADR 067, ADR 076)."
       },
       "checks": [
         {
@@ -1194,7 +1194,7 @@
       ],
       "adrs": [
         "067",
-        "075"
+        "076"
       ]
     },
     {

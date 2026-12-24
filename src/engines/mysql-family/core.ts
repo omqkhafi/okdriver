@@ -37,14 +37,16 @@ const NO_ROWS: unknown[] = [];
 /** Run after the login and after a reset (ADR 063 decision 5). */
 const PINS = ["SET NAMES utf8mb4", "SET time_zone='+00:00'"] as const;
 /**
- * ProxySQL answers exactly these bytes itself, in its own name and before its query rules (ADR 075).
+ * ProxySQL answers exactly these bytes itself, in its own name and before its query rules (ADR 076).
  * A server answers with its build's comment. The comparison there is by case: keep it in lower case.
  */
 const IDENTIFY = "select @@version_comment limit 1";
 const PROXYSQL_COMMENT = "(ProxySQL)";
 /**
- * Behind the pins: reads them back, with the id of the connection the statement ran on. `SHOW`, not
- * `SELECT @@`: an `@@` in a statement ends ProxySQL's sharing of the backend for the whole session.
+ * Behind the pins: reads them back, at the login with the id of the connection the statement ran on. `SHOW`,
+ * not `SELECT @@`: an `@@` in a statement ends ProxySQL's sharing of the backend for the whole session. A
+ * reset of a connection that is not proxied has nothing shared to lose, and reads with `@@`: the server
+ * answers it several times sooner than a `SHOW`, and the reset runs behind every `transaction()` (ADR 076).
  */
 const VERIFY = "SHOW VARIABLES WHERE Variable_name IN ('character_set_client','character_set_connection','character_set_results','time_zone','pseudo_thread_id')";
 const PINNED = [
@@ -53,6 +55,7 @@ const PINNED = [
   ["character_set_results", "utf8mb4"],
   ["time_zone", "+00:00"],
 ] as const;
+const VERIFY_DIRECT = `SELECT ${PINNED.map(([name]) => `@@${name}`).join(", ")}`;
 /** Only on a connection shown to own its backend: the state of the transaction on every OK that changes it (ADR 067). */
 const TRACK = "SET SESSION session_track_transaction_info='STATE'";
 /**
@@ -61,9 +64,11 @@ const TRACK = "SET SESSION session_track_transaction_info='STATE'";
  */
 const WATCH = "SET session_track_schema=1";
 const WATCHED = "SHOW VARIABLES WHERE Variable_name='session_track_schema'";
+/** The read-back of a reset on a connection that is not proxied, as with `VERIFY_DIRECT`. */
+const WATCHED_DIRECT = "SELECT @@session_track_schema";
 /**
  * Without the tracker, the server is asked whether a transaction is still the same one: the savepoint set
- * before a statement is there behind it only if the transaction is (ADR 075).
+ * before a statement is there behind it only if the transaction is (ADR 076).
  */
 const MARK = "SAVEPOINT okd_same_transaction";
 const UNMARK = "RELEASE SAVEPOINT okd_same_transaction";
@@ -247,11 +252,11 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
     } else if (this.watched) {
       // The reset put the variable back to the global value.
       step(WATCH);
-      step(WATCHED, "watched");
+      step(this.proxied === undefined ? WATCHED_DIRECT : WATCHED, "watched");
     }
     for (const sql of PINS) step(sql);
     if (this.tracking) step(TRACK);
-    step(VERIFY, "verify");
+    step(this.proxied === undefined ? VERIFY_DIRECT : VERIFY, "verify");
     return steps;
   }
 
@@ -363,8 +368,11 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
 
   /** The login's read-back, and the pin step of a reset. A wrong pin is fatal in both. */
   private verified(rows: unknown[]): void {
-    const read = new Map<string, unknown>();
-    for (const row of rows as unknown[][]) read.set(String(row[0]).toLowerCase(), row[1]);
+    // `VERIFY_DIRECT` answers one row in the order of `PINNED`, `VERIFY` one row for each name.
+    const direct = this.ready && this.proxied === undefined;
+    const read = new Map<string, unknown>(
+      direct ? PINNED.map(([name], i) => [name, (rows[0] as unknown[])[i]]) : (rows as unknown[][]).map((row) => [String(row[0]).toLowerCase(), row[1]]),
+    );
     const wrong = PINNED.find(([name, value]) => read.get(name) !== value);
     if (wrong !== undefined) return this.sink.failure({ kind: "pin-mismatch", variable: wrong[0] } satisfies PinMismatch, this.tx, true);
     if (this.ready) return this.sink.result({ fields: NO_FIELDS, rows: NO_ROWS.slice(), affectedRows: null }, this.tx);
@@ -579,8 +587,9 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
   }
 
   private readBack(rows: unknown[]): void {
-    // MariaDB and MySQL do not name a boolean variable's value alike.
-    const value = String((rows[0] as unknown[] | undefined)?.[1]);
+    // MariaDB and MySQL do not name a boolean variable's value alike. It is the last column of both
+    // read-backs: `SHOW` names the variable ahead of it.
+    const value = String((rows[0] as unknown[] | undefined)?.at(-1));
     this.watched = value === "1" || value === "ON";
     if (!this.ready) return this.followed();
     this.sink.result({ fields: NO_FIELDS, rows: NO_ROWS.slice(), affectedRows: null }, this.tx);

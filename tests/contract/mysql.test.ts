@@ -33,6 +33,8 @@ for (const { name, engine, createPool, literal, at } of engines) {
   describe(`${name} login (ADR 063, ADR 065)`, () => {
     const identify = "select @@version_comment limit 1";
     const verify = "SHOW VARIABLES WHERE Variable_name IN ('character_set_client','character_set_connection','character_set_results','time_zone','pseudo_thread_id')";
+    /** The read-back of a reset on a connection that is not proxied. */
+    const direct = "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone";
     const pins = ["SET NAMES utf8mb4", "SET time_zone='+00:00'"];
     const track = "SET SESSION session_track_transaction_info='STATE'";
     /** The COM_QUERY statements of the writes; a write holds one packet or a flight of them. */
@@ -59,9 +61,34 @@ for (const { name, engine, createPool, literal, at } of engines) {
       fault.sent.length = 0;
       conn.release({ reset: "all" });
       // Before any await: the whole reset was written without waiting for an answer.
-      expect(statements(fault.sent)).toEqual([...pins, track, verify]);
+      expect(statements(fault.sent)).toEqual([...pins, track, direct]);
       expect((await pool.query("select @@time_zone as z")).rows).toEqual([{ z: "+00:00" }]);
       expect(fault.opened).toBe(1);
+      await pool.close();
+    });
+
+    test("connection.pins-verified: a reset without a database reads the schema tracker back as it reads the pins", async () => {
+      const fault = faulty(tcpTransport());
+      const pool = createWirePool(engine, fault.open, { endpoint: at.endpoint, credentials: { user: at.credentials.user }, max: 1 });
+      const conn = await pool.connect();
+      expect(statements(fault.sent)).toContain("SHOW VARIABLES WHERE Variable_name='session_track_schema'");
+      fault.sent.length = 0;
+      conn.release({ reset: "all" });
+      expect(statements(fault.sent)).toEqual(["SET session_track_schema=1", "SELECT @@session_track_schema", ...pins, track, direct]);
+      // The connection is still watched, so it is the next holder's.
+      await pool.query("select 1");
+      expect([fault.opened, fault.closed]).toEqual([1, 0]);
+      await pool.close();
+    });
+
+    test("connection.pins-verified: a pin that reads back wrong in the reset of a direct connection breaks it", async () => {
+      const fault = faulty(tcpTransport());
+      const pool = createWirePool(engine, fault.open, config({ max: 1 }));
+      // In the place of the last variable, at the same length: only the reset's read-back names it so.
+      fault.next = { rewrite: ["@@time_zone", "'+03:00'   "] };
+      (await pool.connect()).release({ reset: "all" });
+      await pool.query("select 1");
+      expect([fault.opened, fault.closed]).toEqual([2, 1]);
       await pool.close();
     });
 
@@ -86,14 +113,17 @@ for (const { name, engine, createPool, literal, at } of engines) {
 
     test("capabilities.proxy-by-connection-id: another id than the greeting's is a proxy", async () => {
       const fault = faulty(tcpTransport());
-      const pool = createWirePool(engine, fault.open, config({ max: 1 }));
+      const pool = createWirePool(engine, fault.open, { ...config({ max: 1 }), endpointProfile: { mode: "session" } });
       // Another variable of the same length in its place: the id read is not the greeting's.
       fault.next = { rewrite: ["pseudo_thread_id", "protocol_version"] };
       const conn = await pool.connect();
-      expect([conn.serverInfo.pooler, conn.serverInfo.poolerMode, conn.capabilities.cancel]).toEqual(["proxy", "unknown", "server-timeout-only"]);
+      expect([conn.serverInfo.pooler, conn.serverInfo.poolerMode, conn.capabilities.cancel]).toEqual(["proxy", "session", "server-timeout-only"]);
       // No tracker on a connection that may share its backend.
       expect(statements(fault.sent)).toEqual([...pins, identify, verify.replace("pseudo_thread_id", "protocol_version")]);
+      fault.sent.length = 0;
       conn.release();
+      // A declared session mode is reset. What answers may still share the backend: it is not asked with `@@`.
+      expect(statements(fault.sent)).toEqual([...pins, verify.replace("pseudo_thread_id", "protocol_version")]);
       await pool.close();
     });
   });

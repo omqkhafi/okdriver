@@ -382,7 +382,7 @@
       "pooler": "proxysql",
       "mode": "transaction",
       "version": "3.0.12",
-      "detect": "At login: ProxySQL answers select @@version_comment limit 1 itself with (ProxySQL), whatever its configuration; also the greeting version 5.5.30, and a connection id that is not the greeting's (ADR 075). Not by the first with fast_forward.",
+      "detect": "At login: ProxySQL answers select @@version_comment limit 1 itself with (ProxySQL), whatever its configuration; also the greeting version 5.5.30, and a connection id that is not the greeting's (ADR 076). Not by the first with fast_forward.",
       "stateAcrossTransactions": "not-kept",
       "cancel": "server-timeout-only",
       "namedStatements": "unverified",
@@ -650,14 +650,14 @@
             "runs": "reset-all",
             "statement": "SET session_track_schema=1",
             "with": "no-connect-database",
-            "note": "Sent only when no database was given at connect, where the server advertises CLIENT_SESSION_TRACK. At login not sent behind ProxySQL, which names no schema change (ADR 075)."
+            "note": "Sent only when no database was given at connect, where the server advertises CLIENT_SESSION_TRACK. At login not sent behind ProxySQL, which names no schema change (ADR 076)."
           },
           {
             "id": "verify-track-schema",
             "runs": "reset-all",
-            "statement": "SHOW VARIABLES WHERE Variable_name='session_track_schema'",
+            "statement": "SELECT @@session_track_schema",
             "with": "no-connect-database",
-            "note": "Reads the value back, after the login too, where a refused SET leaves the connection unwatched whatever the value reads. SHOW, not SELECT @@: an @@ ends ProxySQL's sharing of the backend (ADR 075)."
+            "note": "Reads the value back. A connection that a login showed to be proxied, and every login, reads it with SHOW VARIABLES WHERE Variable_name='session_track_schema': an @@ ends ProxySQL's sharing of the backend. After the login too, a refused SET leaves the connection unwatched whatever the value reads (ADR 076)."
           },
           {
             "id": "set-names",
@@ -673,7 +673,7 @@
             "id": "track-transaction-state",
             "runs": "reset-all",
             "statement": "SET SESSION session_track_transaction_info='STATE'",
-            "note": "After the login too. Sent only on a connection the login showed to be direct, where the server advertises CLIENT_SESSION_TRACK and accepted it (ADR 067, ADR 075)."
+            "note": "After the login too. Sent only on a connection the login showed to be direct, where the server advertises CLIENT_SESSION_TRACK and accepted it (ADR 067, ADR 076)."
           },
           {
             "id": "set-tracking-list",
@@ -683,7 +683,8 @@
           {
             "id": "verify",
             "runs": "reset-all",
-            "statement": "SHOW VARIABLES WHERE Variable_name IN ('character_set_client','character_set_connection','character_set_results','time_zone','pseudo_thread_id')"
+            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone",
+            "note": "The direct endpoint shares no backend. A connection that a login showed to be proxied sends the login's SHOW VARIABLES instead (ADR 076)."
           },
           {
             "id": "forget-statements",
@@ -833,7 +834,7 @@
             "statement": "SET SESSION session_track_transaction_info='STATE'"
           },
           {
-            "statement": "SHOW VARIABLES WHERE Variable_name IN ('character_set_client','character_set_connection','character_set_results','time_zone','pseudo_thread_id')"
+            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone"
           }
         ]
       },
@@ -854,7 +855,7 @@
             "statement": "SET session_track_schema=1"
           },
           {
-            "statement": "SHOW VARIABLES WHERE Variable_name='session_track_schema'"
+            "statement": "SELECT @@session_track_schema"
           },
           {
             "statement": "SET NAMES utf8mb4"
@@ -866,7 +867,7 @@
             "statement": "SET SESSION session_track_transaction_info='STATE'"
           },
           {
-            "statement": "SHOW VARIABLES WHERE Variable_name IN ('character_set_client','character_set_connection','character_set_results','time_zone','pseudo_thread_id')"
+            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone"
           }
         ]
       },
