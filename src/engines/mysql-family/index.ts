@@ -101,11 +101,12 @@ export function familyEngine({ id, profile }: FamilyEngine): WireEngine {
       const fenced = endpoint.pooler === undefined || (endpoint.pooler === "maxscale" && (endpoint.mode === "session" || endpoint.mode === "direct"));
       return narrow(IMPLEMENTED, { ...endpointRestrictions(endpoint), cancel: fenced ? "server-request" : "server-timeout-only" });
     },
-    // ProxySQL greets with 5.5.30 unless configured otherwise. A CONNECTION_ID() that is not the
-    // greeting's id means something sits between us and the server, whatever it calls itself.
+    // What the core saw, at this login or an earlier one of the pool. ProxySQL names itself, and greets
+    // with 5.5.30 unless configured otherwise. A connection id that is not the greeting's id means
+    // something sits between us and the server, whatever it calls itself.
     pooler: ({ version, params }) => {
-      if (version === "5.5.30") return { pooler: "proxysql", mode: "unknown" };
-      return params.connectionId === params.greetingConnectionId ? null : { pooler: "proxy", mode: "unknown" };
+      if (version === "5.5.30" || params.proxy === "proxysql") return { pooler: "proxysql", mode: "unknown" };
+      return params.proxy === undefined && params.connectionId === params.greetingConnectionId ? null : { pooler: "proxy", mode: "unknown" };
     },
     cancel: (request) => kill(request, profile),
     isCancelError: (raw) => (raw as ServerError).errno === 1317,

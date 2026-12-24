@@ -90,9 +90,11 @@ const column = (name: string, type: number, charset = 45): Buffer =>
 const row = (...cells: (string | Buffer | null)[]): Buffer => packet(3, ...cells.map((c) => (c === null ? [0xfb] : lenenc(c))));
 const end = (status = 2): Buffer => packet(4, [0xfe], [0], [0], word(status), word(0));
 const resultSet = (columns: Buffer[], rows: Buffer[], status = 2): Buffer[] => [packet(1, [columns.length]), ...columns, ...rows, end(status)];
-const verify = (time = "+00:00"): Buffer[] => resultSet([column("a", 253), column("b", 253), column("c", 253), column("d", 253), column("e", 8)], [row("utf8mb4", "utf8mb4", "utf8mb4", time, "2147483655")]);
-const login = (): Buffer[] => [greeting(TRACKS), packet(2, [0xfe], z("mysql_native_password"), Buffer.alloc(20)), packet(4, [1, 3]), ok(), ok(), ok(), ok(), ...verify()];
-
+const verify = (time = "+00:00"): Buffer[] =>
+  resultSet([column("a", 253), column("b", 253)], [row("character_set_client", "utf8mb4"), row("character_set_connection", "utf8mb4"), row("character_set_results", "utf8mb4"), row("pseudo_thread_id", "2147483655"), row("time_zone", time)]);
+/** The server's answer to the login's `select @@version_comment limit 1`. */
+const identify = (): Buffer[] => resultSet([column("@@version_comment", 253)], [row("MySQL Community Server - GPL")]);
+const login = (): Buffer[] => [greeting(TRACKS), packet(2, [0xfe], z("mysql_native_password"), Buffer.alloc(20)), packet(4, [1, 3]), ok(), ok(), ok(), ...identify(), ...verify(), ok()];
 const q = (mode: RowMode): Step => ({ sql: "select", mode });
 const of = (steps: Step[]): Session => ({ database: "d", collation: 45, steps });
 const synthetic: { [name: string]: { session: Session; stream: Buffer; seen: string[] } } = {
@@ -120,9 +122,9 @@ const synthetic: { [name: string]: { session: Session; stream: Buffer; seen: str
   otherAuth: { session: of([]), stream: Buffer.concat([greeting(0), packet(2, [1, 4])]), seen: ["unsupported-auth"] },
   unknownAuth: { session: of([]), stream: Buffer.concat([greeting(0), packet(2, [2])]), seen: ["unsupported-auth"] },
   // A greeting that ends before the high half of the capabilities: no tracking.
-  shortGreeting: { session: of([]), stream: Buffer.concat([greeting(null), ok(), ok(), ok(), ...verify("+03:00")]), seen: ["pin-mismatch"] },
+  shortGreeting: { session: of([]), stream: Buffer.concat([greeting(null), ok(), ok(), ok(), ...identify(), ...verify("+03:00")]), seen: ["pin-mismatch"] },
   pinRefused: { session: of([]), stream: Buffer.concat([greeting(0), ok(), err(1193, "HY000", "unknown variable")]), seen: ["errno:1193", "true"] },
-  trackRefused: { session: of([]), stream: Buffer.concat([greeting(TRACKS), ok(), ok(), ok(), err(1193, "HY000", "unknown"), ...verify()]), seen: ["loggedIn"] },
+  trackRefused: { session: of([]), stream: Buffer.concat([greeting(TRACKS), ok(), ok(), ok(), ...identify(), ...verify(), err(1193, "HY000", "unknown")]), seen: ["loggedIn"] },
 };
 
 describe("synthetic streams", () => {
@@ -216,7 +218,10 @@ describe("frontend tables against what the core sends", () => {
       const bytes = Buffer.concat(sent);
       const reader = new Recorder(allocator);
       for (const chunk of fixed(bytes, 1)) reader.receive(chunk, 0, chunk.length);
-      expect(seen.length).toBe(sent.length);
+      // One write can hold several commands, so the packets are counted by their headers.
+      let packets = 0;
+      for (let o = 0; o < bytes.length; o += 4 + bytes.readUIntLE(o, 3)) packets++;
+      expect(seen.length).toBe(packets);
       expect(seen[0]).toEqual(["Handshake", true, 0x1000000, session.collation, engine === "mariadb" ? 0 : undefined, "okd", 0, 0, "okd", "mysql_native_password"]);
       for (const want of [["ComQuery", "select 1 as `__proto__`, 2 as `näme`"], ["ComResetConnection"], ["ComInitDb", "okd"], ["ComPing"], ["ComQuit"]]) expect(seen).toContainEqual(want);
     });

@@ -20,6 +20,14 @@ const ok = (status: number, header = 0x00): Buffer => packet(header, 0, 0, statu
 const deadlock = packet(0xff, 0xbd, 0x04, 0x23, ...Buffer.from("40001"), ...Buffer.from("Deadlock"));
 /** One column of one row, then the OK that ends a result set under DEPRECATE_EOF. */
 const column = packet(3, ...Buffer.from("def"), 0, 0, 0, 1, 0x61, 0, 0x0c, 33, 0, 1, 0, 0, 0, 0xfd, 0, 0, 0, 0, 0);
+const value = (s: string): number[] => [s.length, ...Buffer.from(s)];
+/** The two answers of the login's last flight: the server's `@@version_comment`, then `SHOW VARIABLES`. */
+const readBack = (connectionId: string): Buffer[] => [
+  packet(1), column, packet(...value("a server")), ok(AUTOCOMMIT, 0xfe),
+  packet(2), column, column,
+  ...([["character_set_client", "utf8mb4"], ["character_set_connection", "utf8mb4"], ["character_set_results", "utf8mb4"], ["pseudo_thread_id", connectionId], ["time_zone", "+00:00"]] as const).map(([name, v]) => packet(...value(name), ...value(v))),
+  ok(AUTOCOMMIT, 0xfe),
+];
 
 test("transaction.status-from-server: txStatus follows SERVER_STATUS_IN_TRANS, also after an error", () => {
   const written: number[] = [];
@@ -36,25 +44,24 @@ test("transaction.status-from-server: txStatus follows SERVER_STATUS_IN_TRANS, a
     { collation: 45 },
   );
   const feed = (b: Buffer): void => core.receive(b as never, 0, b.length);
-  // The greeting, the login's OK and the pins' answers bring the core to where statements are read.
+  // The greeting, the login's OK, the pins' answers and the read-back bring the core to where statements
+  // are read.
   feed(packet(10, ...Buffer.from("8.4.0"), 0, 7, 0, 0, 0));
   feed(ok(AUTOCOMMIT));
   feed(ok(AUTOCOMMIT));
   feed(ok(AUTOCOMMIT));
-  // The read-back of the pins: its values are wrong here, which the sink reports and the test ignores.
-  feed(packet(1));
-  feed(column);
-  feed(ok(AUTOCOMMIT, 0xfe));
+  for (const b of readBack("7")) feed(b);
   seen.length = 0;
+  // A `select` cannot end a transaction, so it is not put between savepoints (ADR 076).
   const ask = (answer: Buffer): void => {
-    core.query("x", [], "array");
+    core.query("select x", [], "array");
     feed(answer);
   };
 
   ask(ok(IN_TRANS | AUTOCOMMIT));
   ask(ok(AUTOCOMMIT));
   // A result set's last packet carries the flags too.
-  core.query("x", [], "array");
+  core.query("select x", [], "array");
   for (const b of [packet(1), column, packet(1, 0x61), ok(IN_TRANS, 0xfe)]) feed(b);
   expect(seen).toEqual([["result", "in-transaction"], ["result", "idle"], ["result", "in-transaction"]]);
 
@@ -71,8 +78,8 @@ test("transaction.status-from-server: txStatus follows SERVER_STATUS_IN_TRANS, a
   // With a command written behind, nothing can be asked in order: unknown until its answer.
   ask(ok(IN_TRANS));
   seen.length = written.length = 0;
-  core.query("x", [], "array");
-  core.query("y", [], "array");
+  core.query("select x", [], "array");
+  core.query("select y", [], "array");
   feed(deadlock);
   feed(ok(AUTOCOMMIT));
   expect([written, seen]).toEqual([[], [["failure", "unknown"], ["result", "idle"]]]);
@@ -96,14 +103,12 @@ test("transaction.implicit-commit: without the tracker a new transaction is not 
       { collation: 45 },
     );
     const feed = (b: Buffer): void => core.receive(b as never, 0, b.length);
-    const value = (s: string): number[] => [s.length, ...Buffer.from(s)];
     // The greeting: version, thread id, challenge, filler, then the low and, last, the high capability flags.
     feed(packet(10, ...Buffer.from("8.4.0"), 0, 7, 0, 0, 0, ...new Array<number>(9).fill(0), 0, 0, 0, 0, 0, capabilities, 0));
-    for (let i = 0; i < (capabilities === 0 ? 3 : 4); i++) feed(ok(AUTOCOMMIT));
-    feed(packet(5));
-    for (let i = 0; i < 5; i++) feed(column);
-    feed(packet(...value("utf8mb4"), ...value("utf8mb4"), ...value("utf8mb4"), ...value("+00:00"), ...value("7")));
-    feed(ok(AUTOCOMMIT, 0xfe));
+    for (let i = 0; i < 3; i++) feed(ok(AUTOCOMMIT));
+    for (const b of readBack("7")) feed(b);
+    // The tracker is sent behind the read-back, once the two ids have shown no proxy.
+    if (capabilities !== 0) feed(ok(AUTOCOMMIT));
     // An insert in a transaction, then a BEGIN: what a server with the tracker sends for them.
     for (const state of ["T___W___", "T_______"]) {
       core.query("x", [], "array");
@@ -262,6 +267,82 @@ for (const { name, engine, createPool, at } of engines) {
       );
       expect([rejected.transactionState, held.txStatus]).toEqual(["implicitly-committed", "idle"]);
       held.release();
+      await pool.close();
+      await other.close();
+    });
+
+    // The server refuses the variable's name as written, so the login goes on without the tracker, which
+    // is how a connection behind a proxy is: the savepoint around the statement is what tells (ADR 076).
+    test("transaction.implicit-commit: without the tracker a new transaction is still seen", async () => {
+      const fault = faulty(tcpTransport());
+      const pool = createWirePool(engine, fault.open, config({ max: 1 }));
+      const other = createPool(config({ max: 1 }));
+      await other.query(`drop table if exists ${table}`);
+      await other.query(`create table ${table} (id int primary key) engine=innodb`);
+      const procedures = {
+        commits: "begin commit; start transaction; end",
+        rolls_back: "begin rollback; start transaction; end",
+        commit_only: "commit",
+        fails: "begin commit; start transaction; signal sqlstate '45000'; end",
+        keeps: `insert into ${table} values (50)`,
+      };
+      for (const [name, body] of Object.entries(procedures)) {
+        await other.query(`drop procedure if exists ${table}_${name}`);
+        await other.query(`create procedure ${table}_${name}() ${body}`);
+      }
+      const ids = async (): Promise<number[]> => (await other.query(`select id from ${table} order by id`, [], { rows: "array" })).rows.map((r) => Number((r as unknown[])[0]));
+      fault.next = { rewrite: ["transaction_info", "transaction_infX"] };
+      (await pool.connect()).release({ reset: "none" });
+
+      // Each ends the transaction after one insert and leaves what `left` holds.
+      const ends = [
+        ["BEGIN", "implicitly-committed", [1]],
+        ["start transaction", "implicitly-committed", [1]],
+        ["COMMIT AND CHAIN", "committed", [1]],
+        ["ROLLBACK AND CHAIN", "rolled-back", []],
+        ["/*! COMMIT AND CHAIN */", "unknown", [1]],
+        [`call ${table}_commits()`, "unknown", [1]],
+        [`call ${table}_rolls_back()`, "unknown", []],
+        [`call ${table}_commit_only()`, "unknown", [1]],
+        [`call ${table}_fails()`, "unknown", [1]],
+      ] as const;
+      for (const [sql, state, left] of ends) {
+        await other.query(`delete from ${table}`);
+        fault.sent.length = 0;
+        let late: unknown;
+        const rejected = await failure(
+          pool.transaction(async (tx) => {
+            await tx.query(`insert into ${table} values (1)`);
+            await tx.query(sql).catch(() => {});
+            late = await failure(tx.query(`insert into ${table} values (100)`));
+          }),
+        );
+        expect([sql, rejected.transactionState, (late as typeof rejected).condition]).toEqual([sql, state, "transaction-ended"]);
+        expect(fault.sent.filter((s) => /values \(100\)/.test(s))).toEqual([]);
+        expect([sql, await ids()]).toEqual([sql, [...left]]);
+      }
+
+      // What keeps the transaction is not taken for its end: a procedure that does not commit, and the
+      // caller's own savepoints.
+      await other.query(`delete from ${table}`);
+      await pool.transaction(async (tx) => {
+        await tx.query(`call ${table}_keeps()`);
+        await tx.query("savepoint mine");
+        await tx.query(`insert into ${table} values (2)`);
+        await tx.query("rollback to savepoint mine");
+        await tx.query("release savepoint mine");
+        await tx.query("set @x = 1");
+      });
+      expect(await ids()).toEqual([50]);
+      await expect(
+        pool.transaction(async (tx) => {
+          await tx.query(`insert into ${table} values (3)`);
+          await tx.query(`call ${table}_nothing_like_this()`);
+        }),
+      ).rejects.toMatchObject({ transactionState: "open" });
+      expect(await ids()).toEqual([50]);
+      for (const name of Object.keys(procedures)) await other.query(`drop procedure ${table}_${name}`);
+      await other.query(`drop table ${table}`);
       await pool.close();
       await other.close();
     });
