@@ -43,12 +43,12 @@
       },
       "decoding": "none",
       "resetTarget": "server-default",
-      "note": "Not set by default: it is a persistent property of the database file, and WAL does not work on a network file system. WAL only as an explicit opt-in, set second, after busy_timeout. A release undoes a mode that lives on one handle (memory, off, persist, truncate) and never a change between wal and delete (ADR 073).",
+      "note": "Not set by default: it is a persistent property of the database file, and WAL does not work on a network file system. WAL only as an explicit opt-in, set second, after busy_timeout. A release undoes a mode that lives on one handle (memory, off, persist, truncate) and never a change between wal and delete (ADR 074).",
       "sources": [
         "docs/adr/046-sqlite-engine-bindings-integers-no-worker.md",
         "research/fs-08/README.md",
         "docs/adr/064-release-and-session-reset-contract.md",
-        "docs/adr/073-statements-that-leave-state.md"
+        "docs/adr/074-statements-that-leave-state.md"
       ]
     },
     {
@@ -347,7 +347,7 @@
             "id": "restore-pragmas",
             "runs": "reset-all",
             "condition": "a holder gave a PRAGMA a value",
-            "note": "The value read before the first such statement is written back, first of the steps of a reset: a query_only left on would stop the steps after it. case_sensitive_like cannot be read and goes back to 0. journal_mode goes back to what the database file last had when the holder left memory, off, persist or truncate, which live on one handle; wal and delete are the file's own and stay (ADR 073). hard_heap_limit belongs to the process and SQLite does not raise or remove it."
+            "note": "The value read before the first such statement is written back, first of the steps of a reset: a query_only left on would stop the steps after it. case_sensitive_like cannot be read and goes back to 0. journal_mode goes back to what the database file last had when the holder left memory, off, persist or truncate, which live on one handle; wal and delete are the file's own and stay (ADR 074). hard_heap_limit belongs to the process and SQLite does not raise or remove it."
           },
           {
             "id": "detach",

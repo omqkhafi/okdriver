@@ -9,7 +9,7 @@
     "noEmit": true,
     "types": ["bun"]
   },
-  "include": ["./architecture/**/*.ts", "./contract/**/*.ts", "./security/**/*.ts"],
+  "include": ["./architecture/**/*.ts", "./contract/**/*.ts", "./security/**/*.ts", "./matrix/**/*.ts"],
   // Fixtures are deliberately invalid inputs for the boundary checkers.
   "exclude": ["./architecture/fixtures"]
 }

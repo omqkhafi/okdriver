@@ -1,4 +1,4 @@
-# 073. Statements that leave state: what `pool.query` refuses, and what a SQLite release restores
+# 074. Statements that leave state: what `pool.query` refuses, and what a SQLite release restores
 
 ## Status
 

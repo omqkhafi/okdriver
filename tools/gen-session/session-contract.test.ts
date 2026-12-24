@@ -79,7 +79,7 @@ describe("decided values", () => {
     expect(release.transactionSettings).toMatchObject({ statement: "SELECT set_config($1, $2, true)", flight: "with-begin", errorField: "batchIndex" });
   });
 
-  test("pool.query refuses the same words on every PostgreSQL endpoint (ADR 064, ADR 073)", () => {
+  test("pool.query refuses the same words on every PostgreSQL endpoint (ADR 064, ADR 074)", () => {
     const { release } = load("postgres");
     const endpoints: string[] = load("postgres").endpoints.map((e: Doc) => e.id);
     for (const endpoint of endpoints) {
