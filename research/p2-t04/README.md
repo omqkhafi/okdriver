@@ -49,7 +49,7 @@ The cause, on Node 24.24.0 and the MySQL direct client with one caller (EV-0247)
 
 ## MySQL-family cells (P2-T03d)
 
-`rules-mysql.json` (hash in `results/rules-mysql.sha256`), committed before the first run: the same 256 B over a direct client (`scripts/direct-mysql.ts`), with `SELECT CAST(<n> AS SIGNED) AS v` in the text protocol. MySQL 8.4.13 and MariaDB 11.4.14. The CI job `alloc-gate` runs the whole gate. With the hand-written cores (`tools/gen-protocol/bench/gate-p2-t03d-before.json`) and with the generated readers that replaced their parsers (`…-after.json`):
+`rules-mysql.json` (hash in `results/rules-mysql.sha256`), committed before the first run: the same 256 B over a direct client (`scripts/direct-mysql.ts`), with `SELECT CAST(<n> AS SIGNED) AS v` in the text protocol. MySQL 8.4.13 and MariaDB 11.4.14. CI runs the whole gate, one job per engine and runtime, and the job `alloc-gate` passes only when all of them did. With the hand-written cores (`tools/gen-protocol/bench/gate-p2-t03d-before.json`) and with the generated readers that replaced their parsers (`…-after.json`):
 
 | runtime | engine, callers / connections | added B, hand-written | added B, generated |
 | --- | --- | --- | --- |

@@ -16,7 +16,9 @@
 #          The blocking per-query allocation gate (research/p2-t04, ADR 065) on Bun and Node, against
 #          PostgreSQL 19, MySQL 8.4 and MariaDB 11.4. Node is pinned to the version the budget's figures
 #          come from: the closest cell has 3 bytes of room. Every cell is the median of five processes per side
-#          (research/p2-t04/rules-processes.json), hence the longer time limit.
+#          (research/p2-t04/rules-processes.json). One job per engine and runtime (`alloc-gate-cells`), so
+#          that only one process measures on a runner at a time; `alloc-gate` needs them all, checks
+#          that their filters cover every cell once, and writes the cell table to its summary.
 # contract tests/contract against real PostgreSQL 19, MySQL 8.4, MariaDB 11.4 (the alloc-gate digests) and
 #          libSQL server 0.24.33 (ADR 071). OKDRIVER_REQUIRE_SERVERS=1 makes a missing variable a failure,
 #          so no server suite is skipped here. `checks` runs the same files without servers, skipped.
@@ -183,13 +185,25 @@ jobs:
       - name: Check the pack
         run: bun .github/scripts/check-pack.mjs "$RUNNER_TEMP/pack-a/okdriver.tgz"
 
-  alloc-gate:
-    name: alloc-gate
+  alloc-gate-cells:
+    name: alloc-gate (${{ matrix.engine }}, ${{ matrix.runtime }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { engine: postgres, runtime: bun, only: "bun postgres ", minutes: 10 }
+          - { engine: postgres, runtime: node, only: "node postgres ", minutes: 10 }
+          - { engine: mysql, runtime: bun, only: "bun mysql ", minutes: 10 }
+          - { engine: mysql, runtime: node, only: "node mysql ", minutes: 10 }
+          - { engine: mariadb, runtime: bun, only: "bun mariadb ", minutes: 10 }
+          - { engine: mariadb, runtime: node, only: "node mariadb ", minutes: 10 }
+          - { engine: turso, runtime: bun, only: "bun service turso", minutes: 6 }
+          - { engine: turso, runtime: node, only: "node service turso", minutes: 6 }
     services:
       postgres:
-        image: postgres:19@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
+        image: ${{ matrix.engine == 'postgres' && 'postgres:19@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8' || '' }}
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: okd
@@ -197,7 +211,7 @@ jobs:
         options: >-
           --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d okd" --health-interval 2s --health-retries 60
       mysql:
-        image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+        image: ${{ matrix.engine == 'mysql' && 'mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea' || '' }}
         env:
           MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
           MYSQL_DATABASE: okd
@@ -206,7 +220,7 @@ jobs:
         options: >-
           --health-cmd "mysql -h 127.0.0.1 -e 'select 1'" --health-interval 2s --health-retries 90
       mariadb:
-        image: mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
+        image: ${{ matrix.engine == 'mariadb' && 'mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0' || '' }}
         env:
           MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
           MARIADB_DATABASE: okd
@@ -227,7 +241,50 @@ jobs:
           package-manager-cache: false
       - run: bun --version && node --version
       - run: bun install --frozen-lockfile
-      - run: bun research/p2-t04/scripts/run.ts node
+      - run: bun research/p2-t04/scripts/run.ts node --only "${{ matrix.only }}" --report alloc-cells.json
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: alloc-cells-${{ matrix.engine }}-${{ matrix.runtime }}
+          path: alloc-cells.json
+          if-no-files-found: ignore
+          overwrite: true
+
+  # The one name the branch ruleset requires. `always()`: a skipped required check counts as passed.
+  alloc-gate:
+    name: alloc-gate
+    needs: alloc-gate-cells
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every matrix job passed
+        env:
+          RESULT: ${{ needs.alloc-gate-cells.result }}
+        run: |
+          echo "alloc-gate-cells: $RESULT"
+          test "$RESULT" = success
+      - if: ${{ always() }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: ${{ always() }}
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - name: The matrix covers every cell exactly once
+        if: ${{ always() }}
+        run: bun research/p2-t04/scripts/run.ts --check-matrix .github/workflows/ci.yml
+      - if: ${{ always() }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: alloc-cells-*
+          path: alloc-cells
+      - name: Cell table
+        if: ${{ always() }}
+        run: |
+          set -o pipefail
+          bun research/p2-t04/scripts/run.ts --summary alloc-cells | tee -a "$GITHUB_STEP_SUMMARY"
 
   contract:
     name: contract
