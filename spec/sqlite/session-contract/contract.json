@@ -343,6 +343,12 @@
             "note": "Reset or finalize every statement and close every iterator of the holder, before the transaction ends where the binding needs it."
           },
           {
+            "id": "restore-pragmas",
+            "runs": "reset-all",
+            "condition": "a holder gave a PRAGMA a value",
+            "note": "The value read before the first such statement is written back, first of the steps of a reset: a query_only left on would stop the steps after it. case_sensitive_like cannot be read and goes back to 0. journal_mode is never changed by a release. hard_heap_limit belongs to the process and SQLite does not raise or remove it."
+          },
+          {
             "id": "detach",
             "runs": "reset-all",
             "condition": "a database other than main and temp is attached"
@@ -381,10 +387,13 @@
         ],
         "words": [
           "ATTACH",
-          "DETACH"
+          "DETACH",
+          "PRAGMA",
+          "CREATE"
         ],
         "except": [],
-        "error": "session-statement-on-pooled-query"
+        "error": "session-statement-on-pooled-query",
+        "note": "PRAGMA only with a value (name = v or name(v)), also behind EXPLAIN, which applies it. Allowed with a value: the pragmas that only read (table_info, table_xinfo, table_list, index_list, index_info, index_xinfo, foreign_key_list, foreign_key_check, integrity_check, quick_check) and those that change only the database file (user_version, application_id, schema_version, incremental_vacuum, optimize, wal_checkpoint). Every other name, known or not, is refused. CREATE only of a temporary object. First words only: a best-effort guard."
       }
     ],
     "transactionSettings": {
@@ -400,7 +409,7 @@
       },
       {
         "id": "session-statement-on-pooled-query",
-        "when": "ATTACH or DETACH is run through pool.query, whose connection goes back to the pool",
+        "when": "ATTACH, DETACH, a PRAGMA that sets connection state or the CREATE of a temporary object is run through pool.query, whose connection goes back to the pool",
         "phase": "before-send",
         "condition": "session-statement-on-pooled-query"
       },

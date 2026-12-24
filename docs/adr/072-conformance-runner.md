@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted (planner, under the owner's delegation)
 
 Written in P3-T01. Spec area: Driver Contract (the conformance report).
 

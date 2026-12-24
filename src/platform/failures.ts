@@ -29,7 +29,7 @@ export const CONDITIONS = {
   "dead-peer-in-flight": row("connection", "execute", "unknown", "never", "the peer is dead; the outcome of the statement is unknown"),
   "dead-peer-waiter": row("connection", "queue", "not-sent", "safe", "the connection died before the statement was sent"),
   "commit-outcome-unknown": row("connection", "commit", "unknown", "never", "the connection was lost around COMMIT; the outcome is unknown"),
-  "session-statement-on-pooled-query": row("capability", "execute", "not-sent", "never", "SET and RESET are refused on pool.query; use tx({ settings }) or, where the endpoint keeps session state, a held connection"),
+  "session-statement-on-pooled-query": row("capability", "execute", "not-sent", "never", "a statement that changes connection state is refused on pool.query; use a held connection where the endpoint keeps session state, or tx({ settings }) where the engine has it"),
   "listen-on-pooled-statement": row("capability", "execute", "not-sent", "never", "LISTEN on a pooled statement loses notifications; use a dedicated listen connection"),
   "session-state-refused": row("capability", "execute", "not-sent", "never", "a statement that sets session state is refused on a held connection behind shared backends; nothing was sent"),
   "message-too-large": row("resource", "execute", "unknown", "never", "a server message is over the size limit (option maxMessageBytes); the connection was discarded"),
