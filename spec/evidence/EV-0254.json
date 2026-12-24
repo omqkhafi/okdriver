@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0254",
+  "claim": "One script against PostgreSQL 19, MySQL 8.4 and MariaDB 11.4 and against the scripted server of each gives the same sequence of message types, transaction statuses and answers in the driver.",
+  "subject": "The scripted servers of src/verify/sim",
+  "observed": {
+    "version": "PostgreSQL 19, MySQL 8.4, MariaDB 11.4",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "ADR 077",
+    "repo_path": "tests/contract/sim-servers.test.ts"
+  },
+  "how_checked": "The script run through the fault proxy against each real server and over the simulated network, the messages read by a reader that is neither the driver's nor the scripted server's.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0255",
+  "claim": "In the MySQL family a cancel that is given up while its own connection is still opening leaves a rejected promise that nothing handles, which ends a Node process by default.",
+  "subject": "kill() of src/engines/mysql-family",
+  "observed": {
+    "version": "MySQL 8.4, MariaDB 11.4, Bun 1.5.0, Node 22.22",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "ADR 077",
+    "repo_path": "tests/sim/sim.test.ts"
+  },
+  "how_checked": "Found by simulator seeds, then run against each real server with the cancel's connection sent to an address that never answers, and unhandled rejections counted.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

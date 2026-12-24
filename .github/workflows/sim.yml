@@ -1,0 +1,53 @@
+# Long ranges of the deterministic simulator (ADR 077, tools/sim): nightly and by hand, never on a pull
+# request. The fixed seeds run on every pull request in ci.yml. No server and no install.
+#
+# The night's first seed is printed, and a red night prints for each finding the command that replays it.
+# The one open finding of ADR 077 is counted and does not fail the run (--known-open).
+name: Sim
+
+on:
+  schedule:
+    - cron: "47 2 * * *"
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "First seed. Empty: from the date."
+        required: false
+      count:
+        description: "Seeds per engine."
+        required: false
+        default: "200000"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sim-${{ github.ref }}
+
+jobs:
+  sim:
+    name: sim (${{ matrix.engine }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: ["postgres", "mysql", "mariadb"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun --version
+      - name: Seeds
+        env:
+          SEED: ${{ inputs.seed }}
+          COUNT: ${{ inputs.count || '200000' }}
+        run: |
+          set -o pipefail
+          # A range of its own each day; it starts over after 20000 days, within the 32 bits of a seed.
+          seed="${SEED:-$(( ($(date -u +%s) / 86400 % 20000) * 200000 + 1 ))}"
+          echo "seeds ${seed}..$(( seed + COUNT - 1 ))" | tee -a "$GITHUB_STEP_SUMMARY"
+          bun tools/sim/main.ts "${{ matrix.engine }}" "${seed}..$(( seed + COUNT - 1 ))" --known-open | tee -a "$GITHUB_STEP_SUMMARY"

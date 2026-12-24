@@ -6,7 +6,7 @@ or pooler. No dependency. Runs on Bun and Node.
 | File | What it is |
 | --- | --- |
 | `proxy.ts` | `startProxy({ target, protocol?, plan?, onMessage? })`. |
-| `plan.ts` | A plan as plain data, and `planFromSeed(seed, shape)`. |
+| `plan.ts` | A plan as plain data, and `planFromSeed(seed, shape)`. The plan's types and the generator are the simulator's (`src/verify/sim/plan.ts`). |
 | `messages.ts` | Where PostgreSQL and MySQL-protocol messages end. Its own reader, not the one of `src`. |
 | `main.ts` | By hand: `bun tools/fault-proxy/main.ts --to 127.0.0.1:5432 --protocol postgres --plan '<json>'`. |
 

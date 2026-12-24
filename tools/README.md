@@ -16,6 +16,7 @@ Repository tooling. It is not part of `src/` and not published (`package.json` `
 | `evidence/load.ts` | Reads the records, the feature records and the tracked Markdown (`git ls-files`) for the check. |
 | `gen-protocol/` | The reader generator for the message tables of `spec/protocol/` (ADR 070). See `gen-protocol/README.md`. |
 | `fault-proxy/` | A TCP proxy for tests that breaks a connection at a chosen byte, reproducible by seed. See `fault-proxy/README.md`. |
+| `sim/` | Runs the deterministic simulator (`src/verify/sim`, ADR 077): `bun tools/sim/main.ts <engine\|all> <seed\|from..to>`, `--trace` to replay, `--digest` to compare runtimes. |
 | `perf-report/index.ts`, `report.ts` | `bun tools/perf-report/index.ts` prints the report-only performance summary (package tarball size, runtime dependencies, one line per skipped measurement) and appends it to `$GITHUB_STEP_SUMMARY` when set. It always exits 0. `--baseline <measures.json>` applies the PERF.md flag thresholds. |
 | `**/*.test.ts` | Tests. |
 
