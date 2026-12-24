@@ -168,7 +168,7 @@ research/fs-14/scripts/depth-probe.sh                # pipeline depth with 400 c
 
 `setup.sh` runs the harness's `bunx pnpm install --frozen-lockfile` inside the scratch clone only. The
 scripts also need `node` 24 on the path for `pgtrace.ts` and the probes; `env.sh` puts the downloaded
-Node 24 first.
+Node 24 first. `setup.sh` unpacks it only if the archive has the SHA-256 pinned in `env.sh`.
 
 Files: `scripts/` (the above plus `pgtrace.ts`, `pglog-summary.ts`, `codegen-probe.ts`,
 `summarize.ts`, `evidence-summary.ts`, `extract-published.mjs`), `results/summary.csv` (one row per
