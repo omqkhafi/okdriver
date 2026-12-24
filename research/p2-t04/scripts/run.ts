@@ -6,10 +6,13 @@
 // ../../p2-t04b/rules.json, frozen the same way. How a cell is judged, five fresh processes per side with
 // the sides alternating and the median process, is ../rules-processes.json.
 // `--only <text>` runs the cells whose label holds the text ("node mysql 1/1") and writes no result file.
-// CI runs the gate as one job per matrix entry of `alloc-gate-cells`, each with its own `--only`:
+// CI runs the gate as one job per entry of tools/ci-plan/alloc-jobs.json, each with its own `--only`; a
+// pull request runs the entries its change reaches (ADR 078):
 //   `--report <file>`           also writes this run's cells to <file>.
-//   `--check-matrix <workflow>` runs nothing; fails unless every cell matches exactly one of those `only` texts.
+//   `--check-matrix <jobs>`     runs nothing; fails unless every cell matches exactly one of those `only` texts.
 //   `--summary <dir>`           runs nothing; prints a table of the reports under <dir>, fails on a missing cell.
+//   `--planned <matrix>`        with `--summary`: the jobs that ran, as JSON `{include: [...]}`; only their cells
+//                               may be missing from no report, the others are shown as not planned.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -43,6 +46,7 @@ const only = option("--only");
 const report = option("--report");
 const workflow = option("--check-matrix");
 const summary = option("--summary");
+const planned = option("--planned");
 const listing = workflow !== undefined || summary !== undefined;
 const node = args[0] ?? "node";
 const runtimes = [
@@ -114,8 +118,7 @@ if (report !== undefined) writeFileSync(report, JSON.stringify({ cells }, null, 
 process.exit(over ? 1 : 0);
 
 function checkMatrix(file: string): never {
-  type Workflow = { jobs: { "alloc-gate-cells": { strategy: { matrix: { include: { only: string }[] } } } } };
-  const filters = (Bun.YAML.parse(readFileSync(file, "utf8")) as Workflow).jobs["alloc-gate-cells"].strategy.matrix.include.map((entry) => entry.only);
+  const filters = (JSON.parse(readFileSync(file, "utf8")) as { only: string }[]).map((entry) => entry.only);
   const wrong = labels.flatMap((label) => {
     const matched = filters.filter((filter) => label.includes(filter)).length;
     return matched === 1 ? [] : [`cell "${label}" is run by ${matched} matrix jobs, not 1`];
@@ -133,9 +136,11 @@ function summarize(dir: string): never {
   const shown = (median: number, [low, high]: number[]) => `${median} (${low}-${high})`;
   console.log("## alloc-gate\n\nBytes per query: median process (lowest-highest process).\n");
   console.log("| cell | direct B | whole path B | added B | limit B | verdict |\n| --- | --- | --- | --- | --- | --- |");
+  const filters = planned === undefined ? [""] : (JSON.parse(planned) as { include: { only: string }[] }).include.map((entry) => entry.only);
+  const due = (label: string): boolean => filters.some((filter) => label.includes(filter));
   for (const label of labels) {
     const c = found.get(label);
-    console.log(c === undefined ? `| ${label} | | | | | no result |` : `| ${label} | ${shown(c.direct, c.spread.direct)} | ${shown(c.full, c.spread.full)} | ${c.added} | ${c.marginBytes} | ${c.pass ? "pass" : "OVER"} |`);
+    console.log(c === undefined ? `| ${label} | | | | | ${due(label) ? "no result" : "not planned"} |` : `| ${label} | ${shown(c.direct, c.spread.direct)} | ${shown(c.full, c.spread.full)} | ${c.added} | ${c.marginBytes} | ${c.pass ? "pass" : "OVER"} |`);
   }
-  process.exit(labels.every((label) => found.has(label)) ? 0 : 1);
+  process.exit(labels.every((label) => found.has(label) || !due(label)) ? 0 : 1);
 }

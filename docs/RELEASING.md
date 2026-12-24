@@ -35,7 +35,8 @@ been validated by a run expires after 48 hours.
    git push origin vX.Y.Z
    ```
 
-3. `release.yml` runs on the tag. `stage` fails unless the tag equals `v` + the packed version,
+3. `release.yml` runs on the tag. It first needs a full run of `ci.yml` that passed on the tagged
+   commit (ADR 078): it reuses a nightly or manual one, or runs one. `stage` fails unless the tag equals `v` + the packed version,
    the tag commit is an ancestor of `origin/main`, and the tarball matches the sha256 that
    `verify` printed. A version with `-` is staged with the dist-tag `next`, any other with
    `latest`.
@@ -60,7 +61,7 @@ been validated by a run expires after 48 hours.
 
 ## Dry run
 
-Run `release.yml` from the Actions tab with "Run workflow" (`workflow_dispatch`). It runs
+Run `release.yml` from the Actions tab with "Run workflow" (`workflow_dispatch`). It needs no full run and runs
 `build` and `verify`, then repacks the verified tarball as `0.0.0-dryrun.0` and runs
 `npm stage publish --dry-run`. It has no `id-token` permission and stages nothing.
 `0.0.0-dryrun.0` is never published.

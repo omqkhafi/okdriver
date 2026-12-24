@@ -18,6 +18,7 @@ Repository tooling. It is not part of `src/` and not published (`package.json` `
 | `fault-proxy/` | A TCP proxy for tests that breaks a connection at a chosen byte, reproducible by seed. See `fault-proxy/README.md`. |
 | `sim/` | Runs the deterministic simulator (`src/verify/sim`, ADR 077): `bun tools/sim/main.ts <engine\|all> <seed\|from..to>`, `--trace` to replay, `--digest` to compare runtimes. |
 | `perf-report/index.ts`, `report.ts` | `bun tools/perf-report/index.ts` prints the report-only performance summary (package tarball size, runtime dependencies, one line per skipped measurement) and appends it to `$GITHUB_STEP_SUMMARY` when set. It always exits 0. `--baseline <measures.json>` applies the PERF.md flag thresholds. |
+| `ci-plan/` | What a change reaches, and so what CI runs for it (ADR 078): `plan.ts` (`bun run plan`), the declared reads in `rules.ts`, the cell jobs in `alloc-jobs.json`, `gate.ts` for the final jobs, and `replay.ts`, which compares the selection over merged pull requests. |
 | `**/*.test.ts` | Tests. |
 
 ## Reuse by another schema

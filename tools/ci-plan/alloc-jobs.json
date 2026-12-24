@@ -1,0 +1,10 @@
+[
+  { "engine": "postgres", "runtime": "bun", "only": "bun postgres ", "minutes": 10 },
+  { "engine": "postgres", "runtime": "node", "only": "node postgres ", "minutes": 10 },
+  { "engine": "mysql", "runtime": "bun", "only": "bun mysql ", "minutes": 10 },
+  { "engine": "mysql", "runtime": "node", "only": "node mysql ", "minutes": 10 },
+  { "engine": "mariadb", "runtime": "bun", "only": "bun mariadb ", "minutes": 10 },
+  { "engine": "mariadb", "runtime": "node", "only": "node mariadb ", "minutes": 10 },
+  { "engine": "turso", "runtime": "bun", "only": "bun service turso", "minutes": 6 },
+  { "engine": "turso", "runtime": "node", "only": "node service turso", "minutes": 6 }
+]

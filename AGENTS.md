@@ -35,6 +35,14 @@ typechecked by `bun run typecheck:tools`.
   names the spec area it belongs to, or says "none yet". Edit a generated matrix file only through
   `bun run gen:matrix`.
 
+## Which checks to run
+
+- Run the tests your change affects, not the whole suite. `bun run plan` says which, from your branch
+  and uncommitted files; `bun run plan --run` also runs the typechecks and those tests (ADR 078).
+- Run the whole `bun test`, the allocation gate or servers by hand only with a stated reason. CI runs
+  what a change reaches on the PR, and everything nightly and before a release.
+- A new test that reads a file, or a new kind of path, adds its rule in `tools/ci-plan/rules.ts`.
+
 ## Human review
 
 - Always needed for protocol state machines, scheduling, authentication and TLS.
