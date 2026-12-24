@@ -3,8 +3,8 @@
 // planted text, the password, the hashes of it, and what of the exchange crossed the wire.
 //
 // Needs `cd conformance && bun install`, and OKDRIVER_MYSQL or OKDRIVER_MARIADB as in postgres.test.ts. For
-// PostgreSQL also OKDRIVER_PG_AUTH=1, which says that the server of OKDRIVER_PG has these lines in its
-// pg_hba.conf, above any line that trusts every host:
+// PostgreSQL the server of OKDRIVER_PG also needs these lines in its pg_hba.conf, above any line that trusts
+// every host; the test reads them from the server:
 //
 //   host all /^okd_md5_ all md5
 //   host all /^okd_clear_ all password
@@ -128,11 +128,19 @@ function exchange(protocol: "postgres" | "mysql", wires: readonly Wire[]): { sec
   return { secrets, asked };
 }
 
+/** Whether the server has the three lines above. */
+async function asksForPasswords(at: NonNullable<ReturnType<typeof server>>): Promise<boolean> {
+  const observer = await openObserver({ engine: "postgres", ...at.endpoint, user: at.credentials.user, database: at.credentials.database! });
+  const [[methods]] = (await observer.run("select count(distinct auth_method) from pg_hba_file_rules where user_name[1] like '/^okd!_%' escape '!'")) as [[unknown]];
+  await observer.close();
+  return Number(methods) === 3;
+}
+
 const hash = (name: string, ...parts: (string | Buffer)[]): Buffer => parts.reduce((h, p) => h.update(p), createHash(name)).digest();
 
 for (const name of Object.keys(LOGINS) as Name[]) {
   const at = server(serverVariable({ postgres: "OKDRIVER_PG", mysql: "OKDRIVER_MYSQL", mariadb: "OKDRIVER_MARIADB" }[name]));
-  const ready = installed && at !== null && (name !== "postgres" || process.env.OKDRIVER_PG_AUTH === "1");
+  const ready = installed && at !== null && (name !== "postgres" || (await asksForPasswords(at)));
   if (!ready) {
     describe.skip(`recorder: password logins on ${name} (see the head of this file)`, () => void test("real server", () => {}));
     continue;
