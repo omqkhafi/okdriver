@@ -1,0 +1,20 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0252",
+  "claim": "Node 26.15.1 rejects --experimental-transform-types and its stripTypeScriptTypes has only the strip mode, so TypeScript with parameter properties, as src/ has, does not load on it without a build step.",
+  "subject": "Node.js",
+  "observed": {
+    "version": "Node 26.15.1",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "ADR 077"
+  },
+  "how_checked": "The flag passed to node in the official node:26 image, and the module's documented modes tried there.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

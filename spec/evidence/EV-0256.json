@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0256",
+  "claim": "Each of five defects planted around the driver is found by the simulator's judge on every target, at a seed that is clean without the defect; two of them are found with no fault in the network.",
+  "subject": "The judge of src/verify/sim",
+  "observed": {
+    "version": "the plants of tests/sim/plants.ts",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "ADR 077",
+    "repo_path": "tests/sim/fixed.ts"
+  },
+  "how_checked": "Seeds 1 to 2000 run with each plant on each target; the first seed that reports it run again without it.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
