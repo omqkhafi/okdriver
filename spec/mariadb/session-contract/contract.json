@@ -717,7 +717,8 @@
           "pool-statement"
         ],
         "endpoints": [
-          "direct"
+          "direct",
+          "proxysql-transaction"
         ],
         "words": [
           "SET",
@@ -726,12 +727,11 @@
         "except": [
           "SET TRANSACTION"
         ],
-        "error": "session-state-refused"
+        "error": "session-statement-on-pooled-query"
       },
       {
         "id": "behind-transaction-pooler",
         "holders": [
-          "pool-statement",
           "pool-transaction",
           "reserved-handle"
         ],
@@ -764,6 +764,12 @@
         "when": "a statement that would set session state is run where no release can undo it",
         "phase": "before-send",
         "condition": "session-state-refused"
+      },
+      {
+        "id": "session-statement-on-pooled-query",
+        "when": "SET or USE is run through pool.query, where the next statement can run on another connection",
+        "phase": "before-send",
+        "condition": "session-statement-on-pooled-query"
       },
       {
         "id": "session-default-not-applied",
