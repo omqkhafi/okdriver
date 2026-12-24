@@ -25,3 +25,23 @@ Another schema (P2-T02, P2-T12) uses `validate` and `checkSchema` as they are. T
 A rule that a schema cannot say (cross-references between fields, uniqueness by key) goes in a small checker next to the schema, as `contract/check.ts` does, and runs only on a document of the right shape.
 
 Reasons are fixed names (`missing-required`, `unknown-property`, `pattern-mismatch`, `type-mismatch`, `unknown-keyword`, and so on; see `Reason` in `validate.ts`), so a test can say why a planted document fails.
+
+## The version and pooler matrix
+
+`matrix/` runs the driver against every server series and through the real poolers (ADR 073). It needs
+Docker and bun.
+
+```sh
+bun tools/matrix/run.ts postgres-16                 # start one target, run its suite, print its row
+bun tools/matrix/run.ts --list                      # the target ids
+bun tools/matrix/run.ts --summary .build/matrix     # one table from the results written so far
+```
+
+- `matrix/targets.json` lists every target: series, image pinned by digest, upstream end of life with its
+  source, and level. `.github/workflows/matrix.yml` reads the same file.
+- A server target runs the files of `tests/contract` that ask for its engine, then the conformance runner.
+  A pooled target runs `tests/matrix/`.
+- Behind a proxy that re-signs TLS, set `OKDRIVER_MATRIX_BUILD_CA` to its CA bundle: the PgBouncer image is
+  built from source and `apt` needs it.
+- A test whose name starts with `known: ` holds an open finding. It passes while the defect is there and
+  fails once it is fixed: then turn it into the test of the right behaviour.

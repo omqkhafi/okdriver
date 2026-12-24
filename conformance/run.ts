@@ -1,6 +1,6 @@
 // Runs the runner of src/verify on the subjects named on the command line.
 //
-//   bun run.ts okdriver [--check] [--only id,id]
+//   bun run.ts okdriver [--check] [--only id,id] [--engine postgres,mysql]
 //   bun run.ts all --out results/<date>           (writes report.json and report.md)
 //   node run.ts better-sqlite3 --out <dir>        (Node 24: better-sqlite3 does not load on Bun)
 //
@@ -62,6 +62,7 @@ const option = (name: string): string | undefined => {
 };
 const out = option("--out");
 const only = option("--only")?.split(",");
+const engines = option("--engine")?.split(",");
 const strict = args.includes("--check");
 const named = args.filter((a) => !a.startsWith("--"));
 // better-sqlite3 is a Node addon; of the others only these two and it need no Bun.
@@ -87,7 +88,7 @@ const notRun: { driver: string; engine: Engine; error: string }[] = [];
 for (const name of names) {
   const subject = SUBJECTS[name]!;
   const results = await Promise.all(
-    subject.engines.map(async (engine) => {
+    subject.engines.filter((e) => engines === undefined || engines.includes(e)).map(async (engine) => {
       try {
         return await run(await subject.load(engine), target(engine, directory, `${name}-${engine}`), createHost(monitorFor(name)), checks);
       } catch (error) {
