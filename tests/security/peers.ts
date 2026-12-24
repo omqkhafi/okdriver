@@ -178,12 +178,12 @@ const err = (sequence: number, errno: number, state: string, message: string): B
   packet(sequence, [0xff, errno & 0xff, errno >> 8], Buffer.from(`#${state}${message}`));
 const column = (sequence: number, name: string, type: number): Buffer =>
   packet(sequence, text("def"), text(""), text(""), text(""), text(name), text(name), [0x0c, 45, 0, 0, 1, 0, 0, type, 0, 0, 0, 0, 0]);
-const resultSet = (columns: readonly (readonly [name: string, type: number])[], values: readonly string[]): Buffer =>
+const resultSet = (columns: readonly (readonly [name: string, type: number])[], ...rows: readonly (readonly string[])[]): Buffer =>
   Buffer.concat([
     packet(1, [columns.length]),
     ...columns.map(([name, type], i) => column(2 + i, name, type)),
-    packet(2 + columns.length, ...values.map(text)),
-    packet(3 + columns.length, [0xfe, 0, 0, 2, 0, 0, 0]),
+    ...rows.map((values, i) => packet(2 + columns.length + i, ...values.map(text))),
+    packet(2 + columns.length + rows.length, [0xfe, 0, 0, 2, 0, 0, 0]),
   ]);
 
 /** The same statement names as `postgresPeer`; the transaction is `START TRANSACTION` to `COMMIT`. */
@@ -192,6 +192,8 @@ export async function mysqlPeer(planted: Planted, login: Login = "ok", hostile: 
   let thread = 100;
   const self = { port: 0, cancels: 0, close: async () => {} };
   const server = await listen((socket) => {
+    // As a real server does: the login sends two commands in one write, and each answer is its own write.
+    socket.setNoDelay(true);
     const mine = ++thread;
     let carry = Buffer.alloc(0);
     let authenticated = false;
@@ -220,9 +222,12 @@ export async function mysqlPeer(planted: Planted, login: Login = "ok", hostile: 
         else if (body[0] !== 0x03) socket.write(ok(1));
         else {
           const sql = body.toString("utf8", 1);
-          if (sql.startsWith("SELECT @@character_set_client")) {
-            const names = ["a", "b", "c", "d", "e"].map((name) => [name, 253] as const);
-            socket.write(resultSet(names, ["utf8mb4", "utf8mb4", "utf8mb4", "+00:00", String(mine)]));
+          const pins = [["character_set_client", "utf8mb4"], ["character_set_connection", "utf8mb4"], ["character_set_results", "utf8mb4"], ["time_zone", "+00:00"]] as const;
+          if (sql === "select @@version_comment limit 1") socket.write(resultSet([["@@version_comment", 253]], ["scripted"]));
+          // The login's read-back, one row for each name, and the one of a reset (ADR 076).
+          else if (sql.startsWith("SHOW VARIABLES WHERE Variable_name IN ")) socket.write(resultSet([["Variable_name", 253], ["Value", 253]], ...pins, ["pseudo_thread_id", String(mine)]));
+          else if (sql.startsWith("SELECT @@character_set_client")) {
+            socket.write(resultSet(pins.map(([name]) => [`@@${name}`, 253] as const), pins.map(([, value]) => value)));
           } else if (sql.startsWith("KILL QUERY ")) {
             self.cancels++;
             socket.write(ok(1));
