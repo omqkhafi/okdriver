@@ -624,7 +624,7 @@
         ]
       },
       "observable": {
-        "statement": "When the CONNECTION_ID() read at login differs from the greeting's connection id, the connection reports a pooler of mode unknown and cancel server-timeout-only, whatever was declared. A proxy that gives the same id in both is not seen."
+        "statement": "A MySQL or MariaDB login that sees a proxy reports a pooler of mode unknown and cancel server-timeout-only, whatever was declared: ProxySQL answers select @@version_comment limit 1 itself with (ProxySQL), the greeting version is 5.5.30, or the connection id read at login is not the greeting's. No later login of the same pool is then taken for direct. Not seen: a proxy that does none of these, such as one that is not ProxySQL and gives the same id in both."
       },
       "checks": [
         {
@@ -635,7 +635,8 @@
       "evidence": [],
       "adrs": [
         "051",
-        "065"
+        "065",
+        "075"
       ]
     },
     {
@@ -1178,7 +1179,7 @@
         ]
       },
       "observable": {
-        "statement": "A statement inside transaction(fn) that commits implicitly (DDL, BEGIN, START TRANSACTION) makes transaction() reject with transaction state implicitly-committed, also when the statement failed: what came before it is committed. A new transaction is seen through the session tracker; where the connection's capability implicitCommitDetection is partial, BEGIN and START TRANSACTION are not seen."
+        "statement": "A statement inside transaction(fn) that commits implicitly (DDL, BEGIN, START TRANSACTION) makes transaction() reject with transaction state implicitly-committed, also when the statement failed: what came before it is committed. A new transaction is seen through the session tracker, or, on a MySQL or MariaDB connection without it such as one behind a proxy, through a savepoint around each statement that could end one, and behind a bare COMMIT or ROLLBACK through the status flags. On PostgreSQL and both, where the connection's capability implicitCommitDetection is partial, some ends are not seen (ADR 067, ADR 075)."
       },
       "checks": [
         {
@@ -1192,7 +1193,8 @@
         "spec/evidence/EV-0157.json"
       ],
       "adrs": [
-        "067"
+        "067",
+        "075"
       ]
     },
     {

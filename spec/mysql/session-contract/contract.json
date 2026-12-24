@@ -264,7 +264,7 @@
       },
       "decoding": "none",
       "resetTarget": "startup-value",
-      "note": "Set only on a connection opened without a database, so that a schema change is reported. With the global value OFF nothing is reported, and COM_RESET_CONNECTION returns the global value. Where it cannot be set (no CLIENT_SESSION_TRACK, the SET refused, or another value read back) the connect does not fail: a connection that a caller held is closed at release.",
+      "note": "Set only on a connection opened without a database, and not behind ProxySQL, so that a schema change is reported. With the global value OFF nothing is reported, and COM_RESET_CONNECTION returns the global value. Where it cannot be set (no CLIENT_SESSION_TRACK, the SET refused, or another value read back) the connect does not fail: a connection that a caller held is closed at release.",
       "sources": [
         "research/p2-t13/README.md"
       ]
@@ -286,7 +286,7 @@
         "proxysql",
         "unknown"
       ],
-      "from": "the user declaration; unknown without one",
+      "from": "the login where it sees a proxy, else the user declaration; unknown without one",
       "sources": [
         "research/fs-09b/README.md"
       ]
@@ -382,9 +382,9 @@
       "pooler": "proxysql",
       "mode": "transaction",
       "version": "3.0.12",
-      "detect": "Not determined",
+      "detect": "At login: ProxySQL answers select @@version_comment limit 1 itself with (ProxySQL), whatever its configuration; also the greeting version 5.5.30, and a connection id that is not the greeting's (ADR 075). Not by the first with fast_forward.",
       "stateAcrossTransactions": "not-kept",
-      "cancel": "unverified",
+      "cancel": "server-timeout-only",
       "namedStatements": "unverified",
       "effects": [
         {
@@ -650,14 +650,14 @@
             "runs": "reset-all",
             "statement": "SET session_track_schema=1",
             "with": "no-connect-database",
-            "note": "Sent only when no database was given at connect, where the server advertises CLIENT_SESSION_TRACK."
+            "note": "Sent only when no database was given at connect, where the server advertises CLIENT_SESSION_TRACK. At login not sent behind ProxySQL, which names no schema change (ADR 075)."
           },
           {
             "id": "verify-track-schema",
             "runs": "reset-all",
-            "statement": "SELECT @@session_track_schema",
+            "statement": "SHOW VARIABLES WHERE Variable_name='session_track_schema'",
             "with": "no-connect-database",
-            "note": "Reads the value back, after the login too. Not sent where the SET was refused."
+            "note": "Reads the value back, after the login too, where a refused SET leaves the connection unwatched whatever the value reads. SHOW, not SELECT @@: an @@ ends ProxySQL's sharing of the backend (ADR 075)."
           },
           {
             "id": "set-names",
@@ -673,7 +673,7 @@
             "id": "track-transaction-state",
             "runs": "reset-all",
             "statement": "SET SESSION session_track_transaction_info='STATE'",
-            "note": "After the login too. Sent only where the server advertises CLIENT_SESSION_TRACK and accepted it (ADR 067)."
+            "note": "After the login too. Sent only on a connection the login showed to be direct, where the server advertises CLIENT_SESSION_TRACK and accepted it (ADR 067, ADR 075)."
           },
           {
             "id": "set-tracking-list",
@@ -683,7 +683,7 @@
           {
             "id": "verify",
             "runs": "reset-all",
-            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone, CONNECTION_ID()"
+            "statement": "SHOW VARIABLES WHERE Variable_name IN ('character_set_client','character_set_connection','character_set_results','time_zone','pseudo_thread_id')"
           },
           {
             "id": "forget-statements",
@@ -833,7 +833,7 @@
             "statement": "SET SESSION session_track_transaction_info='STATE'"
           },
           {
-            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone, CONNECTION_ID()"
+            "statement": "SHOW VARIABLES WHERE Variable_name IN ('character_set_client','character_set_connection','character_set_results','time_zone','pseudo_thread_id')"
           }
         ]
       },
@@ -854,7 +854,7 @@
             "statement": "SET session_track_schema=1"
           },
           {
-            "statement": "SELECT @@session_track_schema"
+            "statement": "SHOW VARIABLES WHERE Variable_name='session_track_schema'"
           },
           {
             "statement": "SET NAMES utf8mb4"
@@ -866,7 +866,7 @@
             "statement": "SET SESSION session_track_transaction_info='STATE'"
           },
           {
-            "statement": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results, @@time_zone, CONNECTION_ID()"
+            "statement": "SHOW VARIABLES WHERE Variable_name IN ('character_set_client','character_set_connection','character_set_results','time_zone','pseudo_thread_id')"
           }
         ]
       },

@@ -137,14 +137,20 @@ async function pooled(stack: Stack, target: Target, all: readonly Target[], into
  * brings them together.
  */
 async function proxysql(db: Box, admin: (sql: string) => void, env: Readonly<Record<string, string>>, into: Tally): Promise<void> {
-  db.exec("sh", "-c", "i=0; while [ $i -lt 150 ]; do mysql -e 'select 1' >/dev/null; i=$((i+1)); done");
-  db.exec("sh", "-c", `mysql -N -e "select concat('kill ', id, ';') from information_schema.processlist where user = 'root' and host not like 'localhost%'" | mysql`);
+  db.exec("sh", "-c", "i=0; while [ $i -lt 400 ]; do mysql -e 'select 1' >/dev/null; i=$((i+1)); done");
+  // ProxySQL closes what it holds of the backend, so that its next connection has a later id. Killed on the
+  // server instead, the dead one costs the next client its session.
+  const drop = ["OFFLINE_HARD", "ONLINE"].flatMap((status) => [`update mysql_servers set status='${status}'`, "load mysql servers to runtime"]);
+  for (const sql of drop) admin(sql);
   const rule = (id: number, columns: string, values: string): string => `insert into mysql_query_rules (rule_id, active, apply, ${columns}) values (${id}, 1, 1, ${values})`;
+  const backends = (n: number): string[] => [`update mysql_servers set max_connections=${n}`, "load mysql servers to runtime"];
   const variants: Readonly<Record<string, readonly string[]>> = {
     default: [],
-    version: ["update global_variables set variable_value='8.4.13' where variable_name='mysql-server_version'", "load mysql variables to runtime"],
-    cache: [rule(1, "match_pattern, cache_ttl", "'CONNECTION_ID', 600000"), "load mysql query rules to runtime"],
-    multiplex: ["delete from mysql_query_rules", rule(2, "match_pattern, multiplex", "'^SELECT @@character_set_client,', 2"), rule(3, "match_pattern, multiplex", "'^SET SESSION session_track_transaction_info', 2"), "load mysql query rules to runtime"],
+    pool: backends(2),
+    // A lower limit closes nothing: the second backend of `pool` is dropped, so that one answers every login.
+    version: [...backends(1), ...drop, "update global_variables set variable_value='8.4.13' where variable_name='mysql-server_version'", "load mysql variables to runtime"],
+    cache: [rule(1, "match_pattern, cache_ttl", "'CONNECTION_ID|pseudo_thread_id', 600000"), "load mysql query rules to runtime"],
+    forward: ["delete from mysql_query_rules", "load mysql query rules to runtime", ...backends(10), "update mysql_users set fast_forward=1", "load mysql users to runtime"],
   };
   for (const [variant, statements] of Object.entries(variants)) {
     for (const sql of statements) admin(sql);
