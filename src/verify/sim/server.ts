@@ -36,6 +36,8 @@ export interface ServerEnvironment {
   readonly next: Random;
   readonly trace: Trace;
   readonly store: Store;
+  /** The series of the real server to play, where series differ: PostgreSQL's major version. Default: the newest. */
+  readonly series?: number;
 }
 
 export interface SimServer extends Listener {

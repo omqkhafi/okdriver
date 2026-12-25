@@ -1,4 +1,6 @@
 // The three server engines as containers, set up as the CI job `contract` sets them up.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { type Box, type Stack } from "./docker.ts";
 
 export type ServerEngine = "postgres" | "mysql" | "mariadb";
@@ -17,6 +19,10 @@ export async function startServer(stack: Stack, engine: ServerEngine, image: str
     // The password is for what logs in with one behind a pooler; over TCP every login is trusted.
     const box = stack.run("db", image, { env: { POSTGRES_HOST_AUTH_METHOD: "trust", POSTGRES_PASSWORD: "throwaway", POSTGRES_DB: "okd" }, ports: [5432] });
     await box.ready("pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "okd");
+    // The users of the password logins (tests/contract/recorder-auth.test.ts): every other login stays trusted.
+    const lines = readFileSync(join(import.meta.dir, "../../tests/contract/pg_hba.logins.conf"), "utf8");
+    box.exec("sh", "-c", 'printf "%s" "$1" | cat - "$PGDATA/pg_hba.conf" > /tmp/hba && cat /tmp/hba > "$PGDATA/pg_hba.conf"', "sh", lines);
+    box.exec("psql", "-U", "postgres", "-d", "okd", "-tAc", "select pg_reload_conf()");
     return { box, address: `127.0.0.1:${box.port(5432)}/postgres/okd`, version: `PostgreSQL ${box.exec("psql", "-U", "postgres", "-d", "okd", "-tAc", "show server_version").split(" ")[0]}` };
   }
   const MARIA = engine === "mariadb";

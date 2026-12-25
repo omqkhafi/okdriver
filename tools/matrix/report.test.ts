@@ -50,4 +50,6 @@ test("JUnit cases, and why a test of a server target may be skipped", () => {
   // Its own engine, or no engine at all: that is not a reason.
   expect(skipReason("postgres", cases[1]!)).toBeNull();
   expect(skipReason("mysql", cases[2]!)).toBeNull();
+  // No server target starts a libSQL server: the CI job `contract` does.
+  expect(skipReason("postgres", { ...cases[1]!, name: "libsql: an abort", suite: "waits" })).toBe("another engine's suite (libsql)");
 });

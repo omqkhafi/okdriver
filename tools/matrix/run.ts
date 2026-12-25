@@ -97,6 +97,9 @@ async function server(stack: Stack, target: Target, into: Tally): Promise<{ serv
   const engine = target.engine!;
   const { address, version } = await startServer(stack, engine, target.image!);
   const env = { [VARIABLE[engine]]: address };
+  // The reference drivers of the password logins.
+  const installed = await child("bun", ["install", "--frozen-lockfile"], {}, join(root, "conformance"));
+  if (installed.code !== 0) fail(into, `did not run: bun install in conformance/: ${installed.output.slice(-400)}`);
   await bunTest(contractFiles(VARIABLE[engine]), env, into, (c) => skipReason(engine, c));
   await conformance(engine, env, into);
   return { server: version };

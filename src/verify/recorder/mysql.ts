@@ -175,7 +175,7 @@ export class MysqlReader implements Reader {
     name = table[code] ?? "Command";
     if (!whole) {
       answer = code === 0x03 ? "rows" : code === 0x16 ? "prepare" : code === 0x17 || code === 0xfa ? "rows" : code === 0x18 ? undefined : "unknown";
-      binary = code === 0x17;
+      binary = code === 0x17 || code === 0xfa;
     } else
       switch (code) {
         case 0x01:
@@ -265,6 +265,8 @@ export class MysqlReader implements Reader {
           add("flags", b.le(2));
           add("rest", b.rest());
           answer = "rows";
+          // MariaDB from 11.5 may answer with a result for each row, in the binary form.
+          binary = true;
           break;
         default:
           add("code", code);

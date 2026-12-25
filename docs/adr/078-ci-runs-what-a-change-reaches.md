@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted (planner, under the owner's delegation)
 
 It amends what ADR 043, ADR 054 (decision 7), ADR 071, ADR 072 (decision 10), ADR 077 and the context
 of ADR 073 say about which checks run on a pull request. It changes no gate's threshold and nothing the

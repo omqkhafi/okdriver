@@ -1,6 +1,7 @@
 // The scripted servers of the simulator are not our own opinion: one script runs against the real server,
 // through tools/fault-proxy with no fault, and against the scripted one, and the two must give the same
-// messages with the same transaction status on every connection, and the same answers to the caller.
+// messages with the same transaction status on every connection, and the same answers to the caller. The
+// scripted PostgreSQL plays the series of the real one.
 // Variables as in postgres.test.ts.
 import { describe, expect, test } from "bun:test";
 import { DriverError, type Connection, type Pool, type Queryable, type TransportFactory } from "../../src/platform/contracts/index.ts";
@@ -102,6 +103,8 @@ async function script(name: TargetName, pool: Pool): Promise<string[]> {
 interface Heard {
   readonly said: string[];
   readonly conversations: Conversation[];
+  /** PostgreSQL's major version, as the real server says it. */
+  readonly series?: number;
 }
 
 const poolOf = (name: TargetName, transport: TransportFactory, endpoint: { host: string; port: number }, user: string, database: string): Pool =>
@@ -117,6 +120,7 @@ async function real(name: TargetName, protocol: Protocol, at: NonNullable<Return
   const own = await openObserver({ engine: name, ...at.endpoint, user, database: "okd_sim_db" });
   await own.run("drop table if exists okd_sim");
   await own.run("create table okd_sim (n int, tag varchar(100))");
+  const series = name === "postgres" ? Math.floor(Number((await own.run("select current_setting('server_version_num')"))[0]![0]) / 10_000) : undefined;
   await own.close();
   const proxy = await startProxy({ target: at.endpoint, protocol });
   const tap = tapped(protocol, tcpTransport());
@@ -124,14 +128,14 @@ async function real(name: TargetName, protocol: Protocol, at: NonNullable<Return
   // The last terminate has left before the proxy goes.
   await sleep(100);
   await proxy.close();
-  return { said, conversations: tap.read() };
+  return { said, conversations: tap.read(), ...(series === undefined ? {} : { series }) };
 }
 
-async function scripted(name: TargetName, protocol: Protocol): Promise<Heard> {
+async function scripted(name: TargetName, protocol: Protocol, series: number | undefined): Promise<Heard> {
   const target = TARGETS[name];
   const time = new Time();
   const trace = new Trace(() => time.now);
-  const fakes = target.server.create({ time, next: random(2), trace, store: new Store() });
+  const fakes = target.server.create({ time, next: random(2), trace, store: new Store(), ...(series === undefined ? {} : { series }) });
   const network = new Network(time, random(3), trace, fakes, { faults: 0, latency: 1 }, (chunk) => target.server.terminate(chunk));
   const tap = tapped(protocol, network.transport);
   let said: string[] = [];
@@ -152,7 +156,8 @@ for (const name of TARGET_NAMES) {
   const protocol: Protocol = name === "postgres" ? "postgres" : "mysql";
   describe.skipIf(at === null)(`the scripted ${name} server against the real one`, () => {
     test("says the same: message types, transaction status and answers", async () => {
-      const [truth, fake] = [await real(name, protocol, at!), await scripted(name, protocol)];
+      const truth = await real(name, protocol, at!);
+      const fake = await scripted(name, protocol, truth.series);
       expect(fake.said).toEqual(truth.said);
       // A stream the recorder gave up would compare equal to another given up at the same place.
       expect(truth.conversations.flatMap((c) => [...c.up, ...c.down]).filter((m) => m.startsWith("lost"))).toEqual([]);

@@ -83,7 +83,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [075](075-no-wait-without-an-end.md) | No wait without an end: a statement cut off on its way is given up, and `transaction()` takes a signal | Proposed |
 | [076](076-login-behind-a-proxy.md) | The login behind a proxy: backends stay shared, and a proxy is not taken for the server | Proposed |
 | [077](077-deterministic-simulator.md) | The deterministic simulator: one seed is one run and one trace, on every runtime, with scripted servers checked against real ones | Proposed |
-| [079](079-wire-recorder.md) | The wire recorder: a trace that keeps by list, safe to commit | Proposed |
+| [079](079-wire-recorder.md) | The wire recorder: a trace that keeps by list, safe to commit | Accepted (planner, under the owner's delegation) |
 
 ## Template
 
@@ -121,4 +121,4 @@ Status values:
 - Superseded by NNN: replaced by the ADR with that number.
 
 ADRs 001–041 were copied from the roadmap. They carry only Status, Decision, Basis and, where it applies, Open question. Their Status section also keeps the roadmap's own status text on a `Roadmap status:` line. An Accepted ADR with an Open question means the decision is settled and the named question is not.
-| [078](078-ci-runs-what-a-change-reaches.md) | CI runs what a change reaches; everything runs nightly and before a release | Proposed |
+| [078](078-ci-runs-what-a-change-reaches.md) | CI runs what a change reaches; everything runs nightly and before a release | Accepted (planner, under the owner's delegation) |

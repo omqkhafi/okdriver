@@ -79,6 +79,24 @@ describe("the format", () => {
   });
 });
 
+// MariaDB 11.5 and newer may answer COM_STMT_BULK_EXECUTE with a result: one binary row for each row sent.
+test("MySQL: a bulk execute's results by row are binary rows, and the stream goes on", () => {
+  const login = mysqlConversation().turns.slice(0, 9);
+  const packet = (sequence: number, ...bytes: number[]): number[] => [bytes.length, 0, 0, sequence, ...bytes];
+  const column = (sequence: number): number[] => packet(sequence, 3, 100, 101, 102, 0, 0, 0, 1, 105, 0, 12, 63, 0, 20, 0, 0, 0, 8, 0x81, 0, 0, 0, 0);
+  const row = (sequence: number, id: number): number[] => packet(sequence, 0, 0, id, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0);
+  const trace = record({ protocol: "mysql" }, [
+    ...login,
+    [">", concat(packet(0, 0xfa, 9, 0, 0, 0, 0xc0, 0))],
+    // Two columns, two rows, and the OK that ends the rows.
+    ["<", concat(packet(1, 2), column(2), column(3), row(4, 1), row(5, 2), packet(6, 0xfe, 0, 0, 2, 0, 0, 0))],
+    [">", concat(packet(0, 0x0e))],
+    ["<", concat(packet(1, 0, 0, 0, 2, 0, 0, 0))],
+  ]);
+  expect(trace.includes('"lost"')).toBe(false);
+  expect(parseTrace(trace).lines.slice(-7).map((line) => line.m)).toEqual(["ColumnCount", "ColumnDefinition", "ColumnDefinition", "BinaryRow", "EndOfRows", "ComPing", "Ok"]);
+});
+
 describe("count", () => {
   test("by hand: messages, bytes, writes and round trips of one extended query", () => {
     const recorder = new Recorder({ protocol: "postgres" });
