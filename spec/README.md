@@ -21,6 +21,7 @@ Today it holds the Driver Contract **format**, and the feature records with the 
 | `samples/*.sample.json` | Three small documents that show the format, taken from ADR 017, ADR 034 and the FS-01 provisional error taxonomy. They are samples. They are not the Driver Contract and they add no behaviour. |
 | `error-taxonomy.schema.json`, `errors/` | The error taxonomy and the per-target mapping tables (ADR 061). `errors/errors.md` is generated: run `bun run gen:errors`. |
 | `change-stream/` | The change-stream contract (ADR 069): events and typed positions per engine, the concern table and recordings of the FS-11 readers. See `change-stream/README.md`. |
+| `wire-trace.schema.json` | The format of one line of a wire trace (ADR 079). It is a second keep list: a field it does not name may not appear. |
 | `conformance-report.schema.json` | The report of the conformance runner (ADR 072): one verdict per contract id and subject. The committed reports are under `conformance/results/`. |
 
 ## The Driver Contract

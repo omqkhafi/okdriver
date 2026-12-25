@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0263",
+  "claim": "The recorder's bytes and writes after login agree with a packet capture on PostgreSQL, MySQL and MariaDB, and its bytes with the MySQL and MariaDB session counters.",
+  "subject": "The wire recorder's counts",
+  "observed": {
+    "version": "PostgreSQL 19.0, MySQL 8.4.13, MariaDB 11.4.14; Bun 1.5.0",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "ADR 079",
+    "repo_path": "tests/contract/recorder.test.ts"
+  },
+  "how_checked": "tcpdump on loopback around one held connection of our driver: client bytes and server bytes by TCP sequence number, and client packets, equal the recorder's bytes and writes. The session counters Bytes_received and Bytes_sent are compared in the test.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

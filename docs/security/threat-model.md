@@ -31,6 +31,7 @@ This describes the current skeletons and the rules that later code must meet. Th
 - Bytes from the peer: greeting, authentication requests, parameter status, row descriptions, rows, errors.
 - The second connections the driver opens by itself: cancel, the in-flight probe (ADR 067), the commit lookup.
 - What leaves the driver: errors, result objects, `stats()`, `serverInfo`, `capabilities`, commit tokens, and the driver objects a caller can print.
+- Wire traces of the recorder (ADR 079, repository tooling), made to be committed to a public repository.
 
 ## Threats
 
@@ -55,6 +56,7 @@ This describes the current skeletons and the rules that later code must meet. Th
 | T15 | The token of a service reaches an output, through a URL, a server's error or a binding's | logs, malicious server | The token is sealed as a password is. A URL with user, password, query or fragment is refused without quoting it. A service error holds the engine id, an upper-case code token and the class | PS service tests, "a libsql URL that holds a secret" [V EV-0219] |
 | T16 | A redirect carries the token to another host or to plaintext | network, malicious server | Hrana over HTTP does not follow redirects | PS "a plaintext libsql URL needs tls disable, and a redirect is not followed" |
 | T17 | A service connection is made in plaintext | network | `http` and `ws` need `tls: "disable"`; `https` and `wss` use the runtime's verification | PS, the same test. TLS to a real service: not tested |
+| T18 | A recording of the wire puts a credential, a value, server text or a name into a committed file | logs | The recorder keeps by list and masks everything else; credentials and login lengths have no option; a stream it cannot follow keeps no bytes; the schema of a trace is a second keep list. `values`, for generated data only, keeps statements, parameters and cells, and so a password written into statement text (ADR 079). A message length outside the login can give one value's size away | `tests/security/recorder-secrets.test.ts`, on Bun and Node [V EV-0260]; `tests/contract/recorder.test.ts` and `recorder-auth.test.ts` (real servers; the second needs the reference drivers and skips in CI) [V EV-0261] |
 
 ## Secret handling
 

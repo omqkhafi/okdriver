@@ -1,0 +1,614 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okdriver.dev/spec/wire-trace.schema.json",
+  "title": "OKDriver wire trace, one line",
+  "description": "One line of a trace of format okdriver-wire-trace/1 (ADR 079): the header, then one line for each message, mark or stream that was given up. It is a second keep list: a field it does not name may not appear, and a name or a server's text may only be masked.",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/header"
+    },
+    {
+      "$ref": "#/$defs/message"
+    },
+    {
+      "$ref": "#/$defs/mark"
+    },
+    {
+      "$ref": "#/$defs/lost"
+    }
+  ],
+  "$defs": {
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "engine",
+        "server",
+        "runtime",
+        "source",
+        "masked",
+        "kept"
+      ],
+      "properties": {
+        "format": {
+          "const": "okdriver-wire-trace/1"
+        },
+        "engine": {
+          "enum": [
+            "postgres",
+            "mysql",
+            "mariadb"
+          ]
+        },
+        "server": {
+          "type": "string",
+          "pattern": "^([0-9][0-9A-Za-z .+~:()_-]{0,127}|unknown|\\*)$"
+        },
+        "runtime": {
+          "type": "string",
+          "pattern": "^(bun [0-9]+|node [0-9]+|unknown)$"
+        },
+        "source": {
+          "enum": [
+            "transport",
+            "proxy"
+          ]
+        },
+        "masked": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "credentials",
+              "parameters",
+              "cells",
+              "statements",
+              "server-text",
+              "names",
+              "session-parameters"
+            ]
+          }
+        },
+        "kept": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "statements",
+              "values"
+            ]
+          }
+        }
+      }
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "c",
+        "d",
+        "m"
+      ],
+      "properties": {
+        "c": {
+          "type": "integer"
+        },
+        "d": {
+          "enum": [
+            ">",
+            "<"
+          ]
+        },
+        "m": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+        },
+        "protocol": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+$"
+            }
+          ]
+        },
+        "params": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "value"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "pid": {
+          "type": "string",
+          "pattern": "^<pid(:c[0-9]+|\\?)>$"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^(<(id:c[0-9]+|stmt[0-9]+|stmt\\+)>|\\*)$"
+            }
+          ]
+        },
+        "statement": {
+          "$ref": "#/$defs/handle"
+        },
+        "portal": {
+          "$ref": "#/$defs/handle"
+        },
+        "kind": {
+          "enum": [
+            "S",
+            "P"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "const": null
+            },
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/kept"
+            },
+            {
+              "$ref": "#/$defs/hex"
+            }
+          ]
+        },
+        "sql": {
+          "anyOf": [
+            {
+              "const": "*"
+            },
+            {
+              "$ref": "#/$defs/kept"
+            },
+            {
+              "$ref": "#/$defs/hex"
+            }
+          ]
+        },
+        "paramTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/oid"
+          }
+        },
+        "paramFormats": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "resultFormats": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "columnFormats": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "attributeTypes": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "values": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            {
+              "const": "*"
+            }
+          ]
+        },
+        "attributes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/masked"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/value"
+              }
+            }
+          ]
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/kept"
+            },
+            {
+              "$ref": "#/$defs/hex"
+            },
+            {
+              "const": "*"
+            }
+          ]
+        },
+        "rest": {
+          "const": "*"
+        },
+        "columns": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "type",
+                  "format"
+                ],
+                "properties": {
+                  "name": {
+                    "$ref": "#/$defs/masked"
+                  },
+                  "table": {
+                    "$ref": "#/$defs/oid"
+                  },
+                  "attribute": {
+                    "type": "integer"
+                  },
+                  "type": {
+                    "$ref": "#/$defs/oid"
+                  },
+                  "size": {
+                    "type": "integer"
+                  },
+                  "modifier": {
+                    "type": "integer"
+                  },
+                  "format": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "state": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "tx": {
+                "type": "string",
+                "pattern": "^([TIrRwWsSL_]{8}|\\*)$"
+              },
+              "other": {
+                "$ref": "#/$defs/masked"
+              }
+            }
+          }
+        },
+        "text": {
+          "$ref": "#/$defs/masked"
+        },
+        "user": {
+          "$ref": "#/$defs/masked"
+        },
+        "database": {
+          "$ref": "#/$defs/masked"
+        },
+        "info": {
+          "$ref": "#/$defs/masked"
+        },
+        "channel": {
+          "$ref": "#/$defs/masked"
+        },
+        "file": {
+          "$ref": "#/$defs/masked"
+        },
+        "wildcard": {
+          "$ref": "#/$defs/masked"
+        },
+        "catalog": {
+          "$ref": "#/$defs/masked"
+        },
+        "schema": {
+          "$ref": "#/$defs/masked"
+        },
+        "table": {
+          "$ref": "#/$defs/masked"
+        },
+        "orgTable": {
+          "$ref": "#/$defs/masked"
+        },
+        "orgName": {
+          "$ref": "#/$defs/masked"
+        },
+        "extended": {
+          "$ref": "#/$defs/masked"
+        },
+        "options": {
+          "$ref": "#/$defs/masked"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "enum": [
+                "I",
+                "T",
+                "E"
+              ]
+            }
+          ]
+        },
+        "tag": {
+          "type": "string"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^([0-9A-Z]{5}|\\*)$"
+            }
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "pattern": "^([A-Z]+|\\*)$"
+        },
+        "severityName": {
+          "type": "string",
+          "pattern": "^([A-Z]+|\\*)$"
+        },
+        "present": {
+          "type": "string",
+          "pattern": "^[SVCMDHPpqWstcdnFLR?]*$"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/oid"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "flags": {
+          "type": "integer"
+        },
+        "extFlags": {
+          "type": "integer"
+        },
+        "charset": {
+          "type": "integer"
+        },
+        "maxPacket": {
+          "type": "integer"
+        },
+        "maxRows": {
+          "type": "integer"
+        },
+        "function": {
+          "type": "integer"
+        },
+        "format": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "affectedRows": {
+          "type": "integer"
+        },
+        "lastInsertId": {
+          "$ref": "#/$defs/masked"
+        },
+        "warnings": {
+          "type": "integer"
+        },
+        "errno": {
+          "type": "integer"
+        },
+        "metadata": {
+          "type": "integer"
+        },
+        "iterations": {
+          "type": "integer"
+        },
+        "param": {
+          "type": "integer"
+        },
+        "rows": {
+          "type": "integer"
+        },
+        "option": {
+          "type": "integer"
+        },
+        "unread": {
+          "const": 1
+        },
+        "cut": {
+          "const": 1
+        },
+        "n": {
+          "type": "integer"
+        },
+        "len": {
+          "type": "integer"
+        },
+        "w": {
+          "type": "integer"
+        }
+      }
+    },
+    "mark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "c",
+        "mark"
+      ],
+      "properties": {
+        "c": {
+          "type": "integer"
+        },
+        "mark": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:-]*$"
+        }
+      }
+    },
+    "lost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "c",
+        "d",
+        "lost"
+      ],
+      "properties": {
+        "c": {
+          "type": "integer"
+        },
+        "d": {
+          "enum": [
+            ">",
+            "<"
+          ]
+        },
+        "lost": {
+          "enum": [
+            "malformed",
+            "out-of-sequence",
+            "encrypted",
+            "compressed",
+            "recorder"
+          ]
+        }
+      }
+    },
+    "masked": {
+      "enum": [
+        "*",
+        ""
+      ]
+    },
+    "kept": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v"
+      ],
+      "properties": {
+        "v": {
+          "type": "string"
+        }
+      }
+    },
+    "hex": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x"
+      ],
+      "properties": {
+        "x": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
+        }
+      }
+    },
+    "value": {
+      "anyOf": [
+        {
+          "const": null
+        },
+        {
+          "const": "*"
+        },
+        {
+          "$ref": "#/$defs/kept"
+        },
+        {
+          "$ref": "#/$defs/hex"
+        }
+      ]
+    },
+    "oid": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "string",
+          "pattern": "^<(type|table)([0-9]+|\\+)>$"
+        }
+      ]
+    },
+    "handle": {
+      "type": "string",
+      "pattern": "^(<(stmt|portal)([0-9]+|\\+)>)?$"
+    }
+  }
+}

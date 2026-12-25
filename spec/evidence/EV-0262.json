@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0262",
+  "claim": "One script recorded twice on a real PostgreSQL, MySQL and MariaDB, on Bun and on Node, gives the same lines after the header, and compare names the field of one change.",
+  "subject": "The wire recorder on real servers",
+  "observed": {
+    "version": "PostgreSQL 19.0, MySQL 8.4.13, MariaDB 11.4.14; Bun 1.5.0, Node 22.24",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "ADR 079",
+    "repo_path": "tests/contract/recorder.test.ts"
+  },
+  "how_checked": "The script of tests/contract/recorder-run.ts recorded twice in the test and once in a Node process, and the texts compared.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

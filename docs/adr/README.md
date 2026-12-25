@@ -83,6 +83,7 @@ ADRs 001–041 were copied from roadmap section 19 in P0-T04. The roadmap is not
 | [075](075-no-wait-without-an-end.md) | No wait without an end: a statement cut off on its way is given up, and `transaction()` takes a signal | Proposed |
 | [076](076-login-behind-a-proxy.md) | The login behind a proxy: backends stay shared, and a proxy is not taken for the server | Proposed |
 | [077](077-deterministic-simulator.md) | The deterministic simulator: one seed is one run and one trace, on every runtime, with scripted servers checked against real ones | Proposed |
+| [079](079-wire-recorder.md) | The wire recorder: a trace that keeps by list, safe to commit | Proposed |
 
 ## Template
 

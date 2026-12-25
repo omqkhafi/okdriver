@@ -119,12 +119,12 @@ async function real(name: TargetName, protocol: Protocol, at: NonNullable<Return
   await own.run("create table okd_sim (n int, tag varchar(100))");
   await own.close();
   const proxy = await startProxy({ target: at.endpoint, protocol });
-  const conversations: Conversation[] = [];
-  const said = await script(name, poolOf(name, tapped(protocol, tcpTransport(), conversations), proxy, user, "okd_sim_db"));
+  const tap = tapped(protocol, tcpTransport());
+  const said = await script(name, poolOf(name, tap.transport, proxy, user, "okd_sim_db"));
   // The last terminate has left before the proxy goes.
   await sleep(100);
   await proxy.close();
-  return { said, conversations };
+  return { said, conversations: tap.read() };
 }
 
 async function scripted(name: TargetName, protocol: Protocol): Promise<Heard> {
@@ -133,18 +133,18 @@ async function scripted(name: TargetName, protocol: Protocol): Promise<Heard> {
   const trace = new Trace(() => time.now);
   const fakes = target.server.create({ time, next: random(2), trace, store: new Store() });
   const network = new Network(time, random(3), trace, fakes, { faults: 0, latency: 1 }, (chunk) => target.server.terminate(chunk));
-  const conversations: Conversation[] = [];
+  const tap = tapped(protocol, network.transport);
   let said: string[] = [];
   const restore = installTime(time, () => {});
   try {
     const driven = await drive(time, random(4), async () => {
-      said = await script(name, poolOf(name, tapped(protocol, network.transport, conversations), { host: "sim", port: 1 }, "okd", "okd"));
+      said = await script(name, poolOf(name, tap.transport, { host: "sim", port: 1 }, "okd", "okd"));
     });
     expect([driven.over, driven.crashed, driven.runaway]).toEqual([true, undefined, false]);
   } finally {
     restore();
   }
-  return { said, conversations };
+  return { said, conversations: tap.read() };
 }
 
 for (const name of TARGET_NAMES) {
@@ -154,6 +154,8 @@ for (const name of TARGET_NAMES) {
     test("says the same: message types, transaction status and answers", async () => {
       const [truth, fake] = [await real(name, protocol, at!), await scripted(name, protocol)];
       expect(fake.said).toEqual(truth.said);
+      // A stream the recorder gave up would compare equal to another given up at the same place.
+      expect(truth.conversations.flatMap((c) => [...c.up, ...c.down]).filter((m) => m.startsWith("lost"))).toEqual([]);
       expect(fake.conversations).toEqual(truth.conversations);
     }, 60_000);
   });

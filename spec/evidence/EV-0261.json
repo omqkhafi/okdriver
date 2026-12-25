@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0261",
+  "claim": "No planted secret, password, password hash, proof, salt or cancel key is in a trace of PostgreSQL (SCRAM, MD5, cleartext), MySQL (caching_sha2_password, full and fast) or MariaDB (mysql_native_password).",
+  "subject": "The wire recorder on real servers",
+  "observed": {
+    "version": "PostgreSQL 19.0, MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-24"
+  },
+  "source": {
+    "text": "ADR 079",
+    "repo_path": "tests/contract/recorder-auth.test.ts"
+  },
+  "how_checked": "Reference drivers (pg, mysql2, mariadb) recorded through the fault proxy, and our driver wrapped, each with planted values; the challenge and answer taken from the raw bytes by a second framing, and the trace searched for them.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

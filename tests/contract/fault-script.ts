@@ -12,7 +12,7 @@ import { CommitOutcomeUnknownError, DriverError, type Bytes, type CommitOutcome,
 import { createWirePool } from "../../src/platform/index.ts";
 import { tcpTransport } from "../../src/transports/index.ts";
 import type { Monitor, Target } from "../../src/verify/index.ts";
-import type { Direction, Protocol } from "../../tools/fault-proxy/messages.ts";
+import type { Direction, Protocol } from "../../src/verify/recorder/framing.ts";
 import type { Offset, Plan, Shape } from "../../tools/fault-proxy/plan.ts";
 import { startProxy, type FaultProxy, type Fired } from "../../tools/fault-proxy/proxy.ts";
 import { openObserver } from "./fault-observer.ts";
