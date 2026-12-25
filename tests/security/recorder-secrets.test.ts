@@ -86,21 +86,28 @@ for (const [protocol, conversation] of CASES) {
       expect(lost > 50).toBe(true);
     });
 
-    test("random damage shows none", () => {
-      // A fixed seed: a failure repeats.
-      let state = 20261224;
-      const next = (below: number): number => (state = (Math.imul(state, 1103515245) + 12345) >>> 0) % below;
-      for (let run = 0; run < 3000; run++) {
-        const turns = planted.turns.map(([from, bytes]) => [from, bytes.slice()] as Turn);
-        for (let hit = 0; hit <= next(3); hit++) {
-          const bytes = turns[next(turns.length)]![1];
-          // Most damage goes where it confuses a reader most: a header.
-          bytes[next(next(2) === 0 ? Math.min(12, bytes.length) : bytes.length)] = next(256);
+    // 3,000 runs of one seed, in parts so that each is far from a test's time limit. A part draws the damage
+    // of the runs before it too, so that every run is the same whichever parts run.
+    const RUNS = 3000;
+    const PART = 500;
+    for (let from = 0; from < RUNS; from += PART) {
+      test(`random damage shows none, runs ${from} to ${from + PART - 1}`, () => {
+        // A fixed seed: a failure repeats.
+        let state = 20261224;
+        const next = (below: number): number => (state = (Math.imul(state, 1103515245) + 12345) >>> 0) % below;
+        for (let run = 0; run < from + PART; run++) {
+          const turns = planted.turns.map(([side, bytes]) => [side, bytes.slice()] as Turn);
+          for (let hit = 0; hit <= next(3); hit++) {
+            const bytes = turns[next(turns.length)]![1];
+            // Most damage goes where it confuses a reader most: a header.
+            bytes[next(next(2) === 0 ? Math.min(12, bytes.length) : bytes.length)] = next(256);
+          }
+          if (run < from) continue;
+          const found = leaked(record({ protocol }, turns), everything(planted));
+          if (found.length > 0) expect([run, found]).toEqual([run, []]);
         }
-        const found = leaked(record({ protocol }, turns), everything(planted));
-        if (found.length > 0) expect([run, found]).toEqual([run, []]);
-      }
-    });
+      });
+    }
   });
 }
 

@@ -64,7 +64,7 @@ export function parseJunit(xml: string): Case[] {
   return cases;
 }
 
-const WORDS = { postgres: /\bpostgres\b/i, mysql: /\bmysql\b/i, mariadb: /\bmariadb\b/i, sqlite: /\bsqlite\b/i };
+const WORDS = { postgres: /\bpostgres\b/i, mysql: /\bmysql\b/i, mariadb: /\bmariadb\b/i, sqlite: /\bsqlite\b/i, libsql: /\blibsql\b/i };
 
 /**
  * Why a contract test did not run on a server target: it names another engine, whose server this target

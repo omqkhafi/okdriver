@@ -161,7 +161,7 @@ describe("contract: statements that leave state", () => {
     });
 
     if (name === "postgres") {
-      test.skipIf(at === null)("session.refused-on-pooled-query: behind shared backends, what ends with its transaction still runs", async () => {
+      test.skipIf(at === null)("session.refused-on-pooled-query: postgres behind shared backends, what ends with its transaction still runs", async () => {
         const pool = open(true);
         await pool.transaction(async (tx) => {
           await tx.query("CREATE TEMP TABLE okd_drop(i int) ON COMMIT DROP");

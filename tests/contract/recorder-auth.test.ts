@@ -3,14 +3,15 @@
 // planted text, the password, the hashes of it, and what of the exchange crossed the wire.
 //
 // Needs `cd conformance && bun install`, and OKDRIVER_MYSQL or OKDRIVER_MARIADB as in postgres.test.ts. For
-// PostgreSQL the server of OKDRIVER_PG also needs these lines in its pg_hba.conf, above any line that trusts
-// every host; the test reads them from the server:
+// PostgreSQL the server of OKDRIVER_PG also needs the lines of pg_hba.logins.conf in its pg_hba.conf, above
+// any line that trusts every host.
 //
-//   host all /^okd_md5_ all md5
-//   host all /^okd_clear_ all password
-//   host all /^okd_scram_ all scram-sha-256
+// The CI job `contract` and the matrix set both up. Without them the suite is skipped, except with
+// OKDRIVER_REQUIRE_SERVERS=1, where that is a failure; the matrix counts the skip as one.
 //
-// Skipped otherwise: the CI job `contract` has neither.
+// Every series of the matrix has each method tried on it: SCRAM, MD5 and cleartext on PostgreSQL 14 to 19,
+// `caching_sha2_password` on MySQL, `mysql_native_password` on MariaDB. MySQL 9 removed
+// `mysql_native_password`; it is not tried on MySQL.
 import { describe, expect, test } from "bun:test";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -28,6 +29,15 @@ import { server, serverVariable } from "./wire.ts";
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 const installed = existsSync(here("../../conformance/node_modules/mysql2"));
 const schema = JSON.parse(readFileSync(here("../../spec/wire-trace.schema.json"), "utf8")) as Json;
+/** The user that proves a password in each way, from the lines the server needs. */
+const HBA = new Map(
+  readFileSync(here("./pg_hba.logins.conf"), "utf8")
+    .split("\n")
+    .filter((line) => line.startsWith("host "))
+    .map((line) => line.split(/\s+/))
+    .map(([, , user, , method]) => [method!, user!]),
+);
+const HBA_METHOD = { scram: "scram-sha-256", md5: "md5", cleartext: "password" } as const;
 
 type Name = "postgres" | "mysql" | "mariadb";
 interface Login {
@@ -128,38 +138,52 @@ function exchange(protocol: "postgres" | "mysql", wires: readonly Wire[]): { sec
   return { secrets, asked };
 }
 
-/** Whether the server has the three lines above. */
+/** Whether the server has the lines of pg_hba.logins.conf. */
 async function asksForPasswords(at: NonNullable<ReturnType<typeof server>>): Promise<boolean> {
   const observer = await openObserver({ engine: "postgres", ...at.endpoint, user: at.credentials.user, database: at.credentials.database! });
-  const [[methods]] = (await observer.run("select count(distinct auth_method) from pg_hba_file_rules where user_name[1] like '/^okd!_%' escape '!'")) as [[unknown]];
+  const rules = (await observer.run("select user_name[1], auth_method from pg_hba_file_rules")) as [string | null, string | null][];
   await observer.close();
-  return Number(methods) === 3;
+  return [...HBA].every(([method, user]) => rules.some(([u, m]) => u === user && m === method));
 }
 
 const hash = (name: string, ...parts: (string | Buffer)[]): Buffer => parts.reduce((h, p) => h.update(p), createHash(name)).digest();
 
 for (const name of Object.keys(LOGINS) as Name[]) {
   const at = server(serverVariable({ postgres: "OKDRIVER_PG", mysql: "OKDRIVER_MYSQL", mariadb: "OKDRIVER_MARIADB" }[name]));
-  const ready = installed && at !== null && (name !== "postgres" || (await asksForPasswords(at)));
-  if (!ready) {
+  const missing =
+    at === null
+      ? "no server"
+      : !installed
+        ? "conformance/ is not installed"
+        : name === "postgres" && !(await asksForPasswords(at))
+          ? "pg_hba.conf lacks the lines of pg_hba.logins.conf"
+          : null;
+  if (missing !== null) {
+    // A server that is named where servers are required has to be set up too.
+    if (at !== null && process.env.OKDRIVER_REQUIRE_SERVERS === "1") throw new Error(`recorder: password logins on ${name} may not be skipped with OKDRIVER_REQUIRE_SERVERS=1: ${missing}`);
     describe.skip(`recorder: password logins on ${name} (see the head of this file)`, () => void test("real server", () => {}));
     continue;
   }
   const protocol = name === "postgres" ? "postgres" : "mysql";
 
-  /** A user of its own with that way of proving a password, and a database of its own. */
+  /** A user with that way of proving a password, and a database of its own. */
   async function account(method: Login["method"]) {
     const password = random();
     // PostgreSQL's pg_hba.conf picks the method by the user's name.
-    const user = name === "postgres" ? `okd_${method === "cleartext" ? "clear" : method}_${random(16)}` : `u${random()}`;
+    const user = name === "postgres" ? HBA.get(HBA_METHOD[method as keyof typeof HBA_METHOD])! : `u${random()}`;
     const database = `d${random()}`;
     const admin = await openObserver({ engine: name, ...at!.endpoint, user: at!.credentials.user, database: at!.credentials.database! });
     if (name === "postgres") {
+      // The name is the same every time: what a run that was cut off left behind goes first.
+      for (const [left] of await admin.run(`select datname from pg_database d join pg_roles r on r.oid = d.datdba where rolname = '${user}'`)) await admin.run(`drop database "${String(left)}" with (force)`);
+      await admin.run(`drop role if exists "${user}"`);
       await admin.run(`set password_encryption = '${method === "md5" ? "md5" : "scram-sha-256"}'`);
       await admin.run(`create role "${user}" login password '${password}'`);
       await admin.run(`create database "${database}" owner "${user}"`);
     } else {
-      await admin.run(`create user \`${user}\`@'%' identified ${name === "mysql" ? "with caching_sha2_password " : ""}by '${password}'`);
+      // The method by name: a series that has no longer got it fails here.
+      const identified = name === "mysql" ? `with caching_sha2_password by '${password}'` : `via mysql_native_password using password('${password}')`;
+      await admin.run(`create user \`${user}\`@'%' identified ${identified}`);
       await admin.run(`create database \`${database}\``);
       await admin.run(`grant all on \`${database}\`.* to \`${user}\`@'%'`);
     }

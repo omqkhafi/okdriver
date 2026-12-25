@@ -16,22 +16,29 @@ const message = (type: string, ...parts: readonly (Uint8Array | readonly number[
   return join([[type.charCodeAt(0)], int32(body.length + 4), body]);
 };
 
-/** What PostgreSQL 19 states at login, in its order. Values are short stand-ins except the version. */
-const PARAMETERS: readonly (readonly [string, string])[] = [
+/** The series this server plays. */
+const OLDEST = 14;
+const NEWEST = 19;
+
+/**
+ * What PostgreSQL states at login, and the first series that states it where that is not the oldest played.
+ * Values are short stand-ins except the version. The order is not any one series' own.
+ */
+const PARAMETERS: readonly (readonly [name: string, value: string, since?: number])[] = [
   ["in_hot_standby", "off"],
   ["integer_datetimes", "on"],
   ["TimeZone", "Etc/UTC"],
   ["IntervalStyle", "postgres"],
-  ["search_path", '"$user", public'],
+  ["search_path", '"$user", public', 18],
   ["is_superuser", "on"],
   ["application_name", ""],
   ["default_transaction_read_only", "off"],
-  ["scram_iterations", "4096"],
+  ["scram_iterations", "4096", 16],
   ["DateStyle", "ISO, MDY"],
   ["standard_conforming_strings", "on"],
   ["session_authorization", "postgres"],
   ["client_encoding", "UTF8"],
-  ["server_version", "19.0"],
+  ["server_version", ""],
   ["server_encoding", "UTF8"],
 ];
 
@@ -151,7 +158,9 @@ class Backend implements Peer {
 
   private login(): void {
     this.env.trace.add(this.link.id, ">", "msg startup");
-    this.send(message("R", int32(0)), ...PARAMETERS.map(([name, value]) => message("S", cstring(name), cstring(value))), message("K", int32(this.pid), int32(this.secret)), message("Z", utf8("I")));
+    const { series } = this.server;
+    const stated = PARAMETERS.filter(([, , since]) => series >= (since ?? OLDEST)).map(([name, value]) => message("S", cstring(name), cstring(name === "server_version" ? `${series}.0` : value)));
+    this.send(message("R", int32(0)), ...stated, message("K", int32(this.pid), int32(this.secret)), message("Z", utf8("I")));
     this.flush();
   }
 
@@ -345,9 +354,12 @@ class PostgresServer implements SimServer {
   private readonly links = new Map<Backend, number>();
 
   private readonly env: ServerEnvironment;
+  readonly series: number;
 
   constructor(env: ServerEnvironment) {
     this.env = env;
+    this.series = env.series ?? NEWEST;
+    if (!Number.isInteger(this.series) || this.series < OLDEST || this.series > NEWEST) throw new Error(`the scripted PostgreSQL plays ${OLDEST} to ${NEWEST}, not ${this.series}`);
   }
 
   accept(link: Link): Peer {

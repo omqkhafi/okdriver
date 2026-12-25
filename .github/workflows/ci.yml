@@ -39,7 +39,8 @@
 #          them all, checks that the entries cover every cell once, and writes the cell table to its summary.
 # contract `contract-run` runs the planned files of tests/contract against real PostgreSQL 19, MySQL 8.4,
 #          MariaDB 11.4 (the alloc-gate digests) and libSQL server 0.24.33 (ADR 071), starting only the
-#          planned servers. OKDRIVER_REQUIRE_SERVERS=1 makes a missing variable a failure, except for the
+#          planned servers, with the reference drivers and three password users on PostgreSQL for the wire
+#          recorder's logins (ADR 079). OKDRIVER_REQUIRE_SERVERS=1 makes a missing variable a failure, except for the
 #          variables of unplanned servers, named in OKDRIVER_NOT_PLANNED. Then the conformance runner
 #          (ADR 072) on OKDriver: any `differs` or `error` fails. The fixed set of the fault proxy
 #          (tools/fault-proxy) runs once more on Node. The sweep and the random seeds are in fault.yml.
@@ -547,6 +548,18 @@ jobs:
           if [ -n "$SQLD" ]; then docker exec "$SQLD" sqld --version; fi
           echo "not planned: ${OKDRIVER_NOT_PLANNED:-none}"
       - run: bun install --frozen-lockfile
+      # recorder-auth.test.ts logs in with passwords, which the driver does not do yet: the reference drivers,
+      # and on PostgreSQL the users that have to prove one. With OKDRIVER_REQUIRE_SERVERS a missing one fails.
+      - name: Reference drivers for the password logins
+        if: needs.changes.outputs.contract_tests != ''
+        run: cd conformance && bun install --frozen-lockfile
+      - name: PostgreSQL asks the password users for their password
+        if: needs.changes.outputs.postgres == 'true'
+        env:
+          PG: ${{ job.services.postgres.id }}
+        run: |
+          docker exec -i "$PG" sh -c 'cat - "$PGDATA/pg_hba.conf" > /tmp/hba && cat /tmp/hba > "$PGDATA/pg_hba.conf"' < tests/contract/pg_hba.logins.conf
+          docker exec "$PG" psql -U postgres -d okd -tAc 'select pg_reload_conf()'
       - name: Planned contract files
         if: needs.changes.outputs.contract_tests != ''
         env:

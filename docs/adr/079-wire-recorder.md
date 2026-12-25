@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted (planner, under the owner's delegation)
 
 Spec area: Driver Contract. It adds no behaviour to the driver.
 
@@ -93,7 +93,7 @@ an output channel (ADR 068 decision 1), and a wire holds every secret the driver
 - A new message or field of a protocol is invisible in a trace until it has a rule. That is the safe
   side; a golden trace can then miss a difference.
 - The reference-driver tests need the packages of `conformance/`, and PostgreSQL also three `pg_hba.conf`
-  lines. CI has neither today, so they skip there.
+  lines. The CI job `contract` and the matrix set up both, and a missing one is a failure there.
 
 ## What a recording cannot show
 

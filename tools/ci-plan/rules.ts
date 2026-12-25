@@ -16,8 +16,9 @@ export const READS: Readonly<Record<string, readonly string[]>> = {
   "tests/contract/fault-observer.ts": ["tests/contract/fault-observer-child.ts"],
   "tests/contract/fault-proxy-faults.test.ts": ["tests/contract/fault-plants.ts"],
   "tests/contract/fault-run.ts": [],
-  // The schema of a trace, and the reference drivers' script, run as a process.
-  "tests/contract/recorder-auth.test.ts": ["spec/wire-trace.schema.json", "conformance/record.ts"],
+  // The schema of a trace, the server's lines, and the reference drivers' script, run as a process with the
+  // packages of conformance/.
+  "tests/contract/recorder-auth.test.ts": ["spec/wire-trace.schema.json", "tests/contract/pg_hba.logins.conf", "conformance/record.ts", "conformance/package.json", "conformance/bun.lock"],
   "tests/contract/recorder.test.ts": ["tests/contract/recorder-run.ts"],
   "tests/contract/servers.test.ts": ["tests/contract/**"],
   // Built and run as processes. A file named here is loaded, imports and all; a glob is only read.

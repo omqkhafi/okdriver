@@ -410,18 +410,20 @@ for (const { name, engine, variable, sleep: sleeping } of ENGINES) {
         }
       });
 
-      test.skipIf(!pg)("during a COMMIT that is slow on the server: no cancel reaches it", async () => {
-        await observer.run("create or replace function okd_waits_slow() returns trigger language plpgsql as 'begin perform pg_sleep(0.5); return null; end'");
-        await observer.run("create constraint trigger okd_waits_slow after insert on okd_waits deferrable initially deferred for each row execute function okd_waits_slow()");
-        const { pool } = await warm();
-        const s = watched();
-        const call = rejected(pool.transaction(async (tx) => (await work(tx), void setTimeout(s.abort, 150)), { signal: s.signal }));
-        expect(await call).toBeInstanceOf(CommitOutcomeUnknownError);
-        await sleep(900);
-        expect(await rows()).toBe(1);
-        await observer.run("drop trigger okd_waits_slow on okd_waits");
-        await observer.run("drop function okd_waits_slow()");
-      });
+      if (pg) {
+        test("during a COMMIT that is slow on the server: no cancel reaches it", async () => {
+          await observer.run("create or replace function okd_waits_slow() returns trigger language plpgsql as 'begin perform pg_sleep(0.5); return null; end'");
+          await observer.run("create constraint trigger okd_waits_slow after insert on okd_waits deferrable initially deferred for each row execute function okd_waits_slow()");
+          const { pool } = await warm();
+          const s = watched();
+          const call = rejected(pool.transaction(async (tx) => (await work(tx), void setTimeout(s.abort, 150)), { signal: s.signal }));
+          expect(await call).toBeInstanceOf(CommitOutcomeUnknownError);
+          await sleep(900);
+          expect(await rows()).toBe(1);
+          await observer.run("drop trigger okd_waits_slow on okd_waits");
+          await observer.run("drop function okd_waits_slow()");
+        });
+      }
 
       test("behind the answer to COMMIT: that answer stands", async () => {
         const { line, pool } = await warm();
@@ -593,17 +595,19 @@ for (const { name, engine, variable, sleep: sleeping } of ENGINES) {
         await recovered(pool, 0);
       });
 
-      test.skipIf(pg)("a statement nobody awaited is still unanswered: the outcome is unknown", async () => {
-        const { line, pool } = await warm();
-        line.arm("insert into okd_waits values (7)");
-        const s = watched();
-        const call = rejected(pool.transaction(async (tx) => void tx.query("insert into okd_waits values (7)").catch(() => {}), { signal: s.signal }));
-        await line.heard;
-        s.abort();
-        const error = await call;
-        expect([error.condition, error.statementOutcome, error.transactionState]).toEqual(["transaction-aborted", "unknown", "unknown"]);
-        await recovered(pool, 0);
-      });
+      if (!pg) {
+        test("a statement nobody awaited is still unanswered: the outcome is unknown", async () => {
+          const { line, pool } = await warm();
+          line.arm("insert into okd_waits values (7)");
+          const s = watched();
+          const call = rejected(pool.transaction(async (tx) => void tx.query("insert into okd_waits values (7)").catch(() => {}), { signal: s.signal }));
+          await line.heard;
+          s.abort();
+          const error = await call;
+          expect([error.condition, error.statementOutcome, error.transactionState]).toEqual(["transaction-aborted", "unknown", "unknown"]);
+          await recovered(pool, 0);
+        });
+      }
     });
   });
 }
