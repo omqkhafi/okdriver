@@ -9,8 +9,8 @@ import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { Stack, type Box } from "./docker.ts";
-import { startPooler } from "./poolers.ts";
+import { Stack, until, type Box } from "./docker.ts";
+import { startPooler, type Pooler } from "./poolers.ts";
 import { failing, parseJunit, rows, skipReason, table, type Case, type Result, type Target } from "./report.ts";
 import { startServer, VARIABLE } from "./servers.ts";
 
@@ -130,34 +130,79 @@ async function pooled(stack: Stack, target: Target, all: readonly Target[], into
     const waited = await child("bun", ["tests/matrix/wait.ts"], env);
     if (waited.code !== 0) throw new Error(`no answer through the pooler: ${waited.output.trim().slice(-500)}\n${pooler.box.log().slice(-800)}`);
     await bunTest(["tests/matrix/pooled.test.ts"], env, into, (c) => (/\(session mode\)|\(transaction mode\)|\(no sharing\)/.exec(c.name) === null ? null : `not this mode's test`));
-  if (target.pooler === "proxysql") await proxysql(backend.box, pooler.admin!, env, into);
+  if (target.pooler === "proxysql") await proxysql(backend.box, pooler, env, into);
   return { server: name, blocked: false };
 }
 
 /**
- * ProxySQL's own suite, once per configuration. The variants build on each other. First the backend's next
- * connection id is moved well past ProxySQL's session ids, so that the two are equal only where a test
- * brings them together.
+ * ProxySQL's own suite, once per configuration. The variants build on each other. ProxySQL counts its
+ * session ids up and the server its connection ids: before a variant whose login must see two ids, the
+ * server's are moved well ahead, and only `version` brings them together.
  */
-async function proxysql(db: Box, admin: (sql: string) => void, env: Readonly<Record<string, string>>, into: Tally): Promise<void> {
-  db.exec("sh", "-c", "i=0; while [ $i -lt 400 ]; do mysql -e 'select 1' >/dev/null; i=$((i+1)); done");
-  // ProxySQL closes what it holds of the backend, so that its next connection has a later id. Killed on the
-  // server instead, the dead one costs the next client its session.
-  const drop = ["OFFLINE_HARD", "ONLINE"].flatMap((status) => [`update mysql_servers set status='${status}'`, "load mysql servers to runtime"]);
-  for (const sql of drop) admin(sql);
+async function proxysql(db: Box, pooler: Pooler, env: Readonly<Record<string, string>>, into: Tally): Promise<void> {
+  const admin = pooler.admin!;
+  const client = pooler.client!;
+  const server = (sql: string): string => db.exec("mysql", "-N", "-e", sql);
+  // The backend connections, as ProxySQL counts them and as the server lists them.
+  const held = (): number => Number(admin("select sum(ConnUsed + ConnFree) from stats_mysql_connection_pool"));
+  const listed = (): number[] => server("select id from information_schema.processlist where user = 'root' and host <> 'localhost'").split("\n").filter(Boolean).map(Number);
+  // ProxySQL answers this itself, with the id of the session that asks.
+  const session = (): number => Number(client("select connection_id()"));
+  const status = (to: "OFFLINE_HARD" | "ONLINE"): void => {
+    admin(`update mysql_servers set status='${to}'`);
+    admin("load mysql servers to runtime");
+  };
+
+  /**
+   * Closes every backend connection, then moves the server's next connection id `gap` past ProxySQL's
+   * session ids. `OFFLINE_HARD` closes a connection some seconds later, and not at all when `ONLINE`
+   * follows at once. Killed on the server instead, the dead one costs the next client its session.
+   */
+  const apart = async (gap: number): Promise<void> => {
+    status("OFFLINE_HARD");
+    await until("ProxySQL did not close its backend connections", () => {
+      const [pool, ids] = [held(), listed()];
+      if (pool !== 0 || ids.length !== 0) throw new Error(`ProxySQL holds ${pool}, the server lists [${ids.join(", ")}]`);
+    }, 60_000);
+    db.exec("sh", "-c", 'while [ "$(mysql -N -e "select connection_id()")" -lt "$1" ]; do :; done', "sh", String(session() + gap));
+    status("ONLINE");
+  };
+  /** The id of the backend connection, which must be the only one. */
+  const only = (): number => {
+    const [pool, ids] = [held(), listed()];
+    if (pool !== 1 || ids.length !== 1) throw new Error(`proxysql, version: one backend connection was set up, ProxySQL holds ${pool} and the server lists [${ids.join(", ")}]`);
+    return ids[0]!;
+  };
+
   const rule = (id: number, columns: string, values: string): string => `insert into mysql_query_rules (rule_id, active, apply, ${columns}) values (${id}, 1, 1, ${values})`;
   const backends = (n: number): string[] => [`update mysql_servers set max_connections=${n}`, "load mysql servers to runtime"];
+  // The percentage of `max_connections` that ProxySQL keeps open when idle: its own 10 keeps none of one.
+  const idle = (percent: number): string[] => [`update global_variables set variable_value='${percent}' where variable_name='mysql-free_connections_pct'`, "load mysql variables to runtime"];
   const variants: Readonly<Record<string, readonly string[]>> = {
     default: [],
     pool: backends(2),
-    // A lower limit closes nothing: the second backend of `pool` is dropped, so that one answers every login.
-    version: [...backends(1), ...drop, "update global_variables set variable_value='8.4.13' where variable_name='mysql-server_version'", "load mysql variables to runtime"],
-    cache: [rule(1, "match_pattern, cache_ttl", "'CONNECTION_ID|pseudo_thread_id', 600000"), "load mysql query rules to runtime"],
+    version: [...backends(1), ...idle(100), "update global_variables set variable_value='8.4.13' where variable_name='mysql-server_version'", "load mysql variables to runtime"],
+    cache: [...idle(10), rule(1, "match_pattern, cache_ttl", "'CONNECTION_ID|pseudo_thread_id', 600000"), "load mysql query rules to runtime"],
     forward: ["delete from mysql_query_rules", "load mysql query rules to runtime", ...backends(10), "update mysql_users set fast_forward=1", "load mysql users to runtime"],
   };
+  // How far ahead the server's ids are moved before a variant. In `version` the test logs in until
+  // ProxySQL's session id reaches the backend's, at most 600 times.
+  const gaps: Readonly<Record<string, number>> = { default: 400, version: 100, cache: 400 };
   for (const [variant, statements] of Object.entries(variants)) {
+    const gap = gaps[variant];
+    if (gap !== undefined) await apart(gap);
     for (const sql of statements) admin(sql);
+    let backend: number | undefined;
+    if (variant === "version") {
+      // The driver's own login and query open it: one that the `mysql` client opened is replaced by the driver's first.
+      const opened = await child("bun", ["tests/matrix/wait.ts"], env);
+      if (opened.code !== 0) throw new Error(`proxysql, version: no login through ProxySQL: ${opened.output.trim().slice(-500)}`);
+      backend = only();
+      const ahead = backend - session();
+      if (ahead <= 0 || ahead >= 600) throw new Error(`proxysql, version: the backend's id ${backend} is ${ahead} ahead of ProxySQL's session ids, not between 1 and 599`);
+    }
     await bunTest(["tests/matrix/proxysql.test.ts"], { ...env, OKDRIVER_PROXYSQL_VARIANT: variant }, into, () => null);
+    if (backend !== undefined && only() !== backend) throw new Error(`proxysql, version: the backend connection ${backend} was replaced by ${only()} while the test ran`);
   }
 }
 
