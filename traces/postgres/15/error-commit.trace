@@ -1,0 +1,28 @@
+{"format":"okdriver-wire-trace/1","engine":"postgres","server":"15.20 (Debian 15.20-1.pgdg13+1)","runtime":"bun 1","source":"proxy","masked":["credentials","server-text","names","session-parameters"],"kept":["statements","values"]}
+{"c":0,"d":">","m":"Startup","protocol":"3.0","params":[{"name":"user","value":"*"},{"name":"database","value":"*"},{"name":"client_encoding","value":"UTF8"}]}
+{"c":0,"d":"<","m":"AuthenticationOk"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"application_name","value":""}
+{"c":0,"d":"<","m":"ParameterStatus","name":"client_encoding","value":"UTF8"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"DateStyle","value":"ISO, MDY"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"default_transaction_read_only","value":"off"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"in_hot_standby","value":"off"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"integer_datetimes","value":"on"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"IntervalStyle","value":"postgres"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"is_superuser","value":"*"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"server_encoding","value":"UTF8"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"server_version","value":"15.20 (Debian 15.20-1.pgdg13+1)"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"session_authorization","value":"*"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"standard_conforming_strings","value":"on"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"TimeZone","value":"*"}
+{"c":0,"d":"<","m":"BackendKeyData","pid":"<pid:c0>"}
+{"c":0,"d":"<","m":"ReadyForQuery","status":"I"}
+{"c":0,"d":">","m":"Query","sql":{"v":"begin"},"len":11}
+{"c":0,"d":"<","m":"CommandComplete","tag":"BEGIN","len":11}
+{"c":0,"d":"<","m":"ReadyForQuery","status":"T","len":6}
+{"c":0,"d":">","m":"Query","sql":{"v":"insert into okd_trace_t values (1), (1)"},"len":45}
+{"c":0,"d":"<","m":"CommandComplete","tag":"INSERT 0 2","len":16}
+{"c":0,"d":"<","m":"ReadyForQuery","status":"T","len":6}
+{"c":0,"d":">","m":"Query","sql":{"v":"commit"},"len":12}
+{"c":0,"d":"<","m":"ErrorResponse","severity":"ERROR","severityName":"ERROR","code":"23505","present":"SVCMDstnFLR","text":"*","len":200}
+{"c":0,"d":"<","m":"ReadyForQuery","status":"I","len":6}
+{"c":0,"d":">","m":"Terminate","len":5}

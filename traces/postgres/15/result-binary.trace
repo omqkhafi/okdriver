@@ -1,0 +1,30 @@
+{"format":"okdriver-wire-trace/1","engine":"postgres","server":"15.20 (Debian 15.20-1.pgdg13+1)","runtime":"bun 1","source":"proxy","masked":["credentials","server-text","names","session-parameters"],"kept":["statements","values"]}
+{"c":0,"d":">","m":"Startup","protocol":"3.0","params":[{"name":"user","value":"*"},{"name":"database","value":"*"},{"name":"client_encoding","value":"UTF8"}]}
+{"c":0,"d":"<","m":"AuthenticationOk"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"application_name","value":""}
+{"c":0,"d":"<","m":"ParameterStatus","name":"client_encoding","value":"UTF8"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"DateStyle","value":"ISO, MDY"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"default_transaction_read_only","value":"off"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"in_hot_standby","value":"off"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"integer_datetimes","value":"on"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"IntervalStyle","value":"postgres"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"is_superuser","value":"*"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"server_encoding","value":"UTF8"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"server_version","value":"15.20 (Debian 15.20-1.pgdg13+1)"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"session_authorization","value":"*"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"standard_conforming_strings","value":"on"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"TimeZone","value":"*"}
+{"c":0,"d":"<","m":"BackendKeyData","pid":"<pid:c0>"}
+{"c":0,"d":"<","m":"ReadyForQuery","status":"I"}
+{"c":0,"d":">","m":"Parse","statement":"","sql":{"v":"select $1::int4 as i4, 9000000000::int8 as i8, 1.5::float8 as f8, true as b, 'made up'::text as t, '\\x00ff'::bytea as y, 12.50::numeric as n, null::int4 as z"},"paramTypes":[],"len":166}
+{"c":0,"d":">","m":"Bind","portal":"","statement":"","paramFormats":[0],"values":[{"v":"7"}],"resultFormats":[1],"len":22}
+{"c":0,"d":">","m":"Describe","kind":"P","name":"","len":7}
+{"c":0,"d":">","m":"Execute","portal":"","maxRows":0,"len":10}
+{"c":0,"d":">","m":"Sync","len":5}
+{"c":0,"d":"<","m":"ParseComplete","len":5}
+{"c":0,"d":"<","m":"BindComplete","len":5}
+{"c":0,"d":"<","m":"RowDescription","columns":[{"name":"*","table":0,"attribute":0,"type":23,"size":4,"modifier":-1,"format":1},{"name":"*","table":0,"attribute":0,"type":20,"size":8,"modifier":-1,"format":1},{"name":"*","table":0,"attribute":0,"type":701,"size":8,"modifier":-1,"format":1},{"name":"*","table":0,"attribute":0,"type":16,"size":1,"modifier":-1,"format":1},{"name":"*","table":0,"attribute":0,"type":25,"size":-1,"modifier":-1,"format":1},{"name":"*","table":0,"attribute":0,"type":17,"size":-1,"modifier":-1,"format":1},{"name":"*","table":0,"attribute":0,"type":1700,"size":-1,"modifier":-1,"format":1},{"name":"*","table":0,"attribute":0,"type":23,"size":4,"modifier":-1,"format":1}],"len":170}
+{"c":0,"d":"<","m":"DataRow","values":[{"x":"00000007"},{"x":"0000000218711a00"},{"x":"3ff8000000000000"},{"x":"01"},{"v":"made up"},{"x":"00ff"},{"x":"0002000000000002000c1388"},null],"len":81}
+{"c":0,"d":"<","m":"CommandComplete","tag":"SELECT 1","len":14}
+{"c":0,"d":"<","m":"ReadyForQuery","status":"I","len":6}
+{"c":0,"d":">","m":"Terminate","len":5}

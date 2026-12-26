@@ -40,7 +40,8 @@
 # contract `contract-run` runs the planned files of tests/contract against real PostgreSQL 19, MySQL 8.4,
 #          MariaDB 11.4 (the alloc-gate digests) and libSQL server 0.24.33 (ADR 071), starting only the
 #          planned servers, with the reference drivers and three password users on PostgreSQL for the wire
-#          recorder's logins (ADR 079). OKDRIVER_REQUIRE_SERVERS=1 makes a missing variable a failure, except for the
+#          recorder's logins (ADR 079). Among those files are the golden traces of traces/ for the three
+#          servers (ADR 080); MariaDB is started once more, with caching_sha2_password, for them. OKDRIVER_REQUIRE_SERVERS=1 makes a missing variable a failure, except for the
 #          variables of unplanned servers, named in OKDRIVER_NOT_PLANNED. Then the conformance runner
 #          (ADR 072) on OKDriver: any `differs` or `error` fails. The fixed set of the fault proxy
 #          (tools/fault-proxy) runs once more on Node. The sweep and the random seeds are in fault.yml.
@@ -560,6 +561,16 @@ jobs:
         run: |
           docker exec -i "$PG" sh -c 'cat - "$PGDATA/pg_hba.conf" > /tmp/hba && cat /tmp/hba > "$PGDATA/pg_hba.conf"' < tests/contract/pg_hba.logins.conf
           docker exec "$PG" psql -U postgres -d okd -tAc 'select pg_reload_conf()'
+      # For the golden traces' caching_sha2_password logins (ADR 080): the plugin makes its RSA keys only when
+      # the server starts, so it is loaded and the server started once more.
+      - name: MariaDB loads caching_sha2_password
+        if: needs.changes.outputs.mariadb == 'true'
+        env:
+          MARIADB: ${{ job.services.mariadb.id }}
+        run: |
+          docker exec "$MARIADB" mariadb -e "install soname 'auth_mysql_sha2'"
+          docker restart "$MARIADB"
+          timeout 180 sh -c 'until docker exec "$MARIADB" healthcheck.sh --connect --innodb_initialized; do sleep 2; done'
       - name: Planned contract files
         if: needs.changes.outputs.contract_tests != ''
         env:

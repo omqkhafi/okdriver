@@ -33,6 +33,8 @@ export interface Box {
   exec(...command: string[]): string;
   /** Waits until `probe` succeeds. A container that has exited fails at once, with its log. */
   ready(...probe: string[]): Promise<void>;
+  /** The same container started again: `ready` after it, and ask for `port` again. */
+  restart(): void;
   log(): string;
 }
 
@@ -71,6 +73,7 @@ export class Stack {
       name,
       exec,
       log,
+      restart: () => void docker(["restart", name]),
       port: (of) => Number(docker(["port", name, String(of)]).split("\n")[0]!.split(":").pop()),
       ready: async (...probe) => {
         await until(`${name} did not become ready`, () => {

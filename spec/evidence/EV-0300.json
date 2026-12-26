@@ -1,0 +1,20 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0300",
+  "claim": "Two captures of every golden trace scenario on every server target of tools/matrix/targets.json, each on fresh containers, are equal as text, and a check after them finds no difference.",
+  "subject": "The golden traces of traces/",
+  "observed": {
+    "date": "2026-12-26"
+  },
+  "source": {
+    "text": "P3-T05 capture runs",
+    "repo_path": "traces/README.md"
+  },
+  "how_checked": "bun tools/traces/main.ts capture all, twice, then check all, on Bun in the Linux x86_64 development container, with the images of targets.json; the two folders were compared with diff -r.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

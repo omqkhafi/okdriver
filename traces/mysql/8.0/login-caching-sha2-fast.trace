@@ -1,0 +1,6 @@
+{"format":"okdriver-wire-trace/1","engine":"mysql","server":"8.0.46","runtime":"bun 1","source":"proxy","masked":["credentials","server-text","names","session-parameters"],"kept":["statements","values"]}
+{"c":0,"d":"<","m":"Greeting","protocol":10,"id":"<id:c0>","flags":3758096383,"charset":255,"status":2}
+{"c":0,"d":">","m":"HandshakeResponse41","flags":414905295,"maxPacket":0,"charset":224,"user":"*","database":"*","attributes":"*"}
+{"c":0,"d":"<","m":"AuthMoreData"}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16386,"warnings":0,"state":[{"kind":1,"other":"*"}]}
+{"c":0,"d":">","m":"ComQuit","len":5}

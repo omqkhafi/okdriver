@@ -4,6 +4,8 @@
 // to be is given up, not read on.
 import { Body, Handles, Malformed, read, textOf, type Entry, type Raw, type Read, type Reader, type Shared } from "./body.ts";
 
+const encoder = new TextEncoder();
+
 const CONNECT_WITH_DB = 0x8;
 const LONG_PASSWORD = 0x1;
 const COMPRESS = 0x20;
@@ -57,6 +59,19 @@ type Step =
   | { at: "prepared-columns"; left: number }
   | { at: "prepared-columns-eof" }
   | { at: "infile" };
+
+/**
+ * The system variables among a session tracker's entries, in the order of their names, each in a place
+ * that one of them had. MariaDB sends them in an order that differs from one server process to the next
+ * (ADR 080), so the order says nothing and would make two equal conversations differ.
+ */
+function byName(entries: Entry[]): Entry[] {
+  const isVariable = (entry: Entry): boolean => entry[0]![1] === 0;
+  const nameOf = (entry: Entry): string => textOf(entry[1]![1] as Uint8Array) ?? "";
+  const sorted = entries.filter(isVariable).sort((a, b) => (nameOf(a) < nameOf(b) ? -1 : nameOf(a) > nameOf(b) ? 1 : 0));
+  let next = 0;
+  return entries.map((entry) => (isVariable(entry) ? sorted[next++]! : entry));
+}
 
 export class MysqlReader implements Reader {
   private phase: "greeting" | "login" | "command" = "greeting";
@@ -161,6 +176,8 @@ export class MysqlReader implements Reader {
     let name: string;
     const fields: Read["fields"] = [];
     const add = (field: string, value: Raw): void => void fields.push([field, value]);
+    /** False where the length follows from a connection id. */
+    let sized = true;
     /** A statement id: MariaDB takes -1 for the one prepared last, before it is answered. */
     const id = (): number => {
       const value = b.le(4);
@@ -190,7 +207,9 @@ export class MysqlReader implements Reader {
             b.lenenc();
             if (count > 0) this.parameters(b, count, [], true, add, "attributeTypes", "attributes");
           }
-          add("sql", b.rest());
+          const sql = this.killed(b.rest());
+          add("sql", sql.text);
+          sized = sql.sized;
           answer = "rows";
           break;
         case 0x04:
@@ -278,7 +297,7 @@ export class MysqlReader implements Reader {
       this.pending.push({ answer, binary, statement });
       if (this.pending.length === 1) this.begin();
     }
-    return { name, fields, sized: name !== "ComChangeUser" };
+    return { name, fields, sized: sized && name !== "ComChangeUser" };
   }
 
   /** Parameters as `COM_STMT_EXECUTE` and query attributes carry them. */
@@ -513,8 +532,22 @@ export class MysqlReader implements Reader {
       }
     }
     b.done();
+    // A connection id that a client reads back by this name, as our driver does at its login. It is the
+    // server's own, so it has a placeholder, and the length that follows from its digits is not kept.
+    if (values.length === 2 && values[1] !== null && values[0] != null && textOf(values[0]) === "pseudo_thread_id") {
+      values[1] = encoder.encode(this.shared.backends.get(Number(textOf(values[1]!))) ?? "<id?>");
+      out.sized = false;
+    }
     out.fields.push(["values", values]);
     return out;
+  }
+
+  /** `KILL` with the id of a connection of this recording, as a cancel sends it: the id is a placeholder. */
+  private killed(sql: Uint8Array): { text: Uint8Array; sized: boolean } {
+    // Only a short statement can be one: nothing else is decoded here.
+    const found = sql.length <= 40 ? /^(KILL(?: QUERY| CONNECTION)? )(\d+)$/i.exec(textOf(sql) ?? "") : null;
+    const known = found === null ? undefined : this.shared.backends.get(Number(found[2]));
+    return known === undefined ? { text: sql, sized: true } : { text: encoder.encode(`${found![1]}${known}`), sized: false };
   }
 
   private column(b: Body, whole: boolean, defaults = false): Read {
@@ -605,7 +638,7 @@ export class MysqlReader implements Reader {
         ]);
       }
     }
-    return out;
+    return byName(out);
   }
 
   private error(b: Body, whole: boolean): Read {
@@ -632,7 +665,7 @@ export class MysqlReader implements Reader {
     const out = read("Greeting", false);
     const add = (field: string, value: Raw): void => void out.fields.push([field, value]);
     add("protocol", protocol);
-    b.le(4);
+    this.shared.backends.set(b.le(4), `<id:c${this.connection}>`);
     add("id", `<id:c${this.connection}>`);
     add("salt", b.take(8));
     b.take(1);

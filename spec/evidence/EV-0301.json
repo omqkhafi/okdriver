@@ -1,0 +1,20 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0301",
+  "claim": "Every trace of our driver records the same after its header on Node as on Bun.",
+  "subject": "The okdriver-* traces of the three servers of the CI job contract",
+  "observed": {
+    "version": "Node.js 22.24.0",
+    "date": "2026-12-26"
+  },
+  "source": {
+    "text": "P3-T05 Node run"
+  },
+  "how_checked": "Each okdriver scenario was recorded on Node and its lines after the header compared with the committed trace.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

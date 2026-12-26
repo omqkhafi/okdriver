@@ -97,6 +97,52 @@ test("MySQL: a bulk execute's results by row are binary rows, and the stream goe
   expect(parseTrace(trace).lines.slice(-7).map((line) => line.m)).toEqual(["ColumnCount", "ColumnDefinition", "ColumnDefinition", "BinaryRow", "EndOfRows", "ComPing", "Ok"]);
 });
 
+// The server's own ids differ from one server to the next, and our driver's login reads its own back (ADR 080).
+describe("MySQL: a connection id read back or named by KILL is a placeholder", () => {
+  const packet = (sequence: number, ...body: (number | Uint8Array)[]): Uint8Array => {
+    const bytes = concat(...body.map((b) => (typeof b === "number" ? [b] : b)));
+    return concat([bytes.length, 0, 0, sequence], bytes);
+  };
+  const text = (value: string): Uint8Array => concat([value.length], value);
+  const column = (sequence: number): Uint8Array => packet(sequence, text("def"), 0, 0, 0, 0, 0, 12, 255, 0, 64, 0, 0, 0, 253, 0, 0, 0, 0, 0);
+  const trace = (id: string): string =>
+    record({ protocol: "mysql", values: true }, [
+      // The greeting of this conversation says connection 77.
+      ...mysqlConversation().turns.slice(0, 9),
+      [">", packet(0, 3, new TextEncoder().encode("SHOW VARIABLES"))],
+      ["<", concat(packet(1, 2), column(2), column(3), packet(4, text("pseudo_thread_id"), text(id)), packet(5, 0xfe, 0, 0, 2, 0, 0, 0))],
+      [">", packet(0, 3, new TextEncoder().encode(`KILL QUERY ${id}`))],
+      ["<", packet(1, 0, 0, 0, 2, 0, 0, 0)],
+    ]);
+
+  test("neither the id nor the length that follows from it is kept", () => {
+    const lines = parseTrace(trace("77")).lines;
+    const row = lines.find((line) => line.m === "Row")!;
+    const kill = lines.find((line) => line.m === "ComQuery" && JSON.stringify(line.sql).includes("KILL"))!;
+    expect([row.values, row.len, kill.sql, kill.len]).toEqual([[{ v: "pseudo_thread_id" }, { v: "<id:c0>" }], undefined, { v: "KILL QUERY <id:c0>" }, undefined]);
+  });
+
+  test("an id that no greeting of the recording gave: the row's is <id?>, the statement stays as sent", () => {
+    const lines = parseTrace(trace("12345")).lines;
+    expect(lines.find((line) => line.m === "Row")!.values).toEqual([{ v: "pseudo_thread_id" }, { v: "<id?>" }]);
+    expect(lines.some((line) => JSON.stringify(line.sql) === JSON.stringify({ v: "KILL QUERY 12345" }))).toBe(true);
+  });
+});
+
+test("MySQL: tracked system variables are written by name, whatever order the server sent", () => {
+  const text = (value: string): Uint8Array => concat([value.length], value);
+  const entry = (kind: number, body: Uint8Array): Uint8Array => concat([kind, body.length], body);
+  const pair = (name: string): Uint8Array => concat(text(name), text("on"));
+  const states = (...names: string[]): unknown => {
+    const track = concat(entry(1, text("s")), entry(0, concat(...names.map(pair))), entry(5, text("T_______")));
+    const body = concat([0, 0, 0, 0x02, 0x40, 0, 0, 0, track.length], track);
+    const trace = record({ protocol: "mysql" }, [...mysqlConversation().turns.slice(0, 9), [">", concat([1, 0, 0, 0, 0x0e])], ["<", concat([body.length, 0, 0, 1], body)]]);
+    return (parseTrace(trace).lines.at(-1)!.state as { kind: number; name?: string }[]).map((s) => s.name ?? s.kind);
+  };
+  expect(states("time_zone", "autocommit")).toEqual([1, "autocommit", "time_zone", 5]);
+  expect(states("autocommit", "time_zone")).toEqual([1, "autocommit", "time_zone", 5]);
+});
+
 describe("count", () => {
   test("by hand: messages, bytes, writes and round trips of one extended query", () => {
     const recorder = new Recorder({ protocol: "postgres" });

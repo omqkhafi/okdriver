@@ -100,6 +100,25 @@ describe("fixtures", () => {
     expect(allocEngines(p)).toEqual(["postgres", "mysql", "mariadb"]);
   });
 
+  const golden = (p: Plan): string[] => p.contractTests.filter((t) => t.startsWith("tests/contract/golden-"));
+
+  test("golden traces (ADR 080): the driver, the recorder, the scenarios and the traces of the three series run them", () => {
+    const every = ["mariadb", "mysql", "postgres"].map((e) => `tests/contract/golden-${e}.test.ts`);
+    for (const file of ["src/verify/recorder/mysql.ts", "src/platform/failures.ts", "conformance/traces.ts", "tools/traces/own.ts"]) expect([file, golden(planned(modified(file)))]).toEqual([file, every]);
+    const engine = planned(modified("src/engines/postgres/core.ts"));
+    expect(golden(engine)).toEqual(["tests/contract/golden-postgres.test.ts"]);
+    const trace = planned(modified("traces/mysql/8.4/ping.trace"));
+    expect(golden(trace)).toEqual(["tests/contract/golden-mysql.test.ts"]);
+    expect(trace.servers).toEqual(["mysql"]);
+  });
+
+  test("a trace of another series runs only the check that reads the files", () => {
+    const p = planned(modified("traces/postgres/18/notice.trace", "traces/mariadb/10.6/ping.trace"));
+    expect(p.tests).toEqual(["tools/traces/traces.test.ts"]);
+    expect(p.servers).toEqual([]);
+    expect(jobs(p)).toEqual([]);
+  });
+
   test("a spec file: its readers, with its engine's server", () => {
     const p = planned(modified("spec/postgres/session-contract/contract.json"));
     expect(p.tests).toEqual(["tests/contract/session-conditions.test.ts", "tools/gen-session/session-contract.test.ts"]);

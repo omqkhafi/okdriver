@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0304",
+  "claim": "A MariaDB server that loads the auth_mysql_sha2 plugin at run time has no RSA keys for caching_sha2_password until it is started again.",
+  "subject": "MariaDB caching_sha2_password",
+  "observed": {
+    "version": "MariaDB 11.4 and later",
+    "date": "2026-12-26"
+  },
+  "source": {
+    "text": "P3-T05 server setup",
+    "repo_path": "tools/matrix/servers.ts"
+  },
+  "how_checked": "After install soname the public key status variable was empty and a full authentication without TLS was refused; after a restart of the same container it succeeded.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

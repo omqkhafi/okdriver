@@ -1,0 +1,20 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0305",
+  "claim": "The golden traces of our driver give, for each of its scenarios, the messages, bytes, writes and round trips it costs on PostgreSQL 19, MySQL 8.4 and MariaDB 11.4.",
+  "subject": "The wire cost of the driver at P3-T05",
+  "observed": {
+    "date": "2026-12-26"
+  },
+  "source": {
+    "text": "tools/traces/main.ts count",
+    "repo_path": "traces/README.md"
+  },
+  "how_checked": "bun tools/traces/main.ts count over the committed traces.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}
