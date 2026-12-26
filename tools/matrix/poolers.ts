@@ -14,8 +14,10 @@ type Backend = Server & { readonly image: string };
 export interface Pooler {
   readonly box: Box;
   readonly address: string;
-  /** ProxySQL only: runs statements on the admin interface. */
-  readonly admin?: (sql: string) => void;
+  /** ProxySQL only: runs statements on the admin interface and returns the rows. */
+  readonly admin?: (sql: string) => string;
+  /** ProxySQL only: runs one statement as a client of its own, through ProxySQL. */
+  readonly client?: (sql: string) => string;
 }
 
 function directory(files: Readonly<Record<string, string>>): string {
@@ -175,9 +177,10 @@ mysql_users=( { username="root", password="", default_hostgroup=0 } )
 `,
   });
   const box = stack.run("pooler", target.image!, { ports: [6033], options: ["-v", `${config}/proxysql.cnf:/etc/proxysql.cnf:ro`] });
-  const admin = (sql: string): void => void box.exec("mysql", "-h127.0.0.1", "-P6032", "-uadmin", "-padmin", "-e", sql);
+  const admin = (sql: string): string => box.exec("mysql", "-h127.0.0.1", "-P6032", "-uadmin", "-padmin", "-N", "-e", sql);
+  const client = (sql: string): string => box.exec("mysql", "-h127.0.0.1", "-P6033", "-uroot", "-N", "-e", sql);
   await box.ready("mysql", "-h127.0.0.1", "-P6032", "-uadmin", "-padmin", "-e", "select 1");
-  return { box, admin, address: `127.0.0.1:${box.port(6033)}/root/okd` };
+  return { box, admin, client, address: `127.0.0.1:${box.port(6033)}/root/okd` };
 }
 
 async function maxscale(stack: Stack, target: Target, backend: Server): Promise<Pooler> {
