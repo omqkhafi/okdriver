@@ -1,0 +1,20 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0302",
+  "claim": "A ping added before every query of our driver, a text result in place of a binary one, a trace put in another series' folder and a deleted trace are each reported with the scenario and the place.",
+  "subject": "The golden trace check",
+  "observed": {
+    "date": "2026-12-26"
+  },
+  "source": {
+    "text": "P3-T05 planted defects",
+    "repo_path": "tools/traces/traces.test.ts"
+  },
+  "how_checked": "The first two were planted by temporary edits of the driver and of a reference scenario and checked against real servers, then reverted; the last two are tests of tools/traces/traces.test.ts.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{"format":"okdriver-wire-trace/1","engine":"mariadb","server":"13.1.2-MariaDB-ubu2604","runtime":"bun 1","source":"proxy","masked":["credentials","server-text","names","session-parameters"],"kept":["statements","values"]}
+{"c":0,"d":"<","m":"Greeting","protocol":10,"id":"<id:c0>","flags":2181038078,"extFlags":61,"charset":45,"status":2}
+{"c":0,"d":">","m":"HandshakeResponse41","flags":29270794,"extFlags":60,"maxPacket":1073741824,"charset":224,"user":"*","database":"*","attributes":"*"}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16386,"warnings":0,"state":[{"kind":0,"name":"autocommit","value":"ON"},{"kind":0,"name":"character_set_client","value":"utf8mb4"},{"kind":0,"name":"character_set_connection","value":"utf8mb4"},{"kind":0,"name":"character_set_results","value":"utf8mb4"},{"kind":0,"name":"*","value":""},{"kind":0,"name":"time_zone","value":"*"},{"kind":1,"other":"*"}]}
+{"c":0,"d":">","m":"ComStmtPrepare","sql":{"v":"insert into t values (?)"},"len":29}
+{"c":0,"d":"<","m":"PrepareOk","id":"<stmt1>","columns":0,"params":1,"warnings":0,"len":16}
+{"c":0,"d":"<","m":"ColumnDefinition","catalog":"*","schema":"","table":"","orgTable":"","name":"*","orgName":"","extended":"","charset":63,"type":6,"flags":128,"len":28}
+{"c":0,"d":">","m":"ComStmtExecute","id":"<stmt1>","flags":0,"iterations":1,"paramTypes":[3],"values":[{"x":"01000000"}],"len":22}
+{"c":0,"d":"<","m":"Err","errno":1062,"code":"23000","text":"*","len":50}
+{"c":0,"d":">","m":"ComStmtClose","id":"<stmt1>","len":9}
+{"c":0,"d":">","m":"ComPing","len":5}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":2,"warnings":0,"len":11}
+{"c":0,"d":">","m":"ComQuit","len":5}

@@ -91,7 +91,8 @@ an output channel (ADR 068 decision 1), and a wire holds every secret the driver
 - The table in `rules.ts` is where a leak can be made. A change to it needs the planted-secret tests and
   a review of the schema.
 - A new message or field of a protocol is invisible in a trace until it has a rule. That is the safe
-  side; a golden trace can then miss a difference.
+  side; a golden trace (ADR 080) can then miss a difference, and a rule added or changed means the golden
+  traces are captured again, with the diff reviewed.
 - The reference-driver tests need the packages of `conformance/`, and PostgreSQL also three `pg_hba.conf`
   lines. The CI job `contract` and the matrix set up both, and a missing one is a failure there.
 

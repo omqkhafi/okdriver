@@ -18,6 +18,12 @@ export interface ProxyOptions {
    * `Recorder.connection` it records a driver that is not ours (ADR 079).
    */
   readonly record?: () => Tap;
+  /**
+   * Each chunk of the client is passed on only this long after it was read, in order. What a client writes
+   * without waiting for the server is then read, and recorded, before the server can answer any of it, so
+   * that a recording has the same lines from run to run (ADR 080).
+   */
+  readonly holdClientMs?: number;
   /** Once for every message that passed the framer, also one the fault then held back. */
   readonly onMessage?: (connection: number, direction: Direction, index: number, message: Message) => void;
 }
@@ -44,6 +50,8 @@ export interface FaultProxy {
   readonly connections: readonly { readonly up: Stream; readonly down: Stream }[];
   /** Set when the plan's position is reached. */
   readonly fired: Fired | undefined;
+  /** Resolves when every connection has ended on both sides, so that all it carried has passed. */
+  drained(): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -102,6 +110,8 @@ export function startProxy(options: ProxyOptions): Promise<FaultProxy> {
   const connections: { up: Stream; down: Stream }[] = [];
   const sockets = new Set<net.Socket>();
   const timers = new Set<ReturnType<typeof setTimeout>>();
+  /** Called each time the last open socket closes. */
+  const empty: (() => void)[] = [];
   let fired: Fired | undefined;
 
   const server = net.createServer({ allowHalfOpen: true }, (client) => {
@@ -117,7 +127,10 @@ export function startProxy(options: ProxyOptions): Promise<FaultProxy> {
       sockets.add(s);
       s.setNoDelay(true);
       s.on("error", () => {});
-      s.on("close", () => sockets.delete(s));
+      s.on("close", () => {
+        sockets.delete(s);
+        if (sockets.size === 0) for (const done of empty.splice(0)) done();
+      });
     }
 
     const pipe = (direction: Direction, from: net.Socket, to: net.Socket): void => {
@@ -161,6 +174,7 @@ export function startProxy(options: ProxyOptions): Promise<FaultProxy> {
         while (complete.length > 0 && complete[0]!.end <= stream.bytes) stream.messages.push(complete.shift()!.message);
         if (direction === "up") tap?.client(bytes);
         else tap?.server(bytes);
+        if (direction === "up" && options.holdClientMs !== undefined) outlet.delayMs ||= options.holdClientMs;
         outlet.put(bytes);
       };
 
@@ -256,6 +270,7 @@ export function startProxy(options: ProxyOptions): Promise<FaultProxy> {
         get fired() {
           return fired;
         },
+        drained: () => new Promise((done) => (sockets.size === 0 ? done() : empty.push(done))),
         close: () =>
           new Promise((closed) => {
             for (const timer of timers) clearTimeout(timer);

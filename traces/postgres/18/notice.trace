@@ -1,0 +1,25 @@
+{"format":"okdriver-wire-trace/1","engine":"postgres","server":"18.7 (Debian 18.7-1.pgdg13+5)","runtime":"bun 1","source":"proxy","masked":["credentials","server-text","names","session-parameters"],"kept":["statements","values"]}
+{"c":0,"d":">","m":"Startup","protocol":"3.0","params":[{"name":"user","value":"*"},{"name":"database","value":"*"},{"name":"client_encoding","value":"UTF8"}]}
+{"c":0,"d":"<","m":"AuthenticationOk"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"in_hot_standby","value":"off"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"integer_datetimes","value":"on"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"TimeZone","value":"*"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"IntervalStyle","value":"postgres"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"search_path","value":"*"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"is_superuser","value":"*"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"application_name","value":""}
+{"c":0,"d":"<","m":"ParameterStatus","name":"default_transaction_read_only","value":"off"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"scram_iterations","value":"*"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"DateStyle","value":"ISO, MDY"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"standard_conforming_strings","value":"on"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"session_authorization","value":"*"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"client_encoding","value":"UTF8"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"server_version","value":"18.7 (Debian 18.7-1.pgdg13+5)"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"server_encoding","value":"UTF8"}
+{"c":0,"d":"<","m":"BackendKeyData","pid":"<pid:c0>"}
+{"c":0,"d":"<","m":"ReadyForQuery","status":"I"}
+{"c":0,"d":">","m":"Query","sql":{"v":"do $$ begin raise notice 'made up'; end $$"},"len":48}
+{"c":0,"d":"<","m":"NoticeResponse","severity":"NOTICE","severityName":"NOTICE","code":"00000","present":"SVCMWFLR","text":"*","len":125}
+{"c":0,"d":"<","m":"CommandComplete","tag":"DO","len":8}
+{"c":0,"d":"<","m":"ReadyForQuery","status":"I","len":6}
+{"c":0,"d":">","m":"Terminate","len":5}

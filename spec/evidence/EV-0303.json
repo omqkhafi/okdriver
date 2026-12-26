@@ -1,0 +1,20 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0303",
+  "claim": "MariaDB 10.11 sends the tracked system variables of an OK packet in an order that differs between starts of the server.",
+  "subject": "MariaDB session tracking",
+  "observed": {
+    "version": "MariaDB 10.11",
+    "date": "2026-12-26"
+  },
+  "source": {
+    "text": "P3-T05 capture runs"
+  },
+  "how_checked": "Two captures on fresh containers of the same image differed only in the order of the session state entries, until the recorder wrote them by name.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

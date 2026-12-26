@@ -17,6 +17,7 @@ Repository tooling. It is not part of `src/` and not published (`package.json` `
 | `gen-protocol/` | The reader generator for the message tables of `spec/protocol/` (ADR 070). See `gen-protocol/README.md`. |
 | `fault-proxy/` | A TCP proxy for tests that breaks a connection at a chosen byte, reproducible by seed. It can also feed the wire recorder with what it passes on. See `fault-proxy/README.md`. |
 | `wire-trace/` | Wire traces (`src/verify/recorder`, ADR 079): `bun tools/wire-trace/main.ts record --protocol postgres\|mysql --to host:port --out file [--listen port] [--values]` records through the fault proxy (a line on stdin sets a mark, `stop` ends); `print <file>`, `compare <a> <b>` (exit 1 when they differ), `count <file> [--from mark] [--to mark]`. |
+| `traces/` | The golden traces of `traces/` (ADR 080): `bun tools/traces/main.ts capture\|check <target ...\|all> [--jobs n]` starts each server target and records or compares; `count` gives the wire cost of each scenario of our driver. `list.ts` holds the scenarios and the stated absences. Needs Docker and `cd conformance && bun install`. |
 | `sim/` | Runs the deterministic simulator (`src/verify/sim`, ADR 077): `bun tools/sim/main.ts <engine\|all> <seed\|from..to>`, `--trace` to replay, `--digest` to compare runtimes. |
 | `perf-report/index.ts`, `report.ts` | `bun tools/perf-report/index.ts` prints the report-only performance summary (package tarball size, runtime dependencies, one line per skipped measurement) and appends it to `$GITHUB_STEP_SUMMARY` when set. It always exits 0. `--baseline <measures.json>` applies the PERF.md flag thresholds. |
 | `ci-plan/` | What a change reaches, and so what CI runs for it (ADR 078): `plan.ts` (`bun run plan`), the declared reads in `rules.ts`, the cell jobs in `alloc-jobs.json`, `gate.ts` for the final jobs, and `replay.ts`, which compares the selection over merged pull requests. |
@@ -43,7 +44,8 @@ bun tools/matrix/run.ts --summary .build/matrix     # one table from the results
 
 - `matrix/targets.json` lists every target: series, image pinned by digest, upstream end of life with its
   source, and level. `.github/workflows/matrix.yml` reads the same file.
-- A server target runs the files of `tests/contract` that ask for its engine, then the conformance runner.
+- A server target runs the files of `tests/contract` that ask for its engine, the golden traces of `traces/`
+  among them (ADR 080), then the conformance runner.
   A pooled target runs `tests/matrix/`.
 - Behind a proxy that re-signs TLS, set `OKDRIVER_MATRIX_BUILD_CA` to its CA bundle: the PgBouncer image is
   built from source and `apt` needs it.

@@ -1,0 +1,30 @@
+{"format":"okdriver-wire-trace/1","engine":"mariadb","server":"5.5.5-10.6.28-MariaDB-ubu2204","runtime":"bun 1","source":"proxy","masked":["credentials","server-text","names","session-parameters"],"kept":["statements","values"]}
+{"c":0,"d":"<","m":"Greeting","protocol":10,"id":"<id:c0>","flags":2181036030,"extFlags":29,"charset":45,"status":2}
+{"c":0,"d":">","m":"HandshakeResponse41","flags":29270794,"extFlags":28,"maxPacket":1073741824,"charset":224,"user":"*","database":"*","attributes":"*"}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16386,"warnings":0,"state":[{"kind":1,"other":"*"}]}
+{"c":0,"d":">","m":"ComQuery","sql":{"v":"SET @@session_track_system_variables = IF(@@session_track_system_variables = '*' OR FIND_IN_SET('character_set_client', @@session_track_system_variables), @@session_track_system_variables, CONCAT_WS(',', NULLIF(@@session_track_system_variables, ''), 'character_set_client')), NAMES utf8mb4"},"len":294}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16386,"warnings":0,"state":[{"kind":0,"name":"character_set_client","value":"utf8mb4"},{"kind":0,"name":"character_set_connection","value":"utf8mb4"},{"kind":0,"name":"character_set_results","value":"utf8mb4"}],"len":111}
+{"c":0,"d":">","m":"ComQuery","sql":{"v":"set session session_track_transaction_info = 'STATE'"},"len":57}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16386,"warnings":0,"state":[{"kind":5,"tx":"________"}],"len":24}
+{"c":0,"d":">","m":"ComQuery","sql":{"v":"set session session_track_schema = 1"},"len":41}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":2,"warnings":0,"len":11}
+{"c":0,"d":">","m":"ComQuery","sql":{"v":"set session session_track_system_variables = 'autocommit,time_zone'"},"len":72}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":2,"warnings":0,"len":11}
+{"c":0,"d":">","m":"ComQuery","sql":{"v":"set time_zone = '+00:00'"},"len":29}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16386,"warnings":0,"state":[{"kind":0,"name":"time_zone","value":"*"}],"len":32}
+{"c":0,"d":">","m":"ComQuery","sql":{"v":"begin"},"len":10}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16387,"warnings":0,"state":[{"kind":5,"tx":"T_______"}],"len":24}
+{"c":0,"d":">","m":"ComQuery","sql":{"v":"select 1 as a"},"len":18}
+{"c":0,"d":"<","m":"ColumnCount","columns":1,"len":6}
+{"c":0,"d":"<","m":"ColumnDefinition","catalog":"*","schema":"","table":"","orgTable":"","name":"*","orgName":"","extended":"","charset":63,"type":3,"flags":129,"len":28}
+{"c":0,"d":"<","m":"Row","values":[{"v":"1"}],"len":6}
+{"c":0,"d":"<","m":"EndOfRows","affectedRows":0,"status":16387,"warnings":0,"state":[{"kind":5,"tx":"T_____S_"}],"len":24}
+{"c":0,"d":">","m":"ComQuery","sql":{"v":"commit"},"len":11}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16386,"warnings":0,"state":[{"kind":5,"tx":"________"}],"len":24}
+{"c":0,"d":">","m":"ComQuery","sql":{"v":"set autocommit = 0"},"len":23}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16384,"warnings":0,"state":[{"kind":0,"name":"autocommit","value":"OFF"}],"len":30}
+{"c":0,"d":">","m":"ComQuery","sql":{"v":"set autocommit = 1"},"len":23}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16386,"warnings":0,"state":[{"kind":0,"name":"autocommit","value":"ON"}],"len":29}
+{"c":0,"d":">","m":"ComQuery","sql":{"v":"use okd_trace"},"len":18}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16386,"warnings":0,"state":[{"kind":1,"other":"*"}],"len":25}
+{"c":0,"d":">","m":"ComQuit","len":5}

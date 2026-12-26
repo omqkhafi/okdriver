@@ -1,0 +1,12 @@
+{"format":"okdriver-wire-trace/1","engine":"mariadb","server":"5.5.5-10.11.20-MariaDB-ubu2204","runtime":"bun 1","source":"proxy","masked":["credentials","server-text","names","session-parameters"],"kept":["statements","values"]}
+{"c":0,"d":"<","m":"Greeting","protocol":10,"id":"<id:c0>","flags":2181036030,"extFlags":29,"charset":45,"status":2}
+{"c":0,"d":">","m":"HandshakeResponse41","flags":29270922,"extFlags":28,"maxPacket":1073741824,"charset":224,"user":"*","database":"*","attributes":"*"}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16386,"warnings":0,"state":[{"kind":1,"other":"*"}]}
+{"c":0,"d":">","m":"ComQuery","sql":{"v":"SET @@session_track_system_variables = IF(@@session_track_system_variables = '*' OR FIND_IN_SET('character_set_client', @@session_track_system_variables), @@session_track_system_variables, CONCAT_WS(',', NULLIF(@@session_track_system_variables, ''), 'character_set_client')), NAMES utf8mb4"},"len":294}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16386,"warnings":0,"state":[{"kind":0,"name":"character_set_client","value":"utf8mb4"},{"kind":0,"name":"character_set_connection","value":"utf8mb4"},{"kind":0,"name":"character_set_results","value":"utf8mb4"}],"len":111}
+{"c":0,"d":">","m":"ComQuery","sql":{"v":"load data local infile 'made-up.tsv' into table t"},"len":54}
+{"c":0,"d":"<","m":"LocalInfileRequest","file":"*","len":16}
+{"c":0,"d":">","m":"LocalData","len":16}
+{"c":0,"d":">","m":"LocalData","len":4}
+{"c":0,"d":"<","m":"Ok","affectedRows":1,"status":2,"warnings":2,"info":"*","len":59}
+{"c":0,"d":">","m":"ComQuit","len":5}

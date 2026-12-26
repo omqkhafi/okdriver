@@ -1,0 +1,19 @@
+{"format":"okdriver-wire-trace/1","engine":"mysql","server":"26.10.0","runtime":"bun 1","source":"proxy","masked":["credentials","server-text","names","session-parameters"],"kept":["statements","values"]}
+{"c":0,"d":"<","m":"Greeting","protocol":10,"id":"<id:c0>","flags":3758096383,"charset":255,"status":2}
+{"c":0,"d":">","m":"HandshakeResponse41","flags":414905295,"maxPacket":0,"charset":224,"user":"*","database":"*","attributes":"*"}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16386,"warnings":0,"state":[{"kind":1,"other":"*"}]}
+{"c":0,"d":">","m":"ComChangeUser"}
+{"c":0,"d":"<","m":"AuthSwitchRequest"}
+{"c":0,"d":">","m":"AuthResponse"}
+{"c":0,"d":"<","m":"AuthMoreData"}
+{"c":0,"d":">","m":"AuthResponse"}
+{"c":0,"d":"<","m":"AuthMoreData"}
+{"c":0,"d":">","m":"AuthResponse"}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16386,"warnings":0,"state":[{"kind":1,"other":"*"}]}
+{"c":0,"d":">","m":"ComQuery","sql":{"v":"select 1 as a"},"len":20}
+{"c":0,"d":"<","m":"ColumnCount","columns":1,"len":5}
+{"c":0,"d":"<","m":"ColumnDefinition","catalog":"*","schema":"","table":"","orgTable":"","name":"*","orgName":"","charset":63,"type":8,"flags":129,"len":27}
+{"c":0,"d":"<","m":"Eof","warnings":0,"status":2,"len":9}
+{"c":0,"d":"<","m":"Row","values":[{"v":"1"}],"len":6}
+{"c":0,"d":"<","m":"Eof","warnings":0,"status":2,"len":9}
+{"c":0,"d":">","m":"ComQuit","len":5}

@@ -1,0 +1,32 @@
+{"format":"okdriver-wire-trace/1","engine":"postgres","server":"18.7 (Debian 18.7-1.pgdg13+5)","runtime":"bun 1","source":"proxy","masked":["credentials","server-text","names","session-parameters"],"kept":["statements","values"]}
+{"c":0,"d":">","m":"Startup","protocol":"3.0","params":[{"name":"user","value":"*"},{"name":"database","value":"*"},{"name":"client_encoding","value":"UTF8"}]}
+{"c":0,"d":"<","m":"AuthenticationOk"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"in_hot_standby","value":"off"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"integer_datetimes","value":"on"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"TimeZone","value":"*"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"IntervalStyle","value":"postgres"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"search_path","value":"*"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"is_superuser","value":"*"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"application_name","value":""}
+{"c":0,"d":"<","m":"ParameterStatus","name":"default_transaction_read_only","value":"off"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"scram_iterations","value":"*"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"DateStyle","value":"ISO, MDY"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"standard_conforming_strings","value":"on"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"session_authorization","value":"*"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"client_encoding","value":"UTF8"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"server_version","value":"18.7 (Debian 18.7-1.pgdg13+5)"}
+{"c":0,"d":"<","m":"ParameterStatus","name":"server_encoding","value":"UTF8"}
+{"c":0,"d":"<","m":"BackendKeyData","pid":"<pid:c0>"}
+{"c":0,"d":"<","m":"ReadyForQuery","status":"I"}
+{"c":0,"d":">","m":"Parse","statement":"","sql":{"v":"select $1::int4 + 1 as n, $2::text as t"},"paramTypes":[],"len":48}
+{"c":0,"d":">","m":"Bind","portal":"","statement":"","paramFormats":[0,0],"values":[{"v":"41"},{"v":"made up"}],"resultFormats":[0],"len":36}
+{"c":0,"d":">","m":"Describe","kind":"P","name":"","len":7}
+{"c":0,"d":">","m":"Execute","portal":"","maxRows":0,"len":10}
+{"c":0,"d":">","m":"Sync","len":5}
+{"c":0,"d":"<","m":"ParseComplete","len":5}
+{"c":0,"d":"<","m":"BindComplete","len":5}
+{"c":0,"d":"<","m":"RowDescription","columns":[{"name":"*","table":0,"attribute":0,"type":23,"size":4,"modifier":-1,"format":0},{"name":"*","table":0,"attribute":0,"type":25,"size":-1,"modifier":-1,"format":0}],"len":47}
+{"c":0,"d":"<","m":"DataRow","values":[{"v":"42"},{"v":"made up"}],"len":24}
+{"c":0,"d":"<","m":"CommandComplete","tag":"SELECT 1","len":14}
+{"c":0,"d":"<","m":"ReadyForQuery","status":"I","len":6}
+{"c":0,"d":">","m":"Terminate","len":5}

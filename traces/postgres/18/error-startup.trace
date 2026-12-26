@@ -1,0 +1,4 @@
+{"format":"okdriver-wire-trace/1","engine":"postgres","server":"unknown","runtime":"bun 1","source":"proxy","masked":["credentials","server-text","names","session-parameters"],"kept":["statements","values"]}
+{"c":0,"d":">","m":"Startup","protocol":"3.0","params":[{"name":"user","value":"*"},{"name":"database","value":"*"},{"name":"client_encoding","value":"UTF8"}]}
+{"c":0,"d":"<","m":"AuthenticationOk"}
+{"c":0,"d":"<","m":"ErrorResponse","severity":"FATAL","severityName":"FATAL","code":"3D000","present":"SVCMFLR","text":"*"}

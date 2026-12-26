@@ -30,6 +30,13 @@ export async function startServer(stack: Stack, engine: ServerEngine, image: str
   const box = stack.run("db", image, { env: { [`${prefix}_ALLOW_EMPTY_${MARIA ? "ROOT_" : ""}PASSWORD`]: "yes", [`${prefix}_DATABASE`]: "okd", [`${prefix}_ROOT_HOST`]: "%" }, ports: [3306] });
   if (MARIA) await box.ready("healthcheck.sh", "--connect", "--innodb_initialized");
   else await box.ready("mysql", "-h", "127.0.0.1", "-e", "select 1");
+  // For the reference traces (ADR 080): where the server has caching_sha2_password, it makes its RSA keys
+  // only at a start, so it is loaded and the server started once more.
+  if (MARIA && box.exec("sh", "-c", "ls /usr/lib/mysql/plugin/auth_mysql_sha2.so 2>/dev/null || true") !== "") {
+    box.exec("mariadb", "-e", "install soname 'auth_mysql_sha2'");
+    box.restart();
+    await box.ready("healthcheck.sh", "--connect", "--innodb_initialized");
+  }
   const version = box.exec(MARIA ? "mariadb" : "mysql", "-N", "-e", "select version()");
   return { box, address: `127.0.0.1:${box.port(3306)}/root/okd`, version: `${MARIA ? "MariaDB" : "MySQL"} ${version.replace(/-MariaDB.*$/, "")}` };
 }

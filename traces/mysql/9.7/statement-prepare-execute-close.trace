@@ -1,0 +1,30 @@
+{"format":"okdriver-wire-trace/1","engine":"mysql","server":"9.7.4","runtime":"bun 1","source":"proxy","masked":["credentials","server-text","names","session-parameters"],"kept":["statements","values"]}
+{"c":0,"d":"<","m":"Greeting","protocol":10,"id":"<id:c0>","flags":3758096383,"charset":255,"status":2}
+{"c":0,"d":">","m":"HandshakeResponse41","flags":414905295,"maxPacket":0,"charset":224,"user":"*","database":"*","attributes":"*"}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":16386,"warnings":0,"state":[{"kind":1,"other":"*"}]}
+{"c":0,"d":">","m":"ComStmtPrepare","sql":{"v":"select ? + 1 as n, ? as t"},"len":30}
+{"c":0,"d":"<","m":"PrepareOk","id":"<stmt1>","columns":2,"params":2,"warnings":0,"len":16}
+{"c":0,"d":"<","m":"ColumnDefinition","catalog":"*","schema":"","table":"","orgTable":"","name":"*","orgName":"","charset":63,"type":8,"flags":128,"len":27}
+{"c":0,"d":"<","m":"ColumnDefinition","catalog":"*","schema":"","table":"","orgTable":"","name":"*","orgName":"","charset":224,"type":253,"flags":0,"len":27}
+{"c":0,"d":"<","m":"Eof","warnings":0,"status":2,"len":9}
+{"c":0,"d":"<","m":"ColumnDefinition","catalog":"*","schema":"","table":"","orgTable":"","name":"*","orgName":"","charset":63,"type":8,"flags":128,"len":27}
+{"c":0,"d":"<","m":"ColumnDefinition","catalog":"*","schema":"","table":"","orgTable":"","name":"*","orgName":"","charset":224,"type":253,"flags":0,"len":27}
+{"c":0,"d":"<","m":"Eof","warnings":0,"status":2,"len":9}
+{"c":0,"d":">","m":"ComStmtExecute","id":"<stmt1>","flags":8,"iterations":1,"paramTypes":[8,253],"values":[{"x":"0100000000000000"},{"v":"one"}],"len":35}
+{"c":0,"d":"<","m":"ColumnCount","columns":2,"len":5}
+{"c":0,"d":"<","m":"ColumnDefinition","catalog":"*","schema":"","table":"","orgTable":"","name":"*","orgName":"","charset":63,"type":8,"flags":128,"len":27}
+{"c":0,"d":"<","m":"ColumnDefinition","catalog":"*","schema":"","table":"","orgTable":"","name":"*","orgName":"","charset":224,"type":253,"flags":0,"len":27}
+{"c":0,"d":"<","m":"Eof","warnings":0,"status":2,"len":9}
+{"c":0,"d":"<","m":"BinaryRow","values":[{"x":"0200000000000000"},{"v":"one"}],"len":18}
+{"c":0,"d":"<","m":"Eof","warnings":0,"status":2,"len":9}
+{"c":0,"d":">","m":"ComStmtExecute","id":"<stmt1>","flags":8,"iterations":1,"paramTypes":[8,253],"values":[{"x":"0200000000000000"},{"v":"two"}],"len":35}
+{"c":0,"d":"<","m":"ColumnCount","columns":2,"len":5}
+{"c":0,"d":"<","m":"ColumnDefinition","catalog":"*","schema":"","table":"","orgTable":"","name":"*","orgName":"","charset":63,"type":8,"flags":128,"len":27}
+{"c":0,"d":"<","m":"ColumnDefinition","catalog":"*","schema":"","table":"","orgTable":"","name":"*","orgName":"","charset":224,"type":253,"flags":0,"len":27}
+{"c":0,"d":"<","m":"Eof","warnings":0,"status":2,"len":9}
+{"c":0,"d":"<","m":"BinaryRow","values":[{"x":"0300000000000000"},{"v":"two"}],"len":18}
+{"c":0,"d":"<","m":"Eof","warnings":0,"status":2,"len":9}
+{"c":0,"d":">","m":"ComStmtClose","id":"<stmt1>","len":9}
+{"c":0,"d":">","m":"ComPing","len":5}
+{"c":0,"d":"<","m":"Ok","affectedRows":0,"status":2,"warnings":0,"len":11}
+{"c":0,"d":">","m":"ComQuit","len":5}

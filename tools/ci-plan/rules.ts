@@ -16,6 +16,11 @@ export const READS: Readonly<Record<string, readonly string[]>> = {
   "tests/contract/fault-observer.ts": ["tests/contract/fault-observer-child.ts"],
   "tests/contract/fault-proxy-faults.test.ts": ["tests/contract/fault-plants.ts"],
   "tests/contract/fault-run.ts": [],
+  // The golden traces of the series that the CI job `contract` runs (ADR 080). A trace of another series is
+  // read only by tools/traces/traces.test.ts.
+  "tests/contract/golden-mariadb.test.ts": ["traces/mariadb/11.4/**"],
+  "tests/contract/golden-mysql.test.ts": ["traces/mysql/8.4/**"],
+  "tests/contract/golden-postgres.test.ts": ["traces/postgres/19/**"],
   // The schema of a trace, the server's lines, and the reference drivers' script, run as a process with the
   // packages of conformance/.
   "tests/contract/recorder-auth.test.ts": ["spec/wire-trace.schema.json", "tests/contract/pg_hba.logins.conf", "conformance/record.ts", "conformance/package.json", "conformance/bun.lock"],
@@ -67,6 +72,13 @@ export const READS: Readonly<Record<string, readonly string[]>> = {
   "tools/schema/meta.ts": ["tools/schema/meta.schema.json"],
   // Reads the trace files it is given, and no file of the repository.
   "tools/wire-trace/main.ts": [],
+  "tools/traces/check.ts": [],
+  "tools/traces/files.ts": ["traces/**", "spec/wire-trace.schema.json"],
+  "tools/traces/golden.ts": [],
+  "tools/traces/list.ts": ["tools/matrix/targets.json"],
+  // The reference drivers' scenarios, run as a process with the packages of conformance/.
+  "tools/traces/reference.ts": ["conformance/traces.ts", "conformance/package.json", "conformance/bun.lock"],
+  "tools/traces/traces.test.ts": ["traces/**", "tools/ci-plan/rules.ts", ".github/workflows/ci.yml"],
   "tools/schema/validate.test.ts": ["spec/**/*.schema.json"],
   "tools/ci-plan/plan.test.ts": [".github/workflows/**", "tools/ci-plan/alloc-jobs.json", "research/p2-t04/scripts/run.ts"],
   "tools/ci-plan/plan.ts": [],
