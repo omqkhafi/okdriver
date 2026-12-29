@@ -13,6 +13,7 @@ directory laid out like `src/`, so `fixtures/<name>/` can be scanned as if it we
 | `graph.test.ts` (coverage) | Every file of `src/platform` is one the checkers read. |
 | `bundle.test.ts` | Bundling each `src/engines/*/index.ts` and `src/entry/*/index.ts` with Bun puts only the folders the table allows into the bundle. Inputs are read from the `Bun.build` metafile. |
 | `graph.test.ts` (engines) | Engines import the platform only through `platform/contracts` (ADR 044 decision 8). |
+| `graph.test.ts` (zero characters) | No string or template literal in `src/engines` holds a zero character, and none is made with `String.fromCharCode(0)`: a zero-terminated string is written by `writeZeroTerminated` of the platform contracts (ADR 081). |
 | `graph.test.ts` (globals) | `src/platform` and `src/engines` use no `Buffer`, `process`, `require`, `Bun`, `window` or other runtime-specific global. |
 | `scan.test.ts` | The scanner itself: import forms, comments, regex literals, templates. |
 
@@ -22,7 +23,7 @@ illegal import to the copy and expects the checker to fail on it.
 
 Failures print `file:line: rule: message`. Rules: `illegal-edge`, `relative-escape`,
 `external-import`, `unresolvable-import`, `unowned-file`, `engine-literal`, `bundle-isolation`,
-`engine-platform-deep-import`, `forbidden-global`.
+`engine-platform-deep-import`, `forbidden-global`, `nul-literal`.
 
 The scanner is a small tokenizer, not a parser (ADR 026 keeps the TypeScript compiler API out
 of the toolchain). It does not follow triple-slash `reference` directives or decode string

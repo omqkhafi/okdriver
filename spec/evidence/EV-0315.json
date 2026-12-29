@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0315",
+  "claim": "With the bounds in the readers and the one writer in both cores, every golden trace of the three servers of the CI job contract is what it was.",
+  "subject": "The golden traces",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, PostgreSQL 19.0, MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-29"
+  },
+  "source": {
+    "text": "ADR 081 golden traces",
+    "repo_path": "docs/adr/081-no-field-crosses-its-end.md"
+  },
+  "how_checked": "bun test tests/contract/golden-postgres.test.ts tests/contract/golden-mysql.test.ts tests/contract/golden-mariadb.test.ts against real servers; no file of traces/ changed.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

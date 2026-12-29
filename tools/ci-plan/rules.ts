@@ -17,7 +17,7 @@ export const READS: Readonly<Record<string, readonly string[]>> = {
   "tests/contract/fault-proxy-faults.test.ts": ["tests/contract/fault-plants.ts"],
   "tests/contract/fault-run.ts": [],
   // The golden traces of the series that the CI job `contract` runs (ADR 080). A trace of another series is
-  // read only by tools/traces/traces.test.ts.
+  // read only by tools/traces/traces.test.ts and tools/gen-protocol/damaged.test.ts.
   "tests/contract/golden-mariadb.test.ts": ["traces/mariadb/11.4/**"],
   "tests/contract/golden-mysql.test.ts": ["traces/mysql/8.4/**"],
   "tests/contract/golden-postgres.test.ts": ["traces/postgres/19/**"],
@@ -62,11 +62,14 @@ export const READS: Readonly<Record<string, readonly string[]>> = {
   "tools/gen-matrix/load.ts": ["spec/features/**", "spec/feature.schema.json", "spec/feature-inventory.schema.json"],
   "tools/gen-matrix/stubs.ts": [],
   "tools/gen-protocol/check.ts": ["spec/protocol/**"],
+  "tools/gen-protocol/damaged.test.ts": ["traces/**", "spec/protocol/**", "src/engines/**", "src/platform/**"],
   "tools/gen-protocol/equal-mysql.test.ts": ["tools/gen-protocol/fixtures/**", "spec/protocol/mysql-family.json", "src/engines/mysql-family/**", "src/platform/**"],
   "tools/gen-protocol/equal.test.ts": ["tools/gen-protocol/fixtures/**", "spec/protocol/postgres.json", "src/engines/postgres/**", "src/platform/**"],
   "tools/gen-protocol/gen-protocol.test.ts": ["spec/protocol/**", "tools/gen-protocol/generated/**", "tools/gen-protocol/generate.ts", "tools/gen-protocol/targets.ts", "src/engines/*/reader.ts"],
   "tools/gen-protocol/generate.ts": [],
   "tools/gen-protocol/harness/chunks.ts": ["tools/gen-protocol/fixtures/**"],
+  "tools/gen-protocol/harness/damage.ts": ["traces/**"],
+  "tools/gen-protocol/harness/planted.ts": ["spec/protocol/**", "src/engines/**", "src/platform/**"],
   "tools/gen-session/session-contract.test.ts": ["spec/*/session-contract/**", "spec/session-contract.schema.json", "spec/errors/taxonomy.json"],
   "tools/matrix/report.test.ts": ["tools/matrix/targets.json", ".github/workflows/ci.yml"],
   "tools/schema/meta.ts": ["tools/schema/meta.schema.json"],

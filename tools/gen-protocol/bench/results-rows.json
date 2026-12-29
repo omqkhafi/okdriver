@@ -1,0 +1,129 @@
+{
+ "note": "Report only. bun tools/gen-protocol/bench/rows.ts <base> <change> <runtime> 12",
+ "base": "1529d88",
+ "machine": "4 vCPU Linux container, nothing else measuring",
+ "bun 1.5.0": [
+  {
+   "cell": "postgres small",
+   "pairs": 12,
+   "baseNsPerRow": "231.7",
+   "changeNsPerRow": "238.9",
+   "differencePercent": "0.7",
+   "interval95": [
+    "-3.3",
+    "4.4"
+   ],
+   "spread": [
+    "-15.8",
+    "11.5"
+   ]
+  },
+  {
+   "cell": "postgres wide",
+   "pairs": 12,
+   "baseNsPerRow": "5386.1",
+   "changeNsPerRow": "5323.7",
+   "differencePercent": "0.0",
+   "interval95": [
+    "-3.9",
+    "4.1"
+   ],
+   "spread": [
+    "-12.7",
+    "56.8"
+   ]
+  },
+  {
+   "cell": "mysql small",
+   "pairs": 12,
+   "baseNsPerRow": "214.4",
+   "changeNsPerRow": "218.7",
+   "differencePercent": "2.1",
+   "interval95": [
+    "-0.6",
+    "6.2"
+   ],
+   "spread": [
+    "-14.4",
+    "13.5"
+   ]
+  },
+  {
+   "cell": "mysql wide",
+   "pairs": 12,
+   "baseNsPerRow": "5137.8",
+   "changeNsPerRow": "5462.6",
+   "differencePercent": "5.5",
+   "interval95": [
+    "-5.8",
+    "13.9"
+   ],
+   "spread": [
+    "-31.0",
+    "48.6"
+   ]
+  }
+ ],
+ "node 24.24.0": [
+  {
+   "cell": "postgres small",
+   "pairs": 12,
+   "baseNsPerRow": "195.6",
+   "changeNsPerRow": "203.1",
+   "differencePercent": "3.3",
+   "interval95": [
+    "1.2",
+    "5.7"
+   ],
+   "spread": [
+    "-26.6",
+    "9.0"
+   ]
+  },
+  {
+   "cell": "postgres wide",
+   "pairs": 12,
+   "baseNsPerRow": "6947.6",
+   "changeNsPerRow": "6945.9",
+   "differencePercent": "1.8",
+   "interval95": [
+    "-0.9",
+    "4.3"
+   ],
+   "spread": [
+    "-36.3",
+    "7.0"
+   ]
+  },
+  {
+   "cell": "mysql small",
+   "pairs": 12,
+   "baseNsPerRow": "210.4",
+   "changeNsPerRow": "212.3",
+   "differencePercent": "1.4",
+   "interval95": [
+    "-1.8",
+    "7.1"
+   ],
+   "spread": [
+    "-6.2",
+    "10.5"
+   ]
+  },
+  {
+   "cell": "mysql wide",
+   "pairs": 12,
+   "baseNsPerRow": "7232.9",
+   "changeNsPerRow": "7124.7",
+   "differencePercent": "-1.8",
+   "interval95": [
+    "-3.5",
+    "0.9"
+   ],
+   "spread": [
+    "-38.9",
+    "15.4"
+   ]
+  }
+ ]
+}

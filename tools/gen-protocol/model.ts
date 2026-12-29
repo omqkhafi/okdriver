@@ -16,6 +16,13 @@ export interface Field {
   readonly name: string;
   readonly type: FieldType;
   readonly value?: number;
+  /** The bounds of an integer the server sends, both included. */
+  readonly min?: number;
+  readonly max?: number;
+  /** The integer is a length: at least that many bytes of the message follow it. */
+  readonly spans?: boolean;
+  /** `context:x`: equal to a number from an earlier message. */
+  readonly same?: string;
   readonly size?: number | string;
   readonly count?: string;
   readonly of?: readonly Field[];
@@ -35,6 +42,8 @@ export interface Message {
   readonly engines?: readonly string[];
   readonly since?: string;
   readonly until?: string;
+  /** Nothing stands behind the last field. Any other message may carry more bytes at its end. */
+  readonly closed?: boolean;
   readonly fields: readonly Field[];
 }
 

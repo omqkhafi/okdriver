@@ -23,3 +23,14 @@ The wire messages of a protocol family as data (ADR 070). `message-table.schema.
 | `zero-list` | The fields of `of` until a zero byte. |
 
 `when` makes a field conditional: `field` with `equals` or `anyOf`, a negotiated `capability` bit, or `next`, the value of the byte that stands there. `optional` marks a field that a shorter message ends before. `since` and `until` name protocol versions, inclusive, and `engines` limits a field or a message to some engines. Two fields may share a name when their engines differ.
+
+## Bounds (ADR 081)
+
+A generated reader of the server's messages hands on no field that crosses the end of its message, whatever the table says. A table adds what only the protocol knows. A generated reader checks these for messages of the server:
+
+| Key | On | Meaning |
+| --- | --- | --- |
+| `closed` | a message | It ends exactly behind its last field, which is a `repeat`. Any other message may carry more bytes at its end: servers add fields. |
+| `min`, `max` | an integer | The least and the largest value that is read. |
+| `spans` | an integer | It is a length: at least that many bytes of the message follow it. |
+| `same` | an integer | `context:x`: it equals that number of an earlier message. |

@@ -1,7 +1,7 @@
 // PostgreSQL protocol 3.0, extended query with the unnamed statement in one flight (ADR 051). Sans-IO.
 // The request is one buffer of exact size; the reply is read in place, by the reader generated from
 // spec/protocol/postgres.json (ADR 070). Here is what the messages mean.
-import { isServerText, MAX_SERVER_TEXT, type ByteAllocator, type Bytes, type CodecFailure, type CodecRegistry, type Decoder, type Field, type Param, type ResetMode, type RowMode, type SealedCredentials, type TxStatus, type WireCore, type WireSink } from "../../platform/contracts/index.ts";
+import { isServerText, MAX_SERVER_TEXT, writeZeroTerminated, type ByteAllocator, type Bytes, type CodecFailure, type CodecRegistry, type Decoder, type Field, type Param, type ResetMode, type RowMode, type SealedCredentials, type TxStatus, type WireCore, type WireSink } from "../../platform/contracts/index.ts";
 import { PostgresBackendReader } from "./reader.ts";
 
 export interface ServerError {
@@ -109,11 +109,14 @@ export class PostgresCore extends PostgresBackendReader<void, Row, Record<string
 
   start(): Bytes {
     const database = this.credentials.database ?? this.credentials.user;
-    const body = `user\0${this.credentials.user}\0database\0${database}\0client_encoding\0UTF8\0\0`;
-    const out = this.bytes.alloc(8 + this.bytes.byteLength(body));
-    put32(out, 0, out.length);
-    put32(out, 4, 196608);
-    out.write(body, 8);
+    const parameters = [["user", this.credentials.user], ["database", database], ["client_encoding", "UTF8"]] as const;
+    let length = 9;
+    for (const [name, value] of parameters) length += this.bytes.byteLength(name) + this.bytes.byteLength(value) + 2;
+    const out = this.bytes.alloc(length);
+    put32(out, 0, length);
+    let o = put32(out, 4, 196608);
+    for (const [name, value] of parameters) o = writeZeroTerminated(out, writeZeroTerminated(out, o, name, name), value, name);
+    out[o] = 0; // no more parameters
     return out;
   }
 
@@ -157,8 +160,7 @@ export class PostgresCore extends PostgresBackendReader<void, Row, Record<string
     out[o++] = 0x50; // Parse: unnamed; the server decides parameter types (ADR 015)
     o = put32(out, o, parseLength);
     out[o++] = 0;
-    o += out.write(sql, o);
-    out[o++] = 0;
+    o = writeZeroTerminated(out, o, sql, "the SQL text");
     o = put16(out, o, 0);
     out[o++] = 0x42; // Bind
     o = put32(out, o, bindLength);
@@ -357,6 +359,11 @@ export class PostgresCore extends PostgresBackendReader<void, Row, Record<string
     this.mode = this.modes.length === 0 ? undefined : this.modes.shift();
     if (error !== undefined) this.sink.failure(error, tx, false);
     else this.sink.result({ fields, rows, affectedRows }, tx);
+  }
+
+  /** The columns a row of this statement must have. With no description, no row can be right. */
+  protected fieldCount(): number {
+    return this.fields === NO_FIELDS ? -1 : this.fields.length;
   }
 
   protected beginDataRowColumns(n: number): Row {

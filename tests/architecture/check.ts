@@ -12,7 +12,8 @@ export type Rule =
   | "engine-literal"
   | "bundle-isolation"
   | "engine-platform-deep-import"
-  | "forbidden-global";
+  | "forbidden-global"
+  | "nul-literal";
 
 export interface Violation {
   /** Path relative to the scanned root, with `/` separators. */
@@ -155,6 +156,29 @@ export function checkEngineLiterals(root: string): Violation[] {
         });
       }
     }
+  }
+  return violations;
+}
+
+/** A zero character in the source text of a literal, in any of its spellings. */
+const NUL = /(?<!\\)(?:\\\\)*\\(?:0(?![0-9])|x00|u0000|u\{0+\})|\0/;
+
+/**
+ * No string or template of `<root>/engines` holds a zero character: a protocol string is terminated by
+ * `writeZeroTerminated` of the platform contracts, which refuses one inside the value (ADR 081).
+ * `String.fromCharCode(0)` counts, a regular expression does not.
+ */
+export function checkNulLiterals(root: string): Violation[] {
+  const dir = join(root, "engines");
+  if (!existsSync(dir)) return [];
+  const violations: Violation[] = [];
+  for (const abs of listSourceFiles(dir)) {
+    const report = (line: number): void => void violations.push({ file: toPosix(relative(root, abs)), line, rule: "nul-literal", message: "a string with a zero character: write protocol strings with writeZeroTerminated" });
+    const tokens = tokenize(readFileSync(abs, "utf8"));
+    tokens.forEach((t, i) => {
+      if ((t.kind === "string" || t.kind === "template") && NUL.test(t.value)) report(t.line);
+      if (t.kind === "ident" && /^from(CharCode|CodePoint)$/.test(t.value) && tokens[i + 1]?.value === "(" && /^0(x0+)?$/.test(tokens[i + 2]?.value ?? "")) report(t.line);
+    });
   }
   return violations;
 }

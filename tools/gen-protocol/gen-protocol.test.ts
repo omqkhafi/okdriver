@@ -34,6 +34,8 @@ describe("tables", () => {
     expect(planted((_, m) => delete m("DataRow").fields[1]!.of)).toContain("bad-of");
     expect(planted((_, m) => m("CommandComplete").fields.unshift({ name: "rest", type: "bytes" }))).toContain("open-bytes");
     expect(planted((_, m) => (m("ReadyForQuery").fields[0]!.type = "u64"))).toContain("enum-mismatch");
+    expect(planted((_, m) => Object.assign(m("CommandComplete"), { closed: true }))).toContain("bad-closed");
+    for (const bound of [{ min: 1 }, { max: 1 }, { spans: true }, { same: "context:x" }]) expect(planted((_, m) => Object.assign(m("CommandComplete").fields[0]!, bound))).toContain("bad-bound");
     expect(planted((_, m) => (m("ReadyForQuery").fields[0]!.since = "9.9"))).toContain("unknown-version");
   });
 

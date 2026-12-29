@@ -1,0 +1,20 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0310",
+  "claim": "Each length and count in the answers of the golden traces of PostgreSQL, MySQL and MariaDB, made one less, one more, the maximum and (PostgreSQL) -2, with a second statement behind it, whole and in two ways of splitting, ends as a protocol violation, as the right answer, or in a wait that the silent-statement check or the connect timeout ends. No result differs from the right one. The generator with its bound left out, and with the bound inside the row's try, fails the same check.",
+  "subject": "The generated readers and both wire cores",
+  "observed": {
+    "date": "2026-12-29"
+  },
+  "source": {
+    "text": "ADR 081 damaged lengths",
+    "repo_path": "tools/gen-protocol/damaged.test.ts"
+  },
+  "how_checked": "The test runs 3106 damaged lengths: 1100 for PostgreSQL (943 refused, 30 right, 127 waiting), 1032 for MySQL (879, 126, 27) and 974 for MariaDB (830, 123, 21). The 175 that wait then run through a pool on a transport in memory, and each ends. The two faults are planted in a copy of the reader. The bytes are made from the traces: where nothing of a message is masked, its size is compared with the one the trace recorded.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

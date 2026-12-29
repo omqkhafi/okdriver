@@ -2,7 +2,7 @@
 // text protocol. Parameters need COM_STMT_EXECUTE (ADR 035), which this skeleton does not have. Packets
 // are framed and read by the reader generated from spec/protocol/mysql-family.json (ADR 070). Here is
 // what they mean.
-import type { ByteAllocator, Bytes, CodecFailure, Decoder, Field, LoginFacts, Param, ResetMode, Result, RowMode, SealedCredentials, TxStatus, WireCore, WireSink } from "../../platform/contracts/index.ts";
+import { writeZeroTerminated, type ByteAllocator, type Bytes, type CodecFailure, type Decoder, type Field, type LoginFacts, type Param, type ResetMode, type Result, type RowMode, type SealedCredentials, type TxStatus, type WireCore, type WireSink } from "../../platform/contracts/index.ts";
 import { at, lenenc, MysqlFamilyBackendReader } from "./reader.ts";
 
 export interface ServerError {
@@ -325,10 +325,10 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
     out[11] = 1; // max packet 16 MiB
     out[12] = this.profile.collation;
     let o = 36;
-    o += out.write(user, o) + 1;
+    o = writeZeroTerminated(out, o, user, "user");
     o += 1; // an empty password sends an empty answer
-    if (database !== undefined) o += out.write(database, o) + 1;
-    out.write(plugin, o, "latin1");
+    if (database !== undefined) o = writeZeroTerminated(out, o, database, "database");
+    writeZeroTerminated(out, o, plugin, "the authentication plugin");
     this.step = "auth";
     this.sink.reply(out);
   }
@@ -348,8 +348,8 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
   }
 
   /** AuthMoreData 3: OK follows. */
-  protected onAuthMoreData(b: Bytes, _header: number, dataStart: number): void {
-    if (b[dataStart] !== 3) this.refuseAuth();
+  protected onAuthMoreData(b: Bytes, _header: number, dataStart: number, dataEnd: number): void {
+    if (dataStart === dataEnd || b[dataStart] !== 3) this.refuseAuth();
   }
 
   private refuseAuth(): void {
@@ -437,21 +437,29 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
    * far. That is only added to while the transaction lasts, so a flag that went away with a transaction
    * still open means a new one. The server sends the state only when it differs from the last one sent:
    * a new transaction with the same flags is not seen (ADR 067).
+   *
+   * Read by hand, so held to its ends by hand (ADR 081): the message, the state and each entry.
    */
   private track(b: Bytes, o: number, e: number): void {
+    if (o === e) return;
     const message = lenenc(b, o);
     o = at + message;
-    if (o >= e) return;
+    if (o > e) throw stateCrossed();
+    if (o === e) return;
     const total = lenenc(b, o);
     o = at;
-    for (const end = o + total; o < end; ) {
+    const end = o + total;
+    if (end > e) throw stateCrossed();
+    while (o < end) {
       const type = b[o];
       const length = lenenc(b, o + 1);
       o = at + length;
+      if (o > end) throw stateCrossed();
       if (type === TRACK_SCHEMA) this.moved = true;
       if (type !== TRACK_STATE) continue;
-      // The entry holds one string, whose length is one byte.
+      // The entry holds one string of eight characters, whose length is one byte.
       const state = at + 1;
+      if (length !== 9 || b[at] !== 8) throw stateCrossed();
       let flags = 0;
       for (let i = 0; i < 8; i++) if (b[state + i] !== 0x5f) flags |= 1 << i;
       const open = (flags & 1) !== 0;
@@ -683,6 +691,9 @@ export class MysqlFamilyCore extends MysqlFamilyBackendReader<Row> implements Wi
     else this.sink.failure(error, this.tx, false);
   }
 }
+
+/** Thrown out of the reader: the session answers with `protocol-violation`. */
+const stateCrossed = (): Error => new Error("a session state change does not fit its packet");
 
 const undecodable = (index: number, field: Field | undefined): CodecFailure => ({
   kind: "codec",

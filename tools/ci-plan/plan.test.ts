@@ -112,9 +112,9 @@ describe("fixtures", () => {
     expect(trace.servers).toEqual(["mysql"]);
   });
 
-  test("a trace of another series runs only the check that reads the files", () => {
+  test("a trace of another series runs only the checks that read the files", () => {
     const p = planned(modified("traces/postgres/18/notice.trace", "traces/mariadb/10.6/ping.trace"));
-    expect(p.tests).toEqual(["tools/traces/traces.test.ts"]);
+    expect(p.tests).toEqual(["tools/gen-protocol/damaged.test.ts", "tools/traces/traces.test.ts"]);
     expect(p.servers).toEqual([]);
     expect(jobs(p)).toEqual([]);
   });

@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0316",
+  "claim": "With the bounds in the row path the per-query allocation gate passes in every cell of PostgreSQL, MySQL and MariaDB: with one caller they add 228 to 229 B on Bun and 249 to 250 B on Node, of 256.",
+  "subject": "The per-query allocation gate",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0, PostgreSQL 19.0, MySQL 8.4.13, MariaDB 11.4.14",
+    "date": "2026-12-29"
+  },
+  "source": {
+    "text": "ADR 081 allocation gate",
+    "repo_path": "docs/adr/081-no-field-crosses-its-end.md"
+  },
+  "how_checked": "research/p2-t04/scripts/run.ts with --only for each engine and runtime, servers in Docker. The Node cells ran beside the Bun cells on four CPUs, one process of each at a time.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

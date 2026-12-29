@@ -1,0 +1,20 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0314",
+  "claim": "MySQL 8.4.13 and MariaDB 11.4.14 send a last insert id over 2^53 - 1 in the OK packet of an ordinary insert, and answer a SELECT of 4097, 5000, 65535, 65536 and 100000 constants with that column count.",
+  "subject": "MySQL 8.4.13 and MariaDB 11.4.14",
+  "observed": {
+    "date": "2026-12-29"
+  },
+  "source": {
+    "text": "ADR 081 real servers",
+    "repo_path": "tests/contract/field-bounds.test.ts"
+  },
+  "how_checked": "The raw answers were read from a socket: 0f000001 00 01 fefaffffffffffffff 0200 0000 for the id 18446744073709551610, 03000001 fc8813 for 5000 columns and 04000001 fda08601 for 100000. The test keeps the insert, and a result of 4096 columns.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

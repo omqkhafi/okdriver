@@ -123,3 +123,4 @@ Status values:
 ADRs 001–041 were copied from the roadmap. They carry only Status, Decision, Basis and, where it applies, Open question. Their Status section also keeps the roadmap's own status text on a `Roadmap status:` line. An Accepted ADR with an Open question means the decision is settled and the named question is not.
 | [078](078-ci-runs-what-a-change-reaches.md) | CI runs what a change reaches; everything runs nightly and before a release | Accepted (planner, under the owner's delegation) |
 | [080](080-golden-traces-from-every-server.md) | Golden traces: what every server says is in the repository, and a change on the wire is a diff | Accepted (planner, under the owner's delegation) |
+| [081](081-no-field-crosses-its-end.md) | No field crosses its end: a length past its message and a NUL in a name are refused | Accepted (planner, under the owner's delegation); the column bound waits for the owner |

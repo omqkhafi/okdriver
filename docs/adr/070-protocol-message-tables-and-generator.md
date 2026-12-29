@@ -37,6 +37,7 @@ ADR 012 wants the protocol cores generated from the spec. Until P2-T03d the core
 
 ## Consequences
 
+- ADR 081 extends this: a generated reader of a server's messages hands on no field that crosses the end of its message, and a table can bound an integer.
 - A change to a server message of these two families is made in the table and `tools/gen-protocol/targets.ts`, then `bun run gen:protocol`. The meaning is written once, in the core.
 - The equality with the deleted cores is kept as recorded hashes of what they told their sink [V EV-0236]. A change to what a core tells its sink changes a hash, which is recorded again in that change, with its reason.
 - The contract suites pass on real servers [V EV-0237].

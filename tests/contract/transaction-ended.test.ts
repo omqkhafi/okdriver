@@ -46,7 +46,7 @@ test("transaction.status-from-server: txStatus follows SERVER_STATUS_IN_TRANS, a
   const feed = (b: Buffer): void => core.receive(b as never, 0, b.length);
   // The greeting, the login's OK, the pins' answers and the read-back bring the core to where statements
   // are read.
-  feed(packet(10, ...Buffer.from("8.4.0"), 0, 7, 0, 0, 0));
+  feed(packet(10, ...Buffer.from("8.4.0"), 0, 7, 0, 0, 0, ...Buffer.alloc(11))); // to the end of its fixed fields
   feed(ok(AUTOCOMMIT));
   feed(ok(AUTOCOMMIT));
   feed(ok(AUTOCOMMIT));

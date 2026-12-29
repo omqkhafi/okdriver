@@ -37,6 +37,9 @@ test("one 32 MiB message in 64 KiB reads is copied a bounded number of times, an
   // What the session sets once login has completed.
   core.messageLimit = 64 * MiB;
   core.query("select", [], "raw");
+  // One text column: a row that nothing described is refused (ADR 081).
+  const described = Buffer.from("T\0\0\0\x1a\0\x01v\0\0\0\0\0\0\0\0\0\0\x19\xff\xff\xff\xff\xff\xff\0\0", "latin1");
+  core.receive(described, 0, described.length);
   const read = Buffer.alloc(64 * 1024);
   sizes.length = 0;
   copied = 0;
