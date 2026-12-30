@@ -1,0 +1,20 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0313",
+  "claim": "With the pool's check left out, a user or a database that holds a zero character is refused by the writer itself as a data error with the outcome not-sent, and no byte is written to a real PostgreSQL, MySQL or MariaDB server. PostgreSQL SQL text with one is refused before it is sent and the connection serves on; MySQL and MariaDB read it back.",
+  "subject": "writeZeroTerminated and both wire cores",
+  "observed": {
+    "date": "2026-12-29"
+  },
+  "source": {
+    "text": "ADR 081 real servers",
+    "repo_path": "tests/contract/field-bounds.test.ts"
+  },
+  "how_checked": "A wire session made without the pool, on the real TCP transport with every write recorded, against PostgreSQL 19.0, MySQL 8.4.13 and MariaDB 11.4.14.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

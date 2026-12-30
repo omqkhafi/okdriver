@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { checkEngineDeepImports, checkEngineLiterals, checkGlobals, checkImportGraph, formatViolation, listSourceFiles, type Rule, type Violation } from "./check.ts";
+import { checkEngineDeepImports, checkEngineLiterals, checkGlobals, checkImportGraph, checkNulLiterals, formatViolation, listSourceFiles, type Rule, type Violation } from "./check.ts";
 import { DEFAULT_POLICY } from "./edges.ts";
 
 const SRC = resolve(import.meta.dir, "../../src");
@@ -18,6 +18,10 @@ describe("real tree", () => {
 
   test("src passes the engine literal lint", () => {
     expect(format(checkEngineLiterals(SRC), "src/")).toEqual([]);
+  });
+
+  test("src/engines joins no protocol string with a zero character", () => {
+    expect(format(checkNulLiterals(SRC), "src/")).toEqual([]);
   });
 
   test("the lints read every file of src/platform", () => {
@@ -89,6 +93,12 @@ describe("platform boundary for engines", () => {
     expect(violations).toHaveLength(1);
     expect(violations[0]).toMatchObject({ file: "engines/postgres/index.ts", line: 2, rule: "engine-platform-deep-import" });
     expect(checkImportGraph(fixture("engine-deep-import"))).toEqual([]);
+  });
+
+  test("nul-literal: a protocol string joined with a zero character, in each spelling", () => {
+    const violations = checkNulLiterals(fixture("nul-literal"));
+    expect(violations.map((v) => `${v.file}:${v.line}:${v.rule}`)).toEqual([4, 5, 6, 7, 8, 9].map((line) => `engines/postgres/index.ts:${line}:nul-literal`));
+    expect(checkImportGraph(fixture("nul-literal"))).toEqual([]);
   });
 
   test("forbidden-global: a global is reported, a member name and a property key are not", () => {

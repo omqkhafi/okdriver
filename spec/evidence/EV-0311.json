@@ -1,0 +1,20 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0311",
+  "claim": "A row whose value claims 60 bytes and holds 2, claims more than the buffer, claims 1 and holds 2, has a length that is none, or has two columns where one was described fails with protocol-violation in every row mode, fails the statement behind it, discards the connection, and the next caller is served by a new one. A value that is whole and does not decode still fails its statement only.",
+  "subject": "The wire engines through a pool",
+  "observed": {
+    "date": "2026-12-29"
+  },
+  "source": {
+    "text": "ADR 081 scripted peers",
+    "repo_path": "tests/security/field-bounds.test.ts"
+  },
+  "how_checked": "Scripted TCP servers and the pool of each engine, on Bun and on Node 24.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

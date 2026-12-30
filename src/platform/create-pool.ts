@@ -1,6 +1,7 @@
 // The one place a pool is put together. Entry projects call it with their engine and transport
 // (ADR 047). Nothing here runs per query.
 import type { Credentials, EmbeddedEngine, Endpoint, Pool, PoolOptions, ServiceEngine, ServicePool, TransportFactory, WireEngine } from "./contracts/index.ts";
+import { holdsNul } from "./contracts/index.ts";
 import { DriverPool, DriverServicePool } from "./client.ts";
 import { ConnectionPool } from "./connection-pool.ts";
 import { Coordinator } from "./coordinator.ts";
@@ -36,6 +37,11 @@ export interface WirePoolConfig extends PoolOptions {
 
 export function createWirePool(engine: WireEngine, openTransport: TransportFactory, config: WirePoolConfig): Pool {
   const credentials = seal(config.credentials);
+  // Each is a zero-terminated string at the login (ADR 081). The value is not quoted: it can be a tenant's.
+  for (const field of ["user", "database"] as const) {
+    const value = config.credentials[field];
+    if (typeof value === "string" && holdsNul(value)) throw new RangeError(`credentials.${field} must not hold a NUL character`);
+  }
   const maxMessageBytes = config.maxMessageBytes ?? DEFAULT_MAX_MESSAGE_BYTES;
   if (!Number.isSafeInteger(maxMessageBytes) || maxMessageBytes < 1) throw new RangeError("maxMessageBytes must be a positive integer");
   return assemble(engine, config.max ?? 10, config, () =>

@@ -7,6 +7,7 @@ import {
   type Bytes,
   type CancelOutcome,
   type CapabilitySet,
+  type CodecFailure,
   type ConnectionState,
   type Endpoint,
   type EndpointProfile,
@@ -188,7 +189,7 @@ export class WireSession implements Session, WireSink, TransportEvents {
       await ready;
       return s;
     } catch (e) {
-      s.break_(e instanceof DriverError ? e : fail("connect-failed"));
+      s.break_(e instanceof DriverError ? e : (s.unencodable(e) ?? fail("connect-failed")));
       throw s.dead;
     } finally {
       clearTimeout(timer);
@@ -414,8 +415,14 @@ export class WireSession implements Session, WireSink, TransportEvents {
       this.core.receive(buf, start, end);
     } catch (e) {
       const large = (e as OversizedMessage | null)?.kind === "oversized-message";
-      this.break_(large ? oversized(e as OversizedMessage, this.state === "connecting") : fail("protocol-violation"));
+      this.break_(large ? oversized(e as OversizedMessage, this.state === "connecting") : (this.unencodable(e) ?? fail("protocol-violation")));
     }
+  }
+
+  /** The core refused to write its part of the login (ADR 081): the caller's value, not the peer's bytes. */
+  private unencodable(e: unknown): DriverError | undefined {
+    const refused = this.state === "connecting" && (e as CodecFailure | null)?.kind === "codec" && (e as CodecFailure).direction === "encode";
+    return refused ? new DriverError(this.i.engine.mapError(e, { phase: "bind", tx: "idle" })) : undefined;
   }
 
   end(): void {

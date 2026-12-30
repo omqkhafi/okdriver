@@ -1,0 +1,21 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0317",
+  "claim": "Reading rows with the bounds takes the same time as before within the noise of the run in seven of eight cells. Small PostgreSQL rows on Node take 3.3 percent more (95 percent interval 1.2 to 5.7), which is 7.5 ns a row between the medians.",
+  "subject": "The time of both cores to read rows",
+  "observed": {
+    "version": "Bun 1.5.0, Node 24.24.0",
+    "date": "2026-12-29"
+  },
+  "source": {
+    "text": "ADR 081 paired timing",
+    "repo_path": "tools/gen-protocol/bench/results-rows.json"
+  },
+  "how_checked": "tools/gen-protocol/bench/rows.ts: 12 pairs of fresh processes per runtime, base commit 1529d88 against the change, the order swapped from pair to pair. Rows of 2 and of 50 text columns. Report only.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

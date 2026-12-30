@@ -1,0 +1,20 @@
+{
+  "format": "okdriver-evidence/1",
+  "id": "EV-0312",
+  "claim": "Before ADR 081 the same rows were a success for the caller: the cell held the bytes behind its message, a shortened value or a null, and raw mode returned two cells for one described column.",
+  "subject": "OKDriver at commit 1529d88",
+  "observed": {
+    "date": "2026-12-29"
+  },
+  "source": {
+    "text": "ADR 081 before the change",
+    "repo_path": "tests/security/field-bounds.test.ts"
+  },
+  "how_checked": "The peers of the test file, with the driver of commit 1529d88 in a second work tree; the outcome of each statement was printed.",
+  "status": "verified",
+  "reverify": {
+    "triggers": [
+      "citing-adr-reopened"
+    ]
+  }
+}

@@ -454,7 +454,8 @@ export class MysqlReader implements Reader {
     const columns = b.lenenc();
     if ((this.ext & CACHE_METADATA) !== 0) follows = b.u8();
     b.done();
-    if (columns === 0 || columns > 4096) throw new Malformed();
+    // A count and no more: nothing is made from it, and each column is kept when its definition arrives.
+    if (columns === 0 || !Number.isSafeInteger(columns)) throw new Malformed();
     const out = read("ColumnCount");
     out.fields.push(["columns", columns]);
     if (follows !== 1) out.fields.push(["metadata", follows]);
