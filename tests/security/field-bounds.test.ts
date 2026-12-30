@@ -6,7 +6,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { createPool as mariadbPool } from "../../src/entry/mariadb/index.ts";
 import { createPool as mysqlPool } from "../../src/entry/mysql/index.ts";
 import { createPool as pgPool } from "../../src/entry/postgres/index.ts";
-import { DriverError, type Pool } from "../../src/platform/contracts/index.ts";
+import { DriverError, type Pool, type PoolOptions } from "../../src/platform/contracts/index.ts";
 import { DAMAGED, mysqlPeer, postgresPeer, type Damaged, type Peer } from "./peers.ts";
 
 const planted = { password: "pw", param: "param", cell: "the-next-caller's" };
@@ -29,9 +29,9 @@ const wire = [
 ] as const;
 
 for (const target of wire) {
-  async function setup(): Promise<{ peer: Peer; pool: Pool }> {
+  async function setup(o: PoolOptions = {}): Promise<{ peer: Peer; pool: Pool }> {
     const peer = await target.peer(planted);
-    const pool = target.createPool({ endpoint: { host: "127.0.0.1", port: peer.port }, credentials: { user: "app", database: "app" }, max: 1, pingAfterIdleMs: false, suspectAfterMs: false, connectTimeoutMs: 1500 });
+    const pool = target.createPool({ endpoint: { host: "127.0.0.1", port: peer.port }, credentials: { user: "app", database: "app" }, max: 1, pingAfterIdleMs: false, suspectAfterMs: false, connectTimeoutMs: 1500, ...o });
     open.push(peer, pool);
     return { peer, pool };
   }
@@ -69,12 +69,29 @@ for (const target of wire) {
     });
 
     if (target.name !== "postgres") {
-      for (const columns of [4097, 0xffffff]) {
-        test(`a result of ${columns} columns is a protocol violation`, async () => {
-          const { pool } = await setup();
-          expect(condition(await outcome(pool.query(`columns:${columns}`)))).toBe("protocol-violation");
-        });
+      // No largest count is right for every server (ADR 081). An array of the first count takes over 100 MB.
+      for (const count of [0xffffff, Number.MAX_SAFE_INTEGER]) {
+        for (const [what, sent, end] of [["no definition", "", "dead-peer-in-flight"], ["one definition and a row", ":1", "protocol-violation"]] as const) {
+          test(`a count of ${count} columns with ${what} behind it takes no memory for them and ends`, async () => {
+            const { peer, pool } = await setup({ suspectAfterMs: 50 });
+            const conn = await pool.connect();
+            const before = process.memoryUsage().rss;
+            const counted = await outcome(conn.query(`columns:${count}${sent}`));
+            expect(process.memoryUsage().rss - before < 64 * 1024 * 1024).toBe(true);
+            expect(condition(counted)).toBe(end);
+            expect(conn.state).toBe("broken");
+            conn.release();
+            expect((await pool.query("cell")).rows).toEqual([{ v: planted.cell }]);
+            // The check of the silent statement logged in as well (ADR 075).
+            expect(peer.logins >= 2).toBe(true);
+          });
+        }
       }
+
+      test("a count of no columns is a protocol violation", async () => {
+        const { pool } = await setup();
+        expect(condition(await outcome(pool.query("columns:0:0")))).toBe("protocol-violation");
+      });
     }
   });
 

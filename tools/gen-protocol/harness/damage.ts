@@ -180,7 +180,7 @@ function shift(b: Body, part: Message): void {
   for (const m of part.marks) b.marks.push({ ...m, at: from + m.at });
 }
 
-export type Change = "one less" | "one more" | "maximum" | "-2" | "maximum, 8 bytes";
+export type Change = "one less" | "one more" | "maximum" | "-2" | "maximum, 8 bytes" | "2^53 - 1";
 export interface Damage {
   readonly message: number;
   readonly mark: "frame" | Mark;
@@ -214,7 +214,7 @@ function wrong(body: Buffer, { at, width }: Mark, change: Change): Buffer {
   if (width === "i32") out.writeInt32BE(change === "maximum" ? 0x7fffffff : change === "-2" ? -2 : body.readInt32BE(at) + (change === "one less" ? -1 : 1), at);
   else if (width === "i16") out.writeUInt16BE((change === "maximum" ? 0xffff : change === "-2" ? 0xfffe : body.readUInt16BE(at) + (change === "one less" ? -1 : 1)) & 0xffff, at);
   // The packet grows with it: its own length stays right.
-  else if (change === "maximum, 8 bytes") return Buffer.concat([body.subarray(0, at), Buffer.from("feffffffffffffffff", "hex"), body.subarray(at + 1)]);
+  else if (change === "maximum, 8 bytes" || change === "2^53 - 1") return Buffer.concat([body.subarray(0, at), Buffer.from(change === "2^53 - 1" ? "feffffffffffff1f00" : "feffffffffffffffff", "hex"), body.subarray(at + 1)]);
   else out[at] = change === "maximum" ? 0xfa : body[at]! + (change === "one less" ? -1 : 1);
   return out;
 }
@@ -225,7 +225,7 @@ export function damages(messages: readonly Message[], sequences: boolean): Damag
     for (const mark of ["frame", ...m.marks] as const) {
       const changes: Change[] = ["one less", "one more", "maximum"];
       if (!sequences) changes.push("-2");
-      else if (mark !== "frame" && mark.width === "lenenc") changes.push("maximum, 8 bytes");
+      else if (mark !== "frame" && mark.width === "lenenc") changes.push("maximum, 8 bytes", "2^53 - 1");
       for (const change of changes) out.push({ message, mark, change });
     }
   });

@@ -240,13 +240,12 @@ const crossed = (message: string): string => `throw new Error("a field of ${mess
 /** The bytes a field takes. Undefined: its size is on the wire. */
 const sizeOf = (f: Field): number | undefined => FIXED[f.type] ?? (f.type === "bytes" && typeof f.size === "number" ? f.size : undefined);
 
-const limited = (f: Field): boolean => f.min !== undefined || f.max !== undefined || f.spans === true || f.same !== undefined;
+const limited = (f: Field): boolean => f.min !== undefined || f.spans === true || f.same !== undefined;
 
 /** The bounds the table puts on an integer, behind its read. */
 function limits(message: string, f: Field, hooks: Hooks, stop: boolean): string[] {
   const lines: string[] = [];
-  const tests = [...(f.min === undefined ? [] : [`${f.name} < ${f.min}`]), ...(f.max === undefined ? [] : [`${f.name} > ${f.max}`])];
-  if (tests.length > 0) lines.push(`if (${tests.join(" || ")}) throw new Error("${f.name} of ${message} is out of range");`);
+  if (f.min !== undefined) lines.push(`if (${f.name} < ${f.min}) throw new Error("${f.name} of ${message} is out of range");`);
   if (f.spans === true) {
     if (stop) throw new Error(`${message}.${f.name}: the position behind it is not known`);
     lines.push(`if (o + ${f.name} > e) ${crossed(message)}`);

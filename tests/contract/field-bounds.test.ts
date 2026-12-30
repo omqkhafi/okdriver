@@ -80,10 +80,14 @@ for (const { engine, at } of TARGETS.slice(1)) {
       await pool.close();
     });
 
-    test("a result of 4096 columns is read", async () => {
+    test("a result of 5000 columns, more than a table can have, is read, and the connection serves on", async () => {
       const pool = createWirePool(engine, tcpTransport(), { ...at!, max: 1 });
-      const { rows } = await pool.query(`select ${Array.from({ length: 4096 }, () => "1").join(",")}`, [], { rows: "array" });
-      expect((rows[0] as unknown[]).length).toBe(4096);
+      const conn = await pool.connect();
+      const values = Array.from({ length: 5000 }, (_, i) => String(i));
+      const { rows } = await conn.query(`select ${values.map((v) => `'${v}'`).join(",")}`, [], { rows: "array" });
+      expect(rows).toEqual([values]);
+      expect((await conn.query("select 'next'", [], { rows: "array" })).rows).toEqual([["next"]]);
+      conn.release();
       await pool.close();
     });
   });

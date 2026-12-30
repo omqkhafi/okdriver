@@ -209,7 +209,11 @@ const err = (sequence: number, errno: number, state: string, message: string): B
 const column = (sequence: number, name: string, type: number): Buffer =>
   packet(sequence, text("def"), text(""), text(""), text(""), text(name), text(name), [0x0c, 45, 0, 0, 1, 0, 0, type, 0, 0, 0, 0, 0]);
 /** Every integer the protocol has, as large as `n` is. */
-const lenenc = (n: number): number[] => (n < 251 ? [n] : [0xfd, n & 0xff, (n >> 8) & 0xff, n >> 16]);
+const lenenc = (n: number): number[] => {
+  if (n < 251) return [n];
+  const width = n <= 0xffffff ? 3 : 8;
+  return [width === 3 ? 0xfd : 0xfe, ...Array.from({ length: width }, (_, i) => Math.floor(n / 256 ** i) % 256)];
+};
 const myDamaged = (what: Damaged): Buffer => {
   const claim = DAMAGED[what];
   const cell = Buffer.from("ab");
@@ -283,7 +287,13 @@ export async function mysqlPeer(planted: Planted, login: Login = "ok", hostile: 
           } else if (sql.startsWith("header:")) socket.write(myHeader(1, Number(sql.slice(7))));
           else if (sql.startsWith("row:")) socket.write(resultSet([["v", 253]], ["x".repeat(Number(sql.slice(4)) - 8)]));
           else if (sql.startsWith("damaged:")) socket.write(Buffer.concat([myDamaged(sql.slice(8) as Damaged), resultSet([["v", 253]], [planted.cell])]));
-          else if (sql.startsWith("columns:")) socket.write(packet(1, lenenc(Number(sql.slice(8)))));
+          // `columns:N` counts N columns and sends nothing more; `columns:N:K` sends K definitions, and then the
+          // rest of an answer with one row, the cell.
+          else if (sql.startsWith("columns:")) {
+            const [, count, definitions] = sql.split(":");
+            const rest = definitions === undefined ? [] : [...Array.from({ length: Number(definitions) }, (_, i) => column(2 + i, "v", 253)), packet(2 + Number(definitions), text(planted.cell)), packet(3 + Number(definitions), [0xfe, 0, 0, 2, 0, 0, 0])];
+            socket.write(Buffer.concat([packet(1, lenenc(Number(count))), ...rest]));
+          }
           else if (sql.startsWith("state:")) socket.write(err(1, 1062, sql.slice(6), quote(planted)));
           else if (sql.startsWith("fail")) socket.write(err(1, 1062, "23000", quote(planted)));
           else if (sql === "cell") socket.write(resultSet([["v", 253]], [planted.cell]));

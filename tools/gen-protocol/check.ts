@@ -51,7 +51,7 @@ export function check(value: Json, schema: Json = readJson(SCHEMA_PATH)): string
       // `context:x` is a number the reader keeps from an earlier message.
       if (f.count !== undefined && !f.count.startsWith("context:") && !integer(f.count)) issues.push(`bad-count: ${at} needs an earlier integer field`);
       if (typeof f.size === "string" && !integer(f.size)) issues.push(`bad-size: ${at} needs an earlier integer field`);
-      if ((f.min !== undefined || f.max !== undefined || f.spans !== undefined || f.same !== undefined) && !INTEGERS.has(f.type)) issues.push(`bad-bound: ${at} is not an integer`);
+      if ((f.min !== undefined || f.spans !== undefined || f.same !== undefined) && !INTEGERS.has(f.type)) issues.push(`bad-bound: ${at} is not an integer`);
       if (f.when?.field !== undefined && !integer(f.when.field)) issues.push(`bad-condition: ${at} needs an earlier integer field`);
       // `bytes` with no size runs to the end of the message.
       if (f.type === "bytes" && f.size === undefined && f.when === undefined && (!top || i !== list.length - 1)) issues.push(`open-bytes: ${at} must be last`);

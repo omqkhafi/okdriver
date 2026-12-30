@@ -97,6 +97,32 @@ test("MySQL: a bulk execute's results by row are binary rows, and the stream goe
   expect(parseTrace(trace).lines.slice(-7).map((line) => line.m)).toEqual(["ColumnCount", "ColumnDefinition", "ColumnDefinition", "BinaryRow", "EndOfRows", "ComPing", "Ok"]);
 });
 
+// A result can have more columns than a table (ADR 081): the server's count has no largest value.
+describe("MySQL: the count of a result's columns", () => {
+  const login = mysqlConversation().turns.slice(0, 9);
+  const packet = (sequence: number, bytes: number[]): number[] => [bytes.length & 0xff, bytes.length >> 8, 0, sequence & 0xff, ...bytes];
+  const definition = [3, 100, 101, 102, 0, 0, 0, 1, 118, 0, 12, 45, 0, 4, 0, 0, 0, 253, 0, 0, 0, 0, 0];
+  const query = concat(packet(0, [3, 115]));
+
+  test("5000 columns are read, and the stream goes on", () => {
+    const answer = concat(packet(1, [0xfc, 0x88, 0x13]), ...Array.from({ length: 5000 }, (_, i) => packet(2 + i, definition)), packet(5002, Array.from({ length: 5000 }, () => [1, 120]).flat()), packet(5003, [0xfe, 0, 0, 2, 0, 0, 0]));
+    const lines = parseTrace(record({ protocol: "mysql" }, [...login, [">", query], ["<", answer], [">", concat(packet(0, [0x0e]))], ["<", concat(packet(1, [0, 0, 0, 2, 0, 0, 0]))]])).lines;
+    expect(lines.some((line) => line.lost !== undefined)).toBe(false);
+    expect(lines.filter((line) => line.m === "ColumnDefinition")).toHaveLength(5000);
+    expect((lines.find((line) => line.m === "ColumnCount") as unknown as { columns: number }).columns).toBe(5000);
+    expect(lines.slice(-4).map((line) => line.m)).toEqual(["Row", "EndOfRows", "ComPing", "Ok"]);
+  });
+
+  test("a count of 2^53 - 1 is a line, not memory; one that is no safe integer, or 0, loses the stream", () => {
+    const counted = (count: number[]) => parseTrace(record({ protocol: "mysql" }, [...login, [">", query], ["<", concat(packet(1, count), packet(2, definition))]])).lines;
+    const before = process.memoryUsage().rss;
+    expect(counted([0xfe, 255, 255, 255, 255, 255, 255, 0x1f, 0]).slice(-2).map((line) => line.m)).toEqual(["ColumnCount", "ColumnDefinition"]);
+    expect(counted([0xfd, 255, 255, 255]).slice(-2).map((line) => line.m)).toEqual(["ColumnCount", "ColumnDefinition"]);
+    expect(process.memoryUsage().rss - before).toBeLessThan(64 * 1024 * 1024);
+    for (const count of [[0xfe, 255, 255, 255, 255, 255, 255, 255, 255], [0]]) expect(counted(count).some((line) => line.lost !== undefined)).toBe(true);
+  });
+});
+
 // The server's own ids differ from one server to the next, and our driver's login reads its own back (ADR 080).
 describe("MySQL: a connection id read back or named by KILL is a placeholder", () => {
   const packet = (sequence: number, ...body: (number | Uint8Array)[]): Uint8Array => {

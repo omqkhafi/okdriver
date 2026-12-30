@@ -41,7 +41,6 @@
         "type": { "enum": ["u8", "u16", "u32", "i16", "i32", "lenenc", "cstring", "bytes", "nbytes", "lenenc-bytes", "lenenc-nullable", "repeat", "zero-list"] },
         "value": { "type": "integer" },
         "min": { "type": "integer" },
-        "max": { "type": "integer" },
         "spans": { "const": true },
         "same": { "type": "string", "pattern": "^context:[a-z][A-Za-z0-9]*$" },
         "size": { "anyOf": [{ "type": "integer" }, { "type": "string" }] },

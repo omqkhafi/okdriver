@@ -16,9 +16,8 @@ export interface Field {
   readonly name: string;
   readonly type: FieldType;
   readonly value?: number;
-  /** The bounds of an integer the server sends, both included. */
+  /** The least value of an integer the server sends. */
   readonly min?: number;
-  readonly max?: number;
   /** The integer is a length: at least that many bytes of the message follow it. */
   readonly spans?: boolean;
   /** `context:x`: equal to a number from an earlier message. */

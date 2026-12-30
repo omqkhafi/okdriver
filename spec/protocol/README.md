@@ -31,6 +31,6 @@ A generated reader of the server's messages hands on no field that crosses the e
 | Key | On | Meaning |
 | --- | --- | --- |
 | `closed` | a message | It ends exactly behind its last field, which is a `repeat`. Any other message may carry more bytes at its end: servers add fields. |
-| `min`, `max` | an integer | The least and the largest value that is read. |
+| `min` | an integer | The least value that is read. |
 | `spans` | an integer | It is a length: at least that many bytes of the message follow it. |
 | `same` | an integer | `context:x`: it equals that number of an earlier message. |
